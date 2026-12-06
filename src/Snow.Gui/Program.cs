@@ -15,6 +15,7 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => Services.ErrorLog.Write("crash", e.ExceptionObject as Exception);
         if (args.Length > 0 && args[0] == Snow.App.SystemFixes.ApplyEaStubArgument) return Snow.App.SystemFixes.ApplyEaStubHere();
         if (args.Length > 0 && args[0] == Snow.App.SystemFixes.GravatarOnArgument) return Snow.App.SystemFixes.SetGravatarHere(on: true);
         if (args.Length > 0 && args[0] == Snow.App.SystemFixes.GravatarOffArgument) return Snow.App.SystemFixes.SetGravatarHere(on: false);
