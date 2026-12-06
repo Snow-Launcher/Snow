@@ -51,12 +51,25 @@ public static class GameCatalogCache
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
     }
 
+    internal static GameCatalogEntry? Complete(GameCatalogEntry? entry) => entry is null ? null : entry with
+    {
+        OfferId = entry.OfferId ?? "",
+        ContentId = entry.ContentId ?? "",
+        DisplayName = entry.DisplayName ?? "",
+        RegistryKey = entry.RegistryKey ?? "",
+        RegistryValue = entry.RegistryValue ?? "",
+        ExecutableName = entry.ExecutableName ?? "",
+        InstallationDirectory = entry.InstallationDirectory ?? "",
+        ExecuteParameters = entry.ExecuteParameters ?? "",
+        ExecutePathOverride = entry.ExecutePathOverride ?? "",
+    };
+
     public static GameCatalogEntry? Load(string key)
     {
         try
         {
             var path = PathFor(key);
-            return File.Exists(path) ? JsonSerializer.Deserialize<GameCatalogEntry>(File.ReadAllText(path)) : null;
+            return File.Exists(path) ? Complete(JsonSerializer.Deserialize<GameCatalogEntry>(File.ReadAllText(path))) : null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException) { return null; }
     }

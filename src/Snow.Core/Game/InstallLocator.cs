@@ -168,6 +168,7 @@ public sealed class InstallLocator(IWineEnvironment wine, IMachineRegistry regis
 
     public GameInstall? Validate(GameProfile profile, string directory)
     {
+        if (string.IsNullOrEmpty(profile.ExecutableName)) return null;
         directory = wine.FromGamePath(directory) ?? directory;
         directory = HostPath.ResolveCase(directory);
         if (!Directory.Exists(directory)) return null;

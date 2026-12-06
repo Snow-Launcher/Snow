@@ -177,4 +177,36 @@ public class InstallLocatorTests
         Assert.Equal(Path.Combine("/data/games", "Battlefield 3"), locator.DefaultDirectory(Bf3, "/data/games"));
         Assert.Equal(Path.Combine("/fake/prefix", "drive_c", "Program Files", "EA Games", "Battlefield 3"), locator.DefaultDirectory(Bf3, null));
     }
+
+    [Fact]
+    public void Validate_skips_a_game_without_an_executable_name()
+    {
+        var dir = NewTempDir();
+        try
+        {
+            var unknown = Bf3 with { ExecutableName = null! };
+
+            Assert.Null(Locator.Validate(unknown, dir));
+            Assert.Null(Locator.Validate(Bf3 with { ExecutableName = "" }, dir));
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Catalog_entries_without_an_install_check_have_empty_strings()
+    {
+        var check = InstallCheckOverride.Parse(null);
+        Assert.Equal(("", "", ""), (check.RegistryKey, check.RegistryValue, check.ExecutableName));
+        Assert.Equal("", InstallCheckOverride.Parse("[no separator]game.exe").ExecutableName);
+
+        var cached = System.Text.Json.JsonSerializer.Deserialize<Snow.Content.Library.GameCatalogEntry>("""{"OfferId":"Origin.OFR.50.0002694","MasterTitleId":7}""");
+        var entry = Snow.Content.Library.GameCatalogCache.Complete(cached)!;
+        Assert.Equal("", entry.ExecutableName);
+        Assert.Equal("", entry.RegistryKey);
+        Assert.Equal("", entry.InstallationDirectory);
+        Assert.Equal(7, entry.MasterTitleId);
+    }
 }
