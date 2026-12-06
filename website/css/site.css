@@ -95,7 +95,13 @@ code, pre, kbd { font-family: ui-monospace, "JetBrains Mono", "SF Mono", Consola
 .top nav { display: flex; gap: 22px; flex: 1; }
 .top nav a { color: var(--text2); text-decoration: none; font-weight: 500; }
 .top nav a:hover, .top nav a[aria-current="page"] { color: var(--text); }
-.top .get { margin-left: auto; }
+.top nav a.ext { display: inline-flex; align-items: center; gap: 4px; }
+.top nav .ext-icon { opacity: 0.7; }
+.top .theme-toggle { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--text2); cursor: pointer; }
+.top .theme-toggle:hover { color: var(--text); background: var(--hover); }
+.top .theme-toggle .sun, .top .theme-toggle[data-shows="dark"] .moon { display: none; }
+.top .theme-toggle[data-shows="dark"] .sun { display: block; }
+.top .get { margin-left: 0; }
 
 /* Buttons */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 9px; border: 1px solid var(--line2); background: var(--raised); color: var(--text); font: inherit; font-weight: 600; font-size: 14px; text-decoration: none; cursor: pointer; white-space: nowrap; }
@@ -299,7 +305,6 @@ table.players td.slow { color: var(--warn); }
 @media (max-width: 760px) {
   .top .wrap { gap: 16px; }
   .top nav { gap: 14px; }
-  .top nav .wide { display: none; }
   body.browser-page { display: block; height: auto; }
   .browser { grid-template-columns: minmax(0, 1fr); }
   .list { border-right: 0; }
