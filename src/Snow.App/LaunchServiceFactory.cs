@@ -1,0 +1,6 @@
+namespace Snow.App;
+
+public sealed class LaunchServiceFactory(SnowSession session, GameResolver resolver, LaunchTools tools, ISettingsStore settings)
+{
+    public LaunchService Create(LsxHost? sharedLsx = null) => new(session, resolver, new CloudSaves(session, tools.Wine, settings), tools, sharedLsx);
+}

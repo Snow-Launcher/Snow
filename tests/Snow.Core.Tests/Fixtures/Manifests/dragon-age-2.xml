@@ -1,0 +1,456 @@
+<?xml version="1.0" encoding="utf-8"?>
+<game gameVersion="1.04.8524.0" manifestVersion="2.2">
+  <contentIDs>
+    <contentID>1002980</contentID>
+    <contentID>dragonage2_dd</contentID>
+  </contentIDs>
+  <uninstall>
+    <path>[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{E1EB9F56-AFE2-4204-B28F-AD8DA793B9F4}\UninstallString]</path>
+  </uninstall>
+  <runtime>
+    <launcher>
+        <name locale="en_US">Dragon Age™ II</name>
+        <name locale="de_DE">Dragon Age™ II</name>
+        <name locale="es_ES">Dragon Age™ II</name>
+        <name locale="fr_FR">Dragon Age™ II</name>
+        <name locale="it_IT">Dragon Age™ II</name>
+        <name locale="pl_PL">Dragon Age™ II</name>
+        <name locale="ru_RU">Dragon Age™ II</name>
+        <filePath>[HKEY_LOCAL_MACHINE\SOFTWARE\BioWare\Dragon Age II\Install Dir]bin_ship\DragonAge2.exe</filePath>
+        <parameters></parameters>
+        <executeElevated>0</executeElevated> 
+        <requires64BitOS>0</requires64BitOS> 
+    </launcher>
+  </runtime>
+  <metadata>
+    <featureFlags
+      forceTouchupInstallerAfterUpdate="1"
+      autoUpdateEnabled="1"
+      treatUpdatesAsMandatoryEnabled="0"
+      useGameVersionFromManifestEnabled="0" />
+    <os minVersion="5.1"></os>
+    <localeInfo locale="en_US">
+      <title>Dragon Age™ II</title>
+      <eula name="Dragon Age™ II End User License Agreement">/Support/eula/en_US_eula.rtf</eula>
+      <eula name="Microsoft DirectX End User Runtime Agreement" installedSize="144378352">/__Installer/directx/eula/en_US.txt</eula>
+      <eula name="Microsoft Visual C++ 2008 Runtime With SP1 Agreement" installedSize="1417216">/__Installer/vc/vc2008sp1AtlUpdate/eula/en_US.txt</eula>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_pl_PL.dll</exclude>
+      <exclude>/GDFBinary_ru_RU.dll</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/pl_PL_eula.rtf</exclude>
+      <exclude>/Support/eula/ru_RU_eula.rtf</exclude>
+      <exclude>/Support/readme/Leggimi.it.txt</exclude>
+      <exclude>/Support/readme/Léeme.txt</exclude>
+      <exclude>/Support/readme/Przeczytaj.txt</exclude>
+      <exclude>/Support/readme/lisezmoi.txt</exclude>
+      <exclude>/Support/readme/readme.de.txt</exclude>
+      <exclude>/Support/readme/readme.ru.txt</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Pomoc techniczna.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ru_RU.rtf</exclude>
+      <exclude>/modules/campaign_base/audio/vo/de-de/</exclude>
+      <exclude>/modules/campaign_base/audio/vo/fr-fr/</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_de-de.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_de-de_f.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_es-es.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_es-es_f.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_fr-fr.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_fr-fr_f.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_it-it.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_it-it_f.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_pl-pl.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_pl-pl_f.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_ru-ru.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_ru-ru_f.tlk</exclude>
+      <exclude>/modules/campaign_base/locale/de-de/</exclude>
+      <exclude>/modules/campaign_base/locale/es-es/</exclude>
+      <exclude>/modules/campaign_base/locale/fr-fr/</exclude>
+      <exclude>/modules/campaign_base/locale/it-it/</exclude>
+      <exclude>/modules/campaign_base/locale/pl-pl/</exclude>
+      <exclude>/modules/campaign_base/locale/ru-ru/</exclude>
+      <exclude>/packages/core/audio/vo/de-de/</exclude>
+      <exclude>/packages/core/audio/vo/fr-fr/</exclude>
+      <exclude>/packages/core/data/talktables/core_de-de.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_de-de_f.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_es-es.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_es-es_f.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_fr-fr.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_fr-fr_f.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_it-it.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_it-it_f.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_pl-pl.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_pl-pl_f.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_ru-ru.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_ru-ru_f.tlk</exclude>
+    </localeInfo>
+    <localeInfo locale="de_DE">
+      <title>Dragon Age™ II</title>
+      <eula name="Dragon Age™ II Endbenutzer-Lizenzvertrag">/Support/eula/de_DE_eula.rtf</eula>
+      <eula name="Microsoft DirectX-Runtime-Endbenutzerlizenz" installedSize="144378352">/__Installer/directx/eula/de_DE.txt</eula>
+      <eula name="Microsoft Visual C++ 2008-Runtime/SP1-Lizenz" installedSize="1417216">/__Installer/vc/vc2008sp1AtlUpdate/eula/de_DE.txt</eula>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_pl_PL.dll</exclude>
+      <exclude>/GDFBinary_ru_RU.dll</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/pl_PL_eula.rtf</exclude>
+      <exclude>/Support/eula/ru_RU_eula.rtf</exclude>
+      <exclude>/Support/readme/Leggimi.it.txt</exclude>
+      <exclude>/Support/readme/Léeme.txt</exclude>
+      <exclude>/Support/readme/Przeczytaj.txt</exclude>
+      <exclude>/Support/readme/lisezmoi.txt</exclude>
+      <exclude>/Support/readme/readme.ru.txt</exclude>
+      <exclude>/Support/readme/readme.txt</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Pomoc techniczna.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ru_RU.rtf</exclude>
+      <exclude>/modules/campaign_base/audio/vo/fr-fr/</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_es-es.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_es-es_f.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_fr-fr.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_fr-fr_f.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_it-it.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_it-it_f.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_pl-pl.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_pl-pl_f.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_ru-ru.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_ru-ru_f.tlk</exclude>
+      <exclude>/modules/campaign_base/locale/es-es/</exclude>
+      <exclude>/modules/campaign_base/locale/fr-fr/</exclude>
+      <exclude>/modules/campaign_base/locale/it-it/</exclude>
+      <exclude>/modules/campaign_base/locale/pl-pl/</exclude>
+      <exclude>/modules/campaign_base/locale/ru-ru/</exclude>
+      <exclude>/packages/core/audio/vo/fr-fr/</exclude>
+      <exclude>/packages/core/data/talktables/core_es-es.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_es-es_f.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_fr-fr.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_fr-fr_f.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_it-it.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_it-it_f.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_pl-pl.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_pl-pl_f.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_ru-ru.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_ru-ru_f.tlk</exclude>
+    </localeInfo>
+    <localeInfo locale="es_ES">
+      <title>Dragon Age™ II</title>
+      <eula name="Acuerdo de licencia de usuario final de Dragon Age™ II">/Support/eula/es_ES_eula.rtf</eula>
+      <eula name="Acuerdo de tiempo de ejecución de usuario final de Microsoft DirectX" installedSize="144378352">/__Installer/directx/eula/es_ES.txt</eula>
+      <eula name="Acuerdo de tiempo de ejecución de Microsoft Visual C++ 2008 con SP1" installedSize="1417216">/__Installer/vc/vc2008sp1AtlUpdate/eula/es_ES.txt</eula>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_pl_PL.dll</exclude>
+      <exclude>/GDFBinary_ru_RU.dll</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/pl_PL_eula.rtf</exclude>
+      <exclude>/Support/eula/ru_RU_eula.rtf</exclude>
+      <exclude>/Support/readme/Leggimi.it.txt</exclude>
+      <exclude>/Support/readme/Przeczytaj.txt</exclude>
+      <exclude>/Support/readme/lisezmoi.txt</exclude>
+      <exclude>/Support/readme/readme.de.txt</exclude>
+      <exclude>/Support/readme/readme.ru.txt</exclude>
+      <exclude>/Support/readme/readme.txt</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Pomoc techniczna.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ru_RU.rtf</exclude>
+      <exclude>/modules/campaign_base/audio/vo/de-de/</exclude>
+      <exclude>/modules/campaign_base/audio/vo/fr-fr/</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_de-de.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_de-de_f.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_fr-fr.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_fr-fr_f.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_it-it.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_it-it_f.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_pl-pl.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_pl-pl_f.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_ru-ru.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_ru-ru_f.tlk</exclude>
+      <exclude>/modules/campaign_base/locale/de-de/</exclude>
+      <exclude>/modules/campaign_base/locale/fr-fr/</exclude>
+      <exclude>/modules/campaign_base/locale/it-it/</exclude>
+      <exclude>/modules/campaign_base/locale/pl-pl/</exclude>
+      <exclude>/modules/campaign_base/locale/ru-ru/</exclude>
+      <exclude>/packages/core/audio/vo/de-de/</exclude>
+      <exclude>/packages/core/audio/vo/fr-fr/</exclude>
+      <exclude>/packages/core/data/talktables/core_de-de.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_de-de_f.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_fr-fr.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_fr-fr_f.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_it-it.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_it-it_f.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_pl-pl.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_pl-pl_f.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_ru-ru.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_ru-ru_f.tlk</exclude>
+    </localeInfo>
+    <localeInfo locale="fr_FR">
+      <title>Dragon Age™ II</title>
+      <eula name="Contrat de licence utilisateur final Dragon Age™ II">/Support/eula/fr_FR_eula.rtf</eula>
+      <eula name="Contrat de runtime utilisateur final Microsoft DirectX" installedSize="144378352">/__Installer/directx/eula/fr_FR.txt</eula>
+      <eula name="Contrat de runtime Microsoft Visual C++ 2008 avec SP1" installedSize="1417216">/__Installer/vc/vc2008sp1AtlUpdate/eula/fr_FR.txt</eula>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_pl_PL.dll</exclude>
+      <exclude>/GDFBinary_ru_RU.dll</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/pl_PL_eula.rtf</exclude>
+      <exclude>/Support/eula/ru_RU_eula.rtf</exclude>
+      <exclude>/Support/readme/Leggimi.it.txt</exclude>
+      <exclude>/Support/readme/Léeme.txt</exclude>
+      <exclude>/Support/readme/Przeczytaj.txt</exclude>
+      <exclude>/Support/readme/readme.de.txt</exclude>
+      <exclude>/Support/readme/readme.ru.txt</exclude>
+      <exclude>/Support/readme/readme.txt</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Pomoc techniczna.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ru_RU.rtf</exclude>
+      <exclude>/modules/campaign_base/audio/vo/de-de/</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_de-de.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_de-de_f.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_es-es.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_es-es_f.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_it-it.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_it-it_f.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_pl-pl.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_pl-pl_f.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_ru-ru.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_ru-ru_f.tlk</exclude>
+      <exclude>/modules/campaign_base/locale/de-de/</exclude>
+      <exclude>/modules/campaign_base/locale/es-es/</exclude>
+      <exclude>/modules/campaign_base/locale/it-it/</exclude>
+      <exclude>/modules/campaign_base/locale/pl-pl/</exclude>
+      <exclude>/modules/campaign_base/locale/ru-ru/</exclude>
+      <exclude>/packages/core/audio/vo/de-de/</exclude>
+      <exclude>/packages/core/data/talktables/core_de-de.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_de-de_f.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_es-es.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_es-es_f.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_it-it.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_it-it_f.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_pl-pl.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_pl-pl_f.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_ru-ru.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_ru-ru_f.tlk</exclude>
+    </localeInfo>
+    <localeInfo locale="it_IT">
+      <title>Dragon Age™ II</title>
+      <eula name="Accordo di licenza con l&apos;utente finale di Dragon Age™ II">/Support/eula/it_IT_eula.rtf</eula>
+      <eula name="Accordo di Microsoft DirectX End-User Runtime" installedSize="144378352">/__Installer/directx/eula/it_IT.txt</eula>
+      <eula name="Accordo di Microsoft Visual C++ 2008 Runtime con SP1" installedSize="1417216">/__Installer/vc/vc2008sp1AtlUpdate/eula/it_IT.txt</eula>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_pl_PL.dll</exclude>
+      <exclude>/GDFBinary_ru_RU.dll</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/pl_PL_eula.rtf</exclude>
+      <exclude>/Support/eula/ru_RU_eula.rtf</exclude>
+      <exclude>/Support/readme/Léeme.txt</exclude>
+      <exclude>/Support/readme/Przeczytaj.txt</exclude>
+      <exclude>/Support/readme/lisezmoi.txt</exclude>
+      <exclude>/Support/readme/readme.de.txt</exclude>
+      <exclude>/Support/readme/readme.ru.txt</exclude>
+      <exclude>/Support/readme/readme.txt</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Pomoc techniczna.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ru_RU.rtf</exclude>
+      <exclude>/modules/campaign_base/audio/vo/de-de/</exclude>
+      <exclude>/modules/campaign_base/audio/vo/fr-fr/</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_de-de.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_de-de_f.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_es-es.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_es-es_f.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_fr-fr.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_fr-fr_f.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_pl-pl.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_pl-pl_f.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_ru-ru.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_ru-ru_f.tlk</exclude>
+      <exclude>/modules/campaign_base/locale/de-de/</exclude>
+      <exclude>/modules/campaign_base/locale/es-es/</exclude>
+      <exclude>/modules/campaign_base/locale/fr-fr/</exclude>
+      <exclude>/modules/campaign_base/locale/pl-pl/</exclude>
+      <exclude>/modules/campaign_base/locale/ru-ru/</exclude>
+      <exclude>/packages/core/audio/vo/de-de/</exclude>
+      <exclude>/packages/core/audio/vo/fr-fr/</exclude>
+      <exclude>/packages/core/data/talktables/core_de-de.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_de-de_f.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_es-es.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_es-es_f.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_fr-fr.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_fr-fr_f.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_pl-pl.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_pl-pl_f.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_ru-ru.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_ru-ru_f.tlk</exclude>
+    </localeInfo>
+    <localeInfo locale="pl_PL">
+      <title>Dragon Age™ II</title>
+      <eula name="Umowa użytkownika Dragon Age™ II">/Support/eula/pl_PL_eula.rtf</eula>
+      <eula name="Umowa środowiska wykonawczego użytkownika końcowego Microsoft DirectX" installedSize="144378352">/__Installer/directx/eula/pl_PL.txt</eula>
+      <eula name="Umowa środowiska uruchomieniowego Microsoft Visual C++ 2008 SP1" installedSize="1417216">/__Installer/vc/vc2008sp1AtlUpdate/eula/en_US.txt</eula>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_ru_RU.dll</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/ru_RU_eula.rtf</exclude>
+      <exclude>/Support/readme/Leggimi.it.txt</exclude>
+      <exclude>/Support/readme/Léeme.txt</exclude>
+      <exclude>/Support/readme/lisezmoi.txt</exclude>
+      <exclude>/Support/readme/readme.de.txt</exclude>
+      <exclude>/Support/readme/readme.ru.txt</exclude>
+      <exclude>/Support/readme/readme.txt</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ru_RU.rtf</exclude>
+      <exclude>/modules/campaign_base/audio/vo/de-de/</exclude>
+      <exclude>/modules/campaign_base/audio/vo/fr-fr/</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_de-de.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_de-de_f.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_es-es.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_es-es_f.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_fr-fr.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_fr-fr_f.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_it-it.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_it-it_f.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_ru-ru.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_ru-ru_f.tlk</exclude>
+      <exclude>/modules/campaign_base/locale/de-de/</exclude>
+      <exclude>/modules/campaign_base/locale/es-es/</exclude>
+      <exclude>/modules/campaign_base/locale/fr-fr/</exclude>
+      <exclude>/modules/campaign_base/locale/it-it/</exclude>
+      <exclude>/modules/campaign_base/locale/ru-ru/</exclude>
+      <exclude>/packages/core/audio/vo/de-de/</exclude>
+      <exclude>/packages/core/audio/vo/fr-fr/</exclude>
+      <exclude>/packages/core/data/talktables/core_de-de.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_de-de_f.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_es-es.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_es-es_f.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_fr-fr.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_fr-fr_f.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_it-it.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_it-it_f.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_ru-ru.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_ru-ru_f.tlk</exclude>
+    </localeInfo>
+    <localeInfo locale="ru_RU">
+      <title>Dragon Age™ II</title>
+      <eula name="Dragon Age™ II Лицензионное соглашение с конечным пользователем">/Support/eula/ru_RU_eula.rtf</eula>
+      <eula name="Соглашение Microsoft DirectX End User Runtime" installedSize="144378352">/__Installer/directx/eula/ru_RU.txt</eula>
+      <eula name="Соглашение Microsoft Visual C++ 2008 Runtime With SP1" installedSize="1417216">/__Installer/vc/vc2008sp1AtlUpdate/eula/ru_RU.txt</eula>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_pl_PL.dll</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/pl_PL_eula.rtf</exclude>
+      <exclude>/Support/readme/Leggimi.it.txt</exclude>
+      <exclude>/Support/readme/Léeme.txt</exclude>
+      <exclude>/Support/readme/Przeczytaj.txt</exclude>
+      <exclude>/Support/readme/lisezmoi.txt</exclude>
+      <exclude>/Support/readme/readme.de.txt</exclude>
+      <exclude>/Support/readme/readme.txt</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Pomoc techniczna.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/modules/campaign_base/audio/vo/de-de/</exclude>
+      <exclude>/modules/campaign_base/audio/vo/fr-fr/</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_de-de.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_de-de_f.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_es-es.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_es-es_f.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_fr-fr.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_fr-fr_f.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_it-it.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_it-it_f.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_pl-pl.tlk</exclude>
+      <exclude>/modules/campaign_base/data/talktables/campaign_base_pl-pl_f.tlk</exclude>
+      <exclude>/modules/campaign_base/locale/de-de/</exclude>
+      <exclude>/modules/campaign_base/locale/es-es/</exclude>
+      <exclude>/modules/campaign_base/locale/fr-fr/</exclude>
+      <exclude>/modules/campaign_base/locale/it-it/</exclude>
+      <exclude>/modules/campaign_base/locale/pl-pl/</exclude>
+      <exclude>/packages/core/audio/vo/de-de/</exclude>
+      <exclude>/packages/core/audio/vo/fr-fr/</exclude>
+      <exclude>/packages/core/data/talktables/core_de-de.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_de-de_f.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_es-es.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_es-es_f.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_fr-fr.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_fr-fr_f.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_it-it.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_it-it_f.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_pl-pl.tlk</exclude>
+      <exclude>/packages/core/data/talktables/core_pl-pl_f.tlk</exclude>
+    </localeInfo>
+  </metadata>
+  <executable>
+    <filePath>/__Installer/touchup.exe</filePath>
+    <parameters>install -locale {locale} -installPath "{installLocation}" -autologging</parameters>
+    <updateParameters>install -update -locale {locale} -installPath "{installLocation}" -autologging</updateParameters>
+    <repairParameters>install -repair -locale {locale} -installPath "{installLocation}" -autologging</repairParameters>
+  </executable>
+  <installManifest>
+    <filePath>/Support/mnfst.txt</filePath>
+  </installManifest>
+</game>

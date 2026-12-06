@@ -1,0 +1,68 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: MinGW for the Discord bridge
+        run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-x86-64
+
+      - name: Test
+        run: dotnet test -c Release
+
+      - name: Build
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          mkdir -p out
+          for rid in linux-x64 win-x64; do
+            dotnet publish src/Snow.Cli -c Release -r "$rid" -p:Version="$version" -o "build/$rid"
+            dotnet publish src/Snow.Gui -c Release -r "$rid" -p:Version="$version" -o "build/app-$rid"
+          done
+          cp build/linux-x64/Snow out/snow-linux-x64
+          cp build/win-x64/Snow.exe out/snow-win-x64.exe
+          cp build/app-linux-x64/snow-app out/snow-app-linux-x64
+          cp build/app-win-x64/snow-app.exe out/snow-app-win-x64.exe
+          cp LICENSE out/LICENSE.txt
+          cp THIRD-PARTY-NOTICES.md out/THIRD-PARTY-NOTICES.md
+
+          pkg=build/deb
+          install -Dm755 build/linux-x64/Snow "$pkg/usr/bin/snow"
+          install -Dm755 build/app-linux-x64/snow-app "$pkg/usr/bin/snow-app"
+          install -Dm644 assets/logo.png "$pkg/usr/share/icons/hicolor/256x256/apps/snow-launcher.png"
+          install -Dm644 LICENSE "$pkg/usr/share/doc/snow-launcher/copyright"
+          install -Dm644 THIRD-PARTY-NOTICES.md "$pkg/usr/share/doc/snow-launcher/THIRD-PARTY-NOTICES.md"
+          mkdir -p "$pkg/DEBIAN"
+          printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=Snow' 'Comment=Your EA games without the EA app' \
+            'Exec=snow-app' 'Terminal=false' 'Icon=snow-launcher' 'Categories=Game;' > build/snow-launcher.desktop
+          install -Dm644 build/snow-launcher.desktop "$pkg/usr/share/applications/snow-launcher.desktop"
+          printf '%s\n' 'Package: snow-launcher' "Version: $version" 'Architecture: amd64' \
+            'Maintainer: Snow-Launcher <https://github.com/Snow-Launcher/Snow>' 'Depends: libc6, libstdc++6, zlib1g, libfontconfig1, libx11-6, libice6, libsm6' \
+            'Recommends: wine, xdg-utils' 'Section: games' 'Priority: optional' \
+            'Homepage: https://snow-launcher.github.io/' \
+            'Description: Your EA games without the EA app' \
+            ' Downloads, updates and starts EA games on Linux and Windows, with Battlelog, friends, cloud saves and Discord.' \
+            > "$pkg/DEBIAN/control"
+          dpkg-deb --build --root-owner-group "$pkg" out/snow-launcher_amd64.deb
+
+          (cd out && sha256sum snow-* > SHA256SUMS)
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pre=""
+          case "$GITHUB_REF_NAME" in *-*) pre="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" out/* --title "Snow ${GITHUB_REF_NAME#v}" --generate-notes $pre

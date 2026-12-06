@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Snow.Gui.ViewModels"
+             xmlns:c="using:Snow.Gui.Controls"
+             x:Class="Snow.Gui.Views.LogsView"
+             x:DataType="vm:LogsViewModel">
+  <Grid RowDefinitions="Auto,Auto,*" Margin="40,48,40,32">
+    <TextBlock Text="Logs" FontSize="26" FontWeight="SemiBold" />
+    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,16,0,12">
+      <StackPanel Orientation="Horizontal" Spacing="12">
+        <ComboBox ItemsSource="{Binding Sources}" SelectedItem="{Binding Selected}" MinWidth="220">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:LogSource">
+              <TextBlock Text="{Binding Name}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <CheckBox Content="Warnings only" IsChecked="{Binding WarningsOnly}" IsVisible="{Binding CanFilter}" VerticalAlignment="Center" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+        <Button Classes="small" Command="{Binding RefreshCommand}" Content="Refresh" />
+        <Button Classes="small" Command="{Binding CopyCommand}" ToolTip.Tip="Copy everything shown">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:Icon Data="{StaticResource IconCopy}" Size="14" VerticalAlignment="Center" />
+            <TextBlock Text="Copy" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <Button Classes="small" Command="{Binding OpenFolderCommand}" ToolTip.Tip="Open the folder with the games' logs">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <c:Icon Data="{StaticResource IconFolder}" Size="14" VerticalAlignment="Center" />
+            <TextBlock Text="Folder" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </Grid>
+    <Border Grid.Row="2" CornerRadius="10" Background="{DynamicResource Raised}" BorderBrush="{DynamicResource Line}" BorderThickness="1" ClipToBounds="True">
+      <TextBox x:Name="LogText" Text="{Binding Text}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
+               FontFamily="DejaVu Sans Mono,Consolas,Menlo,monospace" FontSize="12" BorderThickness="0" Background="Transparent" Padding="12"
+               ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+    </Border>
+  </Grid>
+</UserControl>

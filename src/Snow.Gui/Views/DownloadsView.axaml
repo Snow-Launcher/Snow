@@ -1,0 +1,196 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Snow.Gui.ViewModels"
+             xmlns:c="using:Snow.Gui.Controls"
+             x:Class="Snow.Gui.Views.DownloadsView"
+             x:DataType="vm:DownloadsViewModel">
+
+  <UserControl.Styles>
+    <Style Selector="TextBlock.section">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource Panel}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="12" />
+    </Style>
+    <Style Selector="Border.tag">
+      <Setter Property="BorderBrush" Value="{DynamicResource Line2}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="5" />
+      <Setter Property="Padding" Value="6,1" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.tag > TextBlock">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource Text2}" />
+    </Style>
+    <Style Selector="Border.row">
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="BorderThickness" Value="0,1,0,0" />
+      <Setter Property="Padding" Value="16,10" />
+    </Style>
+    <Style Selector="ItemsControl > ContentPresenter:nth-child(1) Border.row">
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="ProgressBar">
+      <Setter Property="MinHeight" Value="6" />
+      <Setter Property="Height" Value="6" />
+      <Setter Property="CornerRadius" Value="3" />
+      <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+      <Setter Property="Background" Value="{DynamicResource Line2}" />
+    </Style>
+    <Style Selector="Button.square">
+      <Setter Property="Width" Value="34" />
+      <Setter Property="Height" Value="34" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+  </UserControl.Styles>
+
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="vm:DownloadRowViewModel">
+      <Border Classes="row">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+          <Border Width="36" Height="58" CornerRadius="5" ClipToBounds="True" Background="{DynamicResource Raised}">
+            <Image Source="{Binding Cover}" Stretch="UniformToFill" />
+          </Border>
+          <StackPanel Grid.Column="1" Margin="16,0" VerticalAlignment="Center" Spacing="3">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{Binding Name}" FontWeight="Medium" />
+              <Border Classes="tag"><TextBlock Text="{Binding Kind}" /></Border>
+            </StackPanel>
+            <TextBlock Text="{Binding Detail}" Classes="muted" FontSize="12" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <Panel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,16,0">
+            <TextBlock Text="{Binding StateText}" Classes="muted" IsVisible="{Binding IsQueued}" />
+            <TextBlock Text="{Binding StateText}" Foreground="{DynamicResource Warn}" IsVisible="{Binding IsPaused}" />
+            <TextBlock Text="{Binding StateText}" Foreground="{StaticResource Danger}" IsVisible="{Binding IsFailed}" />
+            <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding IsDone}">
+              <c:Icon Data="{StaticResource IconCheck}" Size="14" Foreground="{DynamicResource Ok}" VerticalAlignment="Center" />
+              <TextBlock Text="Done" Foreground="{DynamicResource Ok}" />
+            </StackPanel>
+          </Panel>
+          <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <Button Classes="square" Command="{Binding ResumeCommand}" IsVisible="{Binding IsPaused}" ToolTip.Tip="Resume">
+              <c:Icon Data="{StaticResource IconPlay}" Filled="True" Size="13" />
+            </Button>
+            <Button Command="{Binding ResumeCommand}" IsVisible="{Binding IsFailed}" Content="Retry" />
+            <Button Classes="square" Command="{Binding CancelCommand}" ToolTip.Tip="Cancel">
+              <Button.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                  <Binding Path="IsQueued" />
+                  <Binding Path="IsPaused" />
+                </MultiBinding>
+              </Button.IsVisible>
+              <c:Icon Data="{StaticResource IconX}" Size="14" />
+            </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="40,48,40,40" Spacing="0">
+      <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,24">
+        <TextBlock Classes="h1" Text="Downloads" VerticalAlignment="Center" />
+        <Border Grid.Column="1" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="4">
+          <StackPanel Orientation="Horizontal" Spacing="2">
+            <Button Classes="ghost small" ToolTip.Tip="The most Snow downloads with">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Text="Speed limit" Foreground="{DynamicResource Text2}" FontWeight="Normal" />
+                <TextBlock Text="{Binding LimitText}" Foreground="{DynamicResource Text}" />
+              </StackPanel>
+              <Button.Flyout>
+                <Flyout Placement="BottomEdgeAlignedRight">
+                  <ItemsControl ItemsSource="{Binding LimitOptions}" MinWidth="180">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:SpeedOption">
+                        <Button Classes="menu" Command="{Binding Choose}">
+                          <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{Binding Label}" />
+                            <c:Icon Grid.Column="1" Data="{StaticResource IconCheck}" Size="15" Foreground="{DynamicResource Accent}" IsVisible="{Binding Chosen}" />
+                          </Grid>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
+            <Border Width="1" Margin="2,6" Background="{DynamicResource Line}" />
+            <Button Classes="ghost small" ToolTip.Tip="The most Snow downloads with while you play">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Text="While playing" Foreground="{DynamicResource Text2}" FontWeight="Normal" />
+                <TextBlock Text="{Binding PlayingLimitText}" Foreground="{DynamicResource Text}" />
+              </StackPanel>
+              <Button.Flyout>
+                <Flyout Placement="BottomEdgeAlignedRight">
+                  <ItemsControl ItemsSource="{Binding PlayingLimitOptions}" MinWidth="180">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:SpeedOption">
+                        <Button Classes="menu" Command="{Binding Choose}">
+                          <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{Binding Label}" />
+                            <c:Icon Grid.Column="1" Data="{StaticResource IconCheck}" Size="15" Foreground="{DynamicResource Accent}" IsVisible="{Binding Chosen}" />
+                          </Grid>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <TextBlock Classes="muted" Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" Margin="0,160,0,0" TextWrapping="Wrap" />
+
+      <Border Classes="card" Padding="24" IsVisible="{Binding HasActive}" Margin="0,0,0,36">
+        <Grid ColumnDefinitions="Auto,*,Auto" DataContext="{Binding Active}" x:DataType="vm:DownloadRowViewModel">
+          <Border Width="104" Height="166" CornerRadius="6" ClipToBounds="True" Background="{DynamicResource Raised}" BoxShadow="0 10 24 -12 #99000000">
+            <Image Source="{Binding Cover}" Stretch="UniformToFill" />
+          </Border>
+          <StackPanel Grid.Column="1" Margin="24,0" VerticalAlignment="Center" Spacing="0">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Border Classes="tag"><TextBlock Text="{Binding Kind}" /></Border>
+              <TextBlock Text="Started automatically" Classes="muted" FontSize="12" IsVisible="{Binding Automatic}" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Text="{Binding Name}" FontSize="22" FontWeight="SemiBold" Margin="0,10,0,16" />
+            <ProgressBar Value="{Binding Percent}" Maximum="100" />
+            <StackPanel Orientation="Horizontal" Spacing="28" Margin="0,12,0,0">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Text="{Binding PercentText}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding SizeText}" Classes="muted" />
+              </StackPanel>
+              <TextBlock Text="{Binding SpeedText}" Foreground="{DynamicResource Text2}" />
+              <TextBlock Text="{Binding TimeLeftText}" Foreground="{DynamicResource Text2}" />
+            </StackPanel>
+            <TextBlock Text="{Binding Detail}" Classes="muted" FontSize="12" Margin="0,8,0,0" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Button Classes="square" Command="{Binding PauseCommand}" ToolTip.Tip="Pause"><c:Icon Data="{StaticResource IconPause}" Size="15" StrokeThickness="2.4" /></Button>
+            <Button Classes="square" Command="{Binding CancelCommand}" ToolTip.Tip="Cancel"><c:Icon Data="{StaticResource IconX}" Size="14" /></Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <StackPanel Spacing="14" IsVisible="{Binding HasUpNext}" Margin="0,0,0,36">
+        <TextBlock Classes="section" Text="Up next" />
+        <Border Classes="card"><ItemsControl ItemsSource="{Binding UpNext}" /></Border>
+      </StackPanel>
+
+      <StackPanel Spacing="14" IsVisible="{Binding HasFinished}">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Classes="section" Text="Finished" />
+          <Button Grid.Column="1" Classes="link" Content="Clear" Foreground="{DynamicResource Text3}" Command="{Binding ClearCommand}" />
+        </Grid>
+        <Border Classes="card"><ItemsControl ItemsSource="{Binding Finished}" /></Border>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

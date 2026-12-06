@@ -1,0 +1,123 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="Bg" Color="#0E1014" />
+      <SolidColorBrush x:Key="Panel" Color="#12151A" />
+      <SolidColorBrush x:Key="Raised" Color="#1A1E25" />
+      <SolidColorBrush x:Key="Hover" Color="#20252D" />
+      <SolidColorBrush x:Key="Line" Color="#232830" />
+      <SolidColorBrush x:Key="Line2" Color="#2D333C" />
+      <SolidColorBrush x:Key="Text" Color="#E8EAED" />
+      <SolidColorBrush x:Key="Text2" Color="#A3AAB5" />
+      <SolidColorBrush x:Key="Text3" Color="#6F7783" />
+      <SolidColorBrush x:Key="Accent" Color="#3B8FF5" />
+      <SolidColorBrush x:Key="AccentHover" Color="#5AA2F7" />
+      <SolidColorBrush x:Key="Ok" Color="#4CC38A" />
+      <SolidColorBrush x:Key="Warn" Color="#E5A84B" />
+      <x:Double x:Key="DimOpacity">0.42</x:Double>
+      <Color x:Key="BgColor">#0E1014</Color>
+      <Color x:Key="BgColorClear">#000E1014</Color>
+      <x:Double x:Key="HeroArtOpacity">0.6</x:Double>
+      <x:Double x:Key="HeroFadeStart">0.55</x:Double>
+      <StaticResource x:Key="ComboBoxBackground" ResourceKey="Raised" />
+      <StaticResource x:Key="ComboBoxBackgroundUnfocused" ResourceKey="Raised" />
+      <StaticResource x:Key="ComboBoxBackgroundPointerOver" ResourceKey="Hover" />
+      <StaticResource x:Key="ComboBoxBackgroundPressed" ResourceKey="Hover" />
+      <StaticResource x:Key="ComboBoxBorderBrush" ResourceKey="Line2" />
+      <StaticResource x:Key="ComboBoxBorderBrushPointerOver" ResourceKey="Line2" />
+      <StaticResource x:Key="ComboBoxBorderBrushPressed" ResourceKey="Line2" />
+      <StaticResource x:Key="ComboBoxBackgroundBorderBrushUnfocused" ResourceKey="Line2" />
+      <StaticResource x:Key="ComboBoxBackgroundBorderBrushFocused" ResourceKey="Accent" />
+      <StaticResource x:Key="ComboBoxForeground" ResourceKey="Text" />
+      <StaticResource x:Key="ComboBoxForegroundFocused" ResourceKey="Text" />
+      <StaticResource x:Key="ComboBoxForegroundFocusedPressed" ResourceKey="Text" />
+      <StaticResource x:Key="ComboBoxDropDownGlyphForeground" ResourceKey="Text2" />
+      <StaticResource x:Key="ComboBoxDropDownGlyphForegroundFocused" ResourceKey="Text2" />
+      <StaticResource x:Key="ComboBoxDropDownGlyphForegroundFocusedPressed" ResourceKey="Text2" />
+      <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="Raised" />
+      <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="Line2" />
+      <StaticResource x:Key="ComboBoxItemForeground" ResourceKey="Text" />
+      <StaticResource x:Key="ComboBoxItemForegroundPointerOver" ResourceKey="Text" />
+      <StaticResource x:Key="ComboBoxItemForegroundPressed" ResourceKey="Text" />
+      <StaticResource x:Key="ComboBoxItemForegroundSelected" ResourceKey="Text" />
+      <StaticResource x:Key="ComboBoxItemForegroundSelectedPointerOver" ResourceKey="Text" />
+      <StaticResource x:Key="ComboBoxItemForegroundSelectedPressed" ResourceKey="Text" />
+      <StaticResource x:Key="ComboBoxItemBackgroundPointerOver" ResourceKey="Hover" />
+      <StaticResource x:Key="ComboBoxItemBackgroundPressed" ResourceKey="Hover" />
+      <StaticResource x:Key="ComboBoxItemBackgroundSelected" ResourceKey="Hover" />
+      <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="Hover" />
+      <StaticResource x:Key="ComboBoxItemBackgroundSelectedPressed" ResourceKey="Hover" />
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="Bg" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="Panel" Color="#F4F5F7" />
+      <SolidColorBrush x:Key="Raised" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="Hover" Color="#EEF0F3" />
+      <SolidColorBrush x:Key="Line" Color="#E4E7EC" />
+      <SolidColorBrush x:Key="Line2" Color="#D5DAE1" />
+      <SolidColorBrush x:Key="Text" Color="#15181D" />
+      <SolidColorBrush x:Key="Text2" Color="#4A5260" />
+      <SolidColorBrush x:Key="Text3" Color="#7A828E" />
+      <SolidColorBrush x:Key="Accent" Color="#2F7FEA" />
+      <SolidColorBrush x:Key="AccentHover" Color="#4A90EE" />
+      <SolidColorBrush x:Key="Ok" Color="#1E9A58" />
+      <SolidColorBrush x:Key="Warn" Color="#A85D00" />
+      <x:Double x:Key="DimOpacity">0.6</x:Double>
+      <Color x:Key="BgColor">#FFFFFF</Color>
+      <Color x:Key="BgColorClear">#00FFFFFF</Color>
+      <x:Double x:Key="HeroArtOpacity">1</x:Double>
+      <x:Double x:Key="HeroFadeStart">0.895</x:Double>
+      <StaticResource x:Key="ComboBoxBackground" ResourceKey="Raised" />
+      <StaticResource x:Key="ComboBoxBackgroundUnfocused" ResourceKey="Raised" />
+      <StaticResource x:Key="ComboBoxBackgroundPointerOver" ResourceKey="Hover" />
+      <StaticResource x:Key="ComboBoxBackgroundPressed" ResourceKey="Hover" />
+      <StaticResource x:Key="ComboBoxBorderBrush" ResourceKey="Line2" />
+      <StaticResource x:Key="ComboBoxBorderBrushPointerOver" ResourceKey="Line2" />
+      <StaticResource x:Key="ComboBoxBorderBrushPressed" ResourceKey="Line2" />
+      <StaticResource x:Key="ComboBoxBackgroundBorderBrushUnfocused" ResourceKey="Line2" />
+      <StaticResource x:Key="ComboBoxBackgroundBorderBrushFocused" ResourceKey="Accent" />
+      <StaticResource x:Key="ComboBoxForeground" ResourceKey="Text" />
+      <StaticResource x:Key="ComboBoxForegroundFocused" ResourceKey="Text" />
+      <StaticResource x:Key="ComboBoxForegroundFocusedPressed" ResourceKey="Text" />
+      <StaticResource x:Key="ComboBoxDropDownGlyphForeground" ResourceKey="Text2" />
+      <StaticResource x:Key="ComboBoxDropDownGlyphForegroundFocused" ResourceKey="Text2" />
+      <StaticResource x:Key="ComboBoxDropDownGlyphForegroundFocusedPressed" ResourceKey="Text2" />
+      <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="Raised" />
+      <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="Line2" />
+      <StaticResource x:Key="ComboBoxItemForeground" ResourceKey="Text" />
+      <StaticResource x:Key="ComboBoxItemForegroundPointerOver" ResourceKey="Text" />
+      <StaticResource x:Key="ComboBoxItemForegroundPressed" ResourceKey="Text" />
+      <StaticResource x:Key="ComboBoxItemForegroundSelected" ResourceKey="Text" />
+      <StaticResource x:Key="ComboBoxItemForegroundSelectedPointerOver" ResourceKey="Text" />
+      <StaticResource x:Key="ComboBoxItemForegroundSelectedPressed" ResourceKey="Text" />
+      <StaticResource x:Key="ComboBoxItemBackgroundPointerOver" ResourceKey="Hover" />
+      <StaticResource x:Key="ComboBoxItemBackgroundPressed" ResourceKey="Hover" />
+      <StaticResource x:Key="ComboBoxItemBackgroundSelected" ResourceKey="Hover" />
+      <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="Hover" />
+      <StaticResource x:Key="ComboBoxItemBackgroundSelectedPressed" ResourceKey="Hover" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+
+  <CornerRadius x:Key="OverlayCornerRadius">10</CornerRadius>
+
+  <Color x:Key="SystemAccentColor">#3B8FF5</Color>
+  <Color x:Key="SystemAccentColorDark1">#2F7FEA</Color>
+  <Color x:Key="SystemAccentColorDark2">#2670D6</Color>
+  <Color x:Key="SystemAccentColorDark3">#1F5FBA</Color>
+  <Color x:Key="SystemAccentColorLight1">#5AA2F7</Color>
+  <Color x:Key="SystemAccentColorLight2">#7DB6F9</Color>
+  <Color x:Key="SystemAccentColorLight3">#A3CBFB</Color>
+
+  <SolidColorBrush x:Key="AccentInk" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="OnArt" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="OnArt2" Color="#B6BCC6" />
+  <SolidColorBrush x:Key="WarnOnArt" Color="#E5A84B" />
+  <SolidColorBrush x:Key="CloseHover" Color="#E5484D" />
+  <SolidColorBrush x:Key="Danger" Color="#E5484D" />
+  <LinearGradientBrush x:Key="CoverFade" StartPoint="0%,0%" EndPoint="0%,100%">
+    <GradientStop Offset="0" Color="#000A0C0F" />
+    <GradientStop Offset="0.55" Color="#E00A0C0F" />
+    <GradientStop Offset="1" Color="#E00A0C0F" />
+  </LinearGradientBrush>
+</ResourceDictionary>

@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<game gameVersion="1.6.20.0" manifestVersion="2.1">
+  <contentIDs>
+    <contentID>1004264</contentID>
+  </contentIDs>
+  <metadata>
+    <featureFlags />
+    <os minVersion="5.1"></os>
+    <ignore>/mods/bf1942/Settings/AdminSettings.con</ignore>
+    <ignore>/mods/bf1942/Settings/BanList.con</ignore>
+    <ignore>/mods/bf1942/Settings/MapList.con</ignore>
+    <ignore>/mods/bf1942/Settings/ServerSettings.con</ignore>
+    <localeInfo locale="en_US">
+      <title>Battlefield 1942™</title>
+      <eula name="Battlefield 1942™ End User License Agreement">/Support/eula/en_US_eula.rtf</eula>
+      <eula name="Microsoft DirectX End User Runtime Agreement">/__Installer/directx/eula/en_US.txt</eula>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_ja_JP.dll</exclude>
+      <exclude>/GDFBinary_ko_KR.dll</exclude>
+      <exclude>/GDFBinary_zh_TW.dll</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/ja_JP_eula.rtf</exclude>
+      <exclude>/Support/eula/ko_KR_eula.rtf</exclude>
+      <exclude>/Support/eula/zh_TW_eula.rtf</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ja_JP.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ko_KR.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.zh_TW.rtf</exclude>
+    </localeInfo>
+    <localeInfo locale="de_DE">
+      <title>Battlefield 1942™</title>
+      <eula name="Battlefield 1942™ Endbenutzer-Lizenzvertrag">/Support/eula/de_DE_eula.rtf</eula>
+      <eula name="Microsoft DirectX-Runtime-Endbenutzerlizenz">/__Installer/directx/eula/de_DE.txt</eula>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_ja_JP.dll</exclude>
+      <exclude>/GDFBinary_ko_KR.dll</exclude>
+      <exclude>/GDFBinary_zh_TW.dll</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/ja_JP_eula.rtf</exclude>
+      <exclude>/Support/eula/ko_KR_eula.rtf</exclude>
+      <exclude>/Support/eula/zh_TW_eula.rtf</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ja_JP.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ko_KR.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.zh_TW.rtf</exclude>
+    </localeInfo>
+    <localeInfo locale="es_ES">
+      <title>Battlefield 1942™</title>
+      <eula name="Acuerdo de licencia de usuario final de Battlefield 1942™">/Support/eula/es_ES_eula.rtf</eula>
+      <eula name="Acuerdo de tiempo de ejecución de usuario final de Microsoft DirectX">/__Installer/directx/eula/es_ES.txt</eula>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_ja_JP.dll</exclude>
+      <exclude>/GDFBinary_ko_KR.dll</exclude>
+      <exclude>/GDFBinary_zh_TW.dll</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/ja_JP_eula.rtf</exclude>
+      <exclude>/Support/eula/ko_KR_eula.rtf</exclude>
+      <exclude>/Support/eula/zh_TW_eula.rtf</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ja_JP.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ko_KR.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.zh_TW.rtf</exclude>
+    </localeInfo>
+    <localeInfo locale="fr_FR">
+      <title>Battlefield 1942™</title>
+      <eula name="Contrat de licence utilisateur final Battlefield 1942™">/Support/eula/fr_FR_eula.rtf</eula>
+      <eula name="Contrat de runtime utilisateur final Microsoft DirectX">/__Installer/directx/eula/fr_FR.txt</eula>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_ja_JP.dll</exclude>
+      <exclude>/GDFBinary_ko_KR.dll</exclude>
+      <exclude>/GDFBinary_zh_TW.dll</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/ja_JP_eula.rtf</exclude>
+      <exclude>/Support/eula/ko_KR_eula.rtf</exclude>
+      <exclude>/Support/eula/zh_TW_eula.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ja_JP.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ko_KR.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.zh_TW.rtf</exclude>
+    </localeInfo>
+    <localeInfo locale="it_IT">
+      <title>Battlefield 1942™</title>
+      <eula name="Accordo di licenza con l&apos;utente finale di Battlefield 1942™">/Support/eula/it_IT_eula.rtf</eula>
+      <eula name="Accordo di Microsoft DirectX End-User Runtime">/__Installer/directx/eula/it_IT.txt</eula>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_ja_JP.dll</exclude>
+      <exclude>/GDFBinary_ko_KR.dll</exclude>
+      <exclude>/GDFBinary_zh_TW.dll</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/ja_JP_eula.rtf</exclude>
+      <exclude>/Support/eula/ko_KR_eula.rtf</exclude>
+      <exclude>/Support/eula/zh_TW_eula.rtf</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ja_JP.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ko_KR.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.zh_TW.rtf</exclude>
+    </localeInfo>
+    <localeInfo locale="ja_JP">
+      <title>Battlefield 1942™</title>
+      <eula name="Battlefield 1942™エンドユーザー使用承諾契約書">/Support/eula/ja_JP_eula.rtf</eula>
+      <eula name="Microsoft DirectX エンドユーザー ランタイムの使用許諾契約">/__Installer/directx/eula/ja_JP.txt</eula>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_ko_KR.dll</exclude>
+      <exclude>/GDFBinary_zh_TW.dll</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/ko_KR_eula.rtf</exclude>
+      <exclude>/Support/eula/zh_TW_eula.rtf</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ko_KR.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.zh_TW.rtf</exclude>
+    </localeInfo>
+    <localeInfo locale="ko_KR">
+      <title>Battlefield 1942™</title>
+      <eula name="Battlefield 1942™ 최종사용자 라이선스 계약">/Support/eula/ko_KR_eula.rtf</eula>
+      <eula name="Microsoft DirectX 최종사용자 런타임 계약">/__Installer/directx/eula/ko_KR.txt</eula>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_ja_JP.dll</exclude>
+      <exclude>/GDFBinary_zh_TW.dll</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/ja_JP_eula.rtf</exclude>
+      <exclude>/Support/eula/zh_TW_eula.rtf</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ja_JP.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.zh_TW.rtf</exclude>
+    </localeInfo>
+    <localeInfo locale="zh_TW">
+      <title>Battlefield 1942™</title>
+      <eula name="Battlefield 1942™使用者授權協議">/Support/eula/zh_TW_eula.rtf</eula>
+      <eula name="Microsoft DirectX軟體授權條款">/__Installer/directx/eula/zh_TW.txt</eula>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_ja_JP.dll</exclude>
+      <exclude>/GDFBinary_ko_KR.dll</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/ja_JP_eula.rtf</exclude>
+      <exclude>/Support/eula/ko_KR_eula.rtf</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ja_JP.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ko_KR.rtf</exclude>
+    </localeInfo>
+  </metadata>
+  <executable>
+    <filePath>/__Installer/touchup.exe</filePath>
+    <parameters>install -locale {locale} -installPath "{installLocation}" -autologging</parameters>
+  </executable>
+  <installManifest>
+    <filePath>/Support/mnfst.txt</filePath>
+  </installManifest>
+</game>

@@ -1,0 +1,306 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Snow.Gui.ViewModels"
+             xmlns:c="using:Snow.Gui.Controls"
+             xmlns:v="using:Snow.Gui.Views"
+             x:Class="Snow.Gui.Views.ReportsView"
+             x:DataType="vm:ReportsViewModel">
+
+  <UserControl.Styles>
+    <Style Selector="Button.chip">
+      <Setter Property="Height" Value="30" />
+      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="CornerRadius" Value="15" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource Text2}" />
+    </Style>
+    <Style Selector="Button.chip.on">
+      <Setter Property="Background" Value="{DynamicResource Raised}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+      <Setter Property="Foreground" Value="{DynamicResource Text}" />
+    </Style>
+    <Style Selector="TextBlock.day">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource Text3}" />
+      <Setter Property="Margin" Value="8,16,0,4" />
+    </Style>
+    <Style Selector="Border.report">
+      <Setter Property="Padding" Value="8,7" />
+      <Setter Property="CornerRadius" Value="9" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Border.report:pointerover">
+      <Setter Property="Background" Value="{DynamicResource Hover}" />
+    </Style>
+    <Style Selector="Border.report.old > Grid">
+      <Setter Property="Opacity" Value="0.5" />
+    </Style>
+    <Style Selector="Border.report.selected">
+      <Setter Property="Background" Value="{DynamicResource Raised}" />
+      <Setter Property="BoxShadow" Value="inset 0 0 0 1 #3B8FF5" />
+    </Style>
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource Panel}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="12" />
+    </Style>
+    <Style Selector="Border.stat">
+      <Setter Property="Background" Value="{DynamicResource Raised}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="10,8" />
+    </Style>
+    <Style Selector="Border.stat TextBlock.value">
+      <Setter Property="FontSize" Value="18" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Border.stat TextBlock.label">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Foreground" Value="{DynamicResource Text3}" />
+    </Style>
+    <Style Selector="Border.stat.small TextBlock.value">
+      <Setter Property="FontSize" Value="14" />
+    </Style>
+    <Style Selector="Border.stat.small">
+      <Setter Property="Padding" Value="10,6" />
+    </Style>
+    <Style Selector="Button.range">
+      <Setter Property="Height" Value="26" />
+      <Setter Property="Padding" Value="10,0" />
+      <Setter Property="CornerRadius" Value="13" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+  </UserControl.Styles>
+
+  <UserControl.Resources>
+    <DataTemplate x:Key="ResultPill" x:DataType="vm:ReportRowViewModel">
+      <Panel MinWidth="54">
+        <Border CornerRadius="6" Background="{DynamicResource Ok}" Opacity="0.14" IsVisible="{Binding IsWon}" />
+        <Border CornerRadius="6" Background="{StaticResource Danger}" Opacity="0.14" IsVisible="{Binding IsLost}" />
+        <Border CornerRadius="6" Background="{DynamicResource Warn}" Opacity="0.14" IsVisible="{Binding IsLeft}" />
+        <Border CornerRadius="6" Background="{DynamicResource Line2}" Opacity="0.6" IsVisible="{Binding IsUnknown}" />
+        <Panel Margin="8,3">
+          <TextBlock Text="{Binding ResultText}" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{DynamicResource Ok}" IsVisible="{Binding IsWon}" />
+          <TextBlock Text="{Binding ResultText}" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{StaticResource Danger}" IsVisible="{Binding IsLost}" />
+          <TextBlock Text="{Binding ResultText}" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{DynamicResource Warn}" IsVisible="{Binding IsLeft}" />
+          <TextBlock Text="{Binding ResultText}" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{DynamicResource Text2}" IsVisible="{Binding IsUnknown}" />
+        </Panel>
+      </Panel>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="vm:ReportDay">
+      <TextBlock Classes="day" Text="{Binding Label}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:ReportRowViewModel">
+      <Border Classes="report" Classes.selected="{Binding IsSelected}" Classes.old="{Binding LikelyExpired}" Tapped="OnReportTapped" ToolTip.Tip="{Binding RowTip}">
+        <Grid ColumnDefinitions="88,*,Auto,Auto,Auto">
+          <Border Width="88" Height="34" CornerRadius="6" ClipToBounds="True" Background="{DynamicResource Raised}">
+            <Image Source="{Binding Map}" Stretch="UniformToFill" />
+          </Border>
+          <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center" Spacing="1">
+            <TextBlock Text="{Binding MapLabel}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding Subtitle}" Classes="muted" FontSize="12" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,0,14,0">
+            <Panel Width="20" Height="20">
+              <Border Width="20" Height="20" CornerRadius="6" Background="{Binding AvatarColor}">
+                <TextBlock Text="{Binding Initial}" FontSize="10" FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <c:Avatar Source="{Binding Avatar}" Size="20" IsVisible="{Binding Avatar, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </Panel>
+            <TextBlock Text="{Binding Soldier}" Foreground="{DynamicResource Text2}" FontSize="12" VerticalAlignment="Center" MaxWidth="140" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <TextBlock Grid.Column="3" Text="{Binding KillsDeaths}" Foreground="{DynamicResource Text2}" FontSize="12" VerticalAlignment="Center" Margin="0,0,10,0"
+                     IsVisible="{Binding HasStats}" />
+          <ContentControl Grid.Column="4" Content="{Binding}" ContentTemplate="{StaticResource ResultPill}" VerticalAlignment="Center" />
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <Panel>
+  <Grid RowDefinitions="Auto,Auto,*" Margin="40,48,40,0" IsVisible="{Binding !ScoreboardOpen}">
+    <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,8">
+      <TextBlock Text="Battle reports" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,20,0" />
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <ItemsControl ItemsSource="{Binding Games}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:ReportGameChip">
+              <Button Classes="chip" Classes.on="{Binding IsOn}" Content="{Binding Label}" Command="{Binding Pick}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <ComboBox ItemsSource="{Binding Soldiers}" SelectedIndex="{Binding SoldierIndex}" MinWidth="150" IsVisible="{Binding HasSoldiers}" />
+      </StackPanel>
+      <Button Grid.Column="2" Classes="small ghost" Content="{Binding RefreshLabel}" Command="{Binding RefreshCommand}" IsEnabled="{Binding !IsLoading}" VerticalAlignment="Center" />
+    </Grid>
+
+    <Border Grid.Row="1" Classes="card" Padding="14,10,14,12" Margin="0,4,0,4" IsVisible="{Binding HasSummary}">
+      <StackPanel Spacing="10">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0">
+            <Run Text="{Binding SummaryTitle}" FontWeight="SemiBold" /><Run Text="{Binding SummaryFrom}" Foreground="{DynamicResource Text3}" FontSize="12" />
+          </TextBlock>
+          <ItemsControl Grid.Column="1" ItemsSource="{Binding Ranges}" VerticalAlignment="Center">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ReportRangeChip">
+                <Button Classes="chip range" Classes.on="{Binding IsOn}" Content="{Binding Label}" Command="{Binding Pick}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Grid>
+        <ItemsControl ItemsSource="{Binding SummaryStats}" IsVisible="{Binding HasSummaryStats}" Margin="0,0,0,-8">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:SummaryStat">
+              <Border Classes="stat small" MinWidth="96" Margin="0,0,8,8" ToolTip.Tip="{Binding Tip}">
+                <StackPanel>
+                  <TextBlock Classes="value" Text="{Binding Value}" />
+                  <TextBlock Classes="label" Text="{Binding Label}" />
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Classes="muted" FontSize="12" Text="{Binding SummaryNote}" TextWrapping="Wrap" IsVisible="{Binding HasSummaryNote}" />
+      </StackPanel>
+    </Border>
+
+    <Grid Grid.Row="2" ColumnDefinitions="*,24,380">
+      <Panel>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <ItemsControl ItemsSource="{Binding Items}" Margin="0,0,0,40" />
+        </ScrollViewer>
+        <TextBlock Classes="muted" Text="Loading battle reports from Battlelog ..." Margin="8,16,0,0" IsVisible="{Binding ShowsLoading}" />
+        <TextBlock Classes="muted" Text="{Binding EmptyText}" TextWrapping="Wrap" MaxWidth="460" HorizontalAlignment="Left" Margin="8,16,0,0" IsVisible="{Binding IsEmpty}" />
+      </Panel>
+
+      <Border Grid.Column="2" Classes="card" ClipToBounds="True" VerticalAlignment="Top" Margin="0,12,0,0" IsVisible="{Binding HasSelected}">
+        <StackPanel DataContext="{Binding Selected}" x:DataType="vm:ReportRowViewModel">
+          <Panel Height="110" Background="#0E1014">
+            <Image Source="{Binding Map}" Stretch="UniformToFill" />
+            <Border>
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0%,20%" EndPoint="0%,100%">
+                  <GradientStop Offset="0" Color="#000A0C10" />
+                  <GradientStop Offset="1" Color="#D90A0C10" />
+                </LinearGradientBrush>
+              </Border.Background>
+            </Border>
+            <StackPanel VerticalAlignment="Bottom" Margin="14,0,14,10" Spacing="1">
+              <TextBlock Text="{Binding MapLabel}" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource OnArt}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding DetailSubtitle}" FontSize="12" Foreground="{StaticResource OnArt2}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </Panel>
+          <StackPanel Margin="14,12,14,14" Spacing="12">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ResultPill}" VerticalAlignment="Center" IsVisible="{Binding !IsUnknown}" />
+              <Panel Width="20" Height="20" VerticalAlignment="Center">
+                <Border Width="20" Height="20" CornerRadius="6" Background="{Binding AvatarColor}">
+                  <TextBlock Text="{Binding Initial}" FontSize="10" FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <c:Avatar Source="{Binding Avatar}" Size="20" IsVisible="{Binding Avatar, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              </Panel>
+              <TextBlock Text="{Binding Who}" Foreground="{DynamicResource Text2}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <Grid ColumnDefinitions="*,8,*,8,*,8,*" IsVisible="{Binding HasStats}">
+              <Border Classes="stat"><StackPanel><TextBlock Classes="value" Text="{Binding Kills}" /><TextBlock Classes="label" Text="Kills" /></StackPanel></Border>
+              <Border Grid.Column="2" Classes="stat"><StackPanel><TextBlock Classes="value" Text="{Binding Deaths}" /><TextBlock Classes="label" Text="Deaths" /></StackPanel></Border>
+              <Border Grid.Column="4" Classes="stat"><StackPanel><TextBlock Classes="value" Text="{Binding Ratio}" /><TextBlock Classes="label" Text="K/D" /></StackPanel></Border>
+              <Border Grid.Column="6" Classes="stat"><StackPanel><TextBlock Classes="value" Text="{Binding Score}" TextTrimming="CharacterEllipsis" /><TextBlock Classes="label" Text="Score" /></StackPanel></Border>
+            </Grid>
+            <Grid ColumnDefinitions="*,8,*,8,*" RowDefinitions="Auto,8,Auto" IsVisible="{Binding HasRound}">
+              <Border Classes="stat small"><StackPanel><TextBlock Classes="value" Text="{Binding Assists}" /><TextBlock Classes="label" Text="Assists" /></StackPanel></Border>
+              <Border Grid.Column="2" Classes="stat small"><StackPanel><TextBlock Classes="value" Text="{Binding Accuracy}" /><TextBlock Classes="label" Text="Accuracy" /></StackPanel></Border>
+              <Border Grid.Column="4" Classes="stat small"><StackPanel><TextBlock Classes="value" Text="{Binding BestStreak}" /><TextBlock Classes="label" Text="Best streak" /></StackPanel></Border>
+              <Border Grid.Row="2" Classes="stat small" ToolTip.Tip="{Binding HeadshotTip}">
+                <StackPanel><TextBlock Classes="value" Text="{Binding Headshots}" /><TextBlock Classes="label" Text="Headshots &#x2248;" /></StackPanel>
+              </Border>
+              <Border Grid.Row="2" Grid.Column="2" Classes="stat small" ToolTip.Tip="{Binding HeadshotTip}">
+                <StackPanel><TextBlock Classes="value" Text="{Binding HeadshotShare}" /><TextBlock Classes="label" Text="HS/K &#x2248;" /></StackPanel>
+              </Border>
+              <Border Grid.Row="2" Grid.Column="4" Classes="stat small" ToolTip.Tip="{Binding TopWeaponTip}">
+                <StackPanel><TextBlock Classes="value" Text="{Binding TopWeapon}" TextTrimming="CharacterEllipsis" /><TextBlock Classes="label" Text="Top weapon" /></StackPanel>
+              </Border>
+            </Grid>
+            <TextBlock Classes="muted" FontSize="12" Text="{Binding Players}" IsVisible="{Binding HasStats}" />
+            <TextBlock Classes="muted" FontSize="12" Text="Loading details ..." IsVisible="{Binding StatsLoading}" />
+            <TextBlock Classes="muted" FontSize="12" Text="{Binding NoStatsText}" TextWrapping="Wrap" IsVisible="{Binding NoStats}" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Classes="primary" Content="Full scoreboard" IsVisible="{Binding HasScoreboard}"
+                      Command="{Binding $parent[UserControl].((vm:ReportsViewModel)DataContext).ShowScoreboardCommand}" />
+              <Button Command="{Binding OpenOnBattlelog}" IsVisible="{Binding CanOpenOnBattlelog}" ToolTip.Tip="Awards, weapons and the full report on Battlelog">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="Open on Battlelog" VerticalAlignment="Center" />
+                  <c:Icon Data="{StaticResource IconExternal}" Size="14" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Grid>
+
+  <ScrollViewer IsVisible="{Binding ScoreboardOpen}" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="40,48,40,40" Spacing="20" DataContext="{Binding Selected}" x:DataType="vm:ReportRowViewModel">
+      <Button Classes="small ghost" HorizontalAlignment="Left" Padding="8,0,12,0"
+              Command="{Binding $parent[UserControl].((vm:ReportsViewModel)DataContext).CloseScoreboardCommand}">
+        <StackPanel Orientation="Horizontal" Spacing="4">
+          <c:Icon Data="{StaticResource IconChevronLeft}" Size="16" />
+          <TextBlock Text="Battle reports" FontWeight="Medium" />
+        </StackPanel>
+      </Button>
+      <Border CornerRadius="12" ClipToBounds="True" Height="140" Background="#0E1014">
+        <Panel>
+          <Image Source="{Binding Map}" Stretch="UniformToFill" />
+          <Border>
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Offset="0" Color="#000A0C10" />
+                <GradientStop Offset="1" Color="#D90A0C10" />
+              </LinearGradientBrush>
+            </Border.Background>
+          </Border>
+          <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Bottom" Margin="20,0,20,16">
+            <StackPanel Spacing="2">
+              <TextBlock Text="{Binding MapLabel}" FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource OnArt}" />
+              <TextBlock FontSize="13" Foreground="{StaticResource OnArt2}" TextTrimming="CharacterEllipsis">
+                <Run Text="{Binding GameLabel}" /><Run Text=" · " /><Run Text="{Binding DetailSubtitle}" /><Run Text=" · " /><Run Text="{Binding WhenText}" />
+              </TextBlock>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16" VerticalAlignment="Bottom">
+              <TextBlock Foreground="{StaticResource OnArt2}" VerticalAlignment="Center" IsVisible="{Binding HasStats}">
+                <Run Text="{Binding Soldier}" FontWeight="SemiBold" Foreground="{StaticResource OnArt}" /><Run Text="  " /><Run Text="{Binding KillsDeaths}" /><Run Text=" · " /><Run Text="{Binding Score}" /><Run Text=" points" />
+              </TextBlock>
+              <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ResultPill}" VerticalAlignment="Center" IsVisible="{Binding !IsUnknown}" />
+              <Button Command="{Binding OpenOnBattlelog}" IsVisible="{Binding CanOpenOnBattlelog}" ToolTip.Tip="Awards, weapons and the full report on Battlelog">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="Battlelog" VerticalAlignment="Center" />
+                  <c:Icon Data="{StaticResource IconExternal}" Size="14" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </Grid>
+        </Panel>
+      </Border>
+      <v:TeamsList Teams="{Binding $parent[UserControl].((vm:ReportsViewModel)DataContext).Scoreboard}" ShowPing="False" />
+    </StackPanel>
+  </ScrollViewer>
+  </Panel>
+</UserControl>

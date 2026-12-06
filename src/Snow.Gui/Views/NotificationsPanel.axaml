@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Snow.Gui.ViewModels"
+             xmlns:c="using:Snow.Gui.Controls"
+             x:Class="Snow.Gui.Views.NotificationsPanel"
+             x:DataType="vm:NotificationsViewModel"
+             Width="380">
+  <DockPanel MaxHeight="560">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="10,8,10,10">
+      <TextBlock Text="Notifications" FontSize="15" FontWeight="SemiBold" />
+      <Button Grid.Column="1" Classes="link" Content="Clear all" Foreground="{DynamicResource Text3}" Command="{Binding ClearCommand}" IsVisible="{Binding !IsEmpty}" />
+    </Grid>
+    <TextBlock DockPanel.Dock="Top" Classes="muted" Text="Nothing new. Finished downloads, updates and friends starting a game show up here."
+               TextWrapping="Wrap" Margin="10,0,10,12" IsVisible="{Binding IsEmpty}" />
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+      <ItemsControl ItemsSource="{Binding Items}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:NotificationRow">
+            <Border Padding="10,9" CornerRadius="8" Classes.new="{Binding IsNew}">
+              <Border.Styles>
+                <Style Selector="Border.new"><Setter Property="Background" Value="{DynamicResource Panel}" /></Style>
+              </Border.Styles>
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <Border Width="32" Height="32" CornerRadius="9" Background="{DynamicResource Raised}" BorderBrush="{DynamicResource Line2}" BorderThickness="1" VerticalAlignment="Top">
+                  <Panel>
+                    <c:Icon Data="{StaticResource IconFriends}" Size="16" Foreground="{DynamicResource Text2}" IsVisible="{Binding IsFriends}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <c:Icon Data="{StaticResource IconDownloads}" Size="16" Foreground="{DynamicResource Text2}" IsVisible="{Binding IsDownloads}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <c:Icon Data="{StaticResource IconBell}" Size="16" Foreground="{DynamicResource Text2}" IsVisible="{Binding IsUpdates}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Panel>
+                </Border>
+                <StackPanel Grid.Column="1" Margin="12,0" Spacing="2">
+                  <TextBlock Text="{Binding Title}" FontWeight="Medium" TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding Body}" FontSize="12" Foreground="{DynamicResource Text2}" TextWrapping="Wrap" />
+                </StackPanel>
+                <TextBlock Grid.Column="2" Text="{Binding Time}" FontSize="12" Classes="muted" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

@@ -1,0 +1,272 @@
+using Snow.Activation;
+using Snow.Content.Download;
+using Snow.Content.Install;
+using Snow.Content.Library;
+using Snow.Core.Game;
+using Snow.Core.Platform;
+
+namespace Snow.App;
+
+public sealed record UpdateChanges(IReadOnlyList<(string Name, long Download)> Files, int Total)
+{
+    public long DownloadBytes => Files.Sum(f => f.Download);
+}
+
+public sealed record UpdateCheck(GameProfile Profile, string Dir, string? Installed, string? Live, UpdateState State, string? Detail)
+{
+    public IReadOnlyList<DlcStatus> Dlcs { get; init; } = Array.Empty<DlcStatus>();
+
+    public bool BaseUpToDate { get; init; }
+
+    public IReadOnlyList<string> DifferingFiles { get; init; } = Array.Empty<string>();
+}
+
+public enum UpdateState { UpToDate, Available, NoBuild }
+
+public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, DownloadThrottle throttle, OfferDownloader downloader, GameSetup setup)
+{
+    public async Task<UpdateCheck> CheckUpdateAsync(GameProfile profile, string dir, CancellationToken cancellationToken = default)
+    {
+        using var wineScope = wine.ForGame(profile.Id);
+        using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);
+        var content = new ContentService(sal);
+        var check = await CheckBaseAsync(content, profile, dir, cancellationToken).ConfigureAwait(false);
+        if (check.State == UpdateState.NoBuild) return check;
+        var dlcs = await OutdatedDlcsAsync(sal, content, profile, dir, cancellationToken).ConfigureAwait(false);
+        if (dlcs.Count == 0) return check;
+        var names = string.Join(", ", dlcs.Select(d => d.Dlc.Name));
+        return check.State == UpdateState.Available
+            ? check with { Detail = $"{check.Detail}; DLC: {names}", Dlcs = dlcs }
+            : check with { State = UpdateState.Available, Detail = $"DLC: {names}", Dlcs = dlcs, BaseUpToDate = true };
+    }
+
+    private static async Task<UpdateCheck> CheckBaseAsync(ContentService content, GameProfile profile, string dir, CancellationToken cancellationToken)
+    {
+        var live = await content.GetLiveBuildAsync(profile.OfferId!, cancellationToken).ConfigureAwait(false);
+        var installed = InstalledBuild.Read(dir);
+        if (live is null) return new UpdateCheck(profile, dir, installed.Version, null, UpdateState.NoBuild, "EA serves no build");
+        if (installed.Unfinished is not null)
+            return new UpdateCheck(profile, dir, installed.Version, live.GameVersion, UpdateState.Available, "the last update didn't finish");
+        if (installed.BuildId is { } id)
+            return new UpdateCheck(profile, dir, installed.Version, live.GameVersion,
+                id == live.BuildId ? UpdateState.UpToDate : UpdateState.Available, id == live.BuildId ? null : "a newer build");
+        if (installed.Version is { } version && live.GameVersion is { } liveVersion)
+        {
+            var same = string.Equals(version, liveVersion, StringComparison.OrdinalIgnoreCase);
+            if (same) InstalledBuild.Record(dir, live.BuildId, live.GameVersion);
+            return new UpdateCheck(profile, dir, version, liveVersion, same ? UpdateState.UpToDate : UpdateState.Available, same ? null : "a newer version");
+        }
+
+        if (InstallerManifest.Load(dir)?.GameVersion is { } manifestVersion && live.GameVersion is { } liveGameVersion &&
+            string.Equals(manifestVersion, liveGameVersion, StringComparison.OrdinalIgnoreCase))
+        {
+            InstalledBuild.Record(dir, live.BuildId, live.GameVersion);
+            return new UpdateCheck(profile, dir, manifestVersion, liveGameVersion, UpdateState.UpToDate, null);
+        }
+
+        var location = await content.GetDownloadUrlAsync(profile.OfferId!, live.BuildId, cancellationToken).ConfigureAwait(false);
+        if (location is null) return new UpdateCheck(profile, dir, installed.Version, live.GameVersion, UpdateState.NoBuild, "no download URL");
+        var entries = await NeededEntriesAsync(location.Url, dir, profile, cancellationToken).ConfigureAwait(false);
+        var differingFiles = entries.Where(e => !SameSize(dir, e)).Select(e => e.Name).ToList();
+        var differing = differingFiles.Count;
+        if (differing == 0) InstalledBuild.Record(dir, live.BuildId, live.GameVersion);
+        return new UpdateCheck(profile, dir, installed.Version, live.GameVersion,
+            differing == 0 ? UpdateState.UpToDate : UpdateState.Available, differing == 0 ? null : $"{differing} files differ") { DifferingFiles = differingFiles };
+    }
+
+    private static async Task<IReadOnlyList<DlcStatus>> OutdatedDlcsAsync(SalGraphQlClient sal, ContentService content, GameProfile profile, string dir,
+        CancellationToken cancellationToken)
+    {
+        var outdated = new List<DlcStatus>();
+        foreach (var dlc in (await LibraryService.FindDlcsAsync(sal, profile, dir, cancellationToken).ConfigureAwait(false)).Where(d => d.Installed))
+        {
+            var live = await content.GetLiveBuildAsync(dlc.Dlc.OfferId, cancellationToken).ConfigureAwait(false);
+            if (live is null) continue;
+            if (InstalledBuild.ReadDlc(dir, dlc.Dlc.OfferId) is { } recorded)
+            {
+                if (recorded != live.BuildId) outdated.Add(dlc);
+                continue;
+            }
+            var location = await content.GetDownloadUrlAsync(dlc.Dlc.OfferId, live.BuildId, cancellationToken).ConfigureAwait(false);
+            if (location is null) continue;
+            var entries = (await new RemoteZipArchive(location.Url).ReadEntriesAsync(cancellationToken).ConfigureAwait(false)).Where(e => !e.IsDirectory);
+            if (entries.All(e => SameSize(dlc.Dir, e))) InstalledBuild.RecordDlc(dir, dlc.Dlc.OfferId, live.BuildId);
+            else outdated.Add(dlc);
+        }
+        return outdated;
+    }
+
+    public async Task<bool> UpdateGameAsync(GameProfile profile, string dir, DownloadSettings settings, IReporter reporter,
+        IProgress<DownloadStats>? progress = null, CancellationToken cancellationToken = default)
+    {
+        using var wineScope = wine.ForGame(profile.Id);
+        var check = await CheckUpdateAsync(profile, dir, cancellationToken).ConfigureAwait(false);
+        if (check.State == UpdateState.NoBuild) { reporter.Warn($"{profile.DisplayName}: {check.Detail}."); return false; }
+        if (check.State == UpdateState.UpToDate && !settings.Verify)
+        {
+            reporter.Info($"{profile.DisplayName} is up to date{(check.Live is { } v ? $" ({v})" : "")}.");
+            return true;
+        }
+        if (Snow.Core.Battlelog.GameLauncher.IsAnyRunningUnder(dir)) { reporter.Warn($"{profile.DisplayName} is running; close it first."); return false; }
+
+        using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);
+        var content = new ContentService(sal);
+        var live = (await content.GetLiveBuildAsync(profile.OfferId!, cancellationToken).ConfigureAwait(false))!;
+
+        if (!check.BaseUpToDate || settings.Verify)
+        {
+            var location = await content.GetDownloadUrlAsync(profile.OfferId!, live.BuildId, cancellationToken).ConfigureAwait(false);
+            if (location is null) { reporter.Warn($"{profile.DisplayName}: no download URL."); return false; }
+            var baseUpdate = check.State == UpdateState.Available && !check.BaseUpToDate;
+            reporter.Info(baseUpdate
+                ? $"Updating {profile.DisplayName}{(check.Installed is { } from && check.Live is { } to && from != to ? $" from {from} to {to}" : "")} ..."
+                : $"Checking {profile.DisplayName}'s files ...");
+            var entries = await NeededEntriesAsync(location.Url, dir, profile, cancellationToken).ConfigureAwait(false);
+            var before = InstalledBuild.Read(dir);
+            var sameBuildUnfinished = before.Unfinished is not null && (before.BuildId is null || before.BuildId == live.BuildId);
+            InstalledBuild.Begin(dir, Work.Update);
+            if (baseUpdate && !settings.Verify && !sameBuildUnfinished &&
+                await ChangedSinceInstalledBuildAsync(content, profile, dir, entries, cancellationToken).ConfigureAwait(false) is { } changed)
+            {
+                reporter.Info($"{changed.Count} of {entries.Count} files changed since your build; the rest stay as they are.");
+                entries = changed;
+            }
+            var result = await new GameDownloader(location.Url, throttle: throttle) { Concurrency = settings.Jobs, Resume = true, VerifyExisting = settings.Verify || baseUpdate }
+                .DownloadAsync(entries, dir, progress, cancellationToken).ConfigureAwait(false);
+            if (!result.Success)
+            {
+                reporter.Warn($"{result.Failures.Count} file(s) failed:");
+                foreach (var (file, err) in result.Failures.Take(10)) reporter.Warn($"  {file}: {err}");
+                return false;
+            }
+            InstalledBuild.Record(dir, live.BuildId, live.GameVersion);
+            reporter.Info($"{profile.DisplayName}: {result.Downloaded} file(s) downloaded ({DiskSpace.Human(result.BytesDownloaded)}), {result.Skipped} unchanged.");
+        }
+
+        if (check.Dlcs.Count > 0)
+        {
+            InstalledBuild.Begin(dir, Work.Update);
+            foreach (var dlc in check.Dlcs)
+            {
+                reporter.Info($"Updating {dlc.Dlc.Name} ...");
+                if (await downloader.DownloadAsync(content, dlc.Dlc.OfferId, dlc.Dlc.Name, dlc.Dir, new DownloadSettings(Jobs: settings.Jobs, Verify: true),
+                        reporter, progress, cancellationToken, build => InstalledBuild.RecordDlc(dir, dlc.Dlc.OfferId, build.BuildId)).ConfigureAwait(false) is null)
+                    return false;
+            }
+            InstalledBuild.Finish(dir);
+        }
+
+        UpdateWatch.Forget(profile.Id);
+        reporter.Info($"{profile.DisplayName} is up to date{(live.GameVersion is { } version ? $" ({version})" : "")}.");
+        return true;
+    }
+
+    public async Task<bool> RepairAsync(GameProfile profile, string dir, IReporter reporter,
+        IProgress<DownloadStats>? progress = null, CancellationToken cancellationToken = default)
+    {
+        using var wineScope = wine.ForGame(profile.Id);
+        if (Snow.Core.Battlelog.GameLauncher.IsAnyRunningUnder(dir)) { reporter.Warn($"{profile.DisplayName} is running; close it first."); return false; }
+        if (!await UpdateGameAsync(profile, dir, new DownloadSettings(Verify: true), reporter, progress, cancellationToken).ConfigureAwait(false))
+            return false;
+
+        using (var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false))
+        {
+            var content = new ContentService(sal);
+            var dlcs = (await LibraryService.FindDlcsAsync(sal, profile, dir, cancellationToken).ConfigureAwait(false)).Where(d => d.Installed).ToList();
+            if (dlcs.Count > 0) InstalledBuild.Begin(dir, Work.Update);
+            foreach (var dlc in dlcs)
+            {
+                reporter.Info($"Checking {dlc.Dlc.Name} ...");
+                if (await downloader.DownloadAsync(content, dlc.Dlc.OfferId, dlc.Dlc.Name, dlc.Dir, new DownloadSettings(Verify: true), reporter, progress, cancellationToken,
+                        build => InstalledBuild.RecordDlc(dir, dlc.Dlc.OfferId, build.BuildId)).ConfigureAwait(false) is null)
+                    return false;
+            }
+            InstalledBuild.Finish(dir);
+        }
+
+        reporter.Info("Setting it up again (license, PunkBuster, DXVK) ...");
+        if (!await setup.SetupAsync(profile, dir, reporter, cancellationToken).ConfigureAwait(false)) return false;
+        reporter.Info($"{profile.DisplayName} is repaired.");
+        return true;
+    }
+
+    private static async Task<List<Snow.Content.Download.ZipEntry>> NeededEntriesAsync(string url, string dir, GameProfile profile, CancellationToken cancellationToken)
+    {
+        var entries = (await new RemoteZipArchive(url).ReadEntriesAsync(cancellationToken).ConfigureAwait(false)).Where(e => !e.IsDirectory).ToList();
+        if (LocaleFilter.Load(Path.Combine(dir, LocaleFilter.InstallerDataPath)) is { CanFilter: true } filter)
+        {
+            var languages = GameLanguage.IsRecorded(dir) ? GameLanguage.Installed(dir) : LanguagesOnDisk(filter, entries, dir);
+            if (languages.Count > 0) entries = entries.Where(e => filter.Keep(e.Name, languages)).ToList();
+        }
+        if (InstallerManifest.Load(dir) is { KeepWhenPatching.Count: > 0 } manifest)
+            entries = entries.Where(e => !(manifest.IsKeptWhenPatching(e.Name) && File.Exists(HostPath.Combine(dir, e.Name)))).ToList();
+        return entries;
+    }
+
+    private static List<string> LanguagesOnDisk(LocaleFilter filter, IReadOnlyList<Snow.Content.Download.ZipEntry> entries, string dir)
+    {
+        var locales = filter.Locales.ToList();
+        var found = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var entry in entries)
+        {
+            var keepers = locales.Where(l => filter.Keep(entry.Name, [l])).ToList();
+            if (keepers.Count == 0 || keepers.Count * 2 >= locales.Count || keepers.All(found.Contains)) continue;
+            if (File.Exists(HostPath.Combine(dir, entry.Name))) found.UnionWith(keepers);
+        }
+        return found.ToList();
+    }
+
+    public async Task<UpdateChanges?> ChangesAsync(GameProfile profile, string dir, CancellationToken cancellationToken = default)
+    {
+        using var wineScope = wine.ForGame(profile.Id);
+        using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);
+        var content = new ContentService(sal);
+        if (await content.GetLiveBuildAsync(profile.OfferId!, cancellationToken).ConfigureAwait(false) is not { } live) return null;
+        if (await content.GetDownloadUrlAsync(profile.OfferId!, live.BuildId, cancellationToken).ConfigureAwait(false) is not { } location) return null;
+        var entries = await NeededEntriesAsync(location.Url, dir, profile, cancellationToken).ConfigureAwait(false);
+        return await ChangedSinceInstalledBuildAsync(content, profile, dir, entries, cancellationToken).ConfigureAwait(false) is { } changed
+            ? new UpdateChanges(changed.Select(e => (e.Name.Replace('\\', '/'), e.CompressedSize)).OrderBy(f => f.Item1, StringComparer.OrdinalIgnoreCase).ToList(), entries.Count)
+            : null;
+    }
+
+    private static async Task<List<Snow.Content.Download.ZipEntry>?> ChangedSinceInstalledBuildAsync(ContentService content, GameProfile profile, string dir,
+        IReadOnlyList<Snow.Content.Download.ZipEntry> wanted, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var installed = InstalledBuild.Read(dir);
+            var version = installed.Version ?? InstallerManifest.Load(dir)?.GameVersion;
+            var builds = await content.GetBuildsAsync(profile.OfferId!, cancellationToken).ConfigureAwait(false);
+            var old = installed.BuildId is { } id
+                ? builds.FirstOrDefault(b => b.BuildId == id)
+                : version is null ? null : builds.FirstOrDefault(b => !b.IsLive && string.Equals(b.GameVersion, version, StringComparison.OrdinalIgnoreCase));
+            if (old is null) return null;
+            var location = await content.GetDownloadUrlAsync(profile.OfferId!, old.BuildId, cancellationToken).ConfigureAwait(false);
+            if (location is null) return null;
+            var previous = (await new RemoteZipArchive(location.Url).ReadEntriesAsync(cancellationToken).ConfigureAwait(false)).Where(e => !e.IsDirectory);
+            return ChangedBetweenBuilds(wanted, previous, name => File.Exists(HostPath.Combine(dir, name)));
+        }
+        catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or IOException or System.Text.Json.JsonException
+                                       && !cancellationToken.IsCancellationRequested)
+        {
+            return null;
+        }
+    }
+
+    public static List<Snow.Content.Download.ZipEntry> ChangedBetweenBuilds(IEnumerable<Snow.Content.Download.ZipEntry> next,
+        IEnumerable<Snow.Content.Download.ZipEntry> previous, Func<string, bool> existsLocally)
+    {
+        var before = new Dictionary<string, uint>(StringComparer.OrdinalIgnoreCase);
+        foreach (var entry in previous) before[entry.Name.Replace('\\', '/')] = entry.Crc32;
+        return next.Where(e => !before.TryGetValue(e.Name.Replace('\\', '/'), out var crc) || crc != e.Crc32 || !existsLocally(e.Name)).ToList();
+    }
+
+    private static bool SameSize(string dir, Snow.Content.Download.ZipEntry entry)
+    {
+        var file = new FileInfo(HostPath.Combine(dir, entry.Name));
+        return file.Exists && file.Length == entry.UncompressedSize;
+    }
+
+    private async Task<SalGraphQlClient> RequireSalAsync(CancellationToken cancellationToken) =>
+        await session.CreateSalAsync(cancellationToken).ConfigureAwait(false) ?? throw new NotSignedInException();
+}

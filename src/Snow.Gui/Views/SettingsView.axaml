@@ -1,0 +1,497 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Snow.Gui.ViewModels"
+             xmlns:c="using:Snow.Gui.Controls"
+             x:Class="Snow.Gui.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+
+  <UserControl.Styles>
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource Panel}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Margin" Value="0,0,0,28" />
+    </Style>
+    <Style Selector="Grid.row">
+      <Setter Property="Margin" Value="20,14" />
+      <Setter Property="ColumnSpacing" Value="16" />
+    </Style>
+    <Style Selector="Border.sep">
+      <Setter Property="Height" Value="1" />
+      <Setter Property="Background" Value="{DynamicResource Line}" />
+    </Style>
+    <Style Selector="TextBlock.group">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource Text2}" />
+      <Setter Property="Margin" Value="2,0,0,10" />
+    </Style>
+    <Style Selector="TextBlock.name">
+      <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+    <Style Selector="TextBlock.hint">
+      <Setter Property="Foreground" Value="{DynamicResource Text3}" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Margin" Value="0,2,24,0" />
+    </Style>
+    <Style Selector="ToggleSwitch">
+      <Setter Property="OnContent" Value="" />
+      <Setter Property="OffContent" Value="" />
+      <Setter Property="Margin" Value="0,-8,-12,-8" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.nav">
+      <Setter Property="Height" Value="36" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Foreground" Value="{DynamicResource Text2}" />
+    </Style>
+    <Style Selector="Button.nav:pointerover">
+      <Setter Property="Background" Value="{DynamicResource Hover}" />
+      <Setter Property="Foreground" Value="{DynamicResource Text}" />
+    </Style>
+    <Style Selector="Button.nav.on">
+      <Setter Property="Background" Value="{DynamicResource Raised}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line2}" />
+      <Setter Property="Foreground" Value="{DynamicResource Text}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid ColumnDefinitions="220,*">
+    <StackPanel Margin="24,48,16,0" Spacing="2">
+      <TextBlock Classes="h1" Text="Settings" Margin="16,0,0,22" />
+      <Button Classes="nav" Classes.on="{Binding IsGeneral}" Content="General" Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:SettingsSection.General}" />
+      <Button Classes="nav" Classes.on="{Binding IsFriends}" Content="Friends &amp; privacy" Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:SettingsSection.Friends}" />
+      <Button Classes="nav" Classes.on="{Binding IsBattlefield}" Content="Battlefield" Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:SettingsSection.Battlefield}" />
+      <Button Classes="nav" Classes.on="{Binding IsWine}" Content="Wine" Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:SettingsSection.Wine}" IsVisible="{Binding ShowWine}" />
+      <Button Classes="nav" Classes.on="{Binding IsAccounts}" Content="Accounts" Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:SettingsSection.Accounts}" />
+    </StackPanel>
+
+    <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Disabled">
+      <Grid Margin="24,100,40,40">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" MaxWidth="760" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <StackPanel IsVisible="{Binding IsGeneral}">
+          <TextBlock Classes="group" Text="Look" />
+          <Border Classes="card">
+            <Grid Classes="row" ColumnDefinitions="*,Auto">
+              <StackPanel>
+                <TextBlock Classes="name" Text="Appearance" />
+                <TextBlock Classes="hint" Text="System follows your desktop's light or dark setting." />
+              </StackPanel>
+              <Border Grid.Column="1" Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="3" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="2">
+                  <RadioButton Theme="{StaticResource Segment}" GroupName="Look" Content="System" IsChecked="{Binding LookSystem}" />
+                  <RadioButton Theme="{StaticResource Segment}" GroupName="Look" Content="Light" IsChecked="{Binding LookLight}" />
+                  <RadioButton Theme="{StaticResource Segment}" GroupName="Look" Content="Dark" IsChecked="{Binding LookDark}" />
+                </StackPanel>
+              </Border>
+            </Grid>
+          </Border>
+
+          <TextBlock Classes="group" Text="Games" />
+          <Border Classes="card">
+            <StackPanel>
+              <Grid Classes="row" ColumnDefinitions="*,Auto">
+                <StackPanel>
+                  <TextBlock Classes="name" Text="Install new games in" />
+                  <TextBlock Classes="hint" Text="{Binding GamesDir}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                  <Button Classes="ghost small" Content="Reset" Command="{Binding ResetGamesDirCommand}" IsVisible="{Binding HasOwnGamesDir}" />
+                  <Button Classes="small" Content="Change" Command="{Binding ChangeGamesDirCommand}" />
+                </StackPanel>
+              </Grid>
+              <Border Classes="sep" />
+              <Grid Classes="row" ColumnDefinitions="*,Auto">
+                <StackPanel>
+                  <TextBlock Classes="name" Text="Game language" />
+                  <TextBlock Classes="hint" Text="Games run in this language when they have it. Each game's page can pick its own." />
+                </StackPanel>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" MinWidth="220" VerticalAlignment="Center" />
+              </Grid>
+              <Border Classes="sep" />
+              <Grid Classes="row" ColumnDefinitions="*,Auto">
+                <StackPanel>
+                  <TextBlock Classes="name" Text="Cloud saves" />
+                  <TextBlock Classes="hint" Text="Saves sync with EA before a game starts and after it ends." />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding CloudSaves}" />
+              </Grid>
+              <Border Classes="sep" IsVisible="{Binding ShowSteamLaunch}" />
+              <Grid Classes="row" ColumnDefinitions="*,Auto" IsVisible="{Binding ShowSteamLaunch}">
+                <StackPanel>
+                  <TextBlock Classes="name" Text="Launch Steam copies through Steam" />
+                  <TextBlock Classes="hint" Text="For games you own on Steam, hand the launch to Steam so it does the ownership check. Turn off to start them directly. A game's own page can override this." />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding SteamLaunch}" />
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Classes="group" Text="Startup and updates" />
+          <Border Classes="card">
+            <StackPanel>
+              <Grid Classes="row" ColumnDefinitions="*,Auto">
+                <StackPanel>
+                  <TextBlock Classes="name" Text="Start Snow when I log in" />
+                  <TextBlock Classes="hint" Text="In the tray, so Battlelog's buttons and friends work right away." />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding StartAtLogin}" />
+              </Grid>
+              <Border Classes="sep" />
+              <Grid Classes="row" ColumnDefinitions="*,Auto">
+                <StackPanel>
+                  <TextBlock Classes="name" Text="Check games for updates" />
+                  <TextBlock Classes="hint" Text="Once a day while Snow runs." />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding UpdateCheck}" />
+              </Grid>
+              <Border Classes="sep" />
+              <Grid Classes="row" ColumnDefinitions="*,Auto" IsEnabled="{Binding CanAutoUpdate}">
+                <StackPanel>
+                  <TextBlock Classes="name" Text="Install game updates automatically" />
+                  <TextBlock Classes="hint" Text="Only for games that aren't running." />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoUpdate}" />
+              </Grid>
+              <Border Classes="sep" />
+              <Grid Classes="row" ColumnDefinitions="*,Auto">
+                <StackPanel>
+                  <TextBlock Classes="name" Text="Update Snow automatically" />
+                  <TextBlock Classes="hint" Text="When no game or download runs. Off: Snow only tells you." />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding SelfUpdate}" />
+              </Grid>
+              <Border Classes="sep" />
+              <Grid Classes="row" ColumnDefinitions="*,Auto">
+                <StackPanel>
+                  <TextBlock Classes="name" Text="{Binding Updates.Version}" />
+                  <TextBlock Classes="hint" TextWrapping="Wrap" Text="{Binding Updates.Status}" />
+                  <TextBlock Classes="hint" TextWrapping="Wrap" Text="Snow isn't made by or affiliated with Electronic Arts. EA and its games and services are trademarks of Electronic Arts Inc." />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="small" Content="{Binding Updates.ActionText}" Command="{Binding Updates.ActionCommand}" />
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Classes="group" Text="Notifications" />
+          <Border Classes="card">
+            <StackPanel>
+              <Grid Classes="row" ColumnDefinitions="*,Auto">
+                <StackPanel>
+                  <TextBlock Classes="name" Text="Desktop notifications" />
+                  <TextBlock Classes="hint" Text="The bell in Snow lists everything either way." />
+                  <TextBlock Classes="hint" Foreground="{DynamicResource Warn}" TextWrapping="Wrap" Text="{Binding NotificationProblem}" IsVisible="{Binding NotificationProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding NotificationsOn}" />
+              </Grid>
+              <Border Classes="sep" />
+              <Grid Classes="row" ColumnDefinitions="*,Auto" IsEnabled="{Binding NotificationsOn}">
+                <TextBlock Classes="name" Text="Game updates" VerticalAlignment="Center" />
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding NotifyUpdates}" />
+              </Grid>
+              <Border Classes="sep" />
+              <Grid Classes="row" ColumnDefinitions="*,Auto" IsEnabled="{Binding NotificationsOn}">
+                <TextBlock Classes="name" Text="Finished and failed downloads" VerticalAlignment="Center" />
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding NotifyDownloads}" />
+              </Grid>
+              <Border Classes="sep" />
+              <Grid Classes="row" ColumnDefinitions="*,Auto" IsEnabled="{Binding NotificationsOn}">
+                <TextBlock Classes="name" Text="Friends starting a game" VerticalAlignment="Center" />
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding NotifyFriends}" />
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Classes="group" Text="Storage" />
+          <Border Classes="card">
+            <Grid Classes="row" ColumnDefinitions="*,Auto">
+              <StackPanel>
+                <TextBlock Classes="name" Text="Cached data" />
+                <TextBlock Classes="hint" TextWrapping="Wrap" Text="{Binding CacheText}" />
+              </StackPanel>
+              <Button Grid.Column="1" Classes="small" Content="Clear cache" VerticalAlignment="Center" Command="{Binding ClearCacheCommand}" />
+            </Grid>
+          </Border>
+
+          <TextBlock Classes="group" Text="Troubleshooting" />
+          <Border Classes="card">
+            <Grid Classes="row" ColumnDefinitions="*,Auto">
+              <StackPanel>
+                <TextBlock Classes="name" Text="Debug tools" />
+                <TextBlock Classes="hint" TextWrapping="Wrap" Text="Adds Logs to the sidebar: everything Snow reported and each game's own output." />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding Debug}" />
+            </Grid>
+          </Border>
+        </StackPanel>
+
+        <StackPanel IsVisible="{Binding IsFriends}">
+          <TextBlock Classes="group" Text="How friends see you" />
+          <Border Classes="card">
+            <StackPanel>
+              <RadioButton GroupName="Presence" IsChecked="{Binding PresenceOnline}" Margin="20,12">
+                <StackPanel Margin="4,0,0,0">
+                  <TextBlock Classes="name" Text="Online" />
+                  <TextBlock Classes="hint" Text="Friends see you, and which game you play." />
+                </StackPanel>
+              </RadioButton>
+              <Border Classes="sep" />
+              <RadioButton GroupName="Presence" IsChecked="{Binding PresenceAway}" Margin="20,12">
+                <StackPanel Margin="4,0,0,0">
+                  <TextBlock Classes="name" Text="Away" />
+                  <TextBlock Classes="hint" Text="Friends see you as away, and which game you play." />
+                </StackPanel>
+              </RadioButton>
+              <Border Classes="sep" />
+              <RadioButton GroupName="Presence" IsChecked="{Binding PresenceInvisible}" Margin="20,12">
+                <StackPanel Margin="4,0,0,0">
+                  <TextBlock Classes="name" Text="Invisible" />
+                  <TextBlock Classes="hint" Text="You appear offline, but still see your friends." />
+                </StackPanel>
+              </RadioButton>
+              <Border Classes="sep" />
+              <RadioButton GroupName="Presence" IsChecked="{Binding PresenceOff}" Margin="20,12">
+                <StackPanel Margin="4,0,0,0">
+                  <TextBlock Classes="name" Text="Offline" />
+                  <TextBlock Classes="hint" Text="Snow doesn't connect to EA's friends service at all." />
+                </StackPanel>
+              </RadioButton>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Classes="group" Text="Sharing" />
+          <Border Classes="card">
+            <StackPanel>
+              <Grid Classes="row" ColumnDefinitions="*,Auto">
+                <StackPanel>
+                  <TextBlock Classes="name" Text="Show friends which server I'm on" />
+                  <TextBlock Classes="hint" Text="Friends who use Snow can join you. Never the password." />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding ShareServer}" />
+              </Grid>
+              <Border Classes="sep" />
+              <Grid Classes="row" ColumnDefinitions="*,Auto">
+                <StackPanel>
+                  <TextBlock Classes="name" Text="Show my game on Discord" />
+                  <TextBlock Classes="hint" Text="The server, map and players, with a Join button." />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding Discord}" />
+              </Grid>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <StackPanel IsVisible="{Binding IsBattlefield}">
+          <TextBlock Classes="group" Text="Server browser" />
+          <Border Classes="card">
+            <StackPanel>
+              <Grid Classes="row" ColumnDefinitions="*,Auto">
+                <StackPanel>
+                  <TextBlock Classes="name" Text="Servers in the sidebar" />
+                  <TextBlock Classes="hint" Text="Automatic shows it when you own Battlefield 3, 4 or Hardline." />
+                </StackPanel>
+                <Border Grid.Column="1" Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="3" VerticalAlignment="Center">
+                  <StackPanel Orientation="Horizontal" Spacing="2">
+                    <RadioButton Theme="{StaticResource Segment}" GroupName="Sidebar" Content="Automatic" IsChecked="{Binding SidebarAutomatic}" />
+                    <RadioButton Theme="{StaticResource Segment}" GroupName="Sidebar" Content="Show" IsChecked="{Binding SidebarShow}" />
+                    <RadioButton Theme="{StaticResource Segment}" GroupName="Sidebar" Content="Hide" IsChecked="{Binding SidebarHide}" />
+                  </StackPanel>
+                </Border>
+              </Grid>
+              <Border Classes="sep" />
+              <StackPanel Margin="20,14">
+                <TextBlock Classes="name" Text="Games in the server list" />
+                <ItemsControl ItemsSource="{Binding ServerGames}" Margin="0,8,0,0">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ServerGameOption">
+                      <CheckBox IsChecked="{Binding On}" Margin="0,2">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <TextBlock Text="{Binding Name}" />
+                          <TextBlock Text="{Binding Note}" Classes="hint" Margin="0" VerticalAlignment="Center" IsVisible="{Binding HasNote}" />
+                        </StackPanel>
+                      </CheckBox>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Classes="group" Text="Battlelog" />
+          <Border Classes="card">
+            <StackPanel>
+              <Grid Classes="row" ColumnDefinitions="*,Auto">
+                <StackPanel>
+                  <TextBlock Classes="name" Text="Answer Battlelog's Play and Join buttons" />
+                  <TextBlock Classes="hint" Text="Snow starts the game when you click them on battlelog.com, like the EA app did." />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding Battlelog}" />
+              </Grid>
+              <Border Classes="sep" />
+              <Grid Classes="row" ColumnDefinitions="*,Auto">
+                <StackPanel>
+                  <TextBlock Classes="name" Text="Profile pictures on Battlelog" />
+                  <TextBlock Classes="hint" Text="Shows Gravatar pictures on Battlefield 4's Battlelog pages. Turning it on changes a system setting once (it asks for your password); websites lose www.gravatar.com pictures while it's on." />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding Gravatar}" />
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <StackPanel IsVisible="{Binding ShowPing}">
+            <TextBlock Classes="group" Text="This computer" />
+            <Border Classes="card">
+              <Grid Classes="row" ColumnDefinitions="*,Auto">
+                <StackPanel>
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Classes="name" Text="In-game ping" />
+                    <TextBlock Text="{Binding PingStatus}" FontSize="12" Foreground="{DynamicResource Ok}" IsVisible="{Binding PingWorks}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding PingStatus}" FontSize="12" Foreground="{DynamicResource Warn}" IsVisible="{Binding !PingWorks}" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <SelectableTextBlock Classes="hint" Text="{Binding PingHint}" Foreground="{DynamicResource Text3}" FontSize="12" TextWrapping="Wrap" Margin="0,2,24,0" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                  <Button Classes="primary" Content="Fix" Command="{Binding FixPingCommand}" IsVisible="{Binding CanFixPing}" />
+                  <Button Content="Undo" Command="{Binding UndoPingCommand}" IsVisible="{Binding CanUndoPing}" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel IsVisible="{Binding IsWine}">
+          <TextBlock Classes="group" Text="How games run" />
+          <Border Classes="card">
+            <StackPanel>
+              <Grid Classes="row" ColumnDefinitions="*,Auto">
+                <StackPanel>
+                  <TextBlock Classes="name" Text="Runner" />
+                  <TextBlock Classes="hint" Text="{Binding Wine.RunnerHint}" />
+                  <TextBlock Classes="hint" Text="{Binding Wine.WineVersionText}" IsVisible="{Binding Wine.WineVersionText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  <TextBlock Classes="hint" Foreground="{DynamicResource Warn}" TextWrapping="Wrap" Text="{Binding Wine.WineVersionWarning}" IsVisible="{Binding Wine.WineVersionWarning, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  <TextBlock Classes="hint" Foreground="{DynamicResource Warn}" Text="{Binding Wine.RunnerEnvironmentNote}" IsVisible="{Binding Wine.RunnerEnvironmentNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+                <Border Grid.Column="1" Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="3" VerticalAlignment="Center">
+                  <StackPanel Orientation="Horizontal" Spacing="2">
+                    <RadioButton Theme="{StaticResource Segment}" GroupName="Runner" Content="umu (recommended)" ToolTip.Tip="umu-launcher with GE-Proton" IsChecked="{Binding Wine.RunnerUmu}" />
+                    <RadioButton Theme="{StaticResource Segment}" GroupName="Runner" Content="System Wine" ToolTip.Tip="wine" IsChecked="{Binding Wine.RunnerWine}" />
+                    <RadioButton Theme="{StaticResource Segment}" GroupName="Runner" Content="Proton" ToolTip.Tip="Proton without Steam's runtime. Kept because it is saved; umu runs Proton properly" IsChecked="{Binding Wine.RunnerProton}" IsVisible="{Binding Wine.ProtonAvailable}" />
+                  </StackPanel>
+                </Border>
+              </Grid>
+              <Border Classes="sep" />
+              <Grid Classes="row" ColumnDefinitions="*,Auto">
+                <StackPanel>
+                  <TextBlock Classes="name" Text="Prefix" />
+                  <SelectableTextBlock Text="{Binding Wine.Prefix}" FontSize="12" Foreground="{DynamicResource Text2}" TextWrapping="Wrap" Margin="0,2,24,0" />
+                  <TextBlock Classes="hint" Text="{Binding Wine.PrefixHint}" />
+                  <TextBlock Classes="hint" Foreground="{DynamicResource Warn}" Text="{Binding Wine.PrefixEnvironmentNote}" IsVisible="{Binding Wine.PrefixEnvironmentNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                  <Button Classes="ghost small" Content="Default" Command="{Binding Wine.DefaultPrefixCommand}" IsVisible="{Binding Wine.PrefixIsChosen}" />
+                  <Button Classes="small" Content="Change" Command="{Binding Wine.ChangePrefixCommand}" />
+                  <Button Classes="ghost small" Content="Reset ..." ToolTip.Tip="Move the prefix aside, make a new one and set the games that use it up again" Command="{Binding Wine.ResetPrefixCommand}" />
+                </StackPanel>
+              </Grid>
+              <StackPanel IsVisible="{Binding Wine.ShowProton}">
+                <Border Classes="sep" />
+                <Grid Classes="row" ColumnDefinitions="*,Auto">
+                  <StackPanel>
+                    <TextBlock Classes="name" Text="Proton" />
+                    <TextBlock Classes="hint" Text="Builds found in Steam's and umu's folders." />
+                    <TextBlock Classes="hint" Foreground="{DynamicResource Warn}" Text="{Binding Wine.ProtonProblem}" IsVisible="{Binding Wine.ProtonProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <TextBlock Classes="hint" Foreground="{DynamicResource Warn}" Text="{Binding Wine.ProtonEnvironmentNote}" IsVisible="{Binding Wine.ProtonEnvironmentNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <ComboBox ItemsSource="{Binding Wine.ProtonChoices}" SelectedItem="{Binding Wine.Proton}" MinWidth="220" MaxWidth="300" />
+                    <Button Classes="small" Content="Choose folder ..." Command="{Binding Wine.ChooseProtonCommand}" />
+                  </StackPanel>
+                </Grid>
+              </StackPanel>
+              <StackPanel IsVisible="{Binding Wine.ShowWine}">
+                <Border Classes="sep" />
+                <Grid Classes="row" ColumnDefinitions="*,Auto">
+                  <StackPanel>
+                    <TextBlock Classes="name" Text="Wine" />
+                    <TextBlock Classes="hint" Text="The wine on your PATH, or another build's wine program." />
+                    <TextBlock Classes="hint" Foreground="{DynamicResource Warn}" Text="{Binding Wine.WineEnvironmentNote}" IsVisible="{Binding Wine.WineEnvironmentNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <ComboBox ItemsSource="{Binding Wine.WineChoices}" SelectedItem="{Binding Wine.WineBinary}" MinWidth="220" MaxWidth="300" />
+                    <Button Classes="small" Content="Choose ..." Command="{Binding Wine.ChooseWineCommand}" />
+                  </StackPanel>
+                </Grid>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+          <TextBlock Classes="hint" Foreground="{DynamicResource Warn}" Margin="2,-14,0,0"
+                     Text="Games are registered inside their prefix: after switching to another prefix, a game may need Repair before it starts." />
+          <TextBlock Classes="hint" Margin="2,6,0,0" Text="Each game's page can give that game its own setup." />
+        </StackPanel>
+
+        <StackPanel IsVisible="{Binding IsAccounts}">
+          <TextBlock Classes="group" Text="EA accounts on this PC" />
+          <Border Classes="card">
+            <StackPanel>
+              <ItemsControl ItemsSource="{Binding Accounts}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:AccountRow">
+                    <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
+                      <Grid Classes="row" ColumnDefinitions="Auto,*,Auto">
+                        <Panel Width="36" Height="36">
+                          <Border CornerRadius="10" Background="#3A5A86" IsVisible="{Binding Avatar, Converter={x:Static ObjectConverters.IsNull}}">
+                            <TextBlock Text="{Binding Initial}" FontWeight="SemiBold" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                          </Border>
+                          <c:Avatar Source="{Binding Avatar}" Size="36" IsVisible="{Binding Avatar, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        </Panel>
+                        <StackPanel Grid.Column="1" Margin="14,0" VerticalAlignment="Center">
+                          <TextBlock Classes="name" Text="{Binding Name}" />
+                          <TextBlock Classes="hint" Text="{Binding State}" />
+                          <TextBlock Text="{Binding Membership}" Foreground="{DynamicResource Accent}" FontSize="12" IsVisible="{Binding HasMembership}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                          <Border IsVisible="{Binding IsActive}" Height="30" BorderBrush="{DynamicResource Accent}" BorderThickness="1" CornerRadius="7" Padding="12,0">
+                            <TextBlock Text="Active" Foreground="{DynamicResource Accent}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                          </Border>
+                          <Button Classes="small" Content="Switch" Command="{Binding Switch}" IsVisible="{Binding CanSwitch}" />
+                          <Button Classes="small primary" Content="Sign in again" Command="{Binding SignIn}" IsVisible="{Binding Expired}" IsEnabled="{Binding !$parent[ItemsControl].((vm:SettingsViewModel)DataContext).SigningIn}" />
+                          <Button Classes="small ghost danger" Content="Sign out" Command="{Binding Remove}" />
+                        </StackPanel>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Button Classes="ghost" Margin="12,8" HorizontalAlignment="Left" Command="{Binding AddAccountCommand}" IsVisible="{Binding !SigningIn}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <c:Icon Data="{StaticResource IconPlus}" Size="16" />
+                  <TextBlock Text="Add an EA account" />
+                </StackPanel>
+              </Button>
+              <Grid ColumnDefinitions="*,Auto" Margin="16,10" IsVisible="{Binding SigningIn}">
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Classes="name" Text="Sign in to EA in your browser" />
+                  <TextBlock Classes="hint" Text="Snow continues once you're signed in there." />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="small ghost" Content="Cancel" Command="{Binding CancelSignInCommand}" VerticalAlignment="Center" />
+              </Grid>
+            </StackPanel>
+          </Border>
+          <TextBlock Classes="hint" Text="Games start with the active account. Each account keeps its own friends and cloud saves." Margin="2,-14,0,0" />
+        </StackPanel>
+      </Grid>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

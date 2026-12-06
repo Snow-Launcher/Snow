@@ -1,0 +1,143 @@
+using System.Text;
+using System.Xml.Linq;
+
+namespace Snow.Activation;
+
+public sealed record OoaLicense(
+    string? MachineHash, string? ContentId, string? UserId, string? StartTime, string? GrantTime, string RawXml,
+    string? GameToken = null)
+{
+    public bool HasGameToken => !string.IsNullOrEmpty(GameToken);
+}
+
+public sealed record GameTokenBackup(bool IsSaved, string? Failure)
+{
+    public static readonly GameTokenBackup NotNeeded = new(false, null);
+    public static readonly GameTokenBackup Saved = new(true, null);
+
+    public static GameTokenBackup Failed(string reason) => new(false, reason);
+}
+
+public static class LicenseStore
+{
+    public static string LicenseDir => Path.Combine(
+        Snow.Core.Platform.Wine.IsNeeded
+            ? Path.Combine(Snow.Core.Platform.Wine.DriveC, "ProgramData")
+            : Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+        "Electronic Arts", "EA Services", "License");
+
+    public static string PathFor(string contentId) => Path.Combine(LicenseDir, contentId + ".dlf");
+
+    public static bool Exists(string contentId) => File.Exists(PathFor(contentId));
+
+    public static OoaLicense? Read(string contentId) => ReadFile(PathFor(contentId));
+
+    private static OoaLicense? ReadFile(string path)
+    {
+        if (!File.Exists(path)) return null;
+
+        var blob = File.ReadAllBytes(path);
+        if (blob.Length <= OoaCrypto.SignatureRegion) return null;
+
+        byte[] plain;
+        try { plain = OoaCrypto.Decrypt(blob.AsSpan(OoaCrypto.SignatureRegion)); }
+        catch { return null; }
+
+        var xml = Encoding.UTF8.GetString(plain);
+        return Parse(xml);
+    }
+
+    public static OoaLicense Parse(string xml)
+    {
+        string? Field(string local)
+        {
+            try
+            {
+                var doc = XDocument.Parse(xml);
+                return doc.Descendants().FirstOrDefault(e => e.Name.LocalName == local)?.Value;
+            }
+            catch (System.Xml.XmlException) { return null; }
+        }
+
+        return new OoaLicense(
+            Field("MachineHash"), Field("ContentId"), Field("UserId"),
+            Field("StartTime"), Field("GrantTime"), xml, Field("GameToken"));
+    }
+
+    public static void Write(string contentId, byte[] signature, byte[] encryptedBody)
+    {
+        Directory.CreateDirectory(LicenseDir);
+        BackupOnce(contentId);
+
+        var sig = signature.Length >= OoaCrypto.SignatureRegion
+            ? signature[..OoaCrypto.SignatureRegion]
+            : Pad(signature, OoaCrypto.SignatureRegion);
+
+        var blob = new byte[OoaCrypto.SignatureRegion + encryptedBody.Length];
+        sig.CopyTo(blob, 0);
+        encryptedBody.CopyTo(blob, OoaCrypto.SignatureRegion);
+
+        Snow.Core.IO.AtomicFile.WriteAllBytes(PathFor(contentId), blob);
+        Snow.Core.IO.AtomicFile.WriteAllBytes(Path.Combine(LicenseDir, contentId + "_cached.dlf"), blob);
+    }
+
+    private static string RememberedPath(string contentId) => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create), "Snow", "licenses", contentId + ".dlf");
+
+    public static GameTokenBackup RememberGameToken(string contentId)
+    {
+        if (Read(contentId) is not { HasGameToken: true }) return GameTokenBackup.NotNeeded;
+        var target = RememberedPath(contentId);
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            File.Copy(PathFor(contentId), target, overwrite: true);
+            if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(target, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+            return GameTokenBackup.Saved;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return GameTokenBackup.Failed(
+                $"Could not keep the game's license for {contentId} in {Path.GetDirectoryName(target)} ({ex.Message}); " +
+                "check that folder's permissions, or the game will ask for its activation login again.");
+        }
+    }
+
+    public static bool RestoreRemembered(string contentId, string machineHash)
+    {
+        var remembered = RememberedPath(contentId);
+        if (ReadFile(remembered) is not { HasGameToken: true } lic || lic.MachineHash != machineHash) return false;
+        Directory.CreateDirectory(LicenseDir);
+        BackupOnce(contentId);
+        File.Copy(remembered, PathFor(contentId), overwrite: true);
+        File.Copy(remembered, Path.Combine(LicenseDir, contentId + "_cached.dlf"), overwrite: true);
+        return true;
+    }
+
+    public static bool HasBackup(string contentId) => File.Exists(PathFor(contentId) + ".bak");
+
+    public static bool Restore(string contentId)
+    {
+        var primary = PathFor(contentId);
+        var cached = Path.Combine(LicenseDir, contentId + "_cached.dlf");
+        var restored = false;
+        if (File.Exists(primary + ".bak")) { File.Copy(primary + ".bak", primary, overwrite: true); restored = true; }
+        if (File.Exists(cached + ".bak")) { File.Copy(cached + ".bak", cached, overwrite: true); }
+        return restored;
+    }
+
+    private static void BackupOnce(string contentId)
+    {
+        var primary = PathFor(contentId);
+        var cached = Path.Combine(LicenseDir, contentId + "_cached.dlf");
+        if (File.Exists(primary) && !File.Exists(primary + ".bak")) File.Copy(primary, primary + ".bak");
+        if (File.Exists(cached) && !File.Exists(cached + ".bak")) File.Copy(cached, cached + ".bak");
+    }
+
+    private static byte[] Pad(byte[] source, int length)
+    {
+        var result = new byte[length];
+        Array.Copy(source, result, Math.Min(source.Length, length));
+        return result;
+    }
+}

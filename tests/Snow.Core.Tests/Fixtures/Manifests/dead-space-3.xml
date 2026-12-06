@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<game gameVersion="1.0.0.0" manifestVersion="2.1">
+  <contentIDs>
+    <contentID>1003335</contentID>
+    <contentID>71762</contentID>
+    <contentID>1003461</contentID>
+    <contentID>1000504</contentID>
+    <contentID>1003464</contentID>
+    <contentID>1000497</contentID>
+    <contentID>1003463</contentID>
+    <contentID>71846</contentID>
+  </contentIDs>
+  <metadata>
+    <featureFlags />
+    <os minVersion="5.1"></os>
+    <localeInfo locale="en_US">
+      <title>Dead Space™ 3</title>
+      <eula name="Dead Space™ 3 End User License Agreement">/Support/eula/en_US_eula.rtf</eula>
+      <eula name="Microsoft DirectX End User Runtime Agreement">/__Installer/directx/eula/en_US.txt</eula>
+      <eula name="Microsoft Visual C++ 2010 Runtime With SP1 Agreement">/__Installer/vc/vc2010sp1/eula/en_US.rtf</eula>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_ru_RU.dll</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/ru_RU_eula.rtf</exclude>
+      <exclude>/Support/readme/Leggimi.it.txt</exclude>
+      <exclude>/Support/readme/Léeme.txt</exclude>
+      <exclude>/Support/readme/lisezmoi.txt</exclude>
+      <exclude>/Support/readme/readme.de.txt</exclude>
+      <exclude>/Support/readme/readme.ru.txt</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ru_RU.rtf</exclude>
+      <exclude>/bigfile6.viv</exclude>
+      <exclude>/bigfile7.viv</exclude>
+      <exclude>/bigfile8.viv</exclude>
+      <exclude>/bigfile9.viv</exclude>
+    </localeInfo>
+    <localeInfo locale="de_DE">
+      <title>Dead Space™ 3</title>
+      <eula name="Dead Space™ 3 Endbenutzer-Lizenzvertrag">/Support/eula/de_DE_eula.rtf</eula>
+      <eula name="Microsoft DirectX-Runtime-Endbenutzerlizenz">/__Installer/directx/eula/de_DE.txt</eula>
+      <eula name="Microsoft Visual C++ 2010-Runtime/SP1-Lizenz">/__Installer/vc/vc2010sp1/eula/de_DE.rtf</eula>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_ru_RU.dll</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/ru_RU_eula.rtf</exclude>
+      <exclude>/Support/readme/Leggimi.it.txt</exclude>
+      <exclude>/Support/readme/Léeme.txt</exclude>
+      <exclude>/Support/readme/lisezmoi.txt</exclude>
+      <exclude>/Support/readme/readme.ru.txt</exclude>
+      <exclude>/Support/readme/readme.txt</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ru_RU.rtf</exclude>
+      <exclude>/bigfile7.viv</exclude>
+      <exclude>/bigfile8.viv</exclude>
+      <exclude>/bigfile9.viv</exclude>
+    </localeInfo>
+    <localeInfo locale="es_ES">
+      <title>Dead Space™ 3</title>
+      <eula name="Acuerdo de licencia de usuario final de Dead Space™ 3">/Support/eula/es_ES_eula.rtf</eula>
+      <eula name="Acuerdo de tiempo de ejecución de usuario final de Microsoft DirectX">/__Installer/directx/eula/es_ES.txt</eula>
+      <eula name="Acuerdo de tiempo de ejecución de Microsoft Visual C++ 2010 con SP1">/__Installer/vc/vc2010sp1/eula/es_ES.rtf</eula>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_ru_RU.dll</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/ru_RU_eula.rtf</exclude>
+      <exclude>/Support/readme/Leggimi.it.txt</exclude>
+      <exclude>/Support/readme/lisezmoi.txt</exclude>
+      <exclude>/Support/readme/readme.de.txt</exclude>
+      <exclude>/Support/readme/readme.ru.txt</exclude>
+      <exclude>/Support/readme/readme.txt</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ru_RU.rtf</exclude>
+      <exclude>/bigfile6.viv</exclude>
+      <exclude>/bigfile8.viv</exclude>
+      <exclude>/bigfile9.viv</exclude>
+    </localeInfo>
+    <localeInfo locale="fr_FR">
+      <title>Dead Space™ 3</title>
+      <eula name="Contrat de licence utilisateur final Dead Space™ 3">/Support/eula/fr_FR_eula.rtf</eula>
+      <eula name="Contrat de runtime utilisateur final Microsoft DirectX">/__Installer/directx/eula/fr_FR.txt</eula>
+      <eula name="Contrat de runtime Microsoft Visual C++ 2010 avec SP1">/__Installer/vc/vc2010sp1/eula/fr_FR.rtf</eula>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_ru_RU.dll</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/ru_RU_eula.rtf</exclude>
+      <exclude>/Support/readme/Leggimi.it.txt</exclude>
+      <exclude>/Support/readme/Léeme.txt</exclude>
+      <exclude>/Support/readme/readme.de.txt</exclude>
+      <exclude>/Support/readme/readme.ru.txt</exclude>
+      <exclude>/Support/readme/readme.txt</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ru_RU.rtf</exclude>
+      <exclude>/bigfile6.viv</exclude>
+      <exclude>/bigfile7.viv</exclude>
+      <exclude>/bigfile9.viv</exclude>
+    </localeInfo>
+    <localeInfo locale="it_IT">
+      <title>Dead Space™ 3</title>
+      <eula name="Accordo di licenza con l&apos;utente finale di Dead Space™ 3">/Support/eula/it_IT_eula.rtf</eula>
+      <eula name="Accordo di Microsoft DirectX End-User Runtime">/__Installer/directx/eula/it_IT.txt</eula>
+      <eula name="Accordo di Microsoft Visual C++ 2010 Runtime con SP1">/__Installer/vc/vc2010sp1/eula/it_IT.rtf</eula>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_ru_RU.dll</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/ru_RU_eula.rtf</exclude>
+      <exclude>/Support/readme/Léeme.txt</exclude>
+      <exclude>/Support/readme/lisezmoi.txt</exclude>
+      <exclude>/Support/readme/readme.de.txt</exclude>
+      <exclude>/Support/readme/readme.ru.txt</exclude>
+      <exclude>/Support/readme/readme.txt</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ru_RU.rtf</exclude>
+      <exclude>/bigfile6.viv</exclude>
+      <exclude>/bigfile7.viv</exclude>
+      <exclude>/bigfile8.viv</exclude>
+    </localeInfo>
+    <localeInfo locale="ru_RU">
+      <title>Dead Space™ 3</title>
+      <eula name="Dead Space™ 3 Лицензионное соглашение с конечным пользователем">/Support/eula/ru_RU_eula.rtf</eula>
+      <eula name="Соглашение Microsoft DirectX End User Runtime">/__Installer/directx/eula/ru_RU.txt</eula>
+      <eula name="Соглашение Microsoft Visual C++ 2010 Runtime With SP1">/__Installer/vc/vc2010sp1/eula/ru_RU.rtf</eula>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/readme/Leggimi.it.txt</exclude>
+      <exclude>/Support/readme/Léeme.txt</exclude>
+      <exclude>/Support/readme/lisezmoi.txt</exclude>
+      <exclude>/Support/readme/readme.de.txt</exclude>
+      <exclude>/Support/readme/readme.txt</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/bigfile6.viv</exclude>
+      <exclude>/bigfile7.viv</exclude>
+      <exclude>/bigfile8.viv</exclude>
+      <exclude>/bigfile9.viv</exclude>
+    </localeInfo>
+  </metadata>
+  <executable>
+    <filePath>/__Installer/touchup.exe</filePath>
+    <parameters>install -locale {locale} -installPath "{installLocation}" -autologging</parameters>
+  </executable>
+  <installManifest>
+    <filePath>/Support/mnfst.txt</filePath>
+  </installManifest>
+</game>

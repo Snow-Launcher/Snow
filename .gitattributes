@@ -1,0 +1,2 @@
+*.gql binary
+tests/Snow.Core.Tests/Fixtures/** -text

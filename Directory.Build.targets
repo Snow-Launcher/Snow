@@ -1,0 +1,12 @@
+<Project>
+
+  <ItemGroup Condition="'$(SnowCommentRatchet)' != 'false'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)src/Snow.Analyzers/Snow.Analyzers.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false"
+                      PrivateAssets="all" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)comments.baseline" />
+    <AdditionalFiles Include="**/*.axaml" Exclude="bin/**;obj/**" />
+  </ItemGroup>
+
+</Project>

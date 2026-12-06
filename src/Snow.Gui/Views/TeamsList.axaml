@@ -1,0 +1,169 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Snow.Gui.ViewModels"
+             xmlns:v="using:Snow.Gui.Views"
+             xmlns:c="using:Snow.Gui.Controls"
+             x:Class="Snow.Gui.Views.TeamsList">
+
+  <UserControl.Styles>
+    <Style Selector="TextBlock.head">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource Text3}" />
+    </Style>
+    <Style Selector="Border.player">
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="BorderThickness" Value="0,1,0,0" />
+    </Style>
+    <Style Selector="Button.playerrow">
+      <Setter Property="Height" Value="34" />
+      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="FontWeight" Value="Normal" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.playerrow:pointerover">
+      <Setter Property="Background" Value="{DynamicResource Hover}" />
+    </Style>
+    <Style Selector="Button.playerrow:pointerover TextBlock.pname">
+      <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+    </Style>
+    <Style Selector="Border.player.friend">
+      <Setter Property="Background" Value="#263B8FF5" />
+    </Style>
+    <Style Selector="Border.player.you">
+      <Setter Property="Background" Value="#264CC38A" />
+      <Setter Property="BoxShadow" Value="inset 3 0 0 0 #4CC38A" />
+    </Style>
+    <Style Selector="Border.player.you TextBlock.pname">
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+  </UserControl.Styles>
+
+    <ItemsControl ItemsSource="{Binding $parent[v:TeamsList].Teams}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate><c:AdaptiveGrid MinItemWidth="440" Spacing="24" Fill="True" /></ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:TeamView">
+          <StackPanel Margin="0,4,0,8">
+            <Grid ColumnDefinitions="*,Auto" Margin="2,0,2,10">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Count}" Classes="muted" VerticalAlignment="Center" />
+                <TextBlock Text="Won" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource Ok}" VerticalAlignment="Center" IsVisible="{Binding Won}" />
+              </StackPanel>
+              <TextBlock Grid.Column="1" Text="{Binding TicketsText}" Classes="muted" VerticalAlignment="Center" IsVisible="{Binding HasTickets}" ToolTip.Tip="Tickets left" />
+            </Grid>
+            <Border Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="10" ClipToBounds="True">
+              <StackPanel>
+                <Grid ColumnDefinitions="26,*,66,62,54,40" Margin="12,8">
+                  <TextBlock Text="#" Classes="head" />
+                  <TextBlock Grid.Column="1" Text="Player" Classes="head" />
+                  <TextBlock Grid.Column="2" Text="Squad" Classes="head" />
+                  <TextBlock Grid.Column="3" Text="Score" Classes="head" HorizontalAlignment="Right" />
+                  <TextBlock Grid.Column="4" Text="K/D" Classes="head" HorizontalAlignment="Right" />
+                  <TextBlock Grid.Column="5" Text="Ping" Classes="head" HorizontalAlignment="Right" IsVisible="{Binding $parent[v:TeamsList].ShowPing}" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding Players}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:PlayerRow">
+                      <Border Classes="player" Classes.friend="{Binding IsFriend}" Classes.you="{Binding IsMine}">
+                        <Button Classes="playerrow" PointerEntered="OnPlayerRowEntered">
+                          <Grid ColumnDefinitions="26,*,66,62,54,40">
+                            <TextBlock Text="{Binding Place}" Classes="muted" FontSize="12" VerticalAlignment="Center" />
+                            <Grid Grid.Column="1" ColumnDefinitions="Auto,*">
+                              <Panel Width="28" Height="28" Margin="-2,0,6,0" IsVisible="{Binding HasRankIcon}" ToolTip.Tip="{Binding RankIcon.Tip}">
+                                <Image Source="{Binding RankIcon.Image}" Width="28" Height="28" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                              </Panel>
+                              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <TextBlock Classes="pname" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                <TextBlock Text="left" FontSize="11" Foreground="{DynamicResource Warn}" VerticalAlignment="Center" IsVisible="{Binding LeftEarly}"
+                                           ToolTip.Tip="Left before the round ended" />
+                              </StackPanel>
+                            </Grid>
+                            <TextBlock Grid.Column="2" Text="{Binding SquadText}" Foreground="{DynamicResource Text2}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Column="3" Text="{Binding Score}" FontWeight="Medium" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="4" Text="{Binding Kd}" Foreground="{DynamicResource Text2}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="5" Text="{Binding Ping}" Classes="muted" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding $parent[v:TeamsList].ShowPing}" />
+                          </Grid>
+                          <Button.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedLeft">
+                              <StackPanel MinWidth="250" Button.Click="OnPlayerMenuClick">
+                                <Grid ColumnDefinitions="Auto,*" Margin="12,10,12,10">
+                                  <c:Avatar Source="{Binding Avatar}" Size="44" VerticalAlignment="Center" />
+                                  <StackPanel Grid.Column="1" Margin="12,0,0,0" Spacing="2" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Summary}" Classes="muted" FontSize="12" TextWrapping="Wrap" MaxWidth="260" />
+                                  </StackPanel>
+                                </Grid>
+                                <Border Height="1" Background="{DynamicResource Line}" Margin="0,0,0,4" />
+                                <Button Classes="menu" Command="{Binding Join}" IsVisible="{Binding CanJoin}">
+                                  <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <c:Icon Data="{StaticResource IconPlay}" Filled="True" Size="13" VerticalAlignment="Center" />
+                                    <TextBlock Text="Join their squad" />
+                                  </StackPanel>
+                                </Button>
+                                <Button Classes="menu" Command="{Binding AddFriend}" IsVisible="{Binding CanAddFriend}">
+                                  <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <c:Icon Data="{StaticResource IconFriends}" Size="15" VerticalAlignment="Center" />
+                                    <TextBlock Text="Add as friend" />
+                                  </StackPanel>
+                                </Button>
+                                <StackPanel Orientation="Horizontal" Spacing="10" Margin="12,8" IsVisible="{Binding IsFriend}">
+                                  <c:Icon Data="{StaticResource IconCheck}" Size="15" Foreground="{DynamicResource Ok}" VerticalAlignment="Center" />
+                                  <TextBlock Text="Friends" Classes="muted" />
+                                </StackPanel>
+                                <Button Classes="menu" Command="{Binding WithdrawRequest}" IsVisible="{Binding IsPending}">
+                                  <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <c:Icon Data="{StaticResource IconX}" Size="15" VerticalAlignment="Center" />
+                                    <StackPanel>
+                                      <TextBlock Text="Withdraw friend request" />
+                                      <TextBlock Text="Sent, waiting for their answer" Classes="muted" FontSize="12" />
+                                    </StackPanel>
+                                  </StackPanel>
+                                </Button>
+                                <Button Classes="menu" Command="{Binding OpenEaProfile}">
+                                  <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <c:Icon Data="{StaticResource IconFriends}" Size="15" VerticalAlignment="Center" />
+                                    <TextBlock Text="Friends and games" />
+                                  </StackPanel>
+                                </Button>
+                                <Button Classes="menu" Command="{Binding OpenProfile}" IsVisible="{Binding HasProfile}">
+                                  <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <c:Icon Data="{StaticResource IconExternal}" Size="15" VerticalAlignment="Center" />
+                                    <TextBlock Text="Battlelog profile" />
+                                  </StackPanel>
+                                </Button>
+                                <Button Classes="menu" Command="{Binding CopyName}">
+                                  <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <c:Icon Data="{StaticResource IconCopy}" Size="15" VerticalAlignment="Center" />
+                                    <TextBlock Text="Copy name" />
+                                  </StackPanel>
+                                </Button>
+                                <Border Height="1" Background="{DynamicResource Line}" Margin="0,4" IsVisible="{Binding CanBlock}" />
+                                <Button Classes="menu danger" Command="{Binding Block}" IsVisible="{Binding CanBlock}">
+                                  <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <c:Icon Data="{StaticResource IconX}" Size="15" VerticalAlignment="Center" />
+                                    <TextBlock Text="Block" />
+                                  </StackPanel>
+                                </Button>
+                              </StackPanel>
+                            </Flyout>
+                          </Button.Flyout>
+                        </Button>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+</UserControl>

@@ -1,0 +1,63 @@
+using System.Text.Json;
+
+namespace Snow.Content.Library;
+
+public static class GameCatalogCache
+{
+    private static string Dir =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create), "Snow", "catalog");
+
+    private static string PathFor(string key) => Path.Combine(Dir, key + ".json");
+
+    public static string? Save(string key, GameCatalogEntry entry)
+    {
+        try
+        {
+            Directory.CreateDirectory(Dir);
+            File.WriteAllText(PathFor(key), JsonSerializer.Serialize(entry));
+            return null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return $"Snow could not save game details to {Dir}: {ex.Message}";
+        }
+    }
+
+    public static string OfferKey(string offerId) => "offer-" + string.Concat(offerId.Select(c => char.IsLetterOrDigit(c) || c is '-' or '_' ? c : '_'));
+
+    public static GameCatalogEntry? FindByOffer(string offerId)
+    {
+        if (Load(OfferKey(offerId)) is { } direct) return direct;
+        try
+        {
+            if (!Directory.Exists(Dir)) return null;
+            foreach (var file in Directory.EnumerateFiles(Dir, "*.json"))
+            {
+                if (Load(Path.GetFileNameWithoutExtension(file)) is { } entry && string.Equals(entry.OfferId, offerId, StringComparison.OrdinalIgnoreCase))
+                    return entry;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        return null;
+    }
+
+    public static GameCatalogEntry? LoadFresh(string key, TimeSpan maxAge)
+    {
+        try
+        {
+            var path = PathFor(key);
+            return File.Exists(path) && DateTime.UtcNow - File.GetLastWriteTimeUtc(path) < maxAge ? Load(key) : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
+    }
+
+    public static GameCatalogEntry? Load(string key)
+    {
+        try
+        {
+            var path = PathFor(key);
+            return File.Exists(path) ? JsonSerializer.Deserialize<GameCatalogEntry>(File.ReadAllText(path)) : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException) { return null; }
+    }
+}

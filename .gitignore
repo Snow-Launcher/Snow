@@ -1,0 +1,22 @@
+# Build output
+bin/
+obj/
+
+# Published single-file exe (regenerated via dotnet publish)
+publish/
+
+# Visual Studio / Rider caches
+.vs/
+.idea/
+*.user
+*.suo
+
+# Test results
+[Tt]est[Rr]esults/
+
+# OS cruft
+Thumbs.db
+.DS_Store
+
+# The Discord bridge, built from tools/discord-bridge/bridge.c with MinGW
+tools/discord-bridge/*.exe

@@ -1,0 +1,9 @@
+game:
+  arch: win64
+  exe: drive_c/Program Files/Electronic Arts/EA Desktop/EA Desktop/EALauncher.exe
+  prefix: /home/user/Games/ea-app
+system:
+  env:
+    DXVK_ASYNC: '1'
+wine:
+  version: lutris-GE-Proton8-26-x86_64

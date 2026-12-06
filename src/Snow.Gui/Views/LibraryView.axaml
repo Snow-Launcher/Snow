@@ -1,0 +1,163 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Snow.Gui.ViewModels"
+             xmlns:c="using:Snow.Gui.Controls"
+             x:Class="Snow.Gui.Views.LibraryView"
+             x:DataType="vm:LibraryViewModel">
+
+  <UserControl.Styles>
+    <Style Selector="Panel.tile.dim">
+      <Setter Property="Opacity" Value="{DynamicResource DimOpacity}" />
+    </Style>
+    <Style Selector="Panel.tile.dim:pointerover">
+      <Setter Property="Opacity" Value="0.85" />
+    </Style>
+    <Style Selector="Border.cover">
+      <Setter Property="RenderTransform" Value="translateY(0px)" />
+      <Setter Property="BoxShadow" Value="0 8 24 -12 #CC000000" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.14" Easing="CubicEaseOut" />
+          <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.14" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Panel.tile:pointerover Border.cover">
+      <Setter Property="RenderTransform" Value="translateY(-4px)" />
+      <Setter Property="BoxShadow" Value="0 0 0 1 #47FFFFFF, 0 22 40 -14 #F2000000" />
+    </Style>
+    <Style Selector="Panel.tile :is(Control).hover">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.12" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Panel.tile:pointerover StackPanel.label">
+      <Setter Property="Margin" Value="0,0,46,0" />
+    </Style>
+    <Style Selector="Panel.tile:pointerover :is(Control).hover">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+  </UserControl.Styles>
+
+  <DockPanel>
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" Margin="40,48,40,16">
+      <TextBlock Classes="h1" Text="Library" VerticalAlignment="Center" />
+      <Border Grid.Column="1" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="1"
+              CornerRadius="8" Padding="3">
+        <StackPanel Orientation="Horizontal" Spacing="2">
+          <RadioButton Theme="{StaticResource Segment}" GroupName="LibraryFilter" IsChecked="{Binding ShowInstalled}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="Installed" />
+              <TextBlock Classes="muted" Text="{Binding InstalledCount}" />
+            </StackPanel>
+          </RadioButton>
+          <RadioButton Theme="{StaticResource Segment}" GroupName="LibraryFilter" IsChecked="{Binding ShowAll}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="All" />
+              <TextBlock Classes="muted" Text="{Binding AllCount}" />
+            </StackPanel>
+          </RadioButton>
+          <RadioButton Theme="{StaticResource Segment}" GroupName="LibraryFilter" IsChecked="{Binding ShowUpdates}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="Updates" />
+              <TextBlock Classes="muted" Text="{Binding UpdatesCount}" />
+            </StackPanel>
+          </RadioButton>
+          <RadioButton Theme="{StaticResource Segment}" GroupName="LibraryFilter" IsChecked="{Binding ShowEaPlay}" IsVisible="{Binding HasEaPlayFilter}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="EA Play" />
+              <TextBlock Classes="muted" Text="{Binding EaPlayCount}" />
+            </StackPanel>
+          </RadioButton>
+        </StackPanel>
+      </Border>
+      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" Margin="20,0,0,0" VerticalAlignment="Center" IsVisible="{Binding HasEaPlay}"
+                  ToolTip.Tip="Shows the EA Play games you haven't added yet. Adding one puts it on your EA account.">
+        <TextBlock Text="EA Play" VerticalAlignment="Center" />
+        <ToggleSwitch IsChecked="{Binding ShowEaPlayCatalog}" OnContent="" OffContent="" Margin="0,-8,-12,-8" VerticalAlignment="Center" />
+      </StackPanel>
+    </Grid>
+
+    <Panel>
+      <TextBlock Classes="muted" Text="Loading your library ..." IsVisible="{Binding IsLoading}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      <TextBlock Classes="muted" Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      <StackPanel IsVisible="{Binding HasError}" Spacing="14" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <TextBlock Text="{Binding Error}" Foreground="{DynamicResource Text2}" TextWrapping="Wrap" MaxWidth="460" TextAlignment="Center" />
+        <Button Content="Try again" Command="{Binding RetryCommand}" HorizontalAlignment="Center" />
+      </StackPanel>
+
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <ItemsControl ItemsSource="{Binding Games}" Padding="40,12,40,40" ClipToBounds="False">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <c:AdaptiveGrid MinItemWidth="176" Spacing="24" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:GameTileViewModel">
+              <Panel Classes="tile" Classes.dim="{Binding IsDimmed}" Background="Transparent" Cursor="Hand" Tapped="OnTileTapped">
+                <c:AspectBox Ratio="1.6111">
+                  <Border Classes="cover" CornerRadius="8">
+                    <Border CornerRadius="8" ClipToBounds="True" Background="{DynamicResource Raised}">
+                      <Panel>
+                        <Border IsVisible="{Binding !HasNoCover}">
+                          <Border.Background>
+                            <ImageBrush Source="{Binding Cover}" Stretch="UniformToFill" AlignmentY="Top" />
+                          </Border.Background>
+                        </Border>
+                        <Border IsVisible="{Binding HasNoCover}" Padding="16">
+                          <Border.Background>
+                            <RadialGradientBrush Center="50%,0%" GradientOrigin="50%,0%" RadiusX="120%" RadiusY="80%">
+                              <GradientStop Offset="0" Color="#2A3A4E" />
+                              <GradientStop Offset="0.6" Color="#161D27" />
+                              <GradientStop Offset="1" Color="#10151C" />
+                            </RadialGradientBrush>
+                          </Border.Background>
+                          <TextBlock Text="{Binding Name}" Foreground="#D5DDE8" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap"
+                                     TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,40" />
+                        </Border>
+
+                        <Border Classes="hover" Background="#12FFFFFF" />
+
+                        <Border IsVisible="{Binding IsEaPlay}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10"
+                                Padding="7,2" CornerRadius="4" Background="#CC000000" ToolTip.Tip="Included with your EA Play membership">
+                          <TextBlock Text="EA Play" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource OnArt}" />
+                        </Border>
+
+                        <Border VerticalAlignment="Bottom" Background="{StaticResource CoverFade}" Padding="14,44,14,13">
+                          <StackPanel Classes="label" Spacing="1">
+                            <TextBlock Text="{Binding Name}" Foreground="{StaticResource OnArt}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Status}" FontSize="12" Foreground="{StaticResource OnArt2}" IsVisible="{Binding IsStatusPlain}" />
+                            <TextBlock Text="{Binding Status}" FontSize="12" Foreground="{StaticResource WarnOnArt}" IsVisible="{Binding !IsStatusPlain}" />
+                          </StackPanel>
+                        </Border>
+
+                        <Button Classes="play hover" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,12,14"
+                                IsVisible="{Binding ShowPlay}" ToolTip.Tip="Play" Command="{Binding PlayCommand}">
+                          <c:Icon Data="{StaticResource IconPlay}" Filled="True" Size="16" />
+                        </Button>
+                        <Button Classes="play hover" Padding="0" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,12,14"
+                                IsVisible="{Binding ShowInstall}" ToolTip.Tip="Install" Command="{Binding PlayCommand}">
+                          <c:Icon Data="{StaticResource IconDownloads}" Size="18" StrokeThickness="2" />
+                        </Button>
+                        <Button Classes="play hover" Padding="0" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,12,14"
+                                IsVisible="{Binding ShowAdd}" ToolTip.Tip="Add to library" Command="{Binding AddCommand}">
+                          <c:Icon Data="{StaticResource IconPlus}" Size="18" StrokeThickness="2" />
+                        </Button>
+
+                        <Border CornerRadius="8" BorderThickness="1" BorderBrush="#12FFFFFF" />
+                      </Panel>
+                    </Border>
+                  </Border>
+                </c:AspectBox>
+              </Panel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Panel>
+  </DockPanel>
+</UserControl>

@@ -1,0 +1,531 @@
+<?xml version="1.0" encoding="utf-8"?>
+<game gameVersion="1.9.0.0" manifestVersion="3.0">
+  <contentIDs>
+    <contentID>1003302</contentID>
+    <contentID>71645</contentID>
+    <contentID>crysis2_le_dd</contentID>
+    <contentID>crysis2_tr</contentID>
+    <contentID>crysis2_dd</contentID>
+    <contentID>crysis2_le_jp</contentID>
+    <contentID>crysis2_jp</contentID>
+  </contentIDs>
+  <uninstall>
+    <path>[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{6033673D-2530-4587-8AD0-EB059FC263F9}\UninstallString]</path>
+  </uninstall>
+  <metadata>
+    <featureFlags
+      forceTouchupInstallerAfterUpdate="1"
+      autoUpdateEnabled="1"
+      treatUpdatesAsMandatory="0"
+      useGameVersionFromManifestEnabled="0"
+      enableDifferentialUpdate="1" 
+    />
+    <os minVersion="5.1"></os>
+    <ignore>/system.cfg</ignore>
+    <localeInfo locale="en_US">
+      <title>Crysis 2</title>
+      <eula name="Crysis 2 End User License Agreement">/Support/eula/en_US_eula.rtf</eula>
+      <eula name="Microsoft DirectX End User Runtime Agreement" installedSize="144378352">/__Installer/directx/eula/en_US.txt</eula>
+      <eula name="Microsoft Visual C++ 2008 Runtime With SP1 Agreement" installedSize="1421312">/__Installer/vc/vc2008sp1MFCUpdate/eula/en_US.txt</eula>
+      <exclude>/GDFBinary_cs_CZ.dll</exclude>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_ja_JP.dll</exclude>
+      <exclude>/GDFBinary_pl_PL.dll</exclude>
+      <exclude>/GDFBinary_ru_RU.dll</exclude>
+      <exclude>/GDFBinary_tr_TR.dll</exclude>
+      <exclude>/GDFBinary_zh_TW.dll</exclude>
+      <exclude>/Support/eula/cs_CZ_eula.rtf</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/ja_JP_eula.rtf</exclude>
+      <exclude>/Support/eula/pl_PL_eula.rtf</exclude>
+      <exclude>/Support/eula/ru_RU_eula.rtf</exclude>
+      <exclude>/Support/eula/tr_TR_eula.rtf</exclude>
+      <exclude>/Support/eula/zh_TW_eula.rtf</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Pomoc techniczna.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ja_JP.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ru_RU.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.zh_TW.rtf</exclude>
+      <exclude>/Support/EA Help/Technická podpora.rtf</exclude>
+      <exclude>/Support/EA Help/Teknik Destek.tr_TR.rtf</exclude>
+      <exclude>/gamecrysis2/Localized/ChineseT.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Czech.pak</exclude>
+      <exclude>/gamecrysis2/Localized/French.pak</exclude>
+      <exclude>/gamecrysis2/Localized/German.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Italian.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Japanese.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Polish.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Russian.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Spanish.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Turkish.pak</exclude>
+    </localeInfo>
+    <localeInfo locale="cs_CZ">
+      <title>Crysis 2</title>
+      <eula name="Licenční ujednání s koncovým uživatelem Crysis 2">/Support/eula/cs_CZ_eula.rtf</eula>
+      <eula name="Ujednání koncového uživatele Microsoft DirectX Runtime" installedSize="144378352">/__Installer/directx/eula/cs_CZ.txt</eula>
+      <eula name="Ujednání Microsoft Visual C++ 2008 Runtime SP1" installedSize="1421312">/__Installer/vc/vc2008sp1MFCUpdate/eula/en_US.txt</eula>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_ja_JP.dll</exclude>
+      <exclude>/GDFBinary_pl_PL.dll</exclude>
+      <exclude>/GDFBinary_ru_RU.dll</exclude>
+      <exclude>/GDFBinary_tr_TR.dll</exclude>
+      <exclude>/GDFBinary_zh_TW.dll</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/ja_JP_eula.rtf</exclude>
+      <exclude>/Support/eula/pl_PL_eula.rtf</exclude>
+      <exclude>/Support/eula/ru_RU_eula.rtf</exclude>
+      <exclude>/Support/eula/tr_TR_eula.rtf</exclude>
+      <exclude>/Support/eula/zh_TW_eula.rtf</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Pomoc techniczna.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ja_JP.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ru_RU.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.zh_TW.rtf</exclude>
+      <exclude>/Support/EA Help/Teknik Destek.tr_TR.rtf</exclude>
+      <exclude>/gamecrysis2/Localized/ChineseT.pak</exclude>
+      <exclude>/gamecrysis2/Localized/French.pak</exclude>
+      <exclude>/gamecrysis2/Localized/German.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Italian.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Japanese.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Polish.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Russian.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Spanish.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Turkish.pak</exclude>
+    </localeInfo>
+    <localeInfo locale="de_DE">
+      <title>Crysis 2</title>
+      <eula name="Crysis 2 Endbenutzer-Lizenzvertrag">/Support/eula/de_DE_eula.rtf</eula>
+      <eula name="Microsoft DirectX-Runtime-Endbenutzerlizenz" installedSize="144378352">/__Installer/directx/eula/de_DE.txt</eula>
+      <eula name="Microsoft Visual C++ 2008-Runtime/SP1-Lizenz" installedSize="1421312">/__Installer/vc/vc2008sp1MFCUpdate/eula/de_DE.txt</eula>
+      <exclude>/GDFBinary_cs_CZ.dll</exclude>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_ja_JP.dll</exclude>
+      <exclude>/GDFBinary_pl_PL.dll</exclude>
+      <exclude>/GDFBinary_ru_RU.dll</exclude>
+      <exclude>/GDFBinary_tr_TR.dll</exclude>
+      <exclude>/GDFBinary_zh_TW.dll</exclude>
+      <exclude>/Support/eula/cs_CZ_eula.rtf</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/ja_JP_eula.rtf</exclude>
+      <exclude>/Support/eula/pl_PL_eula.rtf</exclude>
+      <exclude>/Support/eula/ru_RU_eula.rtf</exclude>
+      <exclude>/Support/eula/tr_TR_eula.rtf</exclude>
+      <exclude>/Support/eula/zh_TW_eula.rtf</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Pomoc techniczna.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ja_JP.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ru_RU.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.zh_TW.rtf</exclude>
+      <exclude>/Support/EA Help/Technická podpora.rtf</exclude>
+      <exclude>/Support/EA Help/Teknik Destek.tr_TR.rtf</exclude>
+      <exclude>/gamecrysis2/Localized/ChineseT.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Czech.pak</exclude>
+      <exclude>/gamecrysis2/Localized/French.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Italian.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Japanese.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Polish.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Russian.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Spanish.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Turkish.pak</exclude>
+    </localeInfo>
+    <localeInfo locale="es_ES">
+      <title>Crysis 2</title>
+      <eula name="Acuerdo de licencia de usuario final de Crysis 2">/Support/eula/es_ES_eula.rtf</eula>
+      <eula name="Acuerdo de tiempo de ejecución de usuario final de Microsoft DirectX" installedSize="144378352">/__Installer/directx/eula/es_ES.txt</eula>
+      <eula name="Acuerdo de tiempo de ejecución de Microsoft Visual C++ 2008 con SP1" installedSize="1421312">/__Installer/vc/vc2008sp1MFCUpdate/eula/es_ES.txt</eula>
+      <exclude>/GDFBinary_cs_CZ.dll</exclude>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_ja_JP.dll</exclude>
+      <exclude>/GDFBinary_pl_PL.dll</exclude>
+      <exclude>/GDFBinary_ru_RU.dll</exclude>
+      <exclude>/GDFBinary_tr_TR.dll</exclude>
+      <exclude>/GDFBinary_zh_TW.dll</exclude>
+      <exclude>/Support/eula/cs_CZ_eula.rtf</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/ja_JP_eula.rtf</exclude>
+      <exclude>/Support/eula/pl_PL_eula.rtf</exclude>
+      <exclude>/Support/eula/ru_RU_eula.rtf</exclude>
+      <exclude>/Support/eula/tr_TR_eula.rtf</exclude>
+      <exclude>/Support/eula/zh_TW_eula.rtf</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Pomoc techniczna.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ja_JP.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ru_RU.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.zh_TW.rtf</exclude>
+      <exclude>/Support/EA Help/Technická podpora.rtf</exclude>
+      <exclude>/Support/EA Help/Teknik Destek.tr_TR.rtf</exclude>
+      <exclude>/gamecrysis2/Localized/ChineseT.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Czech.pak</exclude>
+      <exclude>/gamecrysis2/Localized/French.pak</exclude>
+      <exclude>/gamecrysis2/Localized/German.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Italian.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Japanese.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Polish.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Russian.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Turkish.pak</exclude>
+    </localeInfo>
+    <localeInfo locale="fr_FR">
+      <title>Crysis 2</title>
+      <eula name="Contrat de licence utilisateur final Crysis 2">/Support/eula/fr_FR_eula.rtf</eula>
+      <eula name="Contrat de runtime utilisateur final Microsoft DirectX" installedSize="144378352">/__Installer/directx/eula/fr_FR.txt</eula>
+      <eula name="Contrat de runtime Microsoft Visual C++ 2008 avec SP1" installedSize="1421312">/__Installer/vc/vc2008sp1MFCUpdate/eula/fr_FR.txt</eula>
+      <exclude>/GDFBinary_cs_CZ.dll</exclude>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_ja_JP.dll</exclude>
+      <exclude>/GDFBinary_pl_PL.dll</exclude>
+      <exclude>/GDFBinary_ru_RU.dll</exclude>
+      <exclude>/GDFBinary_tr_TR.dll</exclude>
+      <exclude>/GDFBinary_zh_TW.dll</exclude>
+      <exclude>/Support/eula/cs_CZ_eula.rtf</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/ja_JP_eula.rtf</exclude>
+      <exclude>/Support/eula/pl_PL_eula.rtf</exclude>
+      <exclude>/Support/eula/ru_RU_eula.rtf</exclude>
+      <exclude>/Support/eula/tr_TR_eula.rtf</exclude>
+      <exclude>/Support/eula/zh_TW_eula.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Pomoc techniczna.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ja_JP.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ru_RU.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.zh_TW.rtf</exclude>
+      <exclude>/Support/EA Help/Technická podpora.rtf</exclude>
+      <exclude>/Support/EA Help/Teknik Destek.tr_TR.rtf</exclude>
+      <exclude>/gamecrysis2/Localized/ChineseT.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Czech.pak</exclude>
+      <exclude>/gamecrysis2/Localized/German.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Italian.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Japanese.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Polish.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Russian.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Spanish.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Turkish.pak</exclude>
+    </localeInfo>
+    <localeInfo locale="it_IT">
+      <title>Crysis 2</title>
+      <eula name="Accordo di licenza con l&apos;utente finale di Crysis 2">/Support/eula/it_IT_eula.rtf</eula>
+      <eula name="Accordo di Microsoft DirectX End-User Runtime" installedSize="144378352">/__Installer/directx/eula/it_IT.txt</eula>
+      <eula name="Accordo di Microsoft Visual C++ 2008 Runtime con SP1" installedSize="1421312">/__Installer/vc/vc2008sp1MFCUpdate/eula/it_IT.txt</eula>
+      <exclude>/GDFBinary_cs_CZ.dll</exclude>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_ja_JP.dll</exclude>
+      <exclude>/GDFBinary_pl_PL.dll</exclude>
+      <exclude>/GDFBinary_ru_RU.dll</exclude>
+      <exclude>/GDFBinary_tr_TR.dll</exclude>
+      <exclude>/GDFBinary_zh_TW.dll</exclude>
+      <exclude>/Support/eula/cs_CZ_eula.rtf</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/ja_JP_eula.rtf</exclude>
+      <exclude>/Support/eula/pl_PL_eula.rtf</exclude>
+      <exclude>/Support/eula/ru_RU_eula.rtf</exclude>
+      <exclude>/Support/eula/tr_TR_eula.rtf</exclude>
+      <exclude>/Support/eula/zh_TW_eula.rtf</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Pomoc techniczna.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ja_JP.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ru_RU.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.zh_TW.rtf</exclude>
+      <exclude>/Support/EA Help/Technická podpora.rtf</exclude>
+      <exclude>/Support/EA Help/Teknik Destek.tr_TR.rtf</exclude>
+      <exclude>/gamecrysis2/Localized/ChineseT.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Czech.pak</exclude>
+      <exclude>/gamecrysis2/Localized/French.pak</exclude>
+      <exclude>/gamecrysis2/Localized/German.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Japanese.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Polish.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Russian.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Spanish.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Turkish.pak</exclude>
+    </localeInfo>
+    <localeInfo locale="ja_JP">
+      <title>Crysis 2</title>
+      <eula name="Crysis 2エンドユーザー使用承諾契約書">/Support/eula/ja_JP_eula.rtf</eula>
+      <eula name="Microsoft DirectX エンドユーザー ランタイムの使用許諾契約" installedSize="144378352">/__Installer/directx/eula/ja_JP.txt</eula>
+      <eula name="Microsoft Visual C++ 2008 SP1 ランタイムの使用許諾契約" installedSize="1421312">/__Installer/vc/vc2008sp1MFCUpdate/eula/ja_JP.txt</eula>
+      <exclude>/GDFBinary_cs_CZ.dll</exclude>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_pl_PL.dll</exclude>
+      <exclude>/GDFBinary_ru_RU.dll</exclude>
+      <exclude>/GDFBinary_tr_TR.dll</exclude>
+      <exclude>/GDFBinary_zh_TW.dll</exclude>
+      <exclude>/Support/eula/cs_CZ_eula.rtf</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/pl_PL_eula.rtf</exclude>
+      <exclude>/Support/eula/ru_RU_eula.rtf</exclude>
+      <exclude>/Support/eula/tr_TR_eula.rtf</exclude>
+      <exclude>/Support/eula/zh_TW_eula.rtf</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Pomoc techniczna.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ru_RU.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.zh_TW.rtf</exclude>
+      <exclude>/Support/EA Help/Technická podpora.rtf</exclude>
+      <exclude>/Support/EA Help/Teknik Destek.tr_TR.rtf</exclude>
+      <exclude>/gamecrysis2/Localized/ChineseT.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Czech.pak</exclude>
+      <exclude>/gamecrysis2/Localized/French.pak</exclude>
+      <exclude>/gamecrysis2/Localized/German.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Italian.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Polish.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Russian.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Spanish.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Turkish.pak</exclude>
+    </localeInfo>
+    <localeInfo locale="pl_PL">
+      <title>Crysis 2</title>
+      <eula name="Umowa użytkownika Crysis 2">/Support/eula/pl_PL_eula.rtf</eula>
+      <eula name="Umowa środowiska wykonawczego użytkownika końcowego Microsoft DirectX" installedSize="144378352">/__Installer/directx/eula/pl_PL.txt</eula>
+      <eula name="Umowa środowiska uruchomieniowego Microsoft Visual C++ 2008 SP1" installedSize="1421312">/__Installer/vc/vc2008sp1MFCUpdate/eula/en_US.txt</eula>
+      <exclude>/GDFBinary_cs_CZ.dll</exclude>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_ja_JP.dll</exclude>
+      <exclude>/GDFBinary_ru_RU.dll</exclude>
+      <exclude>/GDFBinary_tr_TR.dll</exclude>
+      <exclude>/GDFBinary_zh_TW.dll</exclude>
+      <exclude>/Support/eula/cs_CZ_eula.rtf</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/ja_JP_eula.rtf</exclude>
+      <exclude>/Support/eula/ru_RU_eula.rtf</exclude>
+      <exclude>/Support/eula/tr_TR_eula.rtf</exclude>
+      <exclude>/Support/eula/zh_TW_eula.rtf</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ja_JP.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ru_RU.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.zh_TW.rtf</exclude>
+      <exclude>/Support/EA Help/Technická podpora.rtf</exclude>
+      <exclude>/Support/EA Help/Teknik Destek.tr_TR.rtf</exclude>
+      <exclude>/gamecrysis2/Localized/ChineseT.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Czech.pak</exclude>
+      <exclude>/gamecrysis2/Localized/French.pak</exclude>
+      <exclude>/gamecrysis2/Localized/German.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Italian.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Japanese.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Russian.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Spanish.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Turkish.pak</exclude>
+    </localeInfo>
+    <localeInfo locale="ru_RU">
+      <title>Crysis 2</title>
+      <eula name="Crysis 2 Лицензионное соглашение с конечным пользователем">/Support/eula/ru_RU_eula.rtf</eula>
+      <eula name="Соглашение Microsoft DirectX End User Runtime" installedSize="144378352">/__Installer/directx/eula/ru_RU.txt</eula>
+      <eula name="Соглашение Microsoft Visual C++ 2008 Runtime With SP1" installedSize="1421312">/__Installer/vc/vc2008sp1MFCUpdate/eula/ru_RU.txt</eula>
+      <exclude>/GDFBinary_cs_CZ.dll</exclude>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_ja_JP.dll</exclude>
+      <exclude>/GDFBinary_pl_PL.dll</exclude>
+      <exclude>/GDFBinary_tr_TR.dll</exclude>
+      <exclude>/GDFBinary_zh_TW.dll</exclude>
+      <exclude>/Support/eula/cs_CZ_eula.rtf</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/ja_JP_eula.rtf</exclude>
+      <exclude>/Support/eula/pl_PL_eula.rtf</exclude>
+      <exclude>/Support/eula/tr_TR_eula.rtf</exclude>
+      <exclude>/Support/eula/zh_TW_eula.rtf</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Pomoc techniczna.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ja_JP.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.zh_TW.rtf</exclude>
+      <exclude>/Support/EA Help/Technická podpora.rtf</exclude>
+      <exclude>/Support/EA Help/Teknik Destek.tr_TR.rtf</exclude>
+      <exclude>/gamecrysis2/Localized/ChineseT.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Czech.pak</exclude>
+      <exclude>/gamecrysis2/Localized/French.pak</exclude>
+      <exclude>/gamecrysis2/Localized/German.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Italian.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Japanese.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Polish.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Spanish.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Turkish.pak</exclude>
+    </localeInfo>
+    <localeInfo locale="tr_TR">
+      <title>Crysis 2</title>
+      <eula name="Crysis 2 Son Kullanıcı Lisans Sözleşmesi">/Support/eula/tr_TR_eula.rtf</eula>
+      <eula name="Microsoft DirectX Son Kullanıcı Çalışma Zamanı Sözleşmesi" installedSize="144378352">/__Installer/directx/eula/en_US.txt</eula>
+      <eula name="SP1 ile Microsoft Visual C++ 2008 Çalışma Zamanı Sözleşmesi" installedSize="1421312">/__Installer/vc/vc2008sp1MFCUpdate/eula/en_US.txt</eula>
+      <exclude>/GDFBinary_cs_CZ.dll</exclude>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_ja_JP.dll</exclude>
+      <exclude>/GDFBinary_pl_PL.dll</exclude>
+      <exclude>/GDFBinary_ru_RU.dll</exclude>
+      <exclude>/GDFBinary_zh_TW.dll</exclude>
+      <exclude>/Support/eula/cs_CZ_eula.rtf</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/ja_JP_eula.rtf</exclude>
+      <exclude>/Support/eula/pl_PL_eula.rtf</exclude>
+      <exclude>/Support/eula/ru_RU_eula.rtf</exclude>
+      <exclude>/Support/eula/zh_TW_eula.rtf</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Pomoc techniczna.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ja_JP.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ru_RU.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.zh_TW.rtf</exclude>
+      <exclude>/Support/EA Help/Technická podpora.rtf</exclude>
+      <exclude>/gamecrysis2/Localized/ChineseT.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Czech.pak</exclude>
+      <exclude>/gamecrysis2/Localized/French.pak</exclude>
+      <exclude>/gamecrysis2/Localized/German.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Italian.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Japanese.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Polish.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Russian.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Spanish.pak</exclude>
+    </localeInfo>
+    <localeInfo locale="zh_TW">
+      <title>Crysis 2</title>
+      <eula name="Crysis 2使用者授權協議">/Support/eula/zh_TW_eula.rtf</eula>
+      <eula name="Microsoft DirectX軟體授權條款" installedSize="144378352">/__Installer/directx/eula/zh_TW.txt</eula>
+      <eula name="Microsoft Visual C++ 2008 Runtime With SP1軟體授權條款" installedSize="1421312">/__Installer/vc/vc2008sp1MFCUpdate/eula/zh_TW.txt</eula>
+      <exclude>/GDFBinary_cs_CZ.dll</exclude>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_ja_JP.dll</exclude>
+      <exclude>/GDFBinary_pl_PL.dll</exclude>
+      <exclude>/GDFBinary_ru_RU.dll</exclude>
+      <exclude>/GDFBinary_tr_TR.dll</exclude>
+      <exclude>/Support/eula/cs_CZ_eula.rtf</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/ja_JP_eula.rtf</exclude>
+      <exclude>/Support/eula/pl_PL_eula.rtf</exclude>
+      <exclude>/Support/eula/ru_RU_eula.rtf</exclude>
+      <exclude>/Support/eula/tr_TR_eula.rtf</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Pomoc techniczna.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ja_JP.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ru_RU.rtf</exclude>
+      <exclude>/Support/EA Help/Technická podpora.rtf</exclude>
+      <exclude>/Support/EA Help/Teknik Destek.tr_TR.rtf</exclude>
+      <exclude>/gamecrysis2/Localized/Czech.pak</exclude>
+      <exclude>/gamecrysis2/Localized/French.pak</exclude>
+      <exclude>/gamecrysis2/Localized/German.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Italian.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Japanese.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Polish.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Russian.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Spanish.pak</exclude>
+      <exclude>/gamecrysis2/Localized/Turkish.pak</exclude>
+    </localeInfo>
+  </metadata>
+  <executable>
+    <filePath>/__Installer/touchup.exe</filePath>
+    <parameters>install -locale {locale} -installPath "{installLocation}" -autologging</parameters>
+    <updateParameters>install -update -locale {locale} -installPath "{installLocation}" -autologging</updateParameters>
+    <repairParameters>install -repair -locale {locale} -installPath "{installLocation}" -autologging</repairParameters>
+  </executable>
+  <installManifest>
+    <filePath>/Support/mnfst.txt</filePath>
+  </installManifest>
+</game>

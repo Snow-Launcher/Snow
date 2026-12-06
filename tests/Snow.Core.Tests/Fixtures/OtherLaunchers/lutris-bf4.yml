@@ -1,0 +1,5 @@
+game:
+  exe: '/home/user/Games/Battlefield 4/bf4.exe'
+  prefix: "/home/user/Games/bf4-prefix"
+  working_dir: /home/user/Games/Battlefield 4
+wine: {}

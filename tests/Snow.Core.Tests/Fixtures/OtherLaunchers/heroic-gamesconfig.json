@@ -1,0 +1,8 @@
+{
+  "kQ3xbf4": {
+    "autoInstallDxvk": true,
+    "winePrefix": "/home/user/Games/Heroic/Prefixes/default/Battlefield 4",
+    "wineVersion": { "bin": "/home/user/.config/heroic/tools/proton/GE-Proton/proton", "name": "Proton - GE-Proton", "type": "proton" }
+  },
+  "version": "v0"
+}

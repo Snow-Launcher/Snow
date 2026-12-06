@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Join · Snow</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E1014">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="logo.png" alt="">Snow</a>
+    <nav aria-label="Main">
+      <a href="./#download">Download</a>
+      <a href="servers.html">Servers</a>
+    </nav>
+  </div>
+</header>
+
+<main class="join">
+  <div class="wrap">
+    <article class="card">
+      <div class="art" id="art"></div>
+      <div class="inner">
+        <div class="game"><img src="logo.png" alt=""><span id="game">Snow</span></div>
+        <h1 id="title">Join a server</h1>
+        <dl class="facts" id="facts" hidden></dl>
+        <form class="act" id="act">
+          <label class="sr" for="pw">Server password</label>
+          <input id="pw" type="password" placeholder="Server password" autocomplete="off" hidden
+            style="height:48px;border-radius:11px;border:1px solid var(--line2);background:var(--bg);color:var(--text);padding:0 14px;font:inherit;font-size:16px;flex:1 1 200px">
+          <button class="btn big primary" type="submit" id="open">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>
+            <span id="open-text">Open in Snow</span>
+          </button>
+          <a class="btn big" id="battlelog" href="#" target="_blank" rel="noopener" hidden>Join on Battlelog</a>
+        </form>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+        <div class="help" id="help">
+          <span><strong>Nothing happened?</strong> Snow opens these links once it is installed. Your browser may ask first.</span>
+          <span><a class="btn primary" href="./#download">Download Snow</a> <a class="btn" id="see" href="servers.html">See the server</a></span>
+        </div>
+      </div>
+    </article>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>This page hands the server to Snow on your PC. The server's details come from public lists.</span>
+    <span><a href="https://github.com/Snow-Launcher/Snow">Source code</a></span>
+  </div>
+</footer>
+<script src="js/sources.js"></script>
+<script src="js/join.js"></script>
+</body>
+</html>

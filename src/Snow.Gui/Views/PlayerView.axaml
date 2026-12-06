@@ -1,0 +1,160 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Snow.Gui.ViewModels"
+             xmlns:c="using:Snow.Gui.Controls"
+             x:Class="Snow.Gui.Views.PlayerView"
+             x:DataType="vm:PlayerViewModel">
+
+  <UserControl.Styles>
+    <Style Selector="TextBlock.section">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Border.game">
+      <Setter Property="Width" Value="120" />
+      <Setter Property="Height" Value="180" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="ClipToBounds" Value="True" />
+      <Setter Property="Background" Value="{DynamicResource Raised}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Border.game.shared">
+      <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="Button.friend">
+      <Setter Property="Width" Value="220" />
+      <Setter Property="Height" Value="NaN" />
+      <Setter Property="Padding" Value="8,6" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="FontWeight" Value="Normal" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.friend:pointerover">
+      <Setter Property="Background" Value="{DynamicResource Hover}" />
+    </Style>
+  </UserControl.Styles>
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="40,48,40,40" Spacing="22">
+      <Button Classes="small ghost" HorizontalAlignment="Left" Padding="8,0,12,0" Command="{Binding BackCommand}">
+        <StackPanel Orientation="Horizontal" Spacing="4">
+          <c:Icon Data="{StaticResource IconChevronLeft}" Size="16" />
+          <TextBlock Text="{Binding BackText}" FontWeight="Medium" />
+        </StackPanel>
+      </Button>
+
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <c:Avatar Source="{Binding Avatar}" Size="72" />
+        <StackPanel Grid.Column="1" Margin="18,0" VerticalAlignment="Center" Spacing="4">
+          <TextBlock Text="{Binding Name}" FontSize="26" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+          <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasContent}">
+            <TextBlock Text="{Binding RelationText}" Classes="muted" />
+            <TextBlock Text="·" Classes="muted" IsVisible="{Binding HasMutual}" />
+            <TextBlock Text="{Binding MutualText}" Classes="muted" IsVisible="{Binding HasMutual}" />
+          </StackPanel>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button Classes="primary" Content="Add friend" Command="{Binding AddFriendCommand}" IsVisible="{Binding CanAdd}" />
+          <Button Content="Withdraw request" Command="{Binding WithdrawCommand}" IsVisible="{Binding IsPending}" />
+          <Button Width="36" Padding="0" ToolTip.Tip="More" IsVisible="{Binding HasContent}">
+            <c:Icon Data="{StaticResource IconChevronDown}" Size="14" />
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedRight">
+                <StackPanel MinWidth="200">
+                  <Button Classes="menu" Command="{Binding CopyNameCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                      <c:Icon Data="{StaticResource IconCopy}" Size="15" VerticalAlignment="Center" />
+                      <TextBlock Text="Copy name" />
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="menu danger" Command="{Binding BlockCommand}" IsVisible="{Binding CanBlock}">
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                      <c:Icon Data="{StaticResource IconX}" Size="15" VerticalAlignment="Center" />
+                      <TextBlock Text="Block" />
+                    </StackPanel>
+                  </Button>
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <TextBlock Classes="muted" Text="Loading ..." IsVisible="{Binding IsLoading}" />
+      <TextBlock Text="{Binding Error}" Foreground="{StaticResource Danger}" TextWrapping="Wrap" IsVisible="{Binding HasError}" />
+
+      <StackPanel Spacing="12" IsVisible="{Binding HasContent}">
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <TextBlock Classes="section" Text="{Binding GamesTitle}" />
+          <TextBlock Classes="muted" Text="{Binding SharedText}" IsVisible="{Binding HasShared}" VerticalAlignment="Bottom" />
+        </StackPanel>
+        <TextBlock Classes="muted" Text="{Binding NoGamesText}" IsVisible="{Binding HasNoGames}" TextWrapping="Wrap" />
+        <ItemsControl ItemsSource="{Binding Games}" IsVisible="{Binding HasGames}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:PlayerGameCard">
+              <StackPanel Width="120" Margin="0,0,12,14" Spacing="6" ToolTip.Tip="{Binding Tip}">
+              <Border Classes="game" Classes.shared="{Binding Shared}">
+                <Panel>
+                  <Image Source="{Binding Cover}" Stretch="UniformToFill" IsVisible="{Binding HasCover}" />
+                  <StackPanel IsVisible="{Binding !HasCover}" VerticalAlignment="Center" Margin="10" Spacing="6">
+                    <TextBlock Text="{Binding Initial}" FontSize="30" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{DynamicResource Text3}" />
+                    <TextBlock Text="{Binding Name}" FontSize="12" TextWrapping="Wrap" TextAlignment="Center" MaxLines="4" />
+                  </StackPanel>
+                  <Border IsVisible="{Binding Shared}" Background="{DynamicResource Accent}" CornerRadius="0,0,0,6" Padding="6,2"
+                          HorizontalAlignment="Right" VerticalAlignment="Top">
+                    <TextBlock Text="You too" FontSize="11" FontWeight="SemiBold" Foreground="White" />
+                  </Border>
+                </Panel>
+              </Border>
+              <TextBlock Text="{Binding Name}" FontSize="12" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Text2}" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Expander IsVisible="{Binding HasAddons}" Padding="12,8" HorizontalAlignment="Stretch">
+          <Expander.Header><TextBlock Text="{Binding AddonsTitle}" FontWeight="Medium" /></Expander.Header>
+          <ItemsControl ItemsSource="{Binding Addons}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Expander>
+        <TextBlock Classes="muted" FontSize="12" Text="{Binding ExtrasText}" IsVisible="{Binding HasExtras}" TextWrapping="Wrap" />
+        <TextBlock Classes="muted" FontSize="12" Text="Games bought on Steam or Epic don't show here." IsVisible="{Binding HasGames}" />
+      </StackPanel>
+
+      <StackPanel Spacing="12" IsVisible="{Binding HasContent}">
+        <TextBlock Classes="section" Text="{Binding FriendsTitle}" />
+        <TextBlock Classes="muted" Text="{Binding NoFriendsText}" IsVisible="{Binding HasNoFriends}" TextWrapping="Wrap" />
+        <ItemsControl ItemsSource="{Binding Friends}" IsVisible="{Binding HasFriends}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:PlayerFriendCard">
+              <Button Classes="friend" Command="{Binding Open}" ToolTip.Tip="Open profile">
+                <Grid ColumnDefinitions="Auto,*">
+                  <c:Avatar Source="{Binding Avatar}" Size="32" />
+                  <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Tag}" FontSize="12" Classes="muted" IsVisible="{Binding HasTag}" />
+                  </StackPanel>
+                </Grid>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button Classes="link" Content="{Binding HiddenFriendsText}" Command="{Binding ShowAllFriendsCommand}" IsVisible="{Binding HasHiddenFriends}" />
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

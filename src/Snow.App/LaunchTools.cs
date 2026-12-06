@@ -1,0 +1,15 @@
+using Snow.Core.Game;
+using Snow.Core.Platform;
+
+namespace Snow.App;
+
+public sealed record LaunchTools(IWineEnvironment Wine, InstallLocator Locator, PrefixSetup Prefix, LaunchLanguage Language,
+    LaunchProfiles Profiles, LsxAccountFactory LsxAccounts, ISettingsStore Settings)
+{
+    public void WarnIfSetUpElsewhere(GameInstall install, IReporter reporter)
+    {
+        if (!install.NeedsSetup) return;
+        reporter.Warn($"{install.Profile.DisplayName} isn't set up in the Wine prefix it uses now ({Wine.Prefix}): its license, registry entry and PunkBuster " +
+                      $"live in another one. If it doesn't start, set it up on its page in Snow, or run: snow setup {install.Profile.Id}");
+    }
+}

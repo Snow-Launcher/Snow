@@ -1,0 +1,556 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Snow.Gui.ViewModels"
+        xmlns:v="using:Snow.Gui.Views"
+        xmlns:c="using:Snow.Gui.Controls"
+        xmlns:chrome="using:Avalonia.Controls.Chrome"
+        xmlns:app="using:Snow.App"
+        x:Class="Snow.Gui.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Snow" Icon="avares://snow-app/Assets/logo.ico"
+        Width="1440" Height="900" MinWidth="960" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        RenderOptions.BitmapInterpolationMode="HighQuality"
+        ExtendClientAreaToDecorationsHint="True" ExtendClientAreaTitleBarHeightHint="40"
+        WindowDecorationsTheme="{StaticResource SnowWindowDecorations}">
+
+  <Window.Styles>
+    <Style Selector="Button.joinserver">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.joinserver:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.joinserver:pointerover TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+      <Setter Property="TextDecorations" Value="Underline" />
+    </Style>
+    <Style Selector="TextBlock.joinhead">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+    </Style>
+    <Style Selector="TextBlock.joinhead.done">
+      <Setter Property="Foreground" Value="{DynamicResource Ok}" />
+    </Style>
+    <Style Selector="TextBlock.joinhead.failed">
+      <Setter Property="Foreground" Value="{StaticResource Danger}" />
+    </Style>
+    <Style Selector="TextBlock.step">
+      <Setter Property="Foreground" Value="{DynamicResource Text2}" />
+    </Style>
+    <Style Selector="TextBlock.step.current">
+      <Setter Property="Foreground" Value="{DynamicResource Text}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.step.pending">
+      <Setter Property="Foreground" Value="{DynamicResource Text3}" />
+    </Style>
+    <Style Selector="Arc.spin">
+      <Setter Property="RenderTransform"><RotateTransform /></Setter>
+      <Style.Animations>
+        <Animation Duration="0:0:0.9" IterationCount="Infinite">
+          <KeyFrame Cue="0%"><Setter Property="RotateTransform.Angle" Value="0" /></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="RotateTransform.Angle" Value="360" /></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <Style Selector="Border.badge">
+      <Setter Property="MinWidth" Value="15" />
+      <Setter Property="Height" Value="15" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="4,0" />
+      <Setter Property="Background" Value="{DynamicResource Accent}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Bg}" />
+      <Setter Property="BorderThickness" Value="1.5" />
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+      <Setter Property="Margin" Value="0,-6,-9,0" />
+    </Style>
+    <Style Selector="Border.badge > TextBlock">
+      <Setter Property="FontSize" Value="10" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="Foreground" Value="#FFFFFF" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </Window.Styles>
+
+  <Window.DataTemplates>
+    <DataTemplate DataType="vm:LibraryViewModel"><v:LibraryView /></DataTemplate>
+    <DataTemplate DataType="vm:GameViewModel"><v:GameView /></DataTemplate>
+    <DataTemplate DataType="vm:DownloadsViewModel"><v:DownloadsView /></DataTemplate>
+    <DataTemplate DataType="vm:SettingsViewModel"><v:SettingsView /></DataTemplate>
+    <DataTemplate DataType="vm:ServersViewModel"><v:ServersView /></DataTemplate>
+    <DataTemplate DataType="vm:ReportsViewModel"><v:ReportsView /></DataTemplate>
+    <DataTemplate DataType="vm:PlayerViewModel"><v:PlayerView /></DataTemplate>
+    <DataTemplate DataType="vm:LogsViewModel"><v:LogsView /></DataTemplate>
+  </Window.DataTemplates>
+
+  <Grid ColumnDefinitions="64,*" RowDefinitions="40,*">
+
+    <Border Grid.RowSpan="2" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
+      <DockPanel>
+        <Border DockPanel.Dock="Top" Height="56" Margin="0,0,0,4" Background="Transparent"
+                chrome:WindowDecorationProperties.ElementRole="TitleBar">
+          <Image Source="avares://snow-app/Assets/logo.png" Width="28" Height="28" />
+        </Border>
+        <Panel Width="64" DockPanel.Dock="Bottom" Margin="0,0,0,12">
+          <Border Width="3" Height="20" HorizontalAlignment="Left" CornerRadius="0,3,3,0" Background="{DynamicResource Accent}" IsVisible="{Binding IsSettings}" />
+          <Button Classes="rail" Classes.on="{Binding IsSettings}" ToolTip.Tip="Settings"
+                  Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Page.Settings}">
+            <c:Icon Data="{StaticResource IconSettings}" Size="20" />
+          </Button>
+        </Panel>
+        <StackPanel Spacing="4">
+          <Panel Width="64">
+            <Border Width="3" Height="20" HorizontalAlignment="Left" CornerRadius="0,3,3,0" Background="{DynamicResource Accent}" IsVisible="{Binding IsLibrary}" />
+            <Button Classes="rail" Classes.on="{Binding IsLibrary}" ToolTip.Tip="Library"
+                    Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Page.Library}">
+              <c:Icon Data="{StaticResource IconLibrary}" Size="20" />
+            </Button>
+          </Panel>
+          <Panel Width="64" IsVisible="{Binding ShowServers}">
+            <Border Width="3" Height="20" HorizontalAlignment="Left" CornerRadius="0,3,3,0" Background="{DynamicResource Accent}" IsVisible="{Binding IsServers}" />
+            <Button Classes="rail" Classes.on="{Binding IsServers}" ToolTip.Tip="Servers"
+                    Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Page.Servers}">
+              <c:Icon Data="{StaticResource IconServers}" Size="20" />
+            </Button>
+          </Panel>
+          <Panel Width="64" IsVisible="{Binding ShowReportsPage}">
+            <Border Width="3" Height="20" HorizontalAlignment="Left" CornerRadius="0,3,3,0" Background="{DynamicResource Accent}" IsVisible="{Binding IsReports}" />
+            <Button Classes="rail" Classes.on="{Binding IsReports}" ToolTip.Tip="Battle reports"
+                    Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Page.Reports}">
+              <c:Icon Data="{StaticResource IconReports}" Size="20" />
+            </Button>
+          </Panel>
+          <Panel Width="64">
+            <Border Width="3" Height="20" HorizontalAlignment="Left" CornerRadius="0,3,3,0" Background="{DynamicResource Accent}" IsVisible="{Binding IsDownloads}" />
+            <Button Classes="rail" Classes.on="{Binding IsDownloads}" ToolTip.Tip="{Binding DownloadsTip}"
+                    Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Page.Downloads}">
+              <Panel Width="32" Height="32">
+              <Panel IsVisible="{Binding Downloads.HasActive}">
+                <Ellipse Stroke="{DynamicResource Line2}" StrokeThickness="2" />
+                <Arc Stroke="{DynamicResource Accent}" StrokeThickness="2" StrokeLineCap="Round" StartAngle="-90" SweepAngle="{Binding Downloads.ActiveSweep}" />
+              </Panel>
+              <c:Icon Data="{StaticResource IconDownloads}" Size="16" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Panel>
+            </Button>
+          </Panel>
+          <Panel Width="64" IsVisible="{Binding ShowLogs}">
+            <Border Width="3" Height="20" HorizontalAlignment="Left" CornerRadius="0,3,3,0" Background="{DynamicResource Accent}" IsVisible="{Binding IsLogs}" />
+            <Button Classes="rail" Classes.on="{Binding IsLogs}" ToolTip.Tip="Logs"
+                    Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:Page.Logs}">
+              <c:Icon Data="{StaticResource IconLogs}" Size="20" />
+            </Button>
+          </Panel>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <ContentControl Grid.Column="1" Grid.RowSpan="2" Content="{Binding Content}" />
+    <Border Grid.Column="1" Grid.Row="1" Background="{DynamicResource Bg}" IsVisible="{Binding NeedsSignIn}">
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="400" Spacing="14">
+        <Image Source="avares://snow-app/Assets/logo.png" Width="72" Height="72" HorizontalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality" />
+        <TextBlock Text="Sign in to EA" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center" />
+        <TextBlock Classes="muted" TextWrapping="Wrap" TextAlignment="Center"
+                   Text="Snow finds your games, friends and servers with your EA account. You sign in on EA's own page in your browser; your password stays with EA." />
+        <Button Classes="primary" HorizontalAlignment="Center" Padding="22,10" Margin="0,8,0,0" Content="Sign in with EA"
+                Command="{Binding SignInCommand}" IsVisible="{Binding !Settings.SigningIn}" />
+        <StackPanel Spacing="10" IsVisible="{Binding Settings.SigningIn}" Margin="0,8,0,0">
+          <TextBlock Text="Waiting for you to sign in in your browser ..." HorizontalAlignment="Center" />
+          <Button Classes="ghost" HorizontalAlignment="Center" Content="Cancel" Command="{Binding Settings.CancelSignInCommand}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <Panel Grid.Column="1">
+      <Panel.Styles>
+        <Style Selector="TextBlock.player">
+          <Setter Property="Foreground" Value="{DynamicResource Text}" />
+        </Style>
+      </Panel.Styles>
+      <Border Background="{DynamicResource Bg}" chrome:WindowDecorationProperties.ElementRole="TitleBar" />
+      <StackPanel Name="TitleControls" Classes="controls" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,8,0">
+        <Button Name="FriendsButton" Classes="icon" ToolTip.Tip="Friends">
+          <Panel>
+            <c:Icon Data="{StaticResource IconFriends}" />
+            <Border Classes="badge" IsVisible="{Binding Friends.HasRequestBadge}">
+              <TextBlock Text="{Binding Friends.RequestCount}" />
+            </Border>
+          </Panel>
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedRight" Opened="OnFriendsOpened">
+              <v:FriendsPanel DataContext="{Binding Friends}" />
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+        <Button Name="BellButton" Classes="icon" ToolTip.Tip="Notifications">
+          <Panel>
+            <c:Icon Data="{StaticResource IconBell}" />
+            <Border Classes="badge" IsVisible="{Binding Notifications.HasUnseen}">
+              <TextBlock Text="{Binding Notifications.Unseen}" />
+            </Border>
+          </Panel>
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedRight" Opened="OnNotificationsOpened">
+              <v:NotificationsPanel DataContext="{Binding Notifications}" />
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+        <Border Classes="divider" Width="1" Height="22" Margin="6,0,0,0" Background="{DynamicResource Line}" />
+        <Button Name="AccountButton" Classes="icon" Width="NaN" Padding="10,0,10,0" Margin="2,0,0,0" ToolTip.Tip="{Binding StatusText}"
+                IsVisible="{Binding PlayerName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Panel Width="24" Height="24">
+              <Border Width="24" Height="24" CornerRadius="7" Background="{Binding AvatarColor}">
+                <TextBlock Text="{Binding Initial}" FontSize="11" FontWeight="SemiBold" Foreground="#FFFFFF"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <c:Avatar Source="{Binding Avatar}" Size="24" IsVisible="{Binding Avatar, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <Border Width="10" Height="10" CornerRadius="5" Background="{Binding StatusColor}" BorderBrush="{DynamicResource Bg}" BorderThickness="2"
+                      HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-3,-3" />
+            </Panel>
+            <TextBlock Classes="player" Text="{Binding PlayerName}" FontWeight="Medium" VerticalAlignment="Center" />
+          </StackPanel>
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedRight" Opened="OnAccountOpened">
+              <StackPanel MinWidth="300" Button.Click="OnAccountMenuClick" Cursor="Arrow">
+                <Grid ColumnDefinitions="Auto,*" Margin="12,10,12,12">
+                  <Panel Width="44" Height="44">
+                    <Border Width="44" Height="44" CornerRadius="12" Background="{Binding AvatarColor}">
+                      <TextBlock Text="{Binding Initial}" FontSize="17" FontWeight="SemiBold" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <c:Avatar Source="{Binding Avatar}" Size="44" IsVisible="{Binding Avatar, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <Border Width="14" Height="14" CornerRadius="7" Background="{Binding StatusColor}" BorderBrush="{DynamicResource Raised}" BorderThickness="2.5"
+                            HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-4,-4" />
+                  </Panel>
+                  <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="{Binding PlayerName}" FontSize="15" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding StatusText}" Classes="muted" FontSize="12" />
+                    <TextBlock Text="{Binding Membership}" Foreground="{DynamicResource Accent}" FontSize="12" FontWeight="Medium" IsVisible="{Binding HasMembership}" />
+                  </StackPanel>
+                </Grid>
+                <ItemsControl ItemsSource="{Binding PlayingRows}" IsVisible="{Binding HasPlayingRows}" Margin="4,-4,4,6">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:PlayingRow">
+                      <Button Classes="menu" Command="{Binding Open}" IsEnabled="{Binding CanOpen}" ToolTip.Tip="Open this server">
+                        <Grid ColumnDefinitions="*,Auto">
+                          <StackPanel Spacing="2" MaxWidth="300">
+                            <TextBlock Text="{Binding Game}" Classes="muted" FontSize="11" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding Server}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" IsVisible="{Binding HasServer}" />
+                            <TextBlock Text="{Binding Detail}" Classes="muted" FontSize="12" IsVisible="{Binding HasDetail}" TextTrimming="CharacterEllipsis" />
+                          </StackPanel>
+                          <c:Icon Grid.Column="1" Data="{StaticResource IconChevronRight}" Size="14" Margin="10,0,0,0" VerticalAlignment="Center"
+                                  Foreground="{DynamicResource Text2}" IsVisible="{Binding CanOpen}" />
+                        </Grid>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Border Height="1" Background="{DynamicResource Line}" Margin="0,0,0,4" />
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="4" Margin="6,2,6,2">
+                  <Button Classes="status" Classes.on="{Binding IsOnlineMode}" Command="{Binding SetPresenceCommand}" CommandParameter="{x:Static app:PresenceMode.Online}">
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <Border Width="9" Height="9" CornerRadius="5" Background="#4CC38A" VerticalAlignment="Center" />
+                      <TextBlock Text="Online" />
+                    </StackPanel>
+                  </Button>
+                  <Button Grid.Column="1" Classes="status" Classes.on="{Binding IsAwayMode}" Command="{Binding SetPresenceCommand}" CommandParameter="{x:Static app:PresenceMode.Away}">
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <Border Width="9" Height="9" CornerRadius="5" Background="{x:Static vm:MainViewModel.AwayColor}" VerticalAlignment="Center" />
+                      <TextBlock Text="Away" />
+                    </StackPanel>
+                  </Button>
+                  <Button Grid.Column="2" Classes="status" Classes.on="{Binding IsInvisibleMode}" Command="{Binding SetPresenceCommand}" CommandParameter="{x:Static app:PresenceMode.Invisible}">
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <Border Width="9" Height="9" CornerRadius="5" Background="#8A929E" VerticalAlignment="Center" />
+                      <TextBlock Text="Invisible" />
+                    </StackPanel>
+                  </Button>
+                </Grid>
+                <Border Height="1" Background="{DynamicResource Line}" Margin="0,4" />
+                <ItemsControl ItemsSource="{Binding Settings.OtherAccounts}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:AccountRow">
+                      <Button Classes="menu" Command="{Binding Pick}" ToolTip.Tip="Switch to this account">
+                        <Grid ColumnDefinitions="Auto,*">
+                          <Panel Width="26" Height="26">
+                            <Border CornerRadius="8" Background="#3A5A86">
+                              <TextBlock Text="{Binding Initial}" FontSize="11" FontWeight="SemiBold" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <c:Avatar Source="{Binding Avatar}" Size="26" IsVisible="{Binding Avatar, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                          </Panel>
+                          <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Name}" />
+                            <TextBlock Text="Sign in again" Classes="muted" FontSize="12" IsVisible="{Binding Expired}" />
+                          </StackPanel>
+                        </Grid>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Classes="menu" Command="{Binding SignInCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <c:Icon Data="{StaticResource IconPlus}" Size="15" VerticalAlignment="Center" />
+                    <TextBlock Text="Add an account" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+      </StackPanel>
+    </Panel>
+
+
+    <StackPanel Grid.Column="1" Grid.Row="1" VerticalAlignment="Bottom">
+      <ItemsControl ItemsSource="{Binding Toasts.Toasts}" IsVisible="{Binding Toasts.HasToasts}" HorizontalAlignment="Right" Width="380" Margin="0,0,24,16">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:ToastViewModel">
+            <Border CornerRadius="12" Background="{DynamicResource Raised}" BorderBrush="{DynamicResource Line2}" BorderThickness="1"
+                    BoxShadow="0 16 40 -16 #B3000000" ClipToBounds="True"
+                    PointerEntered="OnToastPointerEntered" PointerExited="OnToastPointerExited">
+              <Border.Styles>
+                <Style Selector="TextBlock.toastlabel"><Setter Property="Foreground" Value="{DynamicResource Accent}" /></Style>
+                <Style Selector="TextBlock.toastlabel.friend"><Setter Property="Foreground" Value="{DynamicResource Ok}" /></Style>
+                <Style Selector="ProgressBar.toastbar">
+                  <Setter Property="Height" Value="2" />
+                  <Setter Property="MinHeight" Value="2" />
+                  <Setter Property="CornerRadius" Value="0" />
+                  <Setter Property="Background" Value="{DynamicResource Line}" />
+                  <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+                </Style>
+                <Style Selector="ProgressBar.toastbar.friend"><Setter Property="Foreground" Value="{DynamicResource Ok}" /></Style>
+              </Border.Styles>
+              <StackPanel>
+                <Grid ColumnDefinitions="Auto,*,Auto" Margin="10,10,6,10">
+                  <Panel Margin="0,0,12,0" VerticalAlignment="Center">
+                    <Border Width="44" Height="62" CornerRadius="6" ClipToBounds="True" Background="{DynamicResource Hover}" IsVisible="{Binding ShowsCover}">
+                      <Panel>
+                        <Image Source="{Binding Image}" Stretch="UniformToFill" />
+                        <TextBlock Text="{Binding Initial}" IsVisible="{Binding NoImage}" FontSize="18" FontWeight="SemiBold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Text3}" />
+                      </Panel>
+                    </Border>
+                    <Border Width="88" Height="50" CornerRadius="6" ClipToBounds="True" IsVisible="{Binding ImageIsMap}">
+                      <Image Source="{Binding Image}" Stretch="UniformToFill" />
+                    </Border>
+                    <Panel Width="40" Height="40" IsVisible="{Binding IsFriend}">
+                      <c:Avatar Source="{Binding Avatar}" Size="40" IsVisible="{Binding HasAvatar}" />
+                      <Border CornerRadius="10" Background="{DynamicResource Hover}" IsVisible="{Binding NoAvatar}">
+                        <TextBlock Text="{Binding Initial}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                      </Border>
+                      <Ellipse Width="12" Height="12" Fill="{DynamicResource Ok}" Stroke="{DynamicResource Raised}" StrokeThickness="2"
+                               HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-2,-2" />
+                    </Panel>
+                    <Panel Width="36" Height="36" IsVisible="{Binding IsPlain}">
+                      <Border CornerRadius="9" Background="{DynamicResource Accent}" Opacity="0.16" IsVisible="{Binding IsInfo}" />
+                      <Border CornerRadius="9" Background="{DynamicResource Ok}" Opacity="0.16" IsVisible="{Binding IsDownload}" />
+                      <Border CornerRadius="9" Background="{DynamicResource Warn}" Opacity="0.18" IsVisible="{Binding IsWarning}" />
+                      <c:Icon Data="{StaticResource IconCheck}" Size="17" StrokeThickness="2.2" Foreground="{DynamicResource Accent}"
+                              HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsInfo}" />
+                      <c:Icon Data="{StaticResource IconCheck}" Size="17" StrokeThickness="2.2" Foreground="{DynamicResource Ok}"
+                              HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsDownload}" />
+                      <TextBlock Text="!" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource Warn}"
+                                 HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsWarning}" />
+                    </Panel>
+                  </Panel>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Classes="toastlabel" Classes.friend="{Binding IsFriend}" Text="{Binding Label}" IsVisible="{Binding HasLabel}"
+                               FontSize="11" FontWeight="SemiBold" LetterSpacing="0.6" />
+                    <SelectableTextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Line}" IsVisible="{Binding HasLine}" FontSize="13" Foreground="{DynamicResource Text2}" TextWrapping="Wrap" />
+                    <Button Classes="primary small" Content="{Binding ActionText}" Command="{Binding ActionCommand}" IsVisible="{Binding HasPlainAction}"
+                            HorizontalAlignment="Left" Margin="0,8,0,0" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="6" Margin="8,0,0,0">
+                    <Button Classes="small ghost" Width="28" Height="28" Padding="0" HorizontalAlignment="Right" Command="{Binding CloseCommand}" ToolTip.Tip="Dismiss">
+                      <c:Icon Data="{StaticResource IconX}" Size="12" />
+                    </Button>
+                    <Button Classes="primary small" Content="{Binding ActionText}" Command="{Binding ActionCommand}" IsVisible="{Binding HasRichAction}" />
+                  </StackPanel>
+                </Grid>
+                <ProgressBar Classes="toastbar" Classes.friend="{Binding IsFriend}" IsVisible="{Binding IsRich}" Minimum="0" Maximum="1" Value="{Binding Left}" />
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <Border IsVisible="{Binding Join.IsVisible}" Width="380" HorizontalAlignment="Right" Margin="0,0,24,20" Padding="18,16"
+              CornerRadius="14" Background="{DynamicResource Raised}" BorderBrush="{DynamicResource Line2}" BorderThickness="1"
+              BoxShadow="0 20 48 -16 #A6000000">
+        <StackPanel Spacing="14">
+          <Grid ColumnDefinitions="Auto,*">
+            <Border Width="40" Height="64" CornerRadius="6" ClipToBounds="True" Margin="0,0,14,0" IsVisible="{Binding Join.HasCover}">
+              <Image Source="{Binding Join.Cover}" Stretch="UniformToFill" />
+            </Border>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+              <TextBlock Classes="joinhead" Classes.failed="{Binding Join.IsFailed}" Classes.done="{Binding Join.IsDone}" Text="{Binding Join.Heading}" />
+              <Button Classes="joinserver" IsVisible="{Binding Join.HasServer}" Command="{Binding OpenJoinServerCommand}"
+                      ToolTip.Tip="Show in the server browser">
+                <TextBlock Text="{Binding Join.Server}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" MaxHeight="42" TextTrimming="CharacterEllipsis" />
+              </Button>
+            </StackPanel>
+          </Grid>
+          <Grid ColumnDefinitions="26,*" DataContext="{Binding Join.CurrentStep}" x:DataType="vm:JoinStep">
+            <Panel Width="16" Height="16" VerticalAlignment="Top" Margin="0,2,0,0" HorizontalAlignment="Left">
+              <Arc Classes="spin" Stroke="{DynamicResource Accent}" StrokeThickness="2" StrokeLineCap="Round" StartAngle="0" SweepAngle="270" IsVisible="{Binding IsCurrent}" />
+              <c:Icon Data="{StaticResource IconCheck}" Size="16" StrokeThickness="2.4" Foreground="{DynamicResource Ok}" IsVisible="{Binding IsDone}" />
+              <c:Icon Data="{StaticResource IconX}" Size="15" StrokeThickness="2.4" Foreground="{StaticResource Danger}" IsVisible="{Binding IsFailed}" />
+            </Panel>
+            <StackPanel Grid.Column="1" Spacing="2">
+              <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding Detail}" IsVisible="{Binding HasDetail}" FontSize="12" Foreground="{DynamicResource Text2}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Grid>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+            <Button Classes="small" Content="{Binding Join.CancelText}" Command="{Binding Join.CancelCommand}" IsVisible="{Binding Join.CanCancel}" />
+            <Button Classes="small ghost" Content="Close" Command="{Binding Join.CloseCommand}" IsVisible="{Binding Join.CanClose}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+
+    <Panel Grid.ColumnSpan="2" Grid.RowSpan="2" IsVisible="{Binding HasDialog}">
+      <Border Background="#99000000" PointerPressed="OnDialogBackdrop" />
+      <Border MinWidth="440" MaxWidth="540" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="24,22,24,20" CornerRadius="14"
+              Background="{DynamicResource Raised}" BorderBrush="{DynamicResource Line2}" BorderThickness="1" BoxShadow="0 24 60 -20 #CC000000">
+        <StackPanel Spacing="10">
+          <TextBlock Text="{Binding Dialog.Title}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding Dialog.Text}" Foreground="{DynamicResource Text2}" TextWrapping="Wrap" LineHeight="20" />
+          <TextBox Name="DialogField" IsVisible="{Binding Dialog.HasField, FallbackValue=False}" Text="{Binding Dialog.Input, FallbackValue=''}"
+                   PasswordChar="{Binding Dialog.Mask, FallbackValue=''}" PlaceholderText="{Binding Dialog.Placeholder, FallbackValue=''}" Margin="0,4,0,0" />
+          <ItemsControl ItemsSource="{Binding Dialog.Buttons}" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="8" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:DialogButton">
+                <Panel>
+                  <Button Content="{Binding Label}" Command="{Binding Choose}" IsVisible="{Binding Plain}" />
+                  <Button Classes="primary" Content="{Binding Label}" Command="{Binding Choose}" IsVisible="{Binding Primary}" IsDefault="{Binding Primary}" />
+                  <Button Classes="primary" Background="{StaticResource Danger}" Content="{Binding Label}" Command="{Binding Choose}" IsVisible="{Binding Danger}" />
+                </Panel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </Panel>
+
+    <Panel Name="InstallPanel" Grid.ColumnSpan="2" Grid.RowSpan="2" IsVisible="{Binding HasInstallDialog}">
+      <Border Background="#99000000" PointerPressed="OnInstallDialogBackdrop" />
+      <Border Width="480" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="24,22,24,20" CornerRadius="14"
+              Background="{DynamicResource Raised}" BorderBrush="{DynamicResource Line2}" BorderThickness="1" BoxShadow="0 24 60 -20 #CC000000">
+        <ScrollViewer MaxHeight="640" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Spacing="10" DataContext="{Binding InstallDialog}" x:DataType="vm:InstallDialogViewModel">
+            <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <StackPanel Spacing="4">
+              <TextBlock Text="Install folder" Foreground="{DynamicResource Text2}" />
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <SelectableTextBlock Text="{Binding FolderText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <Button Grid.Column="1" Classes="small" Content="Change ..." Command="{Binding ChangeFolderCommand}" />
+              </Grid>
+              <TextBlock Classes="muted" FontSize="12" Text="{Binding SpaceText}" />
+              <TextBlock FontSize="12" Text="{Binding FolderNote}" TextWrapping="Wrap" IsVisible="{Binding HasFolderNote}" />
+              <Button Classes="link" HorizontalAlignment="Left" Content="{Binding UseCopyText}" Command="{Binding UseCopyCommand}" IsVisible="{Binding CanUseCopy}" />
+              <CheckBox Content="Use this folder for new games" IsChecked="{Binding Remember}" IsVisible="{Binding CanRemember}" />
+            </StackPanel>
+            <CheckBox Content="{Binding DlcText}" IsChecked="{Binding WithDlcs}" IsVisible="{Binding HasDlcs}" ToolTip.Tip="{Binding DlcList}" />
+
+            <StackPanel Spacing="8" IsVisible="{Binding ShowAdvanced}">
+              <Button Classes="link" HorizontalAlignment="Left" Command="{Binding ToggleAdvancedCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock Text="{Binding AdvancedArrow}" />
+                  <TextBlock Text="Advanced" />
+                </StackPanel>
+              </Button>
+              <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding AdvancedSummary}" IsVisible="{Binding !AdvancedOpen}" />
+              <StackPanel Spacing="12" IsVisible="{Binding AdvancedOpen}">
+                <StackPanel Spacing="6">
+                  <TextBlock Text="Runner" Foreground="{DynamicResource Text2}" />
+              <Border Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="3" HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal" Spacing="2">
+                  <RadioButton Theme="{StaticResource Segment}" GroupName="InstallRunner" Content="umu (recommended)" ToolTip.Tip="umu-launcher with GE-Proton" IsChecked="{Binding RunnerUmu}" />
+                  <RadioButton Theme="{StaticResource Segment}" GroupName="InstallRunner" Content="System Wine" ToolTip.Tip="wine" IsChecked="{Binding RunnerWine}" />
+                  <RadioButton Theme="{StaticResource Segment}" GroupName="InstallRunner" Content="Proton" ToolTip.Tip="Proton without Steam's runtime. Kept because it is saved; umu runs Proton properly" IsChecked="{Binding RunnerProton}" IsVisible="{Binding ProtonAvailable}" />
+                </StackPanel>
+              </Border>
+                  <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding RunnerHint}" />
+                </StackPanel>
+                <StackPanel Spacing="6" IsVisible="{Binding ShowProton}">
+                  <TextBlock Text="Proton" Foreground="{DynamicResource Text2}" />
+                  <ComboBox ItemsSource="{Binding ProtonChoices}" SelectedItem="{Binding Proton}" HorizontalAlignment="Stretch" />
+                  <TextBlock FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource Warn}" Text="{Binding ProtonProblem}" IsVisible="{Binding ProtonProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+                <StackPanel Spacing="6">
+                  <TextBlock Text="Prefix" Foreground="{DynamicResource Text2}" />
+                  <RadioButton GroupName="InstallPrefix" Content="Shared (recommended)" IsChecked="{Binding PrefixShared}" />
+                  <RadioButton GroupName="InstallPrefix" Content="Own prefix for this game" IsChecked="{Binding PrefixOwn}" />
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <RadioButton GroupName="InstallPrefix" Content="Custom folder ..." IsChecked="{Binding PrefixCustom}" />
+                    <Button Grid.Column="1" Classes="small" Content="Change ..." Command="{Binding ChangePrefixCommand}" IsVisible="{Binding PrefixCustom}" VerticalAlignment="Center" />
+                  </Grid>
+                  <SelectableTextBlock Text="{Binding PrefixText}" FontSize="12" TextWrapping="Wrap" />
+                  <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding PrefixHint}" />
+                </StackPanel>
+              </StackPanel>
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,12,0,0">
+              <Button Content="Cancel" Command="{Binding CancelCommand}" IsCancel="{Binding #InstallPanel.IsVisible}" />
+              <Button Classes="primary" Content="{Binding InstallText}" Command="{Binding InstallCommand}" IsDefault="{Binding #InstallPanel.IsVisible}" />
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Panel>
+
+    <Panel Name="CoopPanel" Grid.ColumnSpan="2" Grid.RowSpan="2" IsVisible="{Binding HasCoopDialog}">
+      <Border Background="#99000000" PointerPressed="OnCoopDialogBackdrop" />
+      <Border Width="440" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="24,22,24,20" CornerRadius="14"
+              Background="{DynamicResource Raised}" BorderBrush="{DynamicResource Line2}" BorderThickness="1" BoxShadow="0 24 60 -20 #CC000000">
+        <ScrollViewer MaxHeight="640" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Spacing="12" DataContext="{Binding CoopDialog}" x:DataType="vm:CoopDialogViewModel">
+            <TextBlock Text="Battlefield 3 co-op" FontSize="16" FontWeight="SemiBold" />
+            <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="Snow joins a public co-op match through Battlelog: you play with whoever picked the same mission and difficulty." />
+            <StackPanel Spacing="4">
+              <TextBlock Text="Mission" Foreground="{DynamicResource Text2}" />
+              <ItemsControl ItemsSource="{Binding Missions}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:CoopMissionOption">
+                    <RadioButton GroupName="CoopMission" IsChecked="{Binding Chosen}" Content="{Binding Name}" Margin="0,2" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+            <StackPanel Spacing="6">
+              <TextBlock Text="Difficulty" Foreground="{DynamicResource Text2}" />
+              <Border Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="3" HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal" Spacing="2">
+                  <RadioButton Theme="{StaticResource Segment}" GroupName="CoopDifficulty" Content="Easy" IsChecked="{Binding Easy}" />
+                  <RadioButton Theme="{StaticResource Segment}" GroupName="CoopDifficulty" Content="Normal" IsChecked="{Binding Normal}" />
+                  <RadioButton Theme="{StaticResource Segment}" GroupName="CoopDifficulty" Content="Hard" IsChecked="{Binding Hard}" />
+                </StackPanel>
+              </Border>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,8,0,0">
+              <Button Content="Cancel" Command="{Binding CancelCommand}" IsCancel="{Binding #CoopPanel.IsVisible}" />
+              <Button Classes="primary" Content="Start" Command="{Binding StartCommand}" IsDefault="{Binding #CoopPanel.IsVisible}" />
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Panel>
+  </Grid>
+</Window>

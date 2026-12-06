@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<game gameVersion="1.4.0.10" manifestVersion="3.0">
+  <contentIDs>
+    <contentID>1013920</contentID>
+  </contentIDs>
+  <uninstall>
+    <path>[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{CB4AC3DA-8CC1-4516-86DA-4078B57DB229}\UninstallString]</path>
+  </uninstall>
+  <runtime>
+    <launcher>
+        <name locale="en_US">Battlefield™ Hardline (x64)</name>
+        <filePath>[HKEY_LOCAL_MACHINE\SOFTWARE\EA Games\BFH\Install Dir]BFHWebHelper.exe</filePath>
+        <parameters></parameters>
+        <executeElevated>0</executeElevated> 
+        <requires64BitOS>1</requires64BitOS> 
+    </launcher>
+  </runtime>
+  <metadata>
+    <featureFlags
+      forceTouchupInstallerAfterUpdate="1"
+      autoUpdateEnabled="1"
+      treatUpdatesAsMandatory="1"
+      useGameVersionFromManifestEnabled="1"
+      enableDifferentialUpdate="1" 
+    />
+    <os minVersion="6.0"></os>
+    <localeInfo locale="en_US">
+      <title>Battlefield™ Hardline</title>
+      <exclude>/Data/Win32/Loc/br*.*</exclude>
+      <exclude>/Data/Win32/Loc/cs*.*</exclude>
+      <exclude>/Data/Win32/Loc/de*.*</exclude>
+    </localeInfo>
+    <localeInfo locale="fr_FR">
+      <title>Battlefield™ Hardline</title>
+      <exclude>/Data/Win32/Loc/br*.*</exclude>
+      <exclude>/Data/Win32/Loc/cs*.*</exclude>
+      <exclude>/Data/Win32/Loc/de*.*</exclude>
+    </localeInfo>
+    <localeInfo locale="it_IT">
+      <title>Battlefield™ Hardline</title>
+      <exclude>/Data/Win32/Loc/br*.*</exclude>
+      <exclude>/Data/Win32/Loc/cs*.*</exclude>
+      <exclude>/Data/Win32/Loc/de*.*</exclude>
+    </localeInfo>
+  </metadata>
+  <executable>
+    <filePath>/__Installer/touchup.exe</filePath>
+    <parameters>install -locale {locale} -installPath "{installLocation}" -autologging</parameters>
+    <updateParameters>install -update -locale {locale} -installPath "{installLocation}" -autologging</updateParameters>
+    <repairParameters>install -repair -locale {locale} -installPath "{installLocation}" -autologging</repairParameters>
+  </executable>
+  <installManifest>
+    <filePath>/Support/mnfst.txt</filePath>
+  </installManifest>
+</game>

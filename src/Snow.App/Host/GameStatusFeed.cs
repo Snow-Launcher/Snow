@@ -1,0 +1,61 @@
+using System.Collections.Concurrent;
+using Snow.Core.Game;
+
+namespace Snow.App;
+
+internal sealed class GameStatusFeed
+{
+    private readonly PlayState _play;
+    private readonly IReporter _reporter;
+    private readonly CancellationToken _stop;
+    private readonly ConcurrentDictionary<string, CancellationTokenSource> _watching = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, GameStatus> _latest = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, GameStatus> _lastError = new(StringComparer.OrdinalIgnoreCase);
+
+    public GameStatusFeed(PlayState play, IReporter reporter, CancellationToken stop)
+    {
+        _play = play;
+        _reporter = reporter;
+        _stop = stop;
+        play.Changed += _ => Follow();
+    }
+
+    public GameStatus? Latest(string gameId) => _latest.GetValueOrDefault(gameId);
+
+    public GameStatus? LastError(string gameId) => _lastError.GetValueOrDefault(gameId);
+
+    private void Follow()
+    {
+        foreach (var session in _play.Sessions)
+        {
+            var game = session.Game;
+            if (string.IsNullOrEmpty(game.PipeName) || string.IsNullOrEmpty(game.ProcessName)) continue;
+            var cts = CancellationTokenSource.CreateLinkedTokenSource(_stop);
+            if (!_watching.TryAdd(game.Id, cts)) { cts.Dispose(); continue; }
+            _ = WatchAsync(game, cts);
+        }
+    }
+
+    private async Task WatchAsync(GameProfile game, CancellationTokenSource cts)
+    {
+        try
+        {
+            var watcher = new GameWatcher(game.PipeName, game.ProcessName, game.DisplayName, StatePipeRelay.For(game.Id, _reporter));
+            watcher.Event += e =>
+            {
+                if (e.Kind == "pipe" && e.Detail.StartsWith("connected", StringComparison.Ordinal)) _reporter.Info($"{game.DisplayName}: {e.Detail}.");
+                if (e.Kind != "state" || GameStatus.Parse(e.Detail, e.At) is not { } status) return;
+                _latest[game.Id] = status;
+                if (status.Error is not null) _lastError[game.Id] = status;
+                _reporter.Info($"{game.DisplayName}: {status.State ?? $"{status.ErrorCode} ({status.Error})"}");
+            };
+            await watcher.RunAsync(cts.Token).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or OperationCanceledException) { }
+        finally
+        {
+            _watching.TryRemove(new KeyValuePair<string, CancellationTokenSource>(game.Id, cts));
+            cts.Dispose();
+        }
+    }
+}

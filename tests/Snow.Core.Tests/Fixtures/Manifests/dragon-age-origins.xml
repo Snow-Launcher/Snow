@@ -1,0 +1,602 @@
+<?xml version="1.0" encoding="utf-8"?>
+<game gameVersion="1.05.13263.0" manifestVersion="3.0">
+  <contentIDs>
+    <contentID>70377</contentID>
+    <contentID>dragonage_na</contentID>
+    <contentID>dragonage_fr</contentID>
+    <contentID>dragonage_ru</contentID>
+    <contentID>dragonage_de</contentID>
+    <contentID>dragonage_pl</contentID>
+    <contentID>dragonagedlx_dd</contentID>
+    <contentID>dragonagedlx_fr</contentID>
+    <contentID>dragonagedlx_ru</contentID>
+    <contentID>dragonagedlx_de</contentID>
+    <contentID>dragonagedlx_pl</contentID>
+    <contentID>dragonage_ultimate_dd</contentID>
+    <contentID>dragonage_ultimate_eu</contentID>
+    <contentID>dragonage_ultimate_de</contentID>
+  </contentIDs>
+  <uninstall>
+    <path>[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{AEC81925-9C76-4707-84A9-40696C613ED3}\UninstallString]</path>
+  </uninstall>
+  <metadata>
+    <featureFlags
+      forceTouchupInstallerAfterUpdate="1"
+      autoUpdateEnabled="1"
+      treatUpdatesAsMandatory="0"
+      useGameVersionFromManifestEnabled="0"
+      enableDifferentialUpdate="0" 
+    />
+    <os minVersion="5.1"></os>
+    <delete>/DAOriginsLauncher.exe</delete>
+    <delete>/data/launcher</delete>
+    <ignore>/data/DAOriginsConfig.xml</ignore>
+    <localeInfo locale="en_US">
+      <title>Dragon Age: Origins</title>
+      <eula name="Dragon Age: Origins End User License Agreement">/Support/eula/en_US_eula.rtf</eula>
+      <eula name="Microsoft DirectX End User Runtime Agreement" installedSize="144378352">/__Installer/directx/eula/en_US.txt</eula>
+      <eula name="Microsoft Visual C++ 2005 Runtime With SP1 Agreement" installedSize="1142784">/__Installer/vc/vc2005sp1/eula/en_US.txt</eula>
+      <exclude>/GDFBinary_cs_CZ.dll</exclude>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_hu_HU.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_pl_PL.dll</exclude>
+      <exclude>/GDFBinary_ru_RU.dll</exclude>
+      <exclude>/Support/eula/cs_CZ_eula.rtf</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/hu_HU_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/pl_PL_eula.rtf</exclude>
+      <exclude>/Support/eula/ru_RU_eula.rtf</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Pomoc techniczna.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ru_RU.rtf</exclude>
+      <exclude>/Support/EA Help/Technická podpora.rtf</exclude>
+      <exclude>/Support/EA Help/Terméktámogatás.rtf</exclude>
+      <exclude>/modules/single player/audio/vo/de-de/</exclude>
+      <exclude>/modules/single player/audio/vo/fr-fr/</exclude>
+      <exclude>/modules/single player/audio/vo/pl-pl/</exclude>
+      <exclude>/modules/single player/audio/vo/ru-ru/</exclude>
+      <exclude>/modules/single player/data/talktables/*_cs-cz*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_de-de*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_es-es*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_fr-fr*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_hu-hu*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_it-it*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_pl-pl*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_ru-ru*.*</exclude>
+      <exclude>/modules/single player/locale/cs-cz/</exclude>
+      <exclude>/modules/single player/locale/de-de/</exclude>
+      <exclude>/modules/single player/locale/es-es/</exclude>
+      <exclude>/modules/single player/locale/fr-fr/</exclude>
+      <exclude>/modules/single player/locale/hu-hu/</exclude>
+      <exclude>/modules/single player/locale/it-it/</exclude>
+      <exclude>/modules/single player/locale/pl-pl/</exclude>
+      <exclude>/modules/single player/locale/ru-ru/</exclude>
+      <exclude>/packages/core/audio/vo/de-de/</exclude>
+      <exclude>/packages/core/audio/vo/fr-fr/</exclude>
+      <exclude>/packages/core/audio/vo/pl-pl/</exclude>
+      <exclude>/packages/core/audio/vo/ru-ru/</exclude>
+      <exclude>/packages/core/data/talktables/*_cs-cz*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_de-de*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_es-es*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_fr-fr*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_hu-hu*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_it-it*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_pl-pl*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_ru-ru*.*</exclude>
+      <exclude>/packages/core/locale/cs-cz/</exclude>
+      <exclude>/packages/core/locale/hu-hu/</exclude>
+      <exclude>/packages/core/locale/pl-pl/</exclude>
+      <exclude>/packages/core/locale/ru-ru/</exclude>
+    </localeInfo>
+    <localeInfo locale="cs_CZ">
+      <title>Dragon Age: Origins</title>
+      <eula name="Licenční ujednání s koncovým uživatelem Dragon Age: Origins">/Support/eula/cs_CZ_eula.rtf</eula>
+      <eula name="Ujednání koncového uživatele Microsoft DirectX Runtime" installedSize="144378352">/__Installer/directx/eula/cs_CZ.txt</eula>
+      <eula name="Ujednání Microsoft Visual C++ 2005 Runtime SP1" installedSize="1142784">/__Installer/vc/vc2005sp1/eula/en_US.txt</eula>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_hu_HU.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_pl_PL.dll</exclude>
+      <exclude>/GDFBinary_ru_RU.dll</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/hu_HU_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/pl_PL_eula.rtf</exclude>
+      <exclude>/Support/eula/ru_RU_eula.rtf</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Pomoc techniczna.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ru_RU.rtf</exclude>
+      <exclude>/Support/EA Help/Terméktámogatás.rtf</exclude>
+      <exclude>/modules/single player/audio/vo/de-de/</exclude>
+      <exclude>/modules/single player/audio/vo/fr-fr/</exclude>
+      <exclude>/modules/single player/audio/vo/pl-pl/</exclude>
+      <exclude>/modules/single player/audio/vo/ru-ru/</exclude>
+      <exclude>/modules/single player/data/talktables/*_de-de*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_es-es*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_fr-fr*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_hu-hu*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_it-it*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_pl-pl*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_ru-ru*.*</exclude>
+      <exclude>/modules/single player/locale/de-de/</exclude>
+      <exclude>/modules/single player/locale/es-es/</exclude>
+      <exclude>/modules/single player/locale/fr-fr/</exclude>
+      <exclude>/modules/single player/locale/hu-hu/</exclude>
+      <exclude>/modules/single player/locale/it-it/</exclude>
+      <exclude>/modules/single player/locale/pl-pl/</exclude>
+      <exclude>/modules/single player/locale/ru-ru/</exclude>
+      <exclude>/packages/core/audio/vo/de-de/</exclude>
+      <exclude>/packages/core/audio/vo/fr-fr/</exclude>
+      <exclude>/packages/core/audio/vo/pl-pl/</exclude>
+      <exclude>/packages/core/audio/vo/ru-ru/</exclude>
+      <exclude>/packages/core/data/talktables/*_de-de*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_es-es*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_fr-fr*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_hu-hu*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_it-it*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_pl-pl*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_ru-ru*.*</exclude>
+      <exclude>/packages/core/locale/hu-hu/</exclude>
+      <exclude>/packages/core/locale/pl-pl/</exclude>
+      <exclude>/packages/core/locale/ru-ru/</exclude>
+    </localeInfo>
+    <localeInfo locale="de_DE">
+      <title>Dragon Age: Origins</title>
+      <eula name="Dragon Age: Origins Endbenutzer-Lizenzvertrag">/Support/eula/de_DE_eula.rtf</eula>
+      <eula name="Microsoft DirectX-Runtime-Endbenutzerlizenz" installedSize="144378352">/__Installer/directx/eula/de_DE.txt</eula>
+      <eula name="Microsoft Visual C++ 2005-Runtime/SP1-Lizenz" installedSize="1142784">/__Installer/vc/vc2005sp1/eula/de_DE.txt</eula>
+      <exclude>/GDFBinary_cs_CZ.dll</exclude>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_hu_HU.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_pl_PL.dll</exclude>
+      <exclude>/GDFBinary_ru_RU.dll</exclude>
+      <exclude>/Support/eula/cs_CZ_eula.rtf</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/hu_HU_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/pl_PL_eula.rtf</exclude>
+      <exclude>/Support/eula/ru_RU_eula.rtf</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Pomoc techniczna.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ru_RU.rtf</exclude>
+      <exclude>/Support/EA Help/Technická podpora.rtf</exclude>
+      <exclude>/Support/EA Help/Terméktámogatás.rtf</exclude>
+      <exclude>/modules/single player/audio/vo/fr-fr/</exclude>
+      <exclude>/modules/single player/audio/vo/pl-pl/</exclude>
+      <exclude>/modules/single player/audio/vo/ru-ru/</exclude>
+      <exclude>/modules/single player/data/talktables/*_cs-cz*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_es-es*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_fr-fr*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_hu-hu*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_it-it*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_pl-pl*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_ru-ru*.*</exclude>
+      <exclude>/modules/single player/locale/cs-cz/</exclude>
+      <exclude>/modules/single player/locale/es-es/</exclude>
+      <exclude>/modules/single player/locale/fr-fr/</exclude>
+      <exclude>/modules/single player/locale/hu-hu/</exclude>
+      <exclude>/modules/single player/locale/it-it/</exclude>
+      <exclude>/modules/single player/locale/pl-pl/</exclude>
+      <exclude>/modules/single player/locale/ru-ru/</exclude>
+      <exclude>/packages/core/audio/vo/fr-fr/</exclude>
+      <exclude>/packages/core/audio/vo/pl-pl/</exclude>
+      <exclude>/packages/core/audio/vo/ru-ru/</exclude>
+      <exclude>/packages/core/data/talktables/*_cs-cz*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_es-es*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_fr-fr*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_hu-hu*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_it-it*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_pl-pl*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_ru-ru*.*</exclude>
+      <exclude>/packages/core/locale/cs-cz/</exclude>
+      <exclude>/packages/core/locale/hu-hu/</exclude>
+      <exclude>/packages/core/locale/pl-pl/</exclude>
+      <exclude>/packages/core/locale/ru-ru/</exclude>
+    </localeInfo>
+    <localeInfo locale="es_ES">
+      <title>Dragon Age: Origins</title>
+      <eula name="Acuerdo de licencia de usuario final de Dragon Age: Origins">/Support/eula/es_ES_eula.rtf</eula>
+      <eula name="Acuerdo de tiempo de ejecución de usuario final de Microsoft DirectX" installedSize="144378352">/__Installer/directx/eula/es_ES.txt</eula>
+      <eula name="Acuerdo de tiempo de ejecución de Microsoft Visual C++ 2005 con SP1" installedSize="1142784">/__Installer/vc/vc2005sp1/eula/es_ES.txt</eula>
+      <exclude>/GDFBinary_cs_CZ.dll</exclude>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_hu_HU.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_pl_PL.dll</exclude>
+      <exclude>/GDFBinary_ru_RU.dll</exclude>
+      <exclude>/Support/eula/cs_CZ_eula.rtf</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/hu_HU_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/pl_PL_eula.rtf</exclude>
+      <exclude>/Support/eula/ru_RU_eula.rtf</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Pomoc techniczna.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ru_RU.rtf</exclude>
+      <exclude>/Support/EA Help/Technická podpora.rtf</exclude>
+      <exclude>/Support/EA Help/Terméktámogatás.rtf</exclude>
+      <exclude>/modules/single player/audio/vo/de-de/</exclude>
+      <exclude>/modules/single player/audio/vo/fr-fr/</exclude>
+      <exclude>/modules/single player/audio/vo/pl-pl/</exclude>
+      <exclude>/modules/single player/audio/vo/ru-ru/</exclude>
+      <exclude>/modules/single player/data/talktables/*_cs-cz*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_de-de*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_fr-fr*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_hu-hu*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_it-it*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_pl-pl*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_ru-ru*.*</exclude>
+      <exclude>/modules/single player/locale/cs-cz/</exclude>
+      <exclude>/modules/single player/locale/de-de/</exclude>
+      <exclude>/modules/single player/locale/fr-fr/</exclude>
+      <exclude>/modules/single player/locale/hu-hu/</exclude>
+      <exclude>/modules/single player/locale/it-it/</exclude>
+      <exclude>/modules/single player/locale/pl-pl/</exclude>
+      <exclude>/modules/single player/locale/ru-ru/</exclude>
+      <exclude>/packages/core/audio/vo/de-de/</exclude>
+      <exclude>/packages/core/audio/vo/fr-fr/</exclude>
+      <exclude>/packages/core/audio/vo/pl-pl/</exclude>
+      <exclude>/packages/core/audio/vo/ru-ru/</exclude>
+      <exclude>/packages/core/data/talktables/*_cs-cz*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_de-de*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_fr-fr*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_hu-hu*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_it-it*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_pl-pl*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_ru-ru*.*</exclude>
+      <exclude>/packages/core/locale/cs-cz/</exclude>
+      <exclude>/packages/core/locale/hu-hu/</exclude>
+      <exclude>/packages/core/locale/pl-pl/</exclude>
+      <exclude>/packages/core/locale/ru-ru/</exclude>
+    </localeInfo>
+    <localeInfo locale="fr_FR">
+      <title>Dragon Age: Origins</title>
+      <eula name="Contrat de licence utilisateur final Dragon Age: Origins">/Support/eula/fr_FR_eula.rtf</eula>
+      <eula name="Contrat de runtime utilisateur final Microsoft DirectX" installedSize="144378352">/__Installer/directx/eula/fr_FR.txt</eula>
+      <eula name="Contrat de runtime Microsoft Visual C++ 2005 avec SP1" installedSize="1142784">/__Installer/vc/vc2005sp1/eula/fr_FR.txt</eula>
+      <exclude>/GDFBinary_cs_CZ.dll</exclude>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_hu_HU.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_pl_PL.dll</exclude>
+      <exclude>/GDFBinary_ru_RU.dll</exclude>
+      <exclude>/Support/eula/cs_CZ_eula.rtf</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/hu_HU_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/pl_PL_eula.rtf</exclude>
+      <exclude>/Support/eula/ru_RU_eula.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Pomoc techniczna.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ru_RU.rtf</exclude>
+      <exclude>/Support/EA Help/Technická podpora.rtf</exclude>
+      <exclude>/Support/EA Help/Terméktámogatás.rtf</exclude>
+      <exclude>/modules/single player/audio/vo/de-de/</exclude>
+      <exclude>/modules/single player/audio/vo/pl-pl/</exclude>
+      <exclude>/modules/single player/audio/vo/ru-ru/</exclude>
+      <exclude>/modules/single player/data/talktables/*_cs-cz*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_de-de*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_es-es*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_hu-hu*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_it-it*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_pl-pl*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_ru-ru*.*</exclude>
+      <exclude>/modules/single player/locale/cs-cz/</exclude>
+      <exclude>/modules/single player/locale/de-de/</exclude>
+      <exclude>/modules/single player/locale/es-es/</exclude>
+      <exclude>/modules/single player/locale/hu-hu/</exclude>
+      <exclude>/modules/single player/locale/it-it/</exclude>
+      <exclude>/modules/single player/locale/pl-pl/</exclude>
+      <exclude>/modules/single player/locale/ru-ru/</exclude>
+      <exclude>/packages/core/audio/vo/de-de/</exclude>
+      <exclude>/packages/core/audio/vo/pl-pl/</exclude>
+      <exclude>/packages/core/audio/vo/ru-ru/</exclude>
+      <exclude>/packages/core/data/talktables/*_cs-cz*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_de-de*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_es-es*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_hu-hu*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_it-it*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_pl-pl*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_ru-ru*.*</exclude>
+      <exclude>/packages/core/locale/cs-cz/</exclude>
+      <exclude>/packages/core/locale/hu-hu/</exclude>
+      <exclude>/packages/core/locale/pl-pl/</exclude>
+      <exclude>/packages/core/locale/ru-ru/</exclude>
+    </localeInfo>
+    <localeInfo locale="hu_HU">
+      <title>Dragon Age: Origins</title>
+      <eula name="Dragon Age: Origins Végfelhasználói licencszerződése">/Support/eula/hu_HU_eula.rtf</eula>
+      <eula name="A Microsoft DirectX End User Runtime felhasználói szerződése" installedSize="144378352">/__Installer/directx/eula/en_US.txt</eula>
+      <eula name="A Microsoft Visual C++ 2005 Runtime + SP1 felhasználói szerződése" installedSize="1142784">/__Installer/vc/vc2005sp1/eula/en_US.txt</eula>
+      <exclude>/GDFBinary_cs_CZ.dll</exclude>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_pl_PL.dll</exclude>
+      <exclude>/GDFBinary_ru_RU.dll</exclude>
+      <exclude>/Support/eula/cs_CZ_eula.rtf</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/pl_PL_eula.rtf</exclude>
+      <exclude>/Support/eula/ru_RU_eula.rtf</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Pomoc techniczna.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ru_RU.rtf</exclude>
+      <exclude>/Support/EA Help/Technická podpora.rtf</exclude>
+      <exclude>/modules/single player/audio/vo/de-de/</exclude>
+      <exclude>/modules/single player/audio/vo/fr-fr/</exclude>
+      <exclude>/modules/single player/audio/vo/pl-pl/</exclude>
+      <exclude>/modules/single player/audio/vo/ru-ru/</exclude>
+      <exclude>/modules/single player/data/talktables/*_cs-cz*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_de-de*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_es-es*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_fr-fr*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_it-it*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_pl-pl*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_ru-ru*.*</exclude>
+      <exclude>/modules/single player/locale/cs-cz/</exclude>
+      <exclude>/modules/single player/locale/de-de/</exclude>
+      <exclude>/modules/single player/locale/es-es/</exclude>
+      <exclude>/modules/single player/locale/fr-fr/</exclude>
+      <exclude>/modules/single player/locale/it-it/</exclude>
+      <exclude>/modules/single player/locale/pl-pl/</exclude>
+      <exclude>/modules/single player/locale/ru-ru/</exclude>
+      <exclude>/packages/core/audio/vo/de-de/</exclude>
+      <exclude>/packages/core/audio/vo/fr-fr/</exclude>
+      <exclude>/packages/core/audio/vo/pl-pl/</exclude>
+      <exclude>/packages/core/audio/vo/ru-ru/</exclude>
+      <exclude>/packages/core/data/talktables/*_cs-cz*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_de-de*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_es-es*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_fr-fr*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_it-it*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_pl-pl*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_ru-ru*.*</exclude>
+      <exclude>/packages/core/locale/cs-cz/</exclude>
+      <exclude>/packages/core/locale/pl-pl/</exclude>
+      <exclude>/packages/core/locale/ru-ru/</exclude>
+    </localeInfo>
+    <localeInfo locale="it_IT">
+      <title>Dragon Age: Origins</title>
+      <eula name="Accordo di licenza con l&apos;utente finale di Dragon Age: Origins">/Support/eula/it_IT_eula.rtf</eula>
+      <eula name="Accordo di Microsoft DirectX End-User Runtime" installedSize="144378352">/__Installer/directx/eula/it_IT.txt</eula>
+      <eula name="Accordo di Microsoft Visual C++ 2005 Runtime con SP1" installedSize="1142784">/__Installer/vc/vc2005sp1/eula/it_IT.txt</eula>
+      <exclude>/GDFBinary_cs_CZ.dll</exclude>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_hu_HU.dll</exclude>
+      <exclude>/GDFBinary_pl_PL.dll</exclude>
+      <exclude>/GDFBinary_ru_RU.dll</exclude>
+      <exclude>/Support/eula/cs_CZ_eula.rtf</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/hu_HU_eula.rtf</exclude>
+      <exclude>/Support/eula/pl_PL_eula.rtf</exclude>
+      <exclude>/Support/eula/ru_RU_eula.rtf</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Pomoc techniczna.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ru_RU.rtf</exclude>
+      <exclude>/Support/EA Help/Technická podpora.rtf</exclude>
+      <exclude>/Support/EA Help/Terméktámogatás.rtf</exclude>
+      <exclude>/modules/single player/audio/vo/de-de/</exclude>
+      <exclude>/modules/single player/audio/vo/fr-fr/</exclude>
+      <exclude>/modules/single player/audio/vo/pl-pl/</exclude>
+      <exclude>/modules/single player/audio/vo/ru-ru/</exclude>
+      <exclude>/modules/single player/data/talktables/*_cs-cz*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_de-de*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_es-es*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_fr-fr*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_hu-hu*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_pl-pl*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_ru-ru*.*</exclude>
+      <exclude>/modules/single player/locale/cs-cz/</exclude>
+      <exclude>/modules/single player/locale/de-de/</exclude>
+      <exclude>/modules/single player/locale/es-es/</exclude>
+      <exclude>/modules/single player/locale/fr-fr/</exclude>
+      <exclude>/modules/single player/locale/hu-hu/</exclude>
+      <exclude>/modules/single player/locale/pl-pl/</exclude>
+      <exclude>/modules/single player/locale/ru-ru/</exclude>
+      <exclude>/packages/core/audio/vo/de-de/</exclude>
+      <exclude>/packages/core/audio/vo/fr-fr/</exclude>
+      <exclude>/packages/core/audio/vo/pl-pl/</exclude>
+      <exclude>/packages/core/audio/vo/ru-ru/</exclude>
+      <exclude>/packages/core/data/talktables/*_cs-cz*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_de-de*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_es-es*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_fr-fr*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_hu-hu*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_pl-pl*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_ru-ru*.*</exclude>
+      <exclude>/packages/core/locale/cs-cz/</exclude>
+      <exclude>/packages/core/locale/hu-hu/</exclude>
+      <exclude>/packages/core/locale/pl-pl/</exclude>
+      <exclude>/packages/core/locale/ru-ru/</exclude>
+    </localeInfo>
+    <localeInfo locale="pl_PL">
+      <title>Dragon Age: Origins</title>
+      <eula name="Umowa użytkownika Dragon Age: Origins">/Support/eula/pl_PL_eula.rtf</eula>
+      <eula name="Umowa środowiska wykonawczego użytkownika końcowego Microsoft DirectX" installedSize="144378352">/__Installer/directx/eula/pl_PL.txt</eula>
+      <eula name="Umowa środowiska uruchomieniowego Microsoft Visual C++ 2005 SP1" installedSize="1142784">/__Installer/vc/vc2005sp1/eula/en_US.txt</eula>
+      <exclude>/GDFBinary_cs_CZ.dll</exclude>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_hu_HU.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_ru_RU.dll</exclude>
+      <exclude>/Support/eula/cs_CZ_eula.rtf</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/hu_HU_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/ru_RU_eula.rtf</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.ru_RU.rtf</exclude>
+      <exclude>/Support/EA Help/Technická podpora.rtf</exclude>
+      <exclude>/Support/EA Help/Terméktámogatás.rtf</exclude>
+      <exclude>/modules/single player/audio/vo/de-de/</exclude>
+      <exclude>/modules/single player/audio/vo/fr-fr/</exclude>
+      <exclude>/modules/single player/audio/vo/ru-ru/</exclude>
+      <exclude>/modules/single player/data/talktables/*_cs-cz*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_de-de*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_es-es*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_fr-fr*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_hu-hu*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_it-it*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_ru-ru*.*</exclude>
+      <exclude>/modules/single player/locale/cs-cz/</exclude>
+      <exclude>/modules/single player/locale/de-de/</exclude>
+      <exclude>/modules/single player/locale/es-es/</exclude>
+      <exclude>/modules/single player/locale/fr-fr/</exclude>
+      <exclude>/modules/single player/locale/hu-hu/</exclude>
+      <exclude>/modules/single player/locale/it-it/</exclude>
+      <exclude>/modules/single player/locale/ru-ru/</exclude>
+      <exclude>/packages/core/audio/vo/de-de/</exclude>
+      <exclude>/packages/core/audio/vo/fr-fr/</exclude>
+      <exclude>/packages/core/audio/vo/ru-ru/</exclude>
+      <exclude>/packages/core/data/talktables/*_cs-cz*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_de-de*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_es-es*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_fr-fr*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_hu-hu*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_it-it*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_ru-ru*.*</exclude>
+      <exclude>/packages/core/locale/cs-cz/</exclude>
+      <exclude>/packages/core/locale/hu-hu/</exclude>
+      <exclude>/packages/core/locale/ru-ru/</exclude>
+    </localeInfo>
+    <localeInfo locale="ru_RU">
+      <title>Dragon Age: Origins</title>
+      <eula name="Dragon Age: Origins Лицензионное соглашение с конечным пользователем">/Support/eula/ru_RU_eula.rtf</eula>
+      <eula name="Соглашение Microsoft DirectX End User Runtime" installedSize="144378352">/__Installer/directx/eula/ru_RU.txt</eula>
+      <eula name="Соглашение Microsoft Visual C++ 2005 Runtime With SP1" installedSize="1142784">/__Installer/vc/vc2005sp1/eula/en_US.txt</eula>
+      <exclude>/GDFBinary_cs_CZ.dll</exclude>
+      <exclude>/GDFBinary_de_DE.dll</exclude>
+      <exclude>/GDFBinary_en_US.dll</exclude>
+      <exclude>/GDFBinary_es_ES.dll</exclude>
+      <exclude>/GDFBinary_fr_FR.dll</exclude>
+      <exclude>/GDFBinary_hu_HU.dll</exclude>
+      <exclude>/GDFBinary_it_IT.dll</exclude>
+      <exclude>/GDFBinary_pl_PL.dll</exclude>
+      <exclude>/Support/eula/cs_CZ_eula.rtf</exclude>
+      <exclude>/Support/eula/de_DE_eula.rtf</exclude>
+      <exclude>/Support/eula/en_US_eula.rtf</exclude>
+      <exclude>/Support/eula/es_ES_eula.rtf</exclude>
+      <exclude>/Support/eula/fr_FR_eula.rtf</exclude>
+      <exclude>/Support/eula/hu_HU_eula.rtf</exclude>
+      <exclude>/Support/eula/it_IT_eula.rtf</exclude>
+      <exclude>/Support/eula/pl_PL_eula.rtf</exclude>
+      <exclude>/Support/EA Help/Assistance technique.rtf</exclude>
+      <exclude>/Support/EA Help/Kundendienst.rtf</exclude>
+      <exclude>/Support/EA Help/Pomoc techniczna.rtf</exclude>
+      <exclude>/Support/EA Help/Servicio técnico.rtf</exclude>
+      <exclude>/Support/EA Help/Supporto tecnico.rtf</exclude>
+      <exclude>/Support/EA Help/Technical Support.en_US.rtf</exclude>
+      <exclude>/Support/EA Help/Technická podpora.rtf</exclude>
+      <exclude>/Support/EA Help/Terméktámogatás.rtf</exclude>
+      <exclude>/modules/single player/audio/vo/de-de/</exclude>
+      <exclude>/modules/single player/audio/vo/fr-fr/</exclude>
+      <exclude>/modules/single player/audio/vo/pl-pl/</exclude>
+      <exclude>/modules/single player/data/talktables/*_cs-cz*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_de-de*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_es-es*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_fr-fr*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_hu-hu*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_it-it*.*</exclude>
+      <exclude>/modules/single player/data/talktables/*_pl-pl*.*</exclude>
+      <exclude>/modules/single player/locale/cs-cz/</exclude>
+      <exclude>/modules/single player/locale/de-de/</exclude>
+      <exclude>/modules/single player/locale/es-es/</exclude>
+      <exclude>/modules/single player/locale/fr-fr/</exclude>
+      <exclude>/modules/single player/locale/hu-hu/</exclude>
+      <exclude>/modules/single player/locale/it-it/</exclude>
+      <exclude>/modules/single player/locale/pl-pl/</exclude>
+      <exclude>/packages/core/audio/vo/de-de/</exclude>
+      <exclude>/packages/core/audio/vo/fr-fr/</exclude>
+      <exclude>/packages/core/audio/vo/pl-pl/</exclude>
+      <exclude>/packages/core/data/talktables/*_cs-cz*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_de-de*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_es-es*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_fr-fr*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_hu-hu*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_it-it*.*</exclude>
+      <exclude>/packages/core/data/talktables/*_pl-pl*.*</exclude>
+      <exclude>/packages/core/locale/cs-cz/</exclude>
+      <exclude>/packages/core/locale/hu-hu/</exclude>
+      <exclude>/packages/core/locale/pl-pl/</exclude>
+    </localeInfo>
+  </metadata>
+  <executable>
+    <filePath>/__Installer/touchup.exe</filePath>
+    <parameters>install -locale {locale} -installPath "{installLocation}" -autologging</parameters>
+    <updateParameters>install -update -locale {locale} -installPath "{installLocation}" -autologging</updateParameters>
+    <repairParameters>install -repair -locale {locale} -installPath "{installLocation}" -autologging</repairParameters>
+  </executable>
+  <installManifest>
+    <filePath>/Support/mnfst.txt</filePath>
+  </installManifest>
+</game>

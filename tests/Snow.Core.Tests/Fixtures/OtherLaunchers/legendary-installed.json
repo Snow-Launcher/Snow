@@ -1,0 +1,16 @@
+{
+  "Fennec": {
+    "app_name": "Fennec",
+    "title": "Battlefield 2042",
+    "install_path": "/home/user/Games/Heroic/Battlefield 2042",
+    "executable": "BF2042.exe",
+    "platform": "Windows",
+    "is_dlc": false
+  },
+  "FennecPack": {
+    "app_name": "FennecPack",
+    "title": "Battlefield 2042 Pack",
+    "install_path": "/home/user/Games/Heroic/Battlefield 2042",
+    "is_dlc": true
+  }
+}

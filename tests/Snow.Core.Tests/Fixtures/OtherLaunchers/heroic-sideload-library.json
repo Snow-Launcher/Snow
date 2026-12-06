@@ -1,0 +1,26 @@
+{
+  "games": [
+    {
+      "runner": "sideload",
+      "app_name": "kQ3xbf4",
+      "title": "Battlefield 4",
+      "install": { "executable": "/home/user/Games/Heroic/Battlefield 4/bf4.exe", "platform": "Windows", "is_dlc": false },
+      "folder_name": "/home/user/Games/Heroic/Battlefield 4",
+      "is_installed": true
+    },
+    {
+      "runner": "sideload",
+      "app_name": "p9Zbf3",
+      "title": "Battlefield 3",
+      "install": { "executable": "/home/user/Games/BF3/bf3.exe", "platform": "Windows" },
+      "is_installed": true
+    },
+    {
+      "runner": "sideload",
+      "app_name": "gone1",
+      "title": "Removed",
+      "install": { "executable": "/home/user/Games/Removed/game.exe" },
+      "is_installed": false
+    }
+  ]
+}

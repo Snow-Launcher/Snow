@@ -1,0 +1,71 @@
+# Installs, updates and repairs trust CRCs over sizes and never re-run a registered game's touchup
+
+Status: Accepted
+
+## Context
+A game's touchup (its own installer step) registers it; under Wine re-running it fails in its Game Explorer step on an
+existing entry. Game servers kick the PunkBuster client a game ships with. EA's installer data names a version for most
+games, but BF3 and Hardline have neither a recorded build nor an installer-data version. A same-size file change shows
+only in the CRC, and a size match cannot tell a half-written file from a finished one. Games rewrite some files the
+player owns (settings, key bindings); EA's build ships defaults for them. BF4/BFH DLCs carry their own installer step
+whose paths are relative to the game folder. A DLC's marker file exists even while its download is paused.
+
+## Decision
+- Setup makes a game playable: Wine prefix and DXVK (Linux), touchup unless already registered (`snow touchup` still
+  runs it on demand), OOA license, and PunkBuster for BF3/BF4/Hardline. A PunkBuster failure is not fatal; `snow pb`
+  retries.
+- Update detection uses the build Snow recorded, else the installer data's version, else a size comparison of every
+  file against the live build, after which the build is recorded so the next check is instant. DLCs are checked the
+  same way.
+- A failed install, update or repair stays in Downloads and blocks Play, as it may have left files half replaced. An
+  update or repair that failed without marking the files as mid-update (refused because the game ran, say) touched
+  nothing: Clear removes it and it doesn't block Play. DLC updates and the DLC part of a repair mark the game folder
+  mid-update too (the base game's build record is written first and would otherwise clear the mark), so a failed DLC
+  download keeps blocking Play; the next update then re-checks the base game's files by CRC. Retrying a failed job
+  forgets that an earlier run left the files alone.
+- `update <game> --check --verbose` lists the files an update would download, with their size: the same comparison of
+  the installed build's and the live build's zip directories (name and CRC) the update itself uses.
+- Updates download changed or missing files in the languages on disk, checking existing files by CRC when the build is
+  known to differ. Player-owned files the game rewrites are left out once they exist: those Snow knows per game, and
+  those the manifest tells the patcher to ignore (`<patching><ignore>` in DiP, `<metadata><ignore>` in older
+  manifests: Crysis 2 `system.cfg`, Dragon Age `DAOriginsConfig.xml`, Crysis Warhead `Default.lng`, and 2042's EA
+  anti-cheat launcher, which updates itself).
+- The manifest's `forceTouchupInstallerAfterUpdate` (set by almost every game) is not followed: re-running the touchup
+  after an update is what fails under Wine (above). Its `<delete>` lists (files the EA patcher removes on update, such
+  as The Sims 4's old runtime DLLs or Dragon Age's `/data/launcher` folder) are read but not acted on yet.
+- Downloads into a folder with existing game files (another download, a copy, the EA app's) reuse them after a CRC
+  check. Free space is checked first, counting files of the right size as present, with a margin.
+- Only the user's language is downloaded unless others or all are asked for; a later switch downloads the new one.
+- Repair checks every file of the base game and installed DLCs by CRC, re-downloads broken ones, then redoes license,
+  PunkBuster and DXVK (not the touchup).
+- A DLC counts as installed when its marker file exists and Snow did not leave its download unfinished.
+- The download queue runs one job at a time, persisted in `LocalAppData/Snow/downloads.json` so a restarted host resumes;
+  progress is reported at most a few times a second. A job is started only if it is still queued when the queue takes
+  it (a cancel or pause in between wins). A job that finished counts as done even if it was cancelled in the moment
+  after: its files are complete and are not deleted.
+- Following a queued job from the command line exits 0 when it is done, 1 when it failed or was cancelled, 3 when it is
+  paused (at once when the job it joins is already paused) and 130 when the follower stops watching.
+
+DLC files land differently per game. Battlefield 3 DLCs install into `Update\XpackN`, with their files at the root of the DLC zip. Battlefield 4 and Hardline DLCs install into the game folder itself, and their zip already carries the `Update\XpackN` folder.
+
+## Updating, repairing and played games
+
+Games rewrite files of their build while they are played (BF1942 keeps 53 settings files in `Mods/<mod>/Settings`;
+its manifest ignores only the four server configs). As the EA app does, nothing is kept per game by hand:
+- The update check compares builds and versions, never files (ADR 0022).
+- An update downloads only what changed between the installed build and the new one: both builds' archive indexes
+  are compared by CRC (the installed build is the recorded build id, or the build whose version the manifest names),
+  plus files missing on disk. Files the player changed stay unless EA changed them too. If the old build can't be
+  found or read, the update compares the files on disk instead.
+- A repair replaces every file that differs from the build, except the manifest's `<ignore>` entries, so played
+  settings are reset as the EA app's repair does.
+
+## Consequences
+Updates never overwrite player settings; checks are slow only once per game.
+
+## Where
+- `src/Snow.App/Install/GameSetup.cs`, `src/Snow.App/Install/GameUpdates.cs` (`NeededEntriesAsync`), `src/Snow.App/Install/OfferDownloader.cs`
+- `src/Snow.Core/Game/InstallerManifest.cs` (`KeepWhenPatching`, `IsKeptWhenPatching`, `DeleteWhenPatching`)
+- `src/Snow.App/InstallService.cs`, `src/Snow.App/LibraryService.cs` (`LibraryService.FindDlcsAsync`)
+- `src/Snow.App/DownloadJobs.cs` (`DownloadJobs`, `Requeued`, `StillQueued`)
+- `src/Snow.App/Host/HostDownloads.cs` (`QueueAndFollowAsync`, `FollowExit`)

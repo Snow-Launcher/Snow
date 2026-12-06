@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Servers · Snow</title>
+<meta name="description" content="Battlefield 3, Battlefield 4, Hardline and Venice Unleashed servers with live scoreboards, joined with Snow.">
+<meta name="theme-color" content="#0E1014">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body class="browser-page">
+<header class="top full">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="logo.png" alt="">Snow</a>
+    <nav aria-label="Main">
+      <a href="./#download">Download</a>
+      <a href="servers.html" aria-current="page">Servers</a>
+      <a class="wide" href="https://github.com/Snow-Launcher/Snow">GitHub</a>
+    </nav>
+    <a class="btn small primary get" href="./#download">Get Snow</a>
+  </div>
+</header>
+
+<div class="source" id="source" role="status" aria-live="polite">
+  <span class="grow">Looking for Snow on this PC…</span>
+</div>
+
+<div class="browser">
+  <aside class="list" aria-label="Servers">
+    <div class="tools">
+      <div class="games" role="tablist" aria-label="Game">
+        <button type="button" role="tab" data-game="bf3" aria-selected="false">BF3</button>
+        <button type="button" role="tab" data-game="bf4" aria-selected="true">BF4</button>
+        <button type="button" role="tab" data-game="bfh" aria-selected="false">BFH</button>
+        <button type="button" role="tab" data-game="vu" aria-selected="false">VU</button>
+      </div>
+      <label class="search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <span class="sr">Search servers</span>
+        <input type="search" id="q" placeholder="Server, map or mode" autocomplete="off">
+      </label>
+      <div class="chips">
+        <button type="button" class="chip" id="f-players" aria-pressed="true">With players</button>
+        <button type="button" class="chip" id="f-free" aria-pressed="false">Not full</button>
+        <button type="button" class="chip" id="f-open" aria-pressed="false">No password</button>
+        <label class="sr" for="f-region">Region</label>
+        <select id="f-region"><option value="">All regions</option></select>
+      </div>
+      <div class="count"><span id="count">Loading…</span><button type="button" id="refresh">Refresh</button></div>
+    </div>
+    <ul class="rows" id="rows"></ul>
+  </aside>
+
+  <main class="detail" id="detail" aria-live="polite">
+    <p class="loading">Loading servers…</p>
+  </main>
+</div>
+
+<script src="js/sources.js"></script>
+<script src="js/servers.js"></script>
+</body>
+</html>
