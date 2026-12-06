@@ -23,6 +23,8 @@ public static class SelfUpdate
         return http;
     }
 
+    public static string InformationalText => InformationalVersion;
+
     private static string InformationalVersion =>
         typeof(SelfUpdate).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0";
 
@@ -207,6 +209,21 @@ public static class SelfUpdate
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or HttpRequestException or TaskCanceledException)
         {
             reporter.Warn($"Couldn't download Snow's app: {ex.Message}");
+            return false;
+        }
+    }
+
+    public static async Task<bool> InstallCliAsync(SnowRelease release, IReporter reporter, CancellationToken cancellationToken = default)
+    {
+        if (release.ChecksumsUrl is null) { reporter.Warn($"Snow {release.Tag} has no SHA256SUMS; not installing a file that can't be checked."); return false; }
+        try
+        {
+            var sums = await GetTextAsync(release.ChecksumsUrl, cancellationToken).ConfigureAwait(false);
+            return await InstallFileAsync(release.AssetUrl, release.AssetName, sums, InstalledPath, executable: true, reporter, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or HttpRequestException or TaskCanceledException)
+        {
+            reporter.Warn($"Couldn't download Snow's command line: {ex.Message}");
             return false;
         }
     }

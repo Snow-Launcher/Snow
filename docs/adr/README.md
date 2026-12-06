@@ -81,6 +81,7 @@ Why Snow's code is the way it is. Each record holds one decision: its context, w
 - [0116: Under Wine, Battlelog's game states follow the game's own LSX connection and presence, with timers only as fallback](0116-localserver-wine-game-states-from-real-signals.md)
 - [0119: Under Wine, a relay inside the prefix reads the game's snowroller pipe and Battlelog gets the real states](0119-localserver-state-pipe-relay-under-wine.md)
 - [0134: Live scoreboards come from the plugin's BF3 query and from Keeper, in Snow and optionally on Battlelog](0134-localserver-bf3-live-scoreboard.md)
+- [0135: The app installs itself on its first start](0135-app-installs-itself-on-first-start.md)
 
 ## App services
 

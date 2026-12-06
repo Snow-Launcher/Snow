@@ -109,6 +109,8 @@ public partial class App : Application
     private async Task StartAsync(MainViewModel main, SnowLinkHandler links)
     {
         await main.LoadAsync();
+        if (Snow.App.AppInstall.Needed(Environment.ProcessPath))
+            await Task.Run(() => Snow.App.AppInstall.InstallAsync(Environment.ProcessPath!, Services.GetRequiredService<GuiReporter>()));
         Snow.App.Autostart.ApplyDefault(Services.GetRequiredService<ISettingsStore>(), AppPath);
         if (Program.StartLink is { } startLink) await OpenLinkAsync(links, startLink);
         if (Services.GetRequiredService<ISettingsStore>().Load().Discord) UiTask.Run(Task.Run(RegisterDiscordJoinsAsync));

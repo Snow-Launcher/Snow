@@ -28,3 +28,19 @@ public class PresenceLanguageTests
             Snow.Content.Social.Presence.PresenceMessages.Locale(null));
     }
 }
+
+public class AppInstallTests
+{
+    [Fact]
+    public void ADevelopmentBuildNeverInstallsItself()
+    {
+        var dir = Directory.CreateTempSubdirectory("snow-dev-").FullName;
+        try
+        {
+            File.WriteAllText(Path.Combine(dir, "snow-app.dll"), "");
+            Assert.False(Snow.App.AppInstall.Needed(Path.Combine(dir, "snow-app.exe")));
+            Assert.False(Snow.App.AppInstall.Needed(null));
+        }
+        finally { Directory.Delete(dir, recursive: true); }
+    }
+}
