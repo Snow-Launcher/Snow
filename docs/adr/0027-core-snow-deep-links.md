@@ -15,6 +15,8 @@ without `DOTNET_ROOT`.
 - Canonical form `snow://<game>/<action>[/<serverGuid>][?pw=&role=&squad=]`; game and action may be in either order;
   without an action, a GUID means join and no GUID means launch. `squad` is a persona id (digits) whose squad to join.
   `vu` joins by VU's server id. Games: `bf3`, `bf4`, `bfh`, `bfv`, `vu`.
+- Query values are form-encoded, as the website's `URLSearchParams` writes them: `+` is a space and a literal plus
+  is `%2B`. Read as plain percent-encoding, a password with a space arrived with a `+` in it.
   `bfv` only launches: Battlefield V has no way in from outside onto a server, so a `bfv` join link is refused with
   that reason instead of failing later in the Battlelog join.
 - Windows: `HKCU\Software\Classes\snow` (and `qrc`). Linux: `snow.desktop` / `snow-qrc.desktop` in

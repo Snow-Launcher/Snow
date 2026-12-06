@@ -20,8 +20,9 @@ links did nothing, there was no Start menu entry, and game shortcuts asked for `
   `snow install`.
 
 ## Consequences
-Downloading the app is enough on Windows and Linux; the command line is optional. A second download of a newer app
-updates the installation; an older one leaves it alone.
+Downloading the app is enough on Windows and Linux; the command line is optional. On Windows a second download of a
+newer app updates the installation and an older one leaves it alone. On Linux there is no file version to compare, so a
+download only installs when nothing is installed yet; an existing installation updates itself through self-update.
 
 ## References
 - `src/Snow.App/AppInstall.cs`, `SelfUpdate.InstallCliAsync`

@@ -46,7 +46,7 @@ public sealed record SnowLink(string GameAlias, SnowAction Action, string? Serve
             foreach (var pair in link[(q + 1)..].Split('&', StringSplitOptions.RemoveEmptyEntries))
             {
                 var kv = pair.Split('=', 2);
-                var val = kv.Length > 1 ? Uri.UnescapeDataString(kv[1]) : "";
+                var val = kv.Length > 1 ? Uri.UnescapeDataString(kv[1].Replace('+', ' ')) : "";
                 if (kv[0].Equals("pw", StringComparison.OrdinalIgnoreCase)) pw = val;
                 else if (kv[0].Equals("role", StringComparison.OrdinalIgnoreCase) && val.Length > 0) role = val;
                 else if (kv[0].Equals("squad", StringComparison.OrdinalIgnoreCase) && val.Length > 0 && val.All(char.IsAsciiDigit)) squad = val;

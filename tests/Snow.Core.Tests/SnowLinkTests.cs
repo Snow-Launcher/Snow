@@ -29,6 +29,14 @@ public class SnowLinkTests
     }
 
     [Fact]
+    public void Password_is_form_decoded_like_the_website_writes_it()
+    {
+        Assert.Equal("my pass", SnowLink.Parse($"snow://bf3/join/{Guid}?pw=my+pass").Password);
+        Assert.Equal("a+b c&d", SnowLink.Parse($"snow://bf3/join/{Guid}?pw=a%2Bb%20c%26d").Password);
+        Assert.Equal("p@ss #1&x", SnowLink.Parse($"snow://vu/join/189a943c75584c1399c65d351f7218e5?pw=p%40ss+%231%26x").Password);
+    }
+
+    [Fact]
     public void Launch_has_no_guid()
     {
         var link = SnowLink.Parse("snow://bfh/launch");
