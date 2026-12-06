@@ -8,6 +8,7 @@
   const squad = /^\d+$/.test(p.get('squad') || '') ? p.get('squad') : null;
   const role = p.get('role') === 'spectator' ? 'spectator' : null;
   const name = (p.get('name') || '').slice(0, 120);
+  const given = new URLSearchParams(location.hash.slice(1)).get('pw') || '';
 
   if (!S.GAMES[game] || !S.GUID.test(guid)) {
     $('title').textContent = 'This link is broken';
@@ -31,7 +32,7 @@
   let opened = false;
 
   function open() {
-    const password = needsPassword ? $('pw').value : '';
+    const password = needsPassword ? $('pw').value : given;
     if (needsPassword && !password) { $('pw').focus(); return; }
     opened = true;
     location.href = S.joinLink(game, guid, { password, role, squad });
@@ -55,6 +56,7 @@
     if (server.password) {
       needsPassword = true;
       $('pw').hidden = false;
+      if (given && !$('pw').value) $('pw').value = given;
     }
   }
 
@@ -65,7 +67,7 @@
 
   Promise.race([lookup, new Promise(resolve => setTimeout(() => resolve(undefined), 2500))]).then(server => {
     if (opened) return;
-    if (server && server.password) {
+    if (server && server.password && !given) {
       $('status').textContent = 'This server has a password. Type it, then join.';
       $('pw').focus();
       return;
