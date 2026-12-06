@@ -81,6 +81,7 @@ public sealed class SettingsViewModel : ObservableObject
         ChangeGamesDirCommand = new Command(() => UiTask.Run(ChangeGamesDirAsync()));
         ResetGamesDirCommand = new Command(() => Change(s => s with { GamesDir = null }, nameof(GamesDir), nameof(HasOwnGamesDir)));
         AddAccountCommand = new Command(() => UiTask.Run(SignInAsync(null)));
+        BattlelogScoreboardCommand = new Command(() => Links.Open(SnowSettings.DefaultSiteOrigin + "/battlelog/"));
         CancelSignInCommand = new Command(() => _cancelSignIn?.Invoke());
         ClearCacheCommand = new Command(ClearCache);
         Languages.Add(new Choice(null, $"Same as the system ({LanguageName(Snow.Core.Game.GameLanguage.SystemLocale())})"));
@@ -302,6 +303,8 @@ public sealed class SettingsViewModel : ObservableObject
 
     public ObservableCollection<AccountRow> OtherAccounts { get; } = new();
     public Command AddAccountCommand { get; }
+
+    public Command BattlelogScoreboardCommand { get; }
 
     public async Task LoadAccountsAsync()
     {

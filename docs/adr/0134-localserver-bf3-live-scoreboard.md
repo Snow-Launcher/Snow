@@ -37,7 +37,9 @@ bflist doesn't track. The others filter UDP queries or have no address in Battle
   (looked up by guid; their own address is used), so a web page can't make Snow send packets elsewhere. It answers
   with the plugin's error statuses when the server doesn't reply. The Battlelog origin is allowed on the `/snow/`
   routes, which only hand out server data.
-- On Battlelog itself the scoreboard is optional: `website/battlelog/snow-bf3-scoreboard.user.js`, for a userscript
+- On Battlelog itself the scoreboard is optional. Settings → Battlelog → "Set up" opens `/battlelog/`
+  (`website/battlelog/index.html`, not linked from the rest of the site, noindex), which explains the install. The
+  script, `website/battlelog/snow-bf3-scoreboard.user.js`, for a userscript
   manager, runs at document-start on battlelog.battlefield.com. Battlelog
   publishes its modules as `window[name] = exports`; the script catches the assignment of `base` and `launcher`,
   makes `base.liveScoreboardEnabled` say yes for BF3 on PC and sends `launcher.queryServer` for BF3 to Snow. It has to

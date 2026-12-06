@@ -295,6 +295,9 @@ table.players td.slow { color: var(--warn); }
 .join .status { margin: 0; color: var(--text2); }
 .join .help { border-top: 1px solid var(--line); padding-top: 16px; color: var(--text2); font-size: 14px; display: grid; gap: 10px; }
 .join .help strong { color: var(--text); }
+.join .steps { margin: 0; padding-left: 20px; display: grid; gap: 8px; color: var(--text2); }
+.join .steps strong { color: var(--text); }
+.join .steps code { font-size: 13px; }
 
 @media (max-width: 900px) {
   .hero .wrap { grid-template-columns: minmax(0, 1fr); }

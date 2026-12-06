@@ -347,6 +347,14 @@
                 </StackPanel>
                 <ToggleSwitch Grid.Column="1" IsChecked="{Binding Gravatar}" />
               </Grid>
+              <Border Classes="sep" />
+              <Grid Classes="row" ColumnDefinitions="*,Auto">
+                <StackPanel>
+                  <TextBlock Classes="name" Text="Live scoreboard on Battlelog" />
+                  <TextBlock Classes="hint" Text="Shows Battlefield 3's live scoreboard on Battlelog's server pages again, with a script for Tampermonkey or Violentmonkey." />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="small" Content="Set up" VerticalAlignment="Center" Command="{Binding BattlelogScoreboardCommand}" />
+              </Grid>
             </StackPanel>
           </Border>
 
