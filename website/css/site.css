@@ -197,6 +197,15 @@ body.browser-page { display: flex; flex-direction: column; height: 100dvh; }
 .rows { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
 .rows button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 11px 14px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .rows button:hover { background: var(--hover); }
+.rows li { display: flex; }
+.rows li > button[data-guid] { flex: 1; min-width: 0; }
+.rows li.empty { display: block; }
+.rows li:has(> button[aria-current="true"]) > .fav { background: color-mix(in srgb, var(--accent) 14%, var(--panel)); }
+.rows .fav { width: auto; flex: none; padding: 0 12px 0 2px; color: var(--line2); }
+.rows .fav:hover { color: var(--text3); background: transparent; }
+.rows .fav[aria-pressed="false"] svg { fill: none; }
+.rows .fav[aria-pressed="true"], .fav-btn[aria-pressed="true"] { color: var(--warn); }
+.fav-btn[aria-pressed="false"] svg { fill: none; }
 .rows button[aria-current="true"] { background: color-mix(in srgb, var(--accent) 14%, var(--panel)); box-shadow: inset 3px 0 0 var(--accent); }
 .rows .info { flex: 1; min-width: 0; line-height: 1.35; }
 .rows strong { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13.5px; }

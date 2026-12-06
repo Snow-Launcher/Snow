@@ -14,7 +14,8 @@
     source: null,
     problems: [],
     snow: { running: false },
-    filters: { players: true, free: false, open: false, region: '' },
+    filters: { players: true, free: false, open: false, favs: false, region: '', sort: 'players' },
+    favourites: new Set(),
     loadId: 0,
   };
 
@@ -22,8 +23,29 @@
     const saved = JSON.parse(localStorage.getItem('snow-server-filters') || 'null');
     if (saved) Object.assign(state.filters, saved);
   } catch { }
+  try {
+    const saved = JSON.parse(localStorage.getItem('snow-server-favourites') || '[]');
+    if (Array.isArray(saved)) state.favourites = new Set(saved.filter(k => typeof k === 'string'));
+  } catch { }
+
+  const favKey = s => `${s.game || state.game}:${String(s.guid).toLowerCase()}`;
+  const isFav = s => state.favourites.has(favKey(s));
+
+  function toggleFav(server) {
+    const key = favKey(server);
+    if (state.favourites.has(key)) state.favourites.delete(key);
+    else state.favourites.add(key);
+    try { localStorage.setItem('snow-server-favourites', JSON.stringify([...state.favourites])); } catch { }
+  }
+
+  const SORTS = {
+    players: (a, b) => b.players - a.players || a.name.localeCompare(b.name),
+    name: (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
+    map: (a, b) => a.mapLabel.localeCompare(b.mapLabel, undefined, { sensitivity: 'base' }) || b.players - a.players,
+  };
 
   const icon = {
+    star: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
     play: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>',
     eye: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
     out: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>',
@@ -70,9 +92,10 @@
       (!f.players || s.players > 0) &&
       (!f.free || s.players < s.maxPlayers) &&
       (!f.open || !s.password) &&
+      (!f.favs || isFav(s)) &&
       (!f.region || s.region === f.region) &&
       (!q || `${s.name} ${s.mapLabel} ${s.mode}`.toLowerCase().includes(q)))
-      .sort((a, b) => b.players - a.players || a.name.localeCompare(b.name));
+      .sort((a, b) => (isFav(b) - isFav(a)) || (SORTS[f.sort] || SORTS.players)(a, b));
   }
 
   function renderRegions() {
@@ -89,7 +112,9 @@
     const total = state.servers.length;
     $('count').textContent = total ? `${list.length} of ${total} servers` : (state.loading ? 'Loading…' : 'No servers');
     if (!list.length) {
-      $('rows').innerHTML = state.loading ? '' : `<li class="empty"><strong>No servers match.</strong>Try fewer filters${state.filters.players ? ', or show empty servers' : ''}.</li>`;
+      $('rows').innerHTML = state.loading ? '' : state.filters.favs && !state.favourites.size
+        ? '<li class="empty"><strong>No favourites yet.</strong>Tap the star next to a server to keep it here.</li>'
+        : `<li class="empty"><strong>No servers match.</strong>Try fewer filters${state.filters.players ? ', or show empty servers' : ''}.</li>`;
       return list;
     }
     $('rows').innerHTML = list.map(s => {
@@ -99,7 +124,7 @@
         <span class="info"><strong>${s.password ? icon.lock : ''}<span>${esc(s.name)}</span></strong>
         <span class="sub">${esc(s.mapLabel)} · ${esc(s.mode)}</span></span>
         <span class="pop${full ? ' full' : ''}"><b>${s.players}/${s.maxPlayers}${s.queue ? ` +${s.queue}` : ''}</b><i aria-hidden="true"><u style="width:${fill}%"></u></i></span>
-      </button></li>`;
+      </button><button type="button" class="fav" data-fav="${esc(s.guid)}" aria-pressed="${isFav(s)}" aria-label="Favourite ${esc(s.name)}" title="Favourite">${icon.star}</button></li>`;
     }).join('');
     return list;
   }
@@ -182,6 +207,7 @@
           ${canSpectate ? `<a class="btn ghost" id="spectate" href="${esc(S.joinLink(server.game, server.guid, { role: 'spectator' }))}">${icon.eye}Spectate</a>` : ''}
           ${battlelog ? `<a class="btn ghost" href="${esc(battlelog)}" target="_blank" rel="noopener">Battlelog${icon.out}</a>` : ''}
           <button type="button" class="btn ghost" id="copy">${icon.link}Copy link</button>
+          <button type="button" class="btn ghost fav-btn" id="fav" aria-pressed="${isFav(server)}">${icon.star}${isFav(server) ? 'Favourite' : 'Add to favourites'}</button>
         </div>
         <div>
           <h1 id="server-name">${esc(server.name)}</h1>
@@ -217,6 +243,12 @@
       $('pw-cancel').addEventListener('click', () => { $('pw').hidden = true; });
     }
     $('copy').addEventListener('click', () => copy(S.shareLink(server.game, server.guid, server.name)));
+    $('fav').addEventListener('click', () => {
+      toggleFav(server);
+      $('fav').setAttribute('aria-pressed', String(isFav(server)));
+      $('fav').innerHTML = `${icon.star}${isFav(server) ? 'Favourite' : 'Add to favourites'}`;
+      renderList();
+    });
     $('back').addEventListener('click', () => {
       document.body.classList.remove('picked');
       window.scrollTo(0, 0);
@@ -326,7 +358,7 @@
     b.setAttribute('aria-selected', String(b.dataset.game === state.game));
     b.addEventListener('click', () => setGame(b.dataset.game));
   }
-  const chips = { 'f-players': 'players', 'f-free': 'free', 'f-open': 'open' };
+  const chips = { 'f-players': 'players', 'f-free': 'free', 'f-open': 'open', 'f-favs': 'favs' };
   for (const [id, key] of Object.entries(chips)) {
     const chip = $(id);
     chip.setAttribute('aria-pressed', String(!!state.filters[key]));
@@ -338,8 +370,23 @@
     });
   }
   $('f-region').addEventListener('change', event => { state.filters.region = event.target.value; remember(); renderList(); });
+  $('f-sort').value = SORTS[state.filters.sort] ? state.filters.sort : 'players';
+  $('f-sort').addEventListener('change', event => { state.filters.sort = event.target.value; remember(); renderList(); });
   $('q').addEventListener('input', () => renderList());
   $('rows').addEventListener('click', event => {
+    const star = event.target.closest('button[data-fav]');
+    if (star) {
+      const server = state.servers.find(s => s.guid === star.dataset.fav);
+      if (server) {
+        toggleFav(server);
+        renderList();
+        if (server.guid === state.selected && $('fav')) {
+          $('fav').setAttribute('aria-pressed', String(isFav(server)));
+          $('fav').innerHTML = `${icon.star}${isFav(server) ? 'Favourite' : 'Add to favourites'}`;
+        }
+      }
+      return;
+    }
     const b = event.target.closest('button[data-guid]');
     if (b) select(b.dataset.guid, { user: true });
   });
