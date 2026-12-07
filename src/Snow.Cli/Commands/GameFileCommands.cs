@@ -44,12 +44,17 @@ internal sealed class GameFileCommands(SnowSession session, GameResolver gameRes
             Console.WriteLine("  No builds available.");
             return 1;
         }
-        var live = builds.FirstOrDefault(b => b.IsLive) ?? builds[0];
-        Console.WriteLine($"  builds: {builds.Count}  (live build selected)");
-        Console.WriteLine($"  liveBuild: version={live.GameVersion ?? "?"} date={live.BuildLiveDate ?? "?"}");
-        Console.WriteLine($"  buildId: {live.BuildId}");
+        var wanted = CliSupport.ValueAfter(args, "--build");
+        var chosen = wanted is null ? builds.FirstOrDefault(b => b.IsLive) ?? builds[0]
+            : builds.FirstOrDefault(b => b.BuildId.Contains(wanted, StringComparison.OrdinalIgnoreCase) || b.GameVersion == wanted);
+        if (chosen is null) { Console.Error.WriteLine($"No build matches '{wanted}'."); return 1; }
+        Console.WriteLine($"  builds: {builds.Count}  ({(wanted is null ? "live build" : "build " + wanted)} selected)");
+        foreach (var build in builds)
+            Console.WriteLine($"    {build.DownloadType ?? "?",-10} version={build.GameVersion ?? "?"} live={build.BuildLiveDate ?? "?"} buildId={build.BuildId}");
+        Console.WriteLine($"  {(chosen.IsLive ? "liveBuild" : "build")}: version={chosen.GameVersion ?? "?"} date={chosen.BuildLiveDate ?? "?"}");
+        Console.WriteLine($"  buildId: {chosen.BuildId}");
 
-        var location = await content.GetDownloadUrlAsync(offerId, live.BuildId, CancellationToken.None);
+        var location = await content.GetDownloadUrlAsync(offerId, chosen.BuildId, CancellationToken.None);
         if (location is null)
         {
             Console.WriteLine("  downloadUrl: (none returned)");

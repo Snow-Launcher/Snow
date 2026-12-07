@@ -492,7 +492,7 @@ internal static class CommandTable
         {
             Aliases = ["download-info"],
             Section = "Debug",
-            Usage = [new("debug download-info [offerId]", "An offer's builds and download address")],
+            Usage = [new("debug download-info [offerId] [--build v]", "An offer's builds and download address (--build: one that isn't live)")],
         },
         new("debug download-list", c => c.Get<GameFileCommands>().DownloadListAsync(c.Args))
         {
