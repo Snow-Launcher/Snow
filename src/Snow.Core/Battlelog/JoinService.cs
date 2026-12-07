@@ -72,9 +72,9 @@ public sealed class JoinService
             return new JoinOutcome(JoinStatus.PasswordRequired, "This server needs a password. Pass --pw <password>.", serverName);
         }
 
-        var settings = await GetJsonAsync(http, $"{host}/{_section}/launcher/settings/", cancellationToken);
-        var sdata = settings.TryGetProperty("data", out var sd) ? sd : settings;
-        var baseCmd = sdata.GetProperty("commandLine").GetProperty(Mp.ToString(CultureInfo.InvariantCulture)).GetString() ?? "";
+        var baseCmd = await CommandLineAsync(http, host, cancellationToken);
+        if (baseCmd is null)
+            return new JoinOutcome(JoinStatus.Failed, "Battlelog didn't send the game's start settings. Try again in a moment; if it keeps happening, sign in to Battlelog again.", serverName);
 
         var (reserve, rBody) = await ReserveAsync(gameId, roleNum, friendPersonaId, cancellationToken);
         if (!reserve.IsSuccessStatusCode && !gameRunning &&
@@ -350,6 +350,26 @@ public sealed class JoinService
         req.Headers.Add("X-AjaxNavigation", "1");
         req.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         return req;
+    }
+
+    private async Task<string?> CommandLineAsync(HttpClient http, string host, CancellationToken cancellationToken)
+    {
+        for (var attempt = 1; attempt <= 2; attempt++)
+        {
+            var settings = await GetJsonAsync(http, $"{host}/{_section}/launcher/settings/", cancellationToken).ConfigureAwait(false);
+            if (CommandLine(settings) is { } line) return line;
+            if (attempt == 1) await Task.Delay(1500, cancellationToken).ConfigureAwait(false);
+        }
+        return null;
+    }
+
+    internal static string? CommandLine(JsonElement settings)
+    {
+        var data = settings.ValueKind == JsonValueKind.Object && settings.TryGetProperty("data", out var d) ? d : settings;
+        return data.ValueKind == JsonValueKind.Object && data.TryGetProperty("commandLine", out var lines) && lines.ValueKind == JsonValueKind.Object
+            && lines.TryGetProperty(Mp.ToString(CultureInfo.InvariantCulture), out var line) && line.ValueKind == JsonValueKind.String
+            ? line.GetString() ?? ""
+            : null;
     }
 
     private static string? TryMessage(string body)

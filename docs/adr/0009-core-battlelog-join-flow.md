@@ -20,6 +20,8 @@ for BF3, BF4 and Hardline; the section (`bf3`/`bf4`/`bfh`) picks the endpoints. 
   `putinsquad=true`, and on a friend join the friend's `invitepersonaid`/`invitepersonaname` from the reservation.
 - Game types in `launcher/settings` `commandLine`: "1" multiplayer, "2" campaign, "4" co-op. Co-op wants the unlocked
   missions string (`COOP_006:HARD,EASY;...`).
+- `launcher/settings` sometimes comes back without `commandLine` (seen right after a cloud-save sync). The join reads
+  it once more after 1.5 s and otherwise ends with a message instead of a crash (`JoinService.CommandLine`).
 
 ## Decision
 - Verify a given password first (`launcher/verifypassword`) so a wrong one fails clearly instead of the game closing.
