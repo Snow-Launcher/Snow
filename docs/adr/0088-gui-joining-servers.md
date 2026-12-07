@@ -19,7 +19,7 @@ have moved to another server between the click and the join.
 - The join's cancellation source is released when the run ends; nothing may cancel it after that (cancelling it from
   `Close` crashed the app).
 - Before anything starts: the map DLC check (see the map DLC ADR), then the server password (`ServerPasswords`). A
-  typed password is kept only in memory for the app's run, offered again next time, and never written to disk. When
+  typed password is offered again next time; since ADR 0137 it is also saved on disk (see there). When
   the player moved to another server, the password is not passed on.
 - Joining a player goes through their Battlelog profile (where they are and their soldier), landing in their squad
   when there is room, else anywhere on their server. When Battlelog's player list already named their soldier, no

@@ -34,6 +34,7 @@
   function open() {
     const password = needsPassword ? $('pw').value : given;
     if (needsPassword && !password) { $('pw').focus(); return; }
+    S.rememberPassword(game, guid, password);
     opened = true;
     location.href = S.joinLink(game, guid, { password, role, squad });
     $('status').textContent = 'Opening Snow…';
@@ -56,7 +57,7 @@
     if (server.password) {
       needsPassword = true;
       $('pw').hidden = false;
-      if (given && !$('pw').value) $('pw').value = given;
+      if (!$('pw').value) $('pw').value = given || S.savedPassword(game, guid);
     }
   }
 
@@ -68,7 +69,7 @@
   Promise.race([lookup, new Promise(resolve => setTimeout(() => resolve(undefined), 2500))]).then(server => {
     if (opened) return;
     if (server && server.password && !given) {
-      $('status').textContent = 'This server has a password. Type it, then join.';
+      $('status').textContent = $('pw').value ? 'This server has a password. The one you used last time is filled in.' : 'This server has a password. Type it, then join.';
       $('pw').focus();
       return;
     }

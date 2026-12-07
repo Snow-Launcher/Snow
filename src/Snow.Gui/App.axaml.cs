@@ -24,6 +24,7 @@ public partial class App : Application
         .AddSingleton<DlcCache>()
         .AddSingleton<EaPlayCatalogCache>()
         .AddSingleton<MapDlcCheck>()
+        .AddSingleton(_ => Snow.Core.Battlelog.ServerPasswordStore.CreateDefault())
         .AddSingleton<ServerPasswords>()
         .AddSingleton<PlayerBlocking>()
         .AddSingleton<PlayerRequests>()

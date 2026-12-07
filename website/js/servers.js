@@ -231,6 +231,7 @@
           event.preventDefault();
           $('pw').hidden = false;
           $('pw').dataset.role = id === 'spectate' ? 'spectator' : '';
+          if (!$('pw-input').value) $('pw-input').value = S.savedPassword(server.game, server.guid);
           $('pw-input').focus();
         });
       }
@@ -238,6 +239,7 @@
         event.preventDefault();
         const password = $('pw-input').value;
         if (!password) return;
+        S.rememberPassword(server.game, server.guid, password);
         location.href = S.joinLink(server.game, server.guid, { password, role: $('pw').dataset.role || undefined });
       });
       $('pw-cancel').addEventListener('click', () => { $('pw').hidden = true; });

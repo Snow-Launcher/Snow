@@ -1,11 +1,10 @@
+using Snow.Core.Battlelog;
 using Snow.Gui.ViewModels;
 
 namespace Snow.Gui.Services;
 
-public sealed class ServerPasswords(ServerListCache servers, AppUi ui)
+public sealed class ServerPasswords(ServerListCache servers, AppUi ui, ServerPasswordStore saved)
 {
-    private readonly Dictionary<string, string> _typed = new(StringComparer.OrdinalIgnoreCase);
-
     public async Task<(bool Go, string? Password)> AskAsync(string game, string serverGuid, string? serverName = null, bool? hasPassword = null)
     {
         if (hasPassword is null)
@@ -16,13 +15,14 @@ public sealed class ServerPasswords(ServerListCache servers, AppUi ui)
         }
         if (hasPassword != true) return (true, null);
 
-        var key = game + "/" + serverGuid;
-        _typed.TryGetValue(key, out var known);
+        var known = saved.Find(game, serverGuid);
         var typed = await ui.AskTextAsync("This server has a password",
             serverName is { Length: > 0 } ? $"{serverName} asks for a password to join." : "It asks for a password to join.",
             new DialogInput("Password", known ?? "", Secret: true), "Join");
         if (typed is null) return (false, null);
-        _typed[key] = typed;
+        saved.Remember(game, serverGuid, typed);
         return (true, typed);
     }
+
+    public void Remember(string game, string serverGuid, string password) => saved.Remember(game, serverGuid, password);
 }

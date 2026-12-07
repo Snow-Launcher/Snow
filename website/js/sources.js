@@ -254,6 +254,25 @@
     return `snow://${game}/join/${guid}${query ? '?' + query : ''}`;
   }
 
+  const PASSWORDS = 'snow-server-passwords';
+
+  function passwordKey(game, guid) {
+    return `${game}:${String(guid).toLowerCase()}`;
+  }
+
+  function savedPassword(game, guid) {
+    try { return (JSON.parse(localStorage.getItem(PASSWORDS) || '{}') || {})[passwordKey(game, guid)] || ''; } catch { return ''; }
+  }
+
+  function rememberPassword(game, guid, password) {
+    if (!password) return;
+    try {
+      const all = JSON.parse(localStorage.getItem(PASSWORDS) || '{}') || {};
+      all[passwordKey(game, guid)] = password;
+      localStorage.setItem(PASSWORDS, JSON.stringify(all));
+    } catch { }
+  }
+
   function battlelogLink(game, guid) {
     return GAMES[game] && GAMES[game].battlelog ? `https://battlelog.battlefield.com/${game}/servers/show/pc/${guid}/` : null;
   }
@@ -276,6 +295,7 @@
 
   window.Snow = {
     GAMES, SOURCES, RELEASES, GUID, snowStatus, listServers, serverDetail, findServer, joinLink, battlelogLink, shareLink,
+    savedPassword, rememberPassword,
     regionLabel, mapImage, modeLabel, escape,
     normalize: { fromBflist, fromSnow, fromGametools, snowDetail },
   };

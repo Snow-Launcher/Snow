@@ -63,7 +63,8 @@ public sealed class SnowLinkHandler(AppHost host, GameResolver resolver, MapDlcC
         var name = listed?.DisplayName ?? "the server";
         if (!await mapCheck.ConfirmAsync(game, guid, listed?.Map, listed?.MapLabel)) return;
         var password = link.Password;
-        if (password is null)
+        if (password is not null) passwords.Remember(game, guid, password);
+        else
         {
             var (go, asked) = await passwords.AskAsync(game, guid, name, listed?.Password);
             if (!go) return;

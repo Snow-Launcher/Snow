@@ -83,6 +83,7 @@ Why Snow's code is the way it is. Each record holds one decision: its context, w
 - [0134: Live scoreboards come from the plugin's BF3 query and from Keeper, in Snow and optionally on Battlelog](0134-localserver-bf3-live-scoreboard.md)
 - [0135: The app installs itself on its first start](0135-app-installs-itself-on-first-start.md)
 - [0136: Errors go to a log file with their full details](0136-errors-go-to-a-log-file.md)
+- [0137: Server passwords are remembered](0137-server-passwords-are-remembered.md)
 
 ## App services
 
