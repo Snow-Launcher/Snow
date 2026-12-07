@@ -17,6 +17,9 @@ another took seconds, which an account switch waits on.
 - For a Steam copy the `ONLINE_ACCESS` entitlement's offer is resolved.
 - Resolved catalog entries are cached on disk so launching works offline; catalog lookups for many games run at once.
 - Any owned game gets a profile; a KnownGames seed only adds what the catalog lacks.
+- A game resolved by its store slug (a Steam copy comes in as `battlefield-4`) takes the KnownGames id of that slug
+  (`bf4`), so it counts as that game everywhere: the server list, Battlelog joins, owners. Before, it kept the slug as
+  its id and a Steam-only Battlefield owner had no servers (`GameResolver.Seed`).
 
 ## Consequences
 Launches work offline after the first online resolution.

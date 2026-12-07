@@ -297,6 +297,7 @@ public sealed class SettingsViewModel : ObservableObject
         list = list.Where(g => g != id).ToList();
         if (on) list.Add(id);
         Change(s => s with { ServerGames = list });
+        SidebarChanged?.Invoke();
     }
 
     public ObservableCollection<AccountRow> Accounts { get; } = new();

@@ -144,9 +144,11 @@ public sealed class GameResolver
         entry ??= GameCatalogCache.Load(cacheKey);
         if (entry is null) return null;
 
-        var seed = kg ?? new KnownGame(query, slug ?? NormalizeKey(query));
-        return BuildProfile(seed, entry);
+        return BuildProfile(Seed(kg, query, slug), entry);
     }
+
+    public static KnownGame Seed(KnownGame? known, string query, string? slug) =>
+        known ?? KnownGames.BySlug(slug) ?? KnownGames.BySlug(NormalizeKey(query)) ?? new KnownGame(query, slug ?? NormalizeKey(query));
 
     public async Task<Dictionary<string, GameProfile>> ResolveOwnedAsync(IEnumerable<OwnedGame> owned, IReporter? reporter,
         CancellationToken cancellationToken = default)
