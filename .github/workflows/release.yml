@@ -65,4 +65,7 @@ jobs:
         run: |
           pre=""
           case "$GITHUB_REF_NAME" in *-*) pre="--prerelease" ;; esac
-          gh release create "$GITHUB_REF_NAME" out/* --title "Snow ${GITHUB_REF_NAME#v}" --generate-notes $pre
+          version="${GITHUB_REF_NAME#v}"
+          awk -v h="## $version" '$0 == h { on = 1; next } on && /^## / { exit } on' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "CHANGELOG.md has no '## $version' section" >&2; exit 1; }
+          gh release create "$GITHUB_REF_NAME" out/* --title "Snow $version" --notes-file notes.md $pre
