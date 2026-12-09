@@ -249,7 +249,8 @@ public sealed class SnowHost : IAsyncDisposable
                 foreach (var game in installed)
                 {
                     if (vu && game.Profile.Id == KnownGames.Bf3.Alias) continue;
-                    if (_play.Sessions.Any(r => r.Game.Id == game.Profile.Id) || BeingWorkedOn(game) || !IsRunningUnder(running, game.InstallDir)) continue;
+                    if (_play.Sessions.Any(r => r.Game.Id == game.Profile.Id) || _tracker.IsTracking(game.InstallDir) || BeingWorkedOn(game)
+                        || !IsRunningUnder(running, game.InstallDir)) continue;
                     Adopt(game);
                 }
                 await Task.Delay(AdoptEvery, stop).ConfigureAwait(false);

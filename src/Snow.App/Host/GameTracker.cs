@@ -4,18 +4,25 @@ using Snow.Core.Game;
 
 namespace Snow.App;
 
-internal sealed class GameTracker(PlayState play, Func<GameProfile, string, Task> ended, CancellationToken stop)
+internal sealed class GameTracker(PlayState play, Func<GameProfile, string, Task> ended, CancellationToken stop,
+    TimeSpan? startGrace = null, TimeSpan? checkEvery = null)
 {
-    private static readonly TimeSpan GameStartGrace = TimeSpan.FromSeconds(15);
+    private readonly TimeSpan _startGrace = startGrace ?? TimeSpan.FromSeconds(15);
+    private readonly TimeSpan _checkEvery = checkEvery ?? TimeSpan.FromSeconds(2);
 
-    private readonly ConcurrentDictionary<string, DateTime> _tracking = new();
+    private readonly ConcurrentDictionary<string, DateTime> _tracking = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, ConcurrentDictionary<string, GameProfile>> _profiles = new(StringComparer.OrdinalIgnoreCase);
+
+    public bool IsTracking(string key) => _tracking.ContainsKey(Key(key));
 
     public void Track(GameProfile profile, string installDir, bool foundRunning = false) =>
         Track(profile, installDir, () => GameLauncher.IsAnyRunningUnder(installDir), foundRunning);
 
     public void Track(GameProfile profile, string key, Func<bool> stillRunning, bool foundRunning = false)
     {
+        key = Key(key);
         var now = DateTime.UtcNow;
+        _profiles.GetOrAdd(key, _ => new(StringComparer.OrdinalIgnoreCase))[profile.Id] = profile;
         var isNew = _tracking.TryAdd(key, now);
         if (!isNew) _tracking[key] = now;
         play.Start(profile, foundRunning);
@@ -24,20 +31,23 @@ internal sealed class GameTracker(PlayState play, Func<GameProfile, string, Task
         {
             try
             {
-                bool InGrace() => _tracking.TryGetValue(key, out var started) && DateTime.UtcNow - started < GameStartGrace;
-                await Task.Delay(GameStartGrace, stop).ConfigureAwait(false);
-                while (stillRunning() || InGrace()) await Task.Delay(2000, stop).ConfigureAwait(false);
+                bool InGrace() => _tracking.TryGetValue(key, out var started) && DateTime.UtcNow - started < _startGrace;
+                await Task.Delay(_startGrace, stop).ConfigureAwait(false);
+                while (stillRunning() || InGrace()) await Task.Delay(_checkEvery, stop).ConfigureAwait(false);
             }
             catch (OperationCanceledException) { }
             finally
             {
                 _tracking.TryRemove(key, out _);
+                var started = _profiles.TryRemove(key, out var all) ? all.Values.ToList() : [profile];
                 if (!stop.IsCancellationRequested)
                 {
-                    play.Stop(profile);
+                    foreach (var p in started) play.Stop(p);
                     await ended(profile, key).ConfigureAwait(false);
                 }
             }
         });
     }
+
+    private static string Key(string key) => key.TrimEnd('\\', '/');
 }

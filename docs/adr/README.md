@@ -84,6 +84,7 @@ Why Snow's code is the way it is. Each record holds one decision: its context, w
 - [0135: The app installs itself on its first start](0135-app-installs-itself-on-first-start.md)
 - [0136: Errors go to a log file with their full details](0136-errors-go-to-a-log-file.md)
 - [0137: Server passwords are remembered](0137-server-passwords-are-remembered.md)
+- [0138: A game folder is followed once, and its end stops every session it started](0138-a-game-folder-is-followed-once.md)
 
 ## App services
 
