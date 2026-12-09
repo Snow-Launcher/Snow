@@ -62,12 +62,20 @@ public static class GameLanguage
 
     public static bool IsRecorded(string installDir) => File.Exists(Path.Combine(installDir, "__Installer", InstalledFile));
 
-    public static void RecordInstalled(string installDir, IEnumerable<string>? locales)
+    public static bool RecordInstalled(string installDir, IEnumerable<string>? locales)
     {
         var file = Path.Combine(installDir, "__Installer", InstalledFile);
-        if (locales is null) { if (File.Exists(file)) File.Delete(file); return; }
-        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-        File.WriteAllLines(file, locales.Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.Ordinal));
+        try
+        {
+            if (File.Exists(file)) File.SetAttributes(file, FileAttributes.Normal);
+            if (locales is null) { File.Delete(file); return true; }
+            Snow.Core.IO.AtomicFile.WriteAllLines(file, locales.Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.Ordinal).ToList());
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
     }
 
     public static string Choose(string wanted, IReadOnlyList<string> available)

@@ -83,7 +83,8 @@ public sealed class OfferDownloader(SnowSession session, DownloadThrottle thrott
             if (!settings.Partial && File.Exists(Path.Combine(fullOut, LocaleFilter.InstallerDataPath)) &&
                 all.Any(e => e.Name.Equals(LocaleFilter.InstallerDataPath, StringComparison.OrdinalIgnoreCase)))
             {
-                GameLanguage.RecordInstalled(fullOut, languages);
+                if (!GameLanguage.RecordInstalled(fullOut, languages))
+                    reporter.Warn($"{label}: installed, but Snow could not save which languages it has in {Path.Combine(fullOut, "__Installer")}.");
                 InstalledBuild.Record(fullOut, live.BuildId, live.GameVersion);
             }
             done?.Invoke(live);

@@ -51,4 +51,40 @@ public class GameLanguageTests
         Assert.Equal(("en_US", "your default"), settings.WantedLanguage("bf3"));
         Assert.Equal("the system's", new SnowSettings().WantedLanguage("bf3").Source);
     }
+
+    [Fact]
+    public void A_read_only_language_record_is_replaced()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "snow-lang-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Assert.True(GameLanguage.RecordInstalled(dir, ["en_US"]));
+            var file = Path.Combine(dir, "__Installer", "snow-languages.txt");
+            File.SetAttributes(file, FileAttributes.ReadOnly);
+
+            Assert.True(GameLanguage.RecordInstalled(dir, ["de_DE", "en_US"]));
+
+            Assert.Equal(["de_DE", "en_US"], GameLanguage.Installed(dir));
+        }
+        finally { Directory.Delete(dir, recursive: true); }
+    }
+
+    [LinuxOnlyFact]
+    [System.Runtime.Versioning.UnsupportedOSPlatform("windows")]
+    public void A_folder_that_cannot_be_written_does_not_throw()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "snow-lang-" + Guid.NewGuid().ToString("N"));
+        var installer = Directory.CreateDirectory(Path.Combine(dir, "__Installer")).FullName;
+        try
+        {
+            File.SetUnixFileMode(installer, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+
+            Assert.False(GameLanguage.RecordInstalled(dir, ["en_US"]));
+        }
+        finally
+        {
+            File.SetUnixFileMode(installer, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            Directory.Delete(dir, recursive: true);
+        }
+    }
 }
