@@ -45,8 +45,7 @@ internal sealed class GameFileCommands(SnowSession session, GameResolver gameRes
             return 1;
         }
         var wanted = CliSupport.ValueAfter(args, "--build");
-        var chosen = wanted is null ? builds.FirstOrDefault(b => b.IsLive) ?? builds[0]
-            : builds.FirstOrDefault(b => b.BuildId.Contains(wanted, StringComparison.OrdinalIgnoreCase) || b.GameVersion == wanted);
+        var chosen = PickBuild(builds, wanted);
         if (chosen is null) { Console.Error.WriteLine($"No build matches '{wanted}'."); return 1; }
         Console.WriteLine($"  builds: {builds.Count}  ({(wanted is null ? "live build" : "build " + wanted)} selected)");
         foreach (var build in builds)
@@ -102,9 +101,11 @@ internal sealed class GameFileCommands(SnowSession session, GameResolver gameRes
             label = bf3.Name;
         }
 
-        var live = await content.GetLiveBuildAsync(offerId, CancellationToken.None);
-        if (live is null) { Console.Error.WriteLine("No builds available for this offer."); return 1; }
-        var location = await content.GetDownloadUrlAsync(offerId, live.BuildId, CancellationToken.None);
+        var wanted = CliSupport.ValueAfter(args, "--build");
+        var chosen = PickBuild(await content.GetBuildsAsync(offerId, CancellationToken.None), wanted);
+        if (chosen is null) { Console.Error.WriteLine(wanted is null ? "No builds available for this offer." : $"No build matches '{wanted}'."); return 1; }
+        if (wanted is not null) Console.WriteLine($"Build {chosen.GameVersion ?? "?"} ({(chosen.IsLive ? "live" : chosen.BuildLiveDate ?? "never released")})");
+        var location = await content.GetDownloadUrlAsync(offerId, chosen.BuildId, CancellationToken.None);
         if (location is null) { Console.Error.WriteLine("No download URL returned."); return 1; }
 
         Console.WriteLine($"{label}: reading archive index ...");
@@ -129,6 +130,11 @@ internal sealed class GameFileCommands(SnowSession session, GameResolver gameRes
         if (files.Count > 20) Console.WriteLine($"    ... and {files.Count - 20} more");
         return 0;
     }
+
+    private static GameBuild? PickBuild(IReadOnlyList<GameBuild> builds, string? wanted) =>
+        wanted is null
+            ? builds.FirstOrDefault(b => b.IsLive) ?? (builds.Count > 0 ? builds[0] : null)
+            : builds.FirstOrDefault(b => b.GameVersion == wanted || b.BuildId.Contains(wanted, StringComparison.OrdinalIgnoreCase));
 
     internal async Task<int> DownloadAsync(string[] args)
     {

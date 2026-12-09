@@ -498,7 +498,7 @@ internal static class CommandTable
         {
             Aliases = ["download-list"],
             Section = "Debug",
-            Usage = [new("debug download-list [offerId] [--all]", "The files in an offer's download")],
+            Usage = [new("debug download-list [offerId] [--all] [--build v]", "The files in an offer's download (--build: another build)")],
         },
     ];
 
