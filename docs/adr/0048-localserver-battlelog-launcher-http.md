@@ -39,6 +39,9 @@ Facts about Battlelog's page:
   - Every owned base offer of the title (the Battlelog map from `GameResolver`) is listed twice: as is and with
     `@subscription`, the form Battlelog posts for EA Play copies. `INSTALLED` when the install is found
     (checked at most every 10 s), else `NOT_INSTALLED`.
+  - Games bought on Steam or another store count too (`OtherStoreGames`, matched to BF3, BF4 or Hardline by store
+    slug), listed with their own offer id. Until 9 Dec 2026 only games bought from EA did: a Steam-only Hardline owner
+    had no Battlelog game, so Snow didn't open the ports and Battlelog asked for the EA app.
   - Base offers carry the installed version as `localVersion` (Snow's build record, else the manifest's
     `gameVersion`, else `1.0.0.0`). With `"0"` Battlelog showed "Something went wrong (NaN 18)": it splits
     the version at its dots.
@@ -69,3 +72,4 @@ Facts about Battlelog's page:
 ## Where
 - `src/Snow.LocalServer/Battlelog/BattlelogServer.cs` (`BattlelogServer`, `Handle`, `PingServers`, `IsBattlelogOrigin`), `BattlelogOffer.cs`
 - `src/Snow.App/Host/BattlelogOffers.cs`
+- `src/Snow.App/GameResolver.cs` (`BuildBattlelogMapAsync`, `BattlelogCandidates`)

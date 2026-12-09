@@ -192,24 +192,31 @@ public sealed class GameResolver
             {
                 var owned = await new EntitlementService(sal).GetOwnedGamesAsync(cancellationToken).ConfigureAwait(false);
                 var catalog = new GameCatalog(new ContentService(sal));
-                var known = OwnedGame.OwnedFirst(owned).Select(g => (Game: g, Known: KnownGames.BySlug(g.GameSlug))).Where(x => x.Known is not null).ToList();
+                IReadOnlyList<OtherStoreGame> others;
+                try { others = await OtherStoreGames.FindAsync(sal, owned, cancellationToken).ConfigureAwait(false); }
+                catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+                {
+                    reporter.Warn($"Could not look up games bought in other stores, so Battlelog only sees games bought from EA ({ex.Message}).");
+                    others = Array.Empty<OtherStoreGame>();
+                }
+                var known = BattlelogCandidates(owned, others);
                 var byAlias = new Dictionary<string, GameProfile>(StringComparer.OrdinalIgnoreCase);
-                var entries = await Task.WhenAll(known.Select(x => catalog.ResolveAsync(x.Game.OfferId, cancellationToken))).ConfigureAwait(false);
+                var entries = await Task.WhenAll(known.Select(x => catalog.ResolveAsync(x.OfferId, cancellationToken))).ConfigureAwait(false);
                 for (var i = 0; i < known.Count; i++)
                 {
-                    var (g, kg) = (known[i].Game, known[i].Known!);
+                    var (offerId, name, kg) = known[i];
                     if (byAlias.TryGetValue(kg.Alias, out var first))
                     {
-                        map.TryAdd(NormalizeOffer(g.OfferId), first);
+                        map.TryAdd(NormalizeOffer(offerId), first);
                         continue;
                     }
                     var e = entries[i];
                     if (e is null) continue;
-                    if (e.DisplayName.Length == 0) e = e with { DisplayName = g.Name };
+                    if (e.DisplayName.Length == 0) e = e with { DisplayName = name };
                     if (GameCatalogCache.Save(kg.Alias, e) is { } saveProblem) reporter.Warn(saveProblem);
                     var profile = BuildProfile(kg, e);
                     byAlias[kg.Alias] = profile;
-                    map[NormalizeOffer(g.OfferId)] = profile;
+                    map[NormalizeOffer(offerId)] = profile;
                 }
             }
         }
@@ -219,4 +226,11 @@ public sealed class GameResolver
         }
         return map;
     }
+
+    internal static List<(string OfferId, string Name, KnownGame Known)> BattlelogCandidates(IEnumerable<OwnedGame> owned, IEnumerable<OtherStoreGame> others) =>
+        OwnedGame.OwnedFirst(owned).Select(g => (g.OfferId, g.Name, Known: KnownGames.BySlug(g.GameSlug)))
+            .Concat(others.Select(o => (o.OfferId, o.Name, Known: KnownGames.BySlug(o.Slug))))
+            .Where(x => x.Known is not null)
+            .Select(x => (x.OfferId, x.Name, x.Known!))
+            .ToList();
 }
