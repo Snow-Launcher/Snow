@@ -16,7 +16,7 @@ public static class UiTask
     private static void Report(Exception ex)
     {
         Console.Error.WriteLine($"Snow: background task failed: {ex}");
-        Services.ErrorLog.Write("background task failed", ex);
+        Snow.App.ErrorLog.Write("background task failed", ex);
         Failed?.Invoke(ex);
     }
 }

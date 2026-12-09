@@ -194,7 +194,7 @@ public sealed class DownloadJobs : IDisposable
             bool ok;
             try { ok = await ExecuteAsync(next, run.Token).ConfigureAwait(false); }
             catch (OperationCanceledException) { ok = false; }
-            catch (Exception ex) { Tell(next, true, ex.Message); ok = false; }
+            catch (Exception ex) { ErrorLog.Write($"download job {next.Label} failed", ex); Tell(next, true, ex.Message); ok = false; }
 
             lock (_gate)
             {

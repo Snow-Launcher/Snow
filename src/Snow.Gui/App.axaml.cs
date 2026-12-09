@@ -81,7 +81,7 @@ public partial class App : Application
             TaskScheduler.UnobservedTaskException += (_, e) =>
             {
                 Console.Error.WriteLine($"Snow: unobserved task failure: {e.Exception}");
-                ErrorLog.Write("unobserved task failure", e.Exception);
+                Snow.App.ErrorLog.Write("unobserved task failure", e.Exception);
                 e.SetObserved();
             };
             var session = Services.GetRequiredService<SnowSession>();

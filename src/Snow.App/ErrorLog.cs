@@ -1,6 +1,6 @@
 using Snow.Core.Platform;
 
-namespace Snow.Gui.Services;
+namespace Snow.App;
 
 public static class ErrorLog
 {
@@ -12,7 +12,7 @@ public static class ErrorLog
     public static void Write(string what, Exception? ex)
     {
         if (ex is null) return;
-        var entry = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} Snow {Snow.App.SelfUpdate.InformationalText}: {what}{Environment.NewLine}{ex}{Environment.NewLine}{Environment.NewLine}";
+        var entry = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} Snow {SelfUpdate.InformationalText}: {what}{Environment.NewLine}{ex}{Environment.NewLine}{Environment.NewLine}";
         lock (Gate)
         {
             try
