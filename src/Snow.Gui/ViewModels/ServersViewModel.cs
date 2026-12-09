@@ -203,18 +203,26 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
 
     public ObservableCollection<ServerGameChoice> Games { get; } = new();
 
-    public void SetOwned(IReadOnlyCollection<string> owned)
+    public void SetOwned(IReadOnlyCollection<string> owned, string? libraryError = null)
     {
+        Set(ref _libraryError, libraryError, nameof(NoGamesText));
         var wanted = _settings.Load().ServerGames ?? ServerBrowser.Games.ToList();
         var games = ServerBrowser.Games.Where(g => wanted.Contains(g) && (g == "vu" ? owned.Contains("bf3") : owned.Contains(g))).ToList();
         if (Games.Select(g => g.Id).SequenceEqual(games)) return;
         Games.Clear();
         foreach (var g in games) Games.Add(new ServerGameChoice(g, Names[g], c => Game = c));
         OnPropertyChanged(nameof(HasGames));
+        OnPropertyChanged(nameof(IsEmpty));
         if (Game is null || !games.Contains(Game.Id)) Game = Games.FirstOrDefault();
     }
 
     public bool HasGames => Games.Count > 0;
+
+    private string? _libraryError;
+
+    public string NoGamesText => _libraryError is { } error
+        ? $"{error} Your servers show once Snow knows your games."
+        : "None of your games has a server browser. Battlefield 3, 4 and Hardline do.";
 
     public ServerGameChoice? Game
     {
@@ -257,7 +265,7 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
     public bool IsLoading { get => _isLoading; private set { if (Set(ref _isLoading, value)) OnPropertyChanged(nameof(IsEmpty)); } }
     public string? Error { get => _error; private set { if (Set(ref _error, value)) OnPropertyChanged(nameof(HasError)); } }
     public bool HasError => Error is not null;
-    public bool IsEmpty => !IsLoading && !HasError && Servers.Count == 0;
+    public bool IsEmpty => HasGames && !IsLoading && !HasError && Servers.Count == 0;
 
     private string? _showGuid;
 

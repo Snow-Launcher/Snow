@@ -152,7 +152,8 @@ public sealed partial class LibraryViewModel : ObservableObject
         {
             Error = "You're not signed in.";
         }
-        catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException or InvalidOperationException or NotSignedInException)
+        catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException or InvalidOperationException or NotSignedInException
+                                       or SalGraphQlException or JsonException)
         {
             if (_all.Count == 0) Error = $"Couldn't load your library: {ex.Message}";
         }
@@ -226,7 +227,8 @@ public sealed partial class LibraryViewModel : ObservableObject
         {
             if (a.IsActive) return (Account: a, Library: (Snow.App.Library?)await _library.GetAsync(otherStores: true).ConfigureAwait(false));
             try { return (Account: a, Library: await _library.GetForAccountAsync(a.Id).ConfigureAwait(false)); }
-            catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException or InvalidOperationException or JsonException) { return (Account: a, Library: null); }
+            catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException or InvalidOperationException or JsonException
+                                           or SalGraphQlException) { return (Account: a, Library: null); }
         })).ConfigureAwait(false);
         if (libraries.Length == 0) throw new NotSignedInException();
 

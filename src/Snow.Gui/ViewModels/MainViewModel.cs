@@ -58,6 +58,7 @@ public sealed class MainViewModel : ObservableObject
         library.OpenRequested += OpenGame;
         library.Replaced += (old, now) => { if (_game?.Shows(old) == true) OpenGame(now); };
         library.Loaded += UpdateServers;
+        library.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(LibraryViewModel.HasError)) UpdateServers(); };
         library.Loaded += () => UiTask.Run(OfferPingFixAsync());
         library.Loaded += () => UiTask.Run(OfferEaStubAsync());
         settings.SidebarChanged += UpdateServers;
@@ -271,7 +272,7 @@ public sealed class MainViewModel : ObservableObject
     private void UpdateServers()
     {
         var owned = Library.OwnedGameIds;
-        Servers.SetOwned(owned);
+        Servers.SetOwned(owned, Library.Error);
         ShowServers = Settings.SidebarShow || (Settings.SidebarAutomatic && owned.Any(GameResolver.HasBattlelogJoin));
         OnPropertyChanged(nameof(ShowServers));
         if (!ShowServers && CurrentPage == Page.Servers) CurrentPage = Page.Library;

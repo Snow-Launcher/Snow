@@ -219,7 +219,7 @@
         <TextBlock Classes="muted" Text="Loading servers ..." IsVisible="{Binding IsLoading}" HorizontalAlignment="Center" Margin="0,80,0,0" />
         <TextBlock Classes="muted" Text="{Binding Error}" IsVisible="{Binding HasError}" HorizontalAlignment="Center" Margin="0,80,0,0" TextWrapping="Wrap" />
         <TextBlock Classes="muted" Text="No servers here." IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" Margin="0,80,0,0" />
-        <TextBlock Classes="muted" Text="None of your games has a server browser. Battlefield 3, 4 and Hardline do." IsVisible="{Binding !HasGames}"
+        <TextBlock Classes="muted" Text="{Binding NoGamesText}" IsVisible="{Binding !HasGames}"
                    HorizontalAlignment="Center" Margin="0,80,0,0" TextWrapping="Wrap" />
         <ScrollViewer HorizontalScrollBarVisibility="Disabled" Margin="-14,0,0,0">
           <ItemsControl ItemsSource="{Binding Servers}" Margin="0,0,14,24">
