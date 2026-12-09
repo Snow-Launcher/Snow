@@ -72,8 +72,22 @@ the handler holds a `follow` command open with the running Snow; when the
 handler dies before the game does, Snow posts WM_CLOSE to the game's windows
 (the anti-cheat forbids terminating it), unless Snow itself is shutting down.
 
+## Amendment: a link nothing can open is taken without asking
+
+Steam copies are handed to Steam by default (ADR 0100), and Steam opens
+`steam2ea://`. On a PC without the EA app, where the user never accepted
+"Fix it", nothing handled that link: Windows showed "no application is
+associated" and the game never started. So before handing a game to Steam,
+Snow registers the installed `snow.exe` for each of the two links that no
+program can open: no handler in `HKEY_CLASSES_ROOT`, or one whose program is
+gone. A working handler, the EA app's included, is never replaced, so the
+"never half Snow's" rule above is kept: there is no EA app half. It needs no
+admin rights, and `snow stub-ea off` and `snow uninstall` remove it like any
+other Snow handler.
+
 ## Where
 
-- `src/Snow.Core/Battlelog/Link2EaScheme.cs` (`IsTaken`, `IsTakenBy`, `Release`)
+- `src/Snow.Core/Battlelog/Link2EaScheme.cs` (`IsTaken`, `IsTakenBy`, `ClaimUnhandled`, `Release`)
+- `src/Snow.App/Launch/DirectLauncher.cs` (`ClaimSteamLinks`)
 - `src/Snow.Cli/Commands/SnowSetupCommands.cs` (`StubEa`, `HandlerExe`)
 - `src/Snow.App/SystemFixes.cs` (`Link2EaMissing`)

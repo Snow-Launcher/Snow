@@ -121,12 +121,26 @@ internal sealed class DirectLauncher(LaunchContext context)
         return false;
     }
 
+    private static void ClaimSteamLinks(IReporter reporter)
+    {
+        try
+        {
+            if (Link2EaScheme.ClaimUnhandled(SelfUpdate.InstalledPath))
+                reporter.Info("Nothing on this PC opened Steam's links to EA games, so Snow opens them now (undo: snow stub-ea off).");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            reporter.Warn($"Snow couldn't take Steam's links to EA games, so Steam may not start the game: {ex.Message}");
+        }
+    }
+
     private async Task<bool> LaunchThroughSteamAsync(GameProfile profile, PreparedLaunch prepared, string steamAppId, IReporter reporter,
         CancellationToken cancellationToken)
     {
         var dir = prepared.Install.InstallDir;
         if (!GameLauncher.IsAnyRunningUnder(dir)) await context.Cloud.BeforeLaunchAsync(profile, reporter, cancellationToken).ConfigureAwait(false);
         context.RaiseStarting(profile);
+        ClaimSteamLinks(reporter);
         try
         {
             using var _ = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo($"steam://rungameid/{steamAppId}") { UseShellExecute = true });

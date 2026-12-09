@@ -57,4 +57,26 @@ public class Link2EaSchemeTests
     [InlineData(null, false)]
     public void SnowsOwnRegistrationIsRecognisedForRelease(string? command, bool ours) =>
         Assert.Equal(ours, Link2EaScheme.IsSnowCommand(command));
+
+    [Fact]
+    public void A_link_nothing_can_open_is_claimed()
+    {
+        var unhandled = Link2EaScheme.Unhandled(_ => null, _ => true);
+        Assert.Equal([Link2EaScheme.Scheme, Link2EaScheme.SteamScheme], unhandled);
+    }
+
+    [Fact]
+    public void A_working_handler_is_left_alone()
+    {
+        var ea = @"""C:\Program Files\Electronic Arts\EA Desktop\EA Desktop\EASteamLauncher.exe"" ""%1""";
+        Assert.Empty(Link2EaScheme.Unhandled(_ => ea, _ => true));
+    }
+
+    [Fact]
+    public void A_handler_whose_program_is_gone_is_claimed()
+    {
+        var gone = @"""C:\Program Files\Electronic Arts\EA Desktop\EA Desktop\Link2EA.exe"" ""%1""";
+        var unhandled = Link2EaScheme.Unhandled(s => s == Link2EaScheme.Scheme ? gone : @"""C:\Snow\snow.exe"" ""%1""", exe => !exe.Contains("Link2EA"));
+        Assert.Equal([Link2EaScheme.Scheme], unhandled);
+    }
 }

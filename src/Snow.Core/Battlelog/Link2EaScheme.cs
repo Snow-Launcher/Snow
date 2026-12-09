@@ -57,6 +57,17 @@ public static partial class Link2EaScheme
         foreach (var scheme in Schemes) TakeWindows(scheme, exePath);
     }
 
+    public static bool ClaimUnhandled(string exePath)
+    {
+        if (!OperatingSystem.IsWindows() || !File.Exists(exePath)) return false;
+        var unhandled = Unhandled(AnyCommandWindows, File.Exists);
+        foreach (var scheme in unhandled) TakeWindows(scheme, exePath);
+        return unhandled.Count > 0;
+    }
+
+    internal static IReadOnlyList<string> Unhandled(Func<string, string?> command, Func<string, bool> exists) =>
+        Schemes.Where(s => CommandExe(command(s)) is not { } exe || !exists(exe)).ToList();
+
     public static bool Release()
     {
         if (!OperatingSystem.IsWindows()) return false;
@@ -84,6 +95,13 @@ public static partial class Link2EaScheme
     private static string? CommandWindows(string scheme)
     {
         using var command = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(UserClassKey(scheme) + @"\shell\open\command");
+        return command?.GetValue(null) as string;
+    }
+
+    [SupportedOSPlatform("windows")]
+    private static string? AnyCommandWindows(string scheme)
+    {
+        using var command = Microsoft.Win32.Registry.ClassesRoot.OpenSubKey(scheme + @"\shell\open\command");
         return command?.GetValue(null) as string;
     }
 
