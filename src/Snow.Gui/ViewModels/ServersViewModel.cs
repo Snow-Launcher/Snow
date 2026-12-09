@@ -307,8 +307,8 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
 
     public async Task LoadAsync(bool refresh = false)
     {
-        if (Game is not { } game) return;
-        if (_loading is { } previous) { previous.Cancel(); previous.Dispose(); }
+        if (_loading is { } previous) { previous.Cancel(); previous.Dispose(); _loading = null; }
+        if (Game is not { } game) { IsLoading = false; return; }
         var cancel = _loading = new CancellationTokenSource();
         var token = cancel.Token;
         var keepSelected = refresh ? Selected?.Server.Guid : null;
@@ -350,7 +350,7 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
             if (_showGuid is { } show) { keepSelected = show; _showGuid = null; }
             Selected = (keepSelected is null ? null : Servers.FirstOrDefault(s => string.Equals(s.Server.Guid, keepSelected, StringComparison.OrdinalIgnoreCase)))
                        ?? Servers.FirstOrDefault(s => s.HasFriends) ?? Servers.FirstOrDefault(s => s.IsFavorite) ?? Servers.FirstOrDefault();
-            UiTask.Run(AddPingAsync(token));
+            UiTask.Run(AddPingAsync(game.Id, token));
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException or InvalidOperationException)
         {
@@ -424,11 +424,11 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
         if (NeedsRetry && _retries > 0 && _retries <= MaxRetries) _retry.Start();
     }
 
-    private async Task AddPingAsync(CancellationToken cancel)
+    private async Task AddPingAsync(string game, CancellationToken cancel)
     {
         try
         {
-            var pinged = await _cache.GetPingedAsync(Game!.Id);
+            var pinged = await _cache.GetPingedAsync(game);
             if (cancel.IsCancellationRequested) return;
             var byAddress = pinged.Servers.GroupBy(s => s.Address).ToDictionary(g => g.Key, g => g.First().Ping);
             foreach (var item in _all)
