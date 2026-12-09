@@ -24,6 +24,19 @@ public static partial class BattleReports
 {
     public static readonly IReadOnlyList<string> Games = ["bf3", "bf4", "bfh"];
 
+    public static string GameName(string game) => game switch { "bf3" => "BF3", "bf4" => "BF4", "bfh" => "Hardline", _ => game };
+
+    public static string? WebPageTitle(string answer)
+    {
+        var text = answer.TrimStart();
+        if (!text.StartsWith('<')) return null;
+        var title = TitlePattern().Match(text);
+        return title.Success && System.Net.WebUtility.HtmlDecode(title.Groups[1].Value).Trim() is { Length: > 0 } name ? $"\"{name}\"" : "no title";
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"<title[^>]*>([^<]*)</title>", System.Text.RegularExpressions.RegexOptions.IgnoreCase)]
+    private static partial System.Text.RegularExpressions.Regex TitlePattern();
+
     public const string Bf3LatestPath = "/bf3/battlereport/loadLatestPlayerPreviews/16/";
 
     public static string ListPath(string game, string personaId, DateTimeOffset before) => game switch

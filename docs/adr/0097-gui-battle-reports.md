@@ -19,7 +19,10 @@ with 50 rounds, and the overview's `latestGameReports` is empty (checked 2026-12
 - Each Battlelog game page shows its last five reports under "Recent battles". A row opens the Reports page on that
   report; "All n" opens it filtered to the game.
 - `BattleReportService` keeps one Battlelog session per account for ten minutes (a sign-in takes about 3 s, a
-  request 0.1 to 0.7 s); when a reused session fails, it signs in again once.
+  request 0.1 to 0.7 s); when a reused session fails, or answers with a web page instead of data, it signs in again
+  once.
+- Each game's list is read on its own, so one game failing doesn't hide the others. A web page instead of data (an
+  error or maintenance page) is reported with its title, not as a JSON parse error.
 - `BattleReportCache` holds the list for two minutes, shared by both places, and keeps each report's details once
   loaded. Details load only for the report that is opened.
 - Hardline's game page says Battlelog has stored no Hardline reports since June 2025 (see the amendment below).

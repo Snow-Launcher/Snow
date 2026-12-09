@@ -56,10 +56,22 @@ public sealed class BattleReportService(SnowSession session) : IDisposable
                 }
                 foreach (var g in games)
                 {
-                    var path = g == "bf3" ? BattleReports.Bf3LatestPath : BattleReports.ListPath(g, persona, DateTimeOffset.UtcNow);
-                    var json = await GetAsync(summary.Id, path, cancellationToken).ConfigureAwait(false);
-                    var reports = g == "bf3" ? BattleReports.ParseBf3Previews(json) : BattleReports.ParseWarsawList(g, json);
-                    all.AddRange(reports.Select(r => new AccountBattleReport(summary.Id, name, r with { PersonaId = r.PersonaId.Length > 0 ? r.PersonaId : persona })));
+                    try
+                    {
+                        var path = g == "bf3" ? BattleReports.Bf3LatestPath : BattleReports.ListPath(g, persona, DateTimeOffset.UtcNow);
+                        var json = await GetAsync(summary.Id, path, cancellationToken).ConfigureAwait(false);
+                        if (BattleReports.WebPageTitle(json) is { } page)
+                        {
+                            reporter.Warn($"{name}: Battlelog sent a web page ({page}) instead of the {BattleReports.GameName(g)} battle reports; try again later.");
+                            continue;
+                        }
+                        var reports = g == "bf3" ? BattleReports.ParseBf3Previews(json) : BattleReports.ParseWarsawList(g, json);
+                        all.AddRange(reports.Select(r => new AccountBattleReport(summary.Id, name, r with { PersonaId = r.PersonaId.Length > 0 ? r.PersonaId : persona })));
+                    }
+                    catch (System.Text.Json.JsonException ex) when (!cancellationToken.IsCancellationRequested)
+                    {
+                        reporter.Warn($"{name}: Battlelog's {BattleReports.GameName(g)} battle reports couldn't be read ({ex.Message}).");
+                    }
                 }
             }
             catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidOperationException or System.Text.Json.JsonException or IOException
@@ -170,7 +182,13 @@ public sealed class BattleReportService(SnowSession session) : IDisposable
     private async Task<string> GetAsync(string accountId, string path, CancellationToken cancellationToken)
     {
         var (battlelog, reused) = SessionFor(accountId, fresh: false, cancellationToken);
-        try { return await (await battlelog.ConfigureAwait(false)).GetXhrAsync(path, cancellationToken).ConfigureAwait(false); }
+        try
+        {
+            var answer = await (await battlelog.ConfigureAwait(false)).GetXhrAsync(path, cancellationToken).ConfigureAwait(false);
+            if (!reused || BattleReports.WebPageTitle(answer) is null) return answer;
+            (battlelog, _) = SessionFor(accountId, fresh: true, cancellationToken);
+            return await (await battlelog.ConfigureAwait(false)).GetXhrAsync(path, cancellationToken).ConfigureAwait(false);
+        }
         catch (Exception ex) when (reused && ex is HttpRequestException or InvalidOperationException or ObjectDisposedException && !cancellationToken.IsCancellationRequested)
         {
             (battlelog, _) = SessionFor(accountId, fresh: true, cancellationToken);

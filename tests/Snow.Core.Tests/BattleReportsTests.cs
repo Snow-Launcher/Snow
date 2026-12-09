@@ -178,4 +178,13 @@ public class BattleReportsTests
         Assert.Equal(["SWAT", "THIEVES"], details.Teams.Select(t => t.Name));
         Assert.True(details.Teams[1].Won);
     }
+
+    [Fact]
+    public void A_web_page_instead_of_data_is_recognised_by_its_title()
+    {
+        var page = "\n\n\n\n\n\n\n\n<!DOCTYPE html>\n<html><head><title>Battlelog - Something went wrong</title></head></html>";
+        Assert.Equal("\"Battlelog - Something went wrong\"", BattleReports.WebPageTitle(page));
+        Assert.Equal("no title", BattleReports.WebPageTitle("<html></html>"));
+        Assert.Null(BattleReports.WebPageTitle("{\"type\":\"success\"}"));
+    }
 }
