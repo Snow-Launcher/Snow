@@ -143,7 +143,8 @@ public sealed partial class LibraryViewModel : ObservableObject
         IsLoading = _all.Count == 0;
         try
         {
-            var tiles = await Task.Run(BuildTilesAsync);
+            var previous = _all.Where(t => !t.IsCatalog).ToList();
+            var tiles = await Task.Run(() => BuildTilesAsync(previous));
             Show(tiles);
             HasEaPlay = _activeHasEaPlay;
             await Task.Run(() => SaveSnapshot(tiles));
@@ -198,6 +199,21 @@ public sealed partial class LibraryViewModel : ObservableObject
         }
     }
 
+    private List<GameTileViewModel> KeepKnown(List<GameTileViewModel> tiles, IReadOnlyList<GameTileViewModel> before, string? otherStoresError)
+    {
+        var known = before.Where(t => t.Profile is not null).GroupBy(t => t.Slug, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+        var kept = tiles.Select(t => t.Profile is null && known.TryGetValue(t.Slug, out var old)
+            ? Tile(t.StoreName, t.Slug, old.Profile, t.Owners, t.IsEaPlay, t.EaPlayUntil) : t).ToList();
+        if (otherStoresError is null) return kept;
+        var listed = kept.Select(t => t.Slug).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var missing = before.Where(t => !listed.Contains(t.Slug)).ToList();
+        if (missing.Count == 0) return kept;
+        _reporter.Background.Warn($"Couldn't check your games from other stores ({otherStoresError}); showing the ones Snow already knew.");
+        kept.AddRange(missing.Select(t => Tile(t.StoreName, t.Slug, t.Profile, t.Owners, t.IsEaPlay, t.EaPlayUntil)));
+        return kept;
+    }
+
     private List<GameTileViewModel>? LoadSnapshot()
     {
         try
@@ -220,7 +236,7 @@ public sealed partial class LibraryViewModel : ObservableObject
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException) { }
     }
 
-    private async Task<List<GameTileViewModel>> BuildTilesAsync()
+    private async Task<List<GameTileViewModel>> BuildTilesAsync(List<GameTileViewModel> previous)
     {
         var accounts = (await _accounts.ListAsync(CancellationToken.None).ConfigureAwait(false)).OrderBy(a => a.IsActive ? 0 : 1).ToList();
         var libraries = await Task.WhenAll(accounts.Select(async a =>
@@ -295,6 +311,8 @@ public sealed partial class LibraryViewModel : ObservableObject
             var other = extra[i].Game;
             tiles.Add(Tile(other.Name, other.Slug, otherProfiles[i], extra[i].Owners));
         }
+        var otherStoresError = libraries.Select(l => l.Library?.OtherStoresError).FirstOrDefault(e => e is not null);
+        tiles = KeepKnown(tiles, previous.Count > 0 ? previous : LoadSnapshot() ?? [], otherStoresError);
         var sorted = tiles.OrderBy(t => t.IsInstalled ? 0 : 1).ThenBy(t => t.Name, StringComparer.OrdinalIgnoreCase).ToList();
         if (accounts.FirstOrDefault(a => a.IsActive) is { } active) sorted.AddRange(await CatalogTilesAsync(active.Id, sorted).ConfigureAwait(false));
         return sorted;
