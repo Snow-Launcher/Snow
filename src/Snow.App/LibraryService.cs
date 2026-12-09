@@ -103,12 +103,22 @@ public sealed class LibraryService
         return (await OwnedDlcsAsync(sal, profile, cancellationToken).ConfigureAwait(false)).Select(d => d.Dlc.Name ?? d.Dlc.OfferId).ToList();
     }
 
+    private static readonly Dictionary<string, string> ExpansionGroups = new(StringComparer.OrdinalIgnoreCase)
+    {
+        [KnownGames.Bf3.Alias] = "BF3PC", [KnownGames.Bf4.Alias] = "BF4PC", [KnownGames.Bfh.Alias] = "HavanaPC",
+    };
+
     private static async Task<List<(OwnedGame Dlc, GameCatalogEntry Entry)>> OwnedDlcsAsync(SalGraphQlClient sal, GameProfile profile, CancellationToken cancellationToken)
     {
         var catalog = new GameCatalog(new ContentService(sal));
         var owned = new List<(OwnedGame, GameCatalogEntry)>();
-        foreach (var dlc in (await new EntitlementService(sal).GetOwnedExtraContentAsync(cancellationToken).ConfigureAwait(false))
-                     .Where(d => d.Downloadable).OrderBy(d => d.Name, StringComparer.OrdinalIgnoreCase))
+        var extras = (await new EntitlementService(sal).GetOwnedExtraContentAsync(cancellationToken).ConfigureAwait(false)).ToList();
+        if (ExpansionGroups.GetValueOrDefault(profile.Id) is { } group)
+        {
+            try { extras.AddRange(await OtherStoreGames.FindExpansionsAsync(sal, group, profile.MasterTitleId, extras.Where(d => d.Downloadable).Select(d => d.OfferId).ToList(), cancellationToken).ConfigureAwait(false)); }
+            catch (SalGraphQlException) { }
+        }
+        foreach (var dlc in extras.Where(d => d.Downloadable).OrderBy(d => d.Name, StringComparer.OrdinalIgnoreCase))
         {
             var entry = await catalog.ResolveAsync(dlc.OfferId, cancellationToken).ConfigureAwait(false);
             if (entry is not null && entry.MasterTitleId == profile.MasterTitleId) owned.Add((dlc, entry));

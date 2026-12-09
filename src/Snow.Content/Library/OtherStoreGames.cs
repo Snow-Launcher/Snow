@@ -60,6 +60,25 @@ public static class OtherStoreGames
         return games.Select(g => g with { StoreSlug = slugs.GetValueOrDefault(g.OfferId) }).ToList();
     }
 
+    public static async Task<IReadOnlyList<OwnedGame>> FindExpansionsAsync(SalGraphQlClient sal, string entitlementGroup, int masterTitleId,
+        IReadOnlyCollection<string> known, CancellationToken cancellationToken)
+    {
+        var entitlements = await new SdkEntitlementsService(sal).GetAsync(entitlementGroup, cancellationToken).ConfigureAwait(false);
+        var offers = entitlements
+            .Where(e => !string.IsNullOrEmpty(e.ItemId) && !Has(e.EntitlementTag, "TRIAL") && !Has(e.EntitlementTag, "BETA"))
+            .Select(e => e.ItemId!).Where(o => !known.Contains(o, StringComparer.OrdinalIgnoreCase))
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (offers.Count == 0) return [];
+        return Expansions(await CatalogAsync(new ContentService(sal), offers, null, cancellationToken).ConfigureAwait(false), masterTitleId);
+    }
+
+    internal static IReadOnlyList<OwnedGame> Expansions(IEnumerable<JsonElement> catalog, int masterTitleId) =>
+        catalog.Where(o => Str(o, "displayType") == "Expansion" && MasterTitle(o) == masterTitleId && Str(o, "offerId") is { Length: > 0 }
+                    && Str(o, "contentId") is { Length: > 0 })
+            .Select(o => new OwnedGame(Str(o, "offerId")!, Str(o, "displayName") is { Length: > 0 } name ? name : Str(o, "offerId")!,
+                Downloadable: true, "DIGITAL_EXTRA_CONTENT", null, null, "ACTIVE", ["PURCHASE"]))
+            .DistinctBy(g => g.OfferId, StringComparer.OrdinalIgnoreCase).ToList();
+
     private const string StoreSlugQuery = "query($ids: [String!]!) { gameProducts(offerIds: $ids) { items { originOfferId gameSlug } } }";
 
     public static async Task<Dictionary<string, string>> StoreSlugsAsync(SalGraphQlClient sal, IReadOnlyList<string> offerIds, CancellationToken cancellationToken)
