@@ -1,4 +1,4 @@
-using Snow.Cli;
+using Snow.App;
 
 namespace Snow.Core.Tests;
 

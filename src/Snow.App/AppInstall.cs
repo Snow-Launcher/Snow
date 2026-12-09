@@ -44,8 +44,20 @@ public static class AppInstall
         var handler = File.Exists(SelfUpdate.InstalledPath) ? SelfUpdate.InstalledPath : target;
         if (SnowScheme.Register(handler).Problem is { } problem) reporter.Warn(problem);
         MenuEntry.Create(handler);
+        EnsureOnPath(reporter);
         reporter.Info($"Snow is installed in {Path.GetDirectoryName(target)}. Start it from your app menu from now on.");
         return true;
+    }
+
+    public static void EnsureOnPath(IReporter reporter)
+    {
+        if (!OperatingSystem.IsWindows() || SelfUpdate.IsPackaged || !File.Exists(SelfUpdate.InstalledPath)) return;
+        var dir = Path.GetDirectoryName(SelfUpdate.InstalledPath)!;
+        try { UserPath.Add(dir); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            reporter.Warn($"Snow couldn't add {dir} to your PATH ({ex.Message}); in a terminal, run it as {SelfUpdate.InstalledPath}.");
+        }
     }
 
     private static bool IsOlderThanThis(string installed)

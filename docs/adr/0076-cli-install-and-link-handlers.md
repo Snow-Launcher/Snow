@@ -52,4 +52,4 @@ game) and the `qrc://` scheme (EA's sign-in callback) must point at an executabl
 - `src/Snow.Cli/Program.cs`
 - `src/Snow.Cli/Commands/SnowSetupCommands.cs` (`Install`, `TryAutoRegisterScheme`, `IsDownloadedCopy`, `FirstRunAsync`,
   `Uninstall`, `InstalledExePath`, `HandlerExe`)
-- `src/Snow.Cli/UserPath.cs`
+- `src/Snow.App/UserPath.cs`

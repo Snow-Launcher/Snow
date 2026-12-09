@@ -2,9 +2,9 @@ using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using Microsoft.Win32;
 
-namespace Snow.Cli;
+namespace Snow.App;
 
-internal static class UserPath
+public static class UserPath
 {
     private const string EnvironmentKey = "Environment";
     private const string ValueName = "Path";
@@ -35,10 +35,10 @@ internal static class UserPath
         string.Equals(expand(entry.Trim()).TrimEnd('\\'), dir.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
 
     [SupportedOSPlatform("windows")]
-    internal static bool Add(string dir) => Change(path => WithDir(path, dir, Environment.ExpandEnvironmentVariables));
+    public static bool Add(string dir) => Change(path => WithDir(path, dir, Environment.ExpandEnvironmentVariables));
 
     [SupportedOSPlatform("windows")]
-    internal static bool Remove(string dir) => Change(path => WithoutDir(path, dir, Environment.ExpandEnvironmentVariables));
+    public static bool Remove(string dir) => Change(path => WithoutDir(path, dir, Environment.ExpandEnvironmentVariables));
 
     [SupportedOSPlatform("windows")]
     private static bool Change(Func<string?, string?> change)

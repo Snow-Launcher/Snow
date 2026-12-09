@@ -16,8 +16,11 @@ links did nothing, there was no Start menu entry, and game shortcuts asked for `
 - `AppInstall.InstallAsync` copies the running app into place (as self-update does), downloads the command line of the
   same version from that release, checked against `SHA256SUMS` (`SelfUpdate.InstallCliAsync`), points `snow://` at
   it and creates the app menu entry. Without a release or a network the app still works; it says so.
-- The EA stub and `link2ea` stay with the app's existing question (ADR 0064), and the PATH entry stays with
-  `snow install`.
+- The EA stub and `link2ea` stay with the app's existing question (ADR 0064).
+- On Windows it also adds `%LocalAppData%\Programs\Snow` to the user PATH once the command line is there
+  (`UserPath`, shared with `snow install`). Until 9 Dec 2026 that stayed with `snow install`, so most Windows users,
+  who only downloaded the app, couldn't type `snow` in a terminal. So that those installations get it too, every
+  start of an installed app adds it when it's missing. A failure only warns. `snow uninstall` removes it as before.
 
 ## Consequences
 Downloading the app is enough on Windows and Linux; the command line is optional. On Windows a second download of a
@@ -25,5 +28,6 @@ newer app updates the installation and an older one leaves it alone. On Linux th
 download only installs when nothing is installed yet; an existing installation updates itself through self-update.
 
 ## References
-- `src/Snow.App/AppInstall.cs`, `SelfUpdate.InstallCliAsync`
+- `src/Snow.App/AppInstall.cs` (`EnsureOnPath`), `SelfUpdate.InstallCliAsync`
+- `src/Snow.App/UserPath.cs`
 - `src/Snow.Gui/App.axaml.cs` (`StartAsync`)
