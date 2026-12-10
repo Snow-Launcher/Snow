@@ -208,8 +208,8 @@ internal sealed class GameFileCommands(SnowSession session, GameResolver gameRes
         var dlcs = await libraryService.FindDlcsAsync(profile, gameDir);
         if (dlcs.Count == 0) { Console.WriteLine($"No downloadable DLCs owned for {profile.DisplayName}."); return 0; }
         Console.WriteLine($"{profile.DisplayName} DLCs ({dlcs.Count}):");
-        foreach (var (dlc, _, installed) in dlcs)
-            Console.WriteLine($"  {(installed ? "installed    " : "not installed")}  {dlc.Name}   (slug: {dlc.GameSlug})");
+        foreach (var status in dlcs)
+            Console.WriteLine($"  {(status.InBase ? "in the game  " : status.Installed ? "installed    " : "not installed")}  {status.Dlc.Name}   (slug: {status.Dlc.GameSlug})");
         if (install is null) Console.WriteLine($"{profile.DisplayName} itself isn't installed: snow download {profile.Id}");
         else if (dlcs.Any(d => !d.Installed)) Console.WriteLine($"Install them: snow download {profile.Id} --dlc [name]");
         return 0;

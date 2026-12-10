@@ -20,7 +20,7 @@ public sealed class DlcCache(LibraryService library, AccountStore accounts)
             var file = FileOf(profile);
             if (!File.Exists(file)) return null;
             return JsonSerializer.Deserialize<List<DlcStatus>>(File.ReadAllText(file))?
-                .Select(d => d with { Installed = d.InstalledNow(gameDir) }).ToList();
+                .Select(d => d.Refreshed(gameDir)).ToList();
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException or NotSupportedException) { return null; }
     }

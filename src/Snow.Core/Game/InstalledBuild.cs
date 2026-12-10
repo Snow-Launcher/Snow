@@ -70,6 +70,8 @@ public static class InstalledBuild
 
     private const string DlcFileName = "snow-dlc-builds.txt";
 
+    public const string InBaseGame = "in-base-game";
+
     public static string IncompleteFileName(string offerId) =>
         ".snow-incomplete-" + string.Concat(offerId.Select(c => char.IsLetterOrDigit(c) ? c : '-'));
 

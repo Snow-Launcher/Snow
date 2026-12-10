@@ -50,6 +50,7 @@ public sealed class InstallService
             return false;
         if (settings.Partial) return true;
         InstalledBuild.Finish(dir);
+        await DlcsInBase.ApplyAsync(sal, profile, dir, reporter, cancellationToken).ConfigureAwait(false);
 
         if (!await _setup.SetupAsync(profile, dir, reporter, cancellationToken).ConfigureAwait(false)) return false;
         if (settings.WithDlcs)
@@ -101,9 +102,15 @@ public sealed class InstallService
         var content = new ContentService(sal);
         var dlcs = await LibraryService.FindDlcsAsync(sal, profile, install.InstallDir, cancellationToken).ConfigureAwait(false);
         static string Loose(string? s) => (s ?? "").Replace(" ", "").Replace("-", "").ToLowerInvariant();
-        var chosen = filter is null
+        var named = filter is null
             ? dlcs.Where(d => !d.Installed || settings.Verify).ToList()
             : dlcs.Where(d => Loose(d.Dlc.Name).Contains(Loose(filter)) || Loose(d.Dlc.GameSlug).Contains(Loose(filter))).ToList();
+        var chosen = named.Where(d => !d.InBase).ToList();
+        if (chosen.Count == 0 && named.Count > 0)
+        {
+            reporter.Info($"{string.Join(", ", named.Select(d => d.Dlc.Name))}: part of {profile.DisplayName} itself, nothing to download.");
+            return true;
+        }
         if (chosen.Count == 0)
         {
             if (filter is null) { reporter.Info($"All {dlcs.Count} owned {profile.DisplayName} DLC(s) are installed."); return true; }

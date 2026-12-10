@@ -264,9 +264,9 @@
                         <Panel Grid.Column="2" VerticalAlignment="Center">
                           <StackPanel Classes="installed" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center" IsVisible="{Binding ShowInstalled}">
                             <c:Icon Data="{StaticResource IconCheck}" Size="14" Foreground="{DynamicResource Ok}" />
-                            <TextBlock Text="Installed" Classes="muted" />
+                            <TextBlock Text="{Binding InstalledText}" Classes="muted" />
                           </StackPanel>
-                          <Button Classes="small ghost danger uninstall" Content="Uninstall" Command="{Binding Uninstall}" IsVisible="{Binding ShowInstalled}" />
+                          <Button Classes="small ghost danger uninstall" Content="Uninstall" Command="{Binding Uninstall}" IsVisible="{Binding ShowUninstall}" />
                           <TextBlock Text="{Binding QueueText}" Foreground="{DynamicResource Accent}" FontWeight="Medium" IsVisible="{Binding InQueue}" />
                           <Button Classes="small" Content="Install" Command="{Binding Install}" IsVisible="{Binding ShowInstall}" />
                         </Panel>

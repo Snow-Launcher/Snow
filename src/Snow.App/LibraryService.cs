@@ -11,8 +11,15 @@ public sealed record DlcStatus(OwnedGame Dlc, string Dir, bool Installed)
 {
     public string CheckFile { get; init; } = "";
 
+    public bool InBase { get; init; }
+
+    public bool InBaseOf(string gameDir) => InstalledBuild.ReadDlc(gameDir, Dlc.OfferId) == InstalledBuild.InBaseGame;
+
     public bool InstalledNow(string gameDir) =>
+        InBaseOf(gameDir) ||
         CheckFile.Length > 0 && File.Exists(HostPath.Combine(gameDir, CheckFile)) && InstalledBuild.IsDlcComplete(gameDir, Dir, Dlc.OfferId);
+
+    public DlcStatus Refreshed(string gameDir) => this with { Installed = InstalledNow(gameDir), InBase = InBaseOf(gameDir) };
 }
 
 public sealed record ArtTarget(string Name, string Slug);
@@ -92,7 +99,7 @@ public sealed class LibraryService
         {
             var dir = HostPath.Combine(gameDir, entry.InstallationDirectory);
             var status = new DlcStatus(dlc, dir, false) { CheckFile = entry.ExecutableName };
-            dlcs.Add(status with { Installed = status.InstalledNow(gameDir) });
+            dlcs.Add(status.Refreshed(gameDir));
         }
         return dlcs;
     }

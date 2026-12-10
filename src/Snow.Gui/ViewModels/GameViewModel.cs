@@ -83,6 +83,8 @@ public sealed class DlcRow(DlcStatus status, string name, Command install, Comma
     public bool InQueue => Job is not null;
     public bool ShowInstall => !Installed && !InQueue;
     public bool ShowInstalled => Installed && !InQueue;
+    public bool ShowUninstall => ShowInstalled && !status.InBase;
+    public string InstalledText => status.InBase ? "Part of the game" : "Installed";
 
     public string QueueText => Job switch
     {
@@ -697,7 +699,7 @@ public sealed class GameViewModel : ObservableObject
     private void RecheckDlcs()
     {
         if (Install is not { } install) return;
-        ShowDlcs(Dlcs.Select(r => r.Status with { Installed = r.Status.InstalledNow(install.InstallDir) }).ToList());
+        ShowDlcs(Dlcs.Select(r => r.Status.Refreshed(install.InstallDir)).ToList());
     }
 
     private void ShowDlcs(IReadOnlyList<DlcStatus> dlcs)

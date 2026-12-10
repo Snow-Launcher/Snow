@@ -84,6 +84,7 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
             if (live is null) continue;
             if (InstalledBuild.ReadDlc(dir, dlc.Dlc.OfferId) is { } recorded)
             {
+                if (recorded == InstalledBuild.InBaseGame) continue;
                 if (recorded != live.BuildId) outdated.Add(dlc);
                 continue;
             }
@@ -146,12 +147,14 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
             if (baseUpdate && before.BuildId != live.BuildId) RemoveDropped(profile, dir, previous, all, reporter);
             InstalledBuild.Record(dir, live.BuildId, live.GameVersion);
             reporter.Info($"{profile.DisplayName}: {result.Downloaded} file(s) downloaded ({DiskSpace.Human(result.BytesDownloaded)}), {result.Skipped} unchanged.");
+            if (baseUpdate && before.BuildId != live.BuildId) await DlcsInBase.ApplyAsync(sal, profile, dir, reporter, cancellationToken).ConfigureAwait(false);
         }
 
-        if (check.Dlcs.Count > 0)
+        var dlcUpdates = check.Dlcs.Where(d => !d.InBaseOf(dir)).ToList();
+        if (dlcUpdates.Count > 0)
         {
             InstalledBuild.Begin(dir, Work.Update);
-            foreach (var dlc in check.Dlcs)
+            foreach (var dlc in dlcUpdates)
             {
                 reporter.Info($"Updating {dlc.Dlc.Name} ...");
                 if (await downloader.DownloadAsync(content, dlc.Dlc.OfferId, dlc.Dlc.Name, dlc.Dir, new DownloadSettings(Jobs: settings.Jobs, Verify: true),
@@ -177,7 +180,8 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
         using (var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false))
         {
             var content = new ContentService(sal);
-            var dlcs = (await LibraryService.FindDlcsAsync(sal, profile, dir, cancellationToken).ConfigureAwait(false)).Where(d => d.Installed).ToList();
+            await DlcsInBase.ApplyAsync(sal, profile, dir, reporter, cancellationToken).ConfigureAwait(false);
+            var dlcs = (await LibraryService.FindDlcsAsync(sal, profile, dir, cancellationToken).ConfigureAwait(false)).Where(d => d.Installed && !d.InBase).ToList();
             if (dlcs.Count > 0) InstalledBuild.Begin(dir, Work.Update);
             foreach (var dlc in dlcs)
             {

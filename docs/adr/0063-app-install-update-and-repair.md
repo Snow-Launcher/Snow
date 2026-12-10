@@ -54,6 +54,15 @@ whose paths are relative to the game folder. A DLC's marker file exists even whi
 - Following a queued job from the command line exits 0 when it is done, 1 when it failed or was cancelled, 3 when it is
   paused (at once when the job it joins is already paused) and 130 when the follower stops watching.
 
+A DLC can become part of the base game: BF3 1.6.0.1 (10 Dec 2026) ships every expansion's files in its own `Data`, newer
+than the 2016 DLC downloads EA still serves, which would load over them from `Update\XpackN`. After a base install, a base
+update to another build, and on repair, each owned DLC's live archive is compared with the base build's: when the base
+build has every DLC file (by path; the DLC's `package.mft` and `__Installer` don't count), the DLC is recorded as part
+of the game (`in-base-game` in `snow-dlc-builds.txt`), its own folder is deleted (only a folder inside the game's,
+never the game folder, where BF4 and Hardline DLCs land), and it counts as installed: no download, update, repair or
+Uninstall for it; the game page says "Part of the game". If a later base build no longer has its files, the record is
+dropped and the DLC is separate again.
+
 DLC files land differently per game. Battlefield 3 DLCs install into `Update\XpackN`, with their files at the root of the DLC zip. Battlefield 4 and Hardline DLCs install into the game folder itself, and their zip already carries the `Update\XpackN` folder.
 
 ## Updating, repairing and played games
@@ -72,7 +81,7 @@ its manifest ignores only the four server configs). As the EA app does, nothing 
 Updates never overwrite player settings; checks are slow only once per game.
 
 ## Where
-- `src/Snow.App/Install/GameSetup.cs`, `src/Snow.App/Install/GameUpdates.cs` (`NeededEntriesAsync`, `RemoveDropped`), `src/Snow.App/Install/DroppedFiles.cs`, `src/Snow.App/Install/OfferDownloader.cs`
+- `src/Snow.App/Install/GameSetup.cs`, `src/Snow.App/Install/GameUpdates.cs` (`NeededEntriesAsync`, `RemoveDropped`), `src/Snow.App/Install/DroppedFiles.cs`, `src/Snow.App/Install/DlcsInBase.cs`, `src/Snow.App/Install/OfferDownloader.cs`
 - `src/Snow.Core/Game/InstallerManifest.cs` (`KeepWhenPatching`, `IsKeptWhenPatching`, `DeleteWhenPatching`, `IsDeletedWhenPatching`)
 - `src/Snow.App/InstallService.cs`, `src/Snow.App/LibraryService.cs` (`LibraryService.FindDlcsAsync`)
 - `src/Snow.App/DownloadJobs.cs` (`DownloadJobs`, `Requeued`, `StillQueued`)
