@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.1.3
+
+### Updates
+
+- **Updates remove the files a new version no longer has.** Until now they stayed on disk. After Battlefield 3 1.6.0.1 that left the old 2015 patch in `Update\Patch`, loaded on top of the new game data. Files the game never shipped, such as your settings, saves or mods you added, are left alone.
+- **DLCs that a game now includes are no longer separate downloads.** Battlefield 3 1.6.0.1 ships every expansion in the game itself. Snow shows Close Quarters, Armored Kill, Aftermath and End Game as "Part of the game" and removes their old `Update\Xpack` folders, which held older copies of the same maps. A repair does the same for a game that is already on the new version.
+
+### Games bought on Steam
+
+- **DLCs bought on Steam count as owned.** Battlelog said a DLC wasn't owned, for example Hardline's Getaway, when it was bought on Steam.
+- **Steam games stay in your library when EA can't be reached.** When EA's lookup of games from other stores failed, often because EA blocked Snow for too many requests, Steam copies of BF3, BF4 or Hardline vanished from the library and the server list.
+
+### Playing
+
+- **A game that exited no longer shows as playing,** in Snow and on Discord.
+
+### Battle reports
+
+- **One game failing no longer hides the others' reports.** If EA's servers sent a web page instead of reports for one game, for example BF4, the other games' reports now still show.
+
+### Installing
+
+- **`snow` works in any terminal after installing by starting the app.** Before, only `snow install` added Snow to PATH on Windows.
+
 ## 0.1.2
 
 ### Games bought on Steam
