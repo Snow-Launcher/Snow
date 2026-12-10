@@ -16,8 +16,9 @@ without Snow's records. Snow can download only chosen languages.
   taken only when the manifest's flag allows it (a DiP manifest without the flag counts as allowing it, an older one
   without it does not, so BF3 keeps the size comparison and Hardline now uses `1.4.0.10`).
 - `__Installer/snow-dlc-builds.txt`: `<offer id> <build id>` lines. A `.snow-incomplete` file sits in a DLC's folder
-  while it downloads (kept when paused or cancelled). A DLC is complete when it has no marker and, if the game has any
-  DLC records, it has one; with no records, its files are taken as they are.
+  while it downloads (kept when paused or cancelled). A DLC is complete when it has no marker; its files are taken as
+  they are, recorded or not. Until 10 Dec 2026 a game with any DLC record also needed one for the DLC, so a DLC that
+  came from elsewhere (Hardline's Getaway with a Steam copy) showed as not installed once Snow had recorded the others.
 - `__Installer/snow-languages.txt`: languages Snow downloaded; no file means all (a full download).
 
 ## Where

@@ -69,7 +69,21 @@ public static class OtherStoreGames
             .Select(e => e.ItemId!).Where(o => !known.Contains(o, StringComparer.OrdinalIgnoreCase))
             .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         if (offers.Count == 0) return [];
-        return Expansions(await CatalogAsync(new ContentService(sal), offers, null, cancellationToken).ConfigureAwait(false), masterTitleId);
+        var content = new ContentService(sal);
+        var found = Expansions(await CatalogAsync(content, offers, null, cancellationToken).ConfigureAwait(false), masterTitleId);
+        var unnamed = found.Where(g => g.Name == g.OfferId).Select(g => g.OfferId).ToList();
+        if (unnamed.Count == 0) return found;
+        try
+        {
+            var names = (await CatalogAsync(content, unnamed, "en", cancellationToken).ConfigureAwait(false))
+                .Where(o => Str(o, "offerId") is { Length: > 0 } && Str(o, "displayName") is { Length: > 0 })
+                .ToDictionary(o => Str(o, "offerId")!, o => Str(o, "displayName")!, StringComparer.OrdinalIgnoreCase);
+            return found.Select(g => names.TryGetValue(g.OfferId, out var name) ? g with { Name = name } : g).ToList();
+        }
+        catch (SalGraphQlException)
+        {
+            return found;
+        }
     }
 
     internal static IReadOnlyList<OwnedGame> Expansions(IEnumerable<JsonElement> catalog, int masterTitleId) =>

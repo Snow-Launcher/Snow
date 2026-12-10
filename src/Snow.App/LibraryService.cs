@@ -17,7 +17,7 @@ public sealed record DlcStatus(OwnedGame Dlc, string Dir, bool Installed)
 
     public bool InstalledNow(string gameDir) =>
         InBaseOf(gameDir) ||
-        CheckFile.Length > 0 && File.Exists(HostPath.Combine(gameDir, CheckFile)) && InstalledBuild.IsDlcComplete(gameDir, Dir, Dlc.OfferId);
+        CheckFile.Length > 0 && File.Exists(HostPath.Combine(gameDir, CheckFile)) && InstalledBuild.IsDlcComplete(Dir, Dlc.OfferId);
 
     public DlcStatus Refreshed(string gameDir) => this with { Installed = InstalledNow(gameDir), InBase = InBaseOf(gameDir) };
 }

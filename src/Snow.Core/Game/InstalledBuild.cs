@@ -89,9 +89,7 @@ public static class InstalledBuild
         catch (UnauthorizedAccessException) { }
     }
 
-    public static bool IsDlcComplete(string gameDir, string dlcDir, string offerId) =>
-        !File.Exists(IncompleteFile(dlcDir, offerId)) &&
-        (DlcRecords(gameDir).Count == 0 || ReadDlc(gameDir, offerId) is not null);
+    public static bool IsDlcComplete(string dlcDir, string offerId) => !File.Exists(IncompleteFile(dlcDir, offerId));
 
     public static string? ReadDlc(string gameDir, string offerId) => DlcRecords(gameDir).GetValueOrDefault(offerId);
 
