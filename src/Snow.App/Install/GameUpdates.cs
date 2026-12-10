@@ -121,12 +121,16 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
             reporter.Info(baseUpdate
                 ? $"Updating {profile.DisplayName}{(check.Installed is { } from && check.Live is { } to && from != to ? $" from {from} to {to}" : "")} ..."
                 : $"Checking {profile.DisplayName}'s files ...");
-            var entries = await NeededEntriesAsync(location.Url, dir, profile, cancellationToken).ConfigureAwait(false);
+            var all = await EntriesAsync(location.Url, cancellationToken).ConfigureAwait(false);
+            var entries = Needed(all, dir);
             var before = InstalledBuild.Read(dir);
             var sameBuildUnfinished = before.Unfinished is not null && (before.BuildId is null || before.BuildId == live.BuildId);
+            var previous = baseUpdate && before.BuildId != live.BuildId
+                ? await InstalledBuildEntriesAsync(content, profile, dir, cancellationToken).ConfigureAwait(false)
+                : null;
             InstalledBuild.Begin(dir, Work.Update);
-            if (baseUpdate && !settings.Verify && !sameBuildUnfinished &&
-                await ChangedSinceInstalledBuildAsync(content, profile, dir, entries, cancellationToken).ConfigureAwait(false) is { } changed)
+            if (baseUpdate && !settings.Verify && !sameBuildUnfinished && previous is not null &&
+                ChangedBetweenBuilds(entries, previous, name => File.Exists(HostPath.Combine(dir, name))) is var changed)
             {
                 reporter.Info($"{changed.Count} of {entries.Count} files changed since your build; the rest stay as they are.");
                 entries = changed;
@@ -139,6 +143,7 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
                 foreach (var (file, err) in result.Failures.Take(10)) reporter.Warn($"  {file}: {err}");
                 return false;
             }
+            if (baseUpdate && before.BuildId != live.BuildId) RemoveDropped(profile, dir, previous, all, reporter);
             InstalledBuild.Record(dir, live.BuildId, live.GameVersion);
             reporter.Info($"{profile.DisplayName}: {result.Downloaded} file(s) downloaded ({DiskSpace.Human(result.BytesDownloaded)}), {result.Skipped} unchanged.");
         }
@@ -190,9 +195,29 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
         return true;
     }
 
-    private static async Task<List<Snow.Content.Download.ZipEntry>> NeededEntriesAsync(string url, string dir, GameProfile profile, CancellationToken cancellationToken)
+    private static void RemoveDropped(GameProfile profile, string dir, IReadOnlyList<Snow.Content.Download.ZipEntry>? previous,
+        IReadOnlyList<Snow.Content.Download.ZipEntry> next, IReporter reporter)
     {
-        var entries = (await new RemoteZipArchive(url).ReadEntriesAsync(cancellationToken).ConfigureAwait(false)).Where(e => !e.IsDirectory).ToList();
+        var manifest = InstallerManifest.Load(dir);
+        if (previous is null && manifest is not { DeleteWhenPatching.Count: > 0 })
+        {
+            reporter.Info($"{profile.DisplayName}: the build you had isn't known, so files the new build dropped stay.");
+            return;
+        }
+        var dropped = DroppedFiles.Find(previous, next, manifest, manifest is { DeleteWhenPatching.Count: > 0 } ? DroppedFiles.OnDisk(dir) : []);
+        var removed = DroppedFiles.Remove(dir, dropped, reporter);
+        if (removed > 0) reporter.Info($"{profile.DisplayName}: removed {removed} file(s) the new build no longer has.");
+    }
+
+    private static async Task<List<Snow.Content.Download.ZipEntry>> NeededEntriesAsync(string url, string dir, GameProfile profile, CancellationToken cancellationToken) =>
+        Needed(await EntriesAsync(url, cancellationToken).ConfigureAwait(false), dir);
+
+    private static async Task<List<Snow.Content.Download.ZipEntry>> EntriesAsync(string url, CancellationToken cancellationToken) =>
+        (await new RemoteZipArchive(url).ReadEntriesAsync(cancellationToken).ConfigureAwait(false)).Where(e => !e.IsDirectory).ToList();
+
+    private static List<Snow.Content.Download.ZipEntry> Needed(List<Snow.Content.Download.ZipEntry> all, string dir)
+    {
+        var entries = all;
         if (LocaleFilter.Load(Path.Combine(dir, LocaleFilter.InstallerDataPath)) is { CanFilter: true } filter)
         {
             var languages = GameLanguage.IsRecorded(dir) ? GameLanguage.Installed(dir) : LanguagesOnDisk(filter, entries, dir);
@@ -224,13 +249,14 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
         if (await content.GetLiveBuildAsync(profile.OfferId!, cancellationToken).ConfigureAwait(false) is not { } live) return null;
         if (await content.GetDownloadUrlAsync(profile.OfferId!, live.BuildId, cancellationToken).ConfigureAwait(false) is not { } location) return null;
         var entries = await NeededEntriesAsync(location.Url, dir, profile, cancellationToken).ConfigureAwait(false);
-        return await ChangedSinceInstalledBuildAsync(content, profile, dir, entries, cancellationToken).ConfigureAwait(false) is { } changed
+        return await InstalledBuildEntriesAsync(content, profile, dir, cancellationToken).ConfigureAwait(false) is { } previous &&
+               ChangedBetweenBuilds(entries, previous, name => File.Exists(HostPath.Combine(dir, name))) is var changed
             ? new UpdateChanges(changed.Select(e => (e.Name.Replace('\\', '/'), e.CompressedSize)).OrderBy(f => f.Item1, StringComparer.OrdinalIgnoreCase).ToList(), entries.Count)
             : null;
     }
 
-    private static async Task<List<Snow.Content.Download.ZipEntry>?> ChangedSinceInstalledBuildAsync(ContentService content, GameProfile profile, string dir,
-        IReadOnlyList<Snow.Content.Download.ZipEntry> wanted, CancellationToken cancellationToken)
+    private static async Task<List<Snow.Content.Download.ZipEntry>?> InstalledBuildEntriesAsync(ContentService content, GameProfile profile, string dir,
+        CancellationToken cancellationToken)
     {
         try
         {
@@ -243,8 +269,7 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
             if (old is null) return null;
             var location = await content.GetDownloadUrlAsync(profile.OfferId!, old.BuildId, cancellationToken).ConfigureAwait(false);
             if (location is null) return null;
-            var previous = (await new RemoteZipArchive(location.Url).ReadEntriesAsync(cancellationToken).ConfigureAwait(false)).Where(e => !e.IsDirectory);
-            return ChangedBetweenBuilds(wanted, previous, name => File.Exists(HostPath.Combine(dir, name)));
+            return await EntriesAsync(location.Url, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or IOException or System.Text.Json.JsonException
                                        && !cancellationToken.IsCancellationRequested)

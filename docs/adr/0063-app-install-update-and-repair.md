@@ -31,8 +31,16 @@ whose paths are relative to the game folder. A DLC's marker file exists even whi
   manifests: Crysis 2 `system.cfg`, Dragon Age `DAOriginsConfig.xml`, Crysis Warhead `Default.lng`, and 2042's EA
   anti-cheat launcher, which updates itself).
 - The manifest's `forceTouchupInstallerAfterUpdate` (set by almost every game) is not followed: re-running the touchup
-  after an update is what fails under Wine (above). Its `<delete>` lists (files the EA patcher removes on update, such
-  as The Sims 4's old runtime DLLs or Dragon Age's `/data/launcher` folder) are read but not acted on yet.
+  after an update is what fails under Wine (above).
+- After every file of a new build has downloaded, and before the new build is recorded, an update removes the files
+  the new build no longer has: those in the installed build's archive index that the new one lacks, and those the new
+  manifest's `<delete>` lists name (files or whole folders the EA patcher removes, such as The Sims 4's old runtime
+  DLLs or Dragon Age's `/data/launcher`). A file the new build contains or the manifest ignores is never removed, nor
+  anything outside the game folder; folders left empty go too. Files the installed build never had (saves, settings,
+  Snow's records, DXVK, PunkBuster, DLC folders) stay. When the installed build isn't known and the manifest names no
+  deletes, nothing is removed and the update says so. A failed update removes nothing; the next one, still knowing the
+  old build, does. Until 10 Dec 2026 nothing was removed: BF3 1.6.0.1 moved its 2015 `Update/Patch` and
+  `Update/Xpack1` into `Data`, and the leftover folders would have been loaded on top of the new data.
 - Downloads into a folder with existing game files (another download, a copy, the EA app's) reuse them after a CRC
   check. Free space is checked first, counting files of the right size as present, with a margin.
 - Only the user's language is downloaded unless others or all are asked for; a later switch downloads the new one.
@@ -64,8 +72,8 @@ its manifest ignores only the four server configs). As the EA app does, nothing 
 Updates never overwrite player settings; checks are slow only once per game.
 
 ## Where
-- `src/Snow.App/Install/GameSetup.cs`, `src/Snow.App/Install/GameUpdates.cs` (`NeededEntriesAsync`), `src/Snow.App/Install/OfferDownloader.cs`
-- `src/Snow.Core/Game/InstallerManifest.cs` (`KeepWhenPatching`, `IsKeptWhenPatching`, `DeleteWhenPatching`)
+- `src/Snow.App/Install/GameSetup.cs`, `src/Snow.App/Install/GameUpdates.cs` (`NeededEntriesAsync`, `RemoveDropped`), `src/Snow.App/Install/DroppedFiles.cs`, `src/Snow.App/Install/OfferDownloader.cs`
+- `src/Snow.Core/Game/InstallerManifest.cs` (`KeepWhenPatching`, `IsKeptWhenPatching`, `DeleteWhenPatching`, `IsDeletedWhenPatching`)
 - `src/Snow.App/InstallService.cs`, `src/Snow.App/LibraryService.cs` (`LibraryService.FindDlcsAsync`)
 - `src/Snow.App/DownloadJobs.cs` (`DownloadJobs`, `Requeued`, `StillQueued`)
 - `src/Snow.App/Host/HostDownloads.cs` (`QueueAndFollowAsync`, `FollowExit`)

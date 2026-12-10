@@ -22,6 +22,7 @@ public sealed class InstallerManifest
 
     private readonly Dictionary<string, string> _featureFlags;
     private readonly Lazy<List<System.Text.RegularExpressions.Regex>> _keepWhenPatching;
+    private readonly Lazy<List<System.Text.RegularExpressions.Regex>> _deleteWhenPatching;
 
     private InstallerManifest(XDocument document)
     {
@@ -46,6 +47,7 @@ public sealed class InstallerManifest
         KeepWhenPatching = PatchingRule(root, "ignore");
         _keepWhenPatching = new Lazy<List<System.Text.RegularExpressions.Regex>>(() => KeepWhenPatching.Select(ManifestPathPattern.ToRegex).ToList());
         DeleteWhenPatching = PatchingRule(root, "delete");
+        _deleteWhenPatching = new Lazy<List<System.Text.RegularExpressions.Regex>>(() => DeleteWhenPatching.Select(ManifestPathPattern.ToRegex).ToList());
         UninstallRegistryPath = NullIfBlank(Named(root, "uninstall").SelectMany(u => Children(u, "path")).FirstOrDefault()?.Value);
     }
 
@@ -73,6 +75,17 @@ public sealed class InstallerManifest
     {
         var normalized = ManifestPathPattern.Normalize(path);
         return _keepWhenPatching.Value.Any(r => r.IsMatch(normalized));
+    }
+
+    public bool IsDeletedWhenPatching(string path)
+    {
+        var normalized = ManifestPathPattern.Normalize(path);
+        for (var at = normalized.Length; at > 0; at = normalized.LastIndexOf('/', at - 1))
+        {
+            var candidate = normalized[..at];
+            if (_deleteWhenPatching.Value.Any(r => r.IsMatch(candidate))) return true;
+        }
+        return false;
     }
 
     public string? VersionForUpdateCheck =>
