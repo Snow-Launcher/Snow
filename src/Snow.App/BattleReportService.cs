@@ -42,6 +42,7 @@ public sealed class BattleReportService(SnowSession session) : IDisposable
     {
         var games = game is null ? BattleReports.Games : BattleReports.Games.Where(g => g == game).ToList();
         var all = new List<AccountBattleReport>();
+        var played = BattleReportArchive.All().Select(a => (a.AccountId, a.Report.Game)).ToHashSet();
         foreach (var summary in await session.Store.ListAsync(cancellationToken).ConfigureAwait(false))
         {
             if (!summary.TokenValid && !summary.Renewable) continue;
@@ -56,16 +57,25 @@ public sealed class BattleReportService(SnowSession session) : IDisposable
                 }
                 foreach (var g in games)
                 {
+                    var once = BattleReports.StoresNoNewReports(g);
+                    if (once && game is null && BattleReportArchive.WasFetched(summary.Id, g)) continue;
                     try
                     {
                         var path = g == "bf3" ? BattleReports.Bf3LatestPath : BattleReports.ListPath(g, persona, DateTimeOffset.UtcNow);
                         var json = await GetAsync(summary.Id, path, cancellationToken).ConfigureAwait(false);
                         if (BattleReports.WebPageTitle(json) is { } page)
                         {
-                            reporter.Warn($"{name}: Battlelog sent a web page ({page}) instead of the {BattleReports.GameName(g)} battle reports; try again later.");
+                            if (played.Contains((summary.Id, g)))
+                                reporter.Warn($"{name}: Battlelog sent a web page ({page}) instead of the {BattleReports.GameName(g)} battle reports; try again later.");
+                            else
+                            {
+                                if (once) BattleReportArchive.MarkFetched(summary.Id, g);
+                                if (game is not null) reporter.Info($"{name}: Battlelog has no {BattleReports.GameName(g)} battle reports for this account.");
+                            }
                             continue;
                         }
                         var reports = g == "bf3" ? BattleReports.ParseBf3Previews(json) : BattleReports.ParseWarsawList(g, json);
+                        if (once) BattleReportArchive.MarkFetched(summary.Id, g);
                         all.AddRange(reports.Select(r => new AccountBattleReport(summary.Id, name, r with { PersonaId = r.PersonaId.Length > 0 ? r.PersonaId : persona })));
                     }
                     catch (System.Text.Json.JsonException ex) when (!cancellationToken.IsCancellationRequested)

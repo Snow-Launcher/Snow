@@ -24,6 +24,8 @@ public static partial class BattleReports
 {
     public static readonly IReadOnlyList<string> Games = ["bf3", "bf4", "bfh"];
 
+    public static bool StoresNoNewReports(string game) => game == "bfh";
+
     public static string GameName(string game) => game switch { "bf3" => "BF3", "bf4" => "BF4", "bfh" => "Hardline", _ => game };
 
     public static string? WebPageTitle(string answer)

@@ -22,10 +22,17 @@ with 50 rounds, and the overview's `latestGameReports` is empty (checked 2026-12
   request 0.1 to 0.7 s); when a reused session fails, or answers with a web page instead of data, it signs in again
   once.
 - Each game's list is read on its own, so one game failing doesn't hide the others. A web page instead of data (an
-  error or maintenance page) is reported with its title, not as a JSON parse error.
+  error or maintenance page) is reported with its title, not as a JSON parse error, but only for a game the account
+  has archived reports of. Battlelog also answers with a web page for a game the account never played; that is no
+  error, so it stays quiet (asked for one game, Snow says the account has no reports there). Until 10 Dec 2026 an
+  account without a Hardline soldier got a "try again later" warning on every refresh.
 - `BattleReportCache` holds the list for two minutes, shared by both places, and keeps each report's details once
   loaded. Details load only for the report that is opened.
 - Hardline's game page says Battlelog has stored no Hardline reports since June 2025 (see the amendment below).
+- As Battlelog stores no new Hardline reports, Hardline's list is read once per account and kept in the archive
+  (`BattleReports.StoresNoNewReports`, `BattleReportArchive.WasFetched` / `MarkFetched` in `fetched-once.txt`); an
+  account without a Hardline soldier is asked once too. Asking for Hardline alone (`snow reports bfh`) reads it
+  again. Until 10 Dec 2026 every refresh asked Battlelog again.
 - "Full scoreboard" replaces the list with the battle's teams, shown with the server browser's team table
   (`TeamsList`, shared with the Servers tab): rank icons, squads, score, K/D, friends and the player's own accounts
   marked, and the same player menu (add as friend, withdraw a request, Battlelog profile, copy name, block), without
