@@ -99,8 +99,8 @@ internal sealed class LibraryCommands(SnowSession session, GameResolver gameReso
                 return 0;
             }
             var all = await library.GetAsync();
-            if (all.Owned.Count == 0) { Console.WriteLine("No owned PC games returned for this account."); return 0; }
-            PrintOwned("Owned games", all.Owned, await EaPlayUntilAsync(all.Owned));
+            if (all.Owned.Count == 0) Console.WriteLine("No games bought from EA on this account.");
+            else PrintOwned("Owned games", all.Owned, await EaPlayUntilAsync(all.Owned));
             if (all.OtherStoresError is { } error) Console.Error.WriteLine($"(Couldn't check for games from other stores: {error})");
             if (all.OtherStores.Count > 0)
             {
