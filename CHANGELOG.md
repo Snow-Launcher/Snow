@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.6
+
+### Games bought on Steam
+
+- **The Servers tab shows Battlefield games bought on Steam again.** After the first start, Snow lost track of which game a Steam copy of BF3, BF4 or Hardline was, so the tab stayed empty or missed a game, even when switched on by hand in Settings. The same mix-up kept Play on such a game's page from going through Battlelog and hid DLCs that came with the Steam copy.
+- **`snow games` lists games bought on Steam** also on accounts that bought nothing from EA.
+
+### Battle reports
+
+- **Battle reports are for Battlefield 3 and 4 only.** Battlelog has kept no Hardline reports since June 2025, so Hardline is gone from the Battle reports page and from its game page.
+
 ## 0.1.5
 
 ### Games bought on Steam
