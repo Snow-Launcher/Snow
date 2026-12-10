@@ -44,7 +44,7 @@ internal sealed class BattlelogLauncher(BattlelogLaunchContext context)
             GameState.Build,
             onKillGame: KillGame,
             isPlaying: mt => Games.Values.FirstOrDefault(x => x.MasterTitleId == mt) is { } p && GameProcesses.IsRunning(p.ProcessName),
-            offers: _offers.For,
+            offers: _offers.ForAsync,
             verbose: context.Verbose);
         server.SiteApi = context.Site.HandleAsync;
         server.IsSiteOrigin = context.Site.AllowsOrigin;

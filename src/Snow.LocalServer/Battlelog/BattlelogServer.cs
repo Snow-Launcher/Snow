@@ -13,13 +13,13 @@ public sealed class BattlelogServer : IDisposable
     private readonly Func<(int Code, string Body)> _get4219;
     private readonly Func<bool> _onKillGame;
     private readonly Func<int, bool> _isPlaying;
-    private readonly Func<int, IReadOnlyList<BattlelogOffer>> _offers;
+    private readonly Func<int, Task<IReadOnlyList<BattlelogOffer>>> _offers;
     private readonly bool _verbose;
     private HttpListener? _listener;
     private string _last4219 = "";
 
     public BattlelogServer(Func<string, string, Task<bool>> onLaunch, Func<(int Code, string Body)> get4219,
-        Func<bool> onKillGame, Func<int, bool> isPlaying, Func<int, IReadOnlyList<BattlelogOffer>> offers, bool verbose = false)
+        Func<bool> onKillGame, Func<int, bool> isPlaying, Func<int, Task<IReadOnlyList<BattlelogOffer>>> offers, bool verbose = false)
     {
         _onLaunch = onLaunch;
         _get4219 = get4219;
@@ -130,7 +130,7 @@ public sealed class BattlelogServer : IDisposable
             {
                 var id = url["/game/status?masterTitleId=".Length..];
                 var offers = int.TryParse(id, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var mt)
-                    ? _offers(mt) : [];
+                    ? await _offers(mt).ConfigureAwait(false) : [];
                 if (offers.Count == 0)
                 {
                     Reply(ctx, 404, BattlelogOffer.NotFoundJson(id), withBattlelogCors: true);

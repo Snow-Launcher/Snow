@@ -10,18 +10,27 @@ internal sealed class BattlelogOffers(SnowSession session, Func<IReadOnlyDiction
     private const string FallbackVersion = "1.0.0.0";
     private static readonly TimeSpan InstallKeep = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan DlcKeep = TimeSpan.FromMinutes(10);
+    private static readonly TimeSpan FirstDlcWait = TimeSpan.FromSeconds(10);
 
     private readonly ConcurrentDictionary<string, (string? Dir, string Version, DateTime At)> _installs = new();
     private readonly ConcurrentDictionary<string, (IReadOnlyList<DlcStatus> Dlcs, DateTime At)> _dlcs = new();
-    private readonly ConcurrentDictionary<string, byte> _loading = new();
+    private readonly ConcurrentDictionary<string, Lazy<Task>> _loading = new();
 
-    public IReadOnlyList<BattlelogOffer> For(int masterTitleId)
+    public async Task<IReadOnlyList<BattlelogOffer>> ForAsync(int masterTitleId)
     {
         var owned = games().Where(g => g.Value.MasterTitleId == masterTitleId).ToList();
         if (owned.Count == 0) return [];
         var profile = owned[0].Value;
         var (dir, version) = Install(profile);
-        if (!_dlcs.TryGetValue(profile.Id, out var known) || DateTime.UtcNow - known.At > DlcKeep) _ = LoadDlcsAsync(profile, dir);
+        if (!_dlcs.TryGetValue(profile.Id, out var known) || DateTime.UtcNow - known.At > DlcKeep)
+        {
+            var load = Load(profile, dir);
+            if (known.Dlcs is null)
+            {
+                await Task.WhenAny(load, Task.Delay(FirstDlcWait)).ConfigureAwait(false);
+                _dlcs.TryGetValue(profile.Id, out known);
+            }
+        }
         List<(string, string, bool)> dlcs;
         using (tools.Wine.ForGame(profile.Id))
             dlcs = (known.Dlcs ?? []).Select(d => (d.Dlc.OfferId, d.Dlc.Name, dir is not null && d.InstalledNow(dir))).ToList();
@@ -57,9 +66,12 @@ internal sealed class BattlelogOffers(SnowSession session, Func<IReadOnlyDiction
         return version is { Length: > 0 } v && v.Contains('.', StringComparison.Ordinal) ? v : FallbackVersion;
     }
 
+    private Task Load(GameProfile profile, string? dir) =>
+        _loading.GetOrAdd(profile.Id, _ => new Lazy<Task>(() => LoadDlcsAsync(profile, dir))).Value;
+
     private async Task LoadDlcsAsync(GameProfile profile, string? dir)
     {
-        if (!_loading.TryAdd(profile.Id, 0)) return;
+        await Task.Yield();
         try
         {
             using var sal = await session.CreateSalAsync().ConfigureAwait(false);

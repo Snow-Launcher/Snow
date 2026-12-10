@@ -46,7 +46,9 @@ Facts about Battlelog's page:
     `gameVersion`, else `1.0.0.0`). With `"0"` Battlelog showed "Something went wrong (NaN 18)": it splits
     the version at its dots.
   - The owned DLCs of the title (`LibraryService.FindDlcsAsync`, loaded in the background and kept 10 min) as
-    `PDLC`, `INSTALLED` only when their files are complete.
+    `PDLC`, `INSTALLED` only when their files are complete. The first answer after Snow starts waits up to 10 s for
+    that list. Until 10 Dec 2026 it went out without DLCs, so a join right after a start asked to install an
+    expansion that was installed, and Retry a few seconds later worked.
     EA's owned-content list only has DLCs bought from EA. For BF3, BF4 and Hardline Snow also reads the game's
     entitlement group (`BF3PC`, `BF4PC`, `HavanaPC`) and adds every `Expansion` of that title found there that EA
     marks as downloadable (`isDownloadable`; not Premium, which has nothing to download), so DLCs that came with a
