@@ -11,6 +11,7 @@ public class GameResolverSeedTests
     {
         Assert.Equal("bf4", GameResolver.Seed(null, "battlefield-4", "battlefield-4").Alias);
         Assert.Equal("bfh", GameResolver.Seed(null, "Battlefield Hardline", null).Alias);
+        Assert.Equal("bf3", GameResolver.Seed(null, "battlefield-3", null).Alias);
     }
 
     [Fact]

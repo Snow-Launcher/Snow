@@ -70,7 +70,7 @@ public sealed class GameResolver
         var kg = KnownGames.ByAlias(query);
         var cacheKey = kg?.Alias ?? NormalizeKey(query);
         if (GameCatalogCache.LoadFresh(cacheKey, CatalogFreshFor) is { } fresh)
-            return BuildProfile(kg ?? new KnownGame(query, NormalizeKey(query)), fresh);
+            return BuildProfile(Seed(kg, query, null), fresh);
 
         GameCatalogEntry? entry = null;
         string? slug = kg?.Slug;

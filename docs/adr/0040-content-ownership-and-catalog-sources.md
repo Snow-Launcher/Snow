@@ -27,6 +27,9 @@ The one piece of game metadata EA does not publish is the Battlelog state codena
   hardcoding it in a game profile. The Battlelog codename stays with Snow's Battlelog code.
 - `GameCatalogCache` stores each resolved entry under `%LocalAppData%\Snow\catalog` by game alias, so commands that need
   a game's metadata keep working offline after the first online resolve, as the EA app caches its catalog.
+  A game asked for by its store slug (a Steam copy's `battlefield-hardline`) gets the same profile from the cache as
+  online, so BF3, BF4 and Hardline keep their aliases (`bf3`, `bf4`, `bfh`). Until 10 Dec 2026 a cached Steam copy
+  came back with its slug as its id, and the Servers tab, which asks for `bf3`/`bf4`/`bfh`, dropped it.
 - `ContentService` resolves offer -> builds (`availableBuilds`, the LIVE one or else the first) -> signed CDN URL
   (`downloadUrl`; without a build id EA returns the LIVE build). The URL carries a short-lived `verify` token.
 - `GameArtService` reads store artwork through SAL `GameImages` by store slug.
