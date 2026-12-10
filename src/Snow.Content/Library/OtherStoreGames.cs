@@ -74,7 +74,7 @@ public static class OtherStoreGames
 
     internal static IReadOnlyList<OwnedGame> Expansions(IEnumerable<JsonElement> catalog, int masterTitleId) =>
         catalog.Where(o => Str(o, "displayType") == "Expansion" && MasterTitle(o) == masterTitleId && Str(o, "offerId") is { Length: > 0 }
-                    && Str(o, "contentId") is { Length: > 0 })
+                    && o.TryGetProperty("isDownloadable", out var downloadable) && downloadable.ValueKind == JsonValueKind.True)
             .Select(o => new OwnedGame(Str(o, "offerId")!, Str(o, "displayName") is { Length: > 0 } name ? name : Str(o, "offerId")!,
                 Downloadable: true, "DIGITAL_EXTRA_CONTENT", null, null, "ACTIVE", ["PURCHASE"]))
             .DistinctBy(g => g.OfferId, StringComparer.OrdinalIgnoreCase).ToList();

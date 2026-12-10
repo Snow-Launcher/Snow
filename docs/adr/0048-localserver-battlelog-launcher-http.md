@@ -48,9 +48,11 @@ Facts about Battlelog's page:
   - The owned DLCs of the title (`LibraryService.FindDlcsAsync`, loaded in the background and kept 10 min) as
     `PDLC`, `INSTALLED` only when their files are complete.
     EA's owned-content list only has DLCs bought from EA. For BF3, BF4 and Hardline Snow also reads the game's
-    entitlement group (`BF3PC`, `BF4PC`, `HavanaPC`) and adds every `Expansion` of that title found there that has content to download (not Premium, which has none), so
-    DLCs that came with a Steam copy count too (`OtherStoreGames.FindExpansionsAsync`). Until 9 Dec 2026
-    Battlelog told a Steam-only Hardline owner they didn't own its DLCs.
+    entitlement group (`BF3PC`, `BF4PC`, `HavanaPC`) and adds every `Expansion` of that title found there that EA
+    marks as downloadable (`isDownloadable`; not Premium, which has nothing to download), so DLCs that came with a
+    Steam copy count too (`OtherStoreGames.FindExpansionsAsync`). Until 9 Dec 2026 Battlelog told a Steam-only
+    Hardline owner they didn't own its DLCs; until 10 Dec 2026 a non-empty `contentId` stood in for downloadable,
+    which Hardline's Getaway and Criminal Activity lack, so a Steam-bought Getaway was still missing.
   - A title the account doesn't own gets HTTP 404 `{"masterTitleId":"NNN","error":"OFFERS_NOT_FOUND"}`, as the
     EA app answers.
 - Base offers are `PLAYING` only while the game's process is alive, otherwise `READY_TO_PLAY`.

@@ -13,18 +13,18 @@ public class OtherStoreExpansionsTests
     {
         var catalog = Catalog("""
             [
-              { "offerId": "Origin.OFR.50.0000824", "displayName": "Criminal Activity", "displayType": "Expansion", "primaryMasterTitleId": "190312", "contentId": "1031279" },
-              { "offerId": "Origin.OFR.50.0000824", "displayName": "Criminal Activity", "displayType": "Expansion", "primaryMasterTitleId": "190312", "contentId": "1031279" },
-              { "offerId": "Origin.OFR.50.0000822", "displayName": "Premium", "displayType": "Expansion", "primaryMasterTitleId": "190312", "contentId": "" },
+              { "offerId": "Origin.OFR.50.0000824", "displayName": "Criminal Activity", "displayType": "Expansion", "primaryMasterTitleId": "190312", "contentId": "", "isDownloadable": true },
+              { "offerId": "Origin.OFR.50.0000824", "displayName": "Criminal Activity", "displayType": "Expansion", "primaryMasterTitleId": "190312", "contentId": "", "isDownloadable": true },
+              { "offerId": "Origin.OFR.50.0000827", "displayName": "Getaway", "displayType": "Expansion", "primaryMasterTitleId": "190312", "contentId": "", "isDownloadable": true },
+              { "offerId": "Origin.OFR.50.0000822", "displayName": "Premium", "displayType": "Expansion", "primaryMasterTitleId": "190312", "contentId": "", "isDownloadable": false },
               { "offerId": "Origin.OFR.50.0000846", "displayName": "Battlefield Hardline", "displayType": "FullGame", "primaryMasterTitleId": "190312" },
               { "offerId": "Origin.OFR.50.0000512", "displayName": "Versatility", "displayType": "Addon", "primaryMasterTitleId": "190312" },
-              { "offerId": "OFB-EAST:109552316", "displayName": "China Rising", "displayType": "Expansion", "primaryMasterTitleId": "76889", "contentId": "1010958" }
+              { "offerId": "OFB-EAST:109552316", "displayName": "China Rising", "displayType": "Expansion", "primaryMasterTitleId": "76889", "contentId": "1010958", "isDownloadable": true }
             ]
             """);
         var found = OtherStoreGames.Expansions(catalog, 190312);
-        var dlc = Assert.Single(found);
-        Assert.Equal("Origin.OFR.50.0000824", dlc.OfferId);
-        Assert.Equal("Criminal Activity", dlc.Name);
-        Assert.True(dlc.Downloadable);
+        Assert.Equal(["Origin.OFR.50.0000824", "Origin.OFR.50.0000827"], found.Select(d => d.OfferId));
+        Assert.Equal(["Criminal Activity", "Getaway"], found.Select(d => d.Name));
+        Assert.All(found, d => Assert.True(d.Downloadable));
     }
 }
