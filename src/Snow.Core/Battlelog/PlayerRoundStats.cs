@@ -70,9 +70,9 @@ public static partial class BattleReports
     public static string PlayerReportPath(string game, string reportId, string personaId) =>
         $"/{game}/battlereport/loadplayerreport/{reportId}/1/{personaId}/";
 
-    public static int HeadshotsPerRibbon(string game) => game switch { "bf3" => 5, "bf4" or "bfh" => 3, _ => 0 };
+    public static int HeadshotsPerRibbon(string game) => game switch { "bf3" => 5, "bf4" => 3, _ => 0 };
 
-    public static string? HeadshotRibbon(string game) => game switch { "bf3" => "r11", "bf4" or "bfh" => "r04", _ => null };
+    public static string? HeadshotRibbon(string game) => game switch { "bf3" => "r11", "bf4" => "r04", _ => null };
 
     public static bool EmbedsPlayerReport(string generalJson)
     {

@@ -108,11 +108,11 @@ public sealed class ReportRowViewModel : ObservableObject
         null => "Headshots aren't in Battlelog's reports.",
         { HeadshotRibbons: null } => "Headshots aren't in Battlelog's reports, and this round's own report isn't saved, so they can't be estimated.",
         { HeadshotRibbons: { } n, HeadshotsPerRibbon: var per } =>
-            $"Estimated from headshot ribbons: each {RibbonName(round.Game)} is {per} {(round.Game == "bfh" ? "headshot bonuses" : "headshots")}. "
+            $"Estimated from headshot ribbons: each {RibbonName(round.Game)} is {per} headshots. "
             + $"{n} this round, so at least {n * per} and at most {n * per + per - 1}.",
     };
 
-    public static string RibbonName(string game) => game switch { "bf3" => "Accuracy Ribbon", "bfh" => "Headshot Coin", _ => "Headshot Ribbon" };
+    public static string RibbonName(string game) => game switch { "bf3" => "Accuracy Ribbon", _ => "Headshot Ribbon" };
 
     private static string Count(int? value) => value?.ToString(English) ?? "–";
 
@@ -139,7 +139,7 @@ public sealed class ReportRowViewModel : ObservableObject
 
     private async Task LoadMapAsync(MapArtStore maps) => Map = await maps.GetAsync(Report.Report.Game, Report.Report.Map);
 
-    public static string GameName(string game) => game switch { "bf3" => "BF3", "bf4" => "BF4", "bfh" => "Hardline", _ => game };
+    public static string GameName(string game) => game switch { "bf3" => "BF3", "bf4" => "BF4", _ => game };
 
     public static string DayLabel(DateTime local)
     {
@@ -370,7 +370,7 @@ public sealed class ReportsViewModel : ObservableObject
     public bool IsEmpty => !IsLoading && _loaded && Items.Count == 0;
 
     public string EmptyText => _rows.Count == 0
-        ? "No battle reports yet. Battlelog keeps the reports of your Battlefield 3, 4 and Hardline rounds; they show up here a few minutes after a round ends."
+        ? "No battle reports yet. Battlelog keeps the reports of your Battlefield 3 and 4 rounds; they show up here a few minutes after a round ends."
         : "No battles for this filter.";
 
     public void ShowGame(string? game, AccountBattleReport? report = null)

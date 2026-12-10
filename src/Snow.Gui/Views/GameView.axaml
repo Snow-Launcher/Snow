@@ -191,13 +191,13 @@
               </Border>
             </StackPanel>
 
-            <StackPanel Spacing="14" IsVisible="{Binding HasServerBrowser}">
+            <StackPanel Spacing="14" IsVisible="{Binding HasBattleReports}">
               <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
                 <TextBlock Classes="section" Text="Recent battles" VerticalAlignment="Center" />
                 <Button Grid.Column="1" Classes="link" Content="{Binding AllBattlesText}" Command="{Binding ShowAllBattlesCommand}" IsVisible="{Binding HasRecentBattles}" />
               </Grid>
               <TextBlock Classes="muted" Text="Loading battle reports ..." IsVisible="{Binding BattlesLoading}" />
-              <TextBlock Classes="muted" IsVisible="{Binding NoBattles}" TextWrapping="Wrap" Text="{Binding NoBattlesText}" />
+              <TextBlock Classes="muted" IsVisible="{Binding NoBattles}" TextWrapping="Wrap" Text="Your rounds show up here a few minutes after they end, from Battlelog's battle reports." />
               <Border Classes="card" IsVisible="{Binding HasRecentBattles}">
                 <ItemsControl ItemsSource="{Binding RecentBattles}">
                   <ItemsControl.ItemTemplate>

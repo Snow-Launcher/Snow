@@ -254,6 +254,7 @@ public sealed class GameViewModel : ObservableObject
     public bool HasServers => Servers.Count > 0;
 
     public bool HasServerBrowser => Profile is { } p && GameResolver.HasBattlelogJoin(p.Id);
+    public bool HasBattleReports => Profile is { } p && Snow.Core.Battlelog.BattleReports.Games.Contains(p.Id);
 
     public ObservableCollection<DlcRow> Dlcs { get; } = new();
     public bool HasDlcs => Dlcs.Count > 0;
@@ -498,18 +499,15 @@ public sealed class GameViewModel : ObservableObject
 
     public ObservableCollection<ReportRowViewModel> RecentBattles { get; } = new();
     public bool HasRecentBattles => RecentBattles.Count > 0;
-    public bool BattlesLoading => HasServerBrowser && !_battlesLoaded;
+    public bool BattlesLoading => HasBattleReports && !_battlesLoaded;
     public bool NoBattles => _battlesLoaded && RecentBattles.Count == 0;
-    public string NoBattlesText => Profile?.Id == "bfh"
-        ? "Battlelog has stored no Hardline battle reports since June 2025; older rounds show up here if you played them."
-        : "Your rounds show up here a few minutes after they end, from Battlelog's battle reports.";
     public string AllBattlesText => _battleCount > RecentBattleCount ? $"All {_battleCount}" : "Show all";
     public Command ShowAllBattlesCommand => _showAllBattles ??= new(() => _navigation.ShowReports(Profile?.Id));
     private Command? _showAllBattles;
 
     private async Task LoadBattlesAsync()
     {
-        if (!HasServerBrowser || Profile is not { } p) return;
+        if (!HasBattleReports || Profile is not { } p) return;
         try
         {
             var mine = (await _reports.ListAsync()).Where(r => r.Report.Game == p.Id).ToList();

@@ -92,7 +92,7 @@ internal static class CommandTable
         {
             Aliases = ["report"],
             Section = "Friends",
-            Usage = [new("reports [bf3|bf4|bfh] [--stats]", "Your battle reports from every signed-in account")],
+            Usage = [new("reports [bf3|bf4] [--stats]", "Your battle reports from every signed-in account")],
             Options = [new("--stats", "Kills, deaths, accuracy and headshots for the newest 10, with averages")],
         },
 

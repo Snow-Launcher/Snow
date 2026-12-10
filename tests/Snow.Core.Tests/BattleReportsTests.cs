@@ -125,61 +125,6 @@ public class BattleReportsTests
     }
 
     [Fact]
-    public void Hardline_lists_come_from_the_load_more_request()
-    {
-        var path = BattleReports.ListPath("bfh", "783086198", DateTimeOffset.FromUnixTimeSeconds(1796426598));
-
-        Assert.Equal("/bfh/warsawbattlereportspopulatemore/783086198/8192/1/1796426598/", path);
-    }
-
-    [Fact]
-    public void Hardline_lists_read_like_bf4_lists()
-    {
-        const string json = """
-            {"type":"success","message":"OK","data":{"gameReports":[
-              {"persistedId":null,"map":"mp_bank","winner":2,"maxPlayerCount":0,"teamToFaction":{},"mapVariant":0,"serverType":4,"gameMode":"268435456","playerTeam":1,"teams":{},
-               "initialMapValues":{"1":{"cashNeeded":225},"2":{"cashNeeded":225}},"players":{},"player":{"deaths":null,"personaId":"783086198","kills":null,"team":null},
-               "ranked":false,"playerTeams":{"1":["783086198"],"2":[]},"mapModeResult":{"cash":{"1":0,"2":52}},"duration":0,"reportType":"mp",
-               "gameReportId":"1930423038655086400","createdAt":1749084913,"name":"! [FREE] All Base + DLC Maps & Modes - LP Set I Votemap I 60Hz"},
-              {"map":"xp3_border","winner":2,"gameMode":"536870912","playerTeam":2,"player":{"personaId":"783086198"},
-               "gameReportId":"1930420340224442176","createdAt":1749083640,"name":"Rotten's Radical Hardline Server"}],"useAgora":true}}
-            """;
-
-        var reports = BattleReports.ParseWarsawList("bfh", json);
-
-        Assert.Equal(["1930423038655086400", "1930420340224442176"], reports.Select(r => r.ReportId));
-        Assert.Equal([BattleResult.Lost, BattleResult.Won], reports.Select(r => r.Result));
-        Assert.Equal("mp_bank", reports[0].Map);
-        Assert.Equal("268435456", reports[0].Mode);
-        Assert.Equal("783086198", reports[0].PersonaId);
-        Assert.Equal(DateTimeOffset.FromUnixTimeSeconds(1749084913), reports[0].PlayedAt);
-    }
-
-    [Fact]
-    public void Hardline_load_more_with_no_rounds_is_an_empty_list() =>
-        Assert.Empty(BattleReports.ParseWarsawList("bfh", """{"type":"success","message":"OK","data":{"gameReports":[],"useAgora":true}}"""));
-
-    [Fact]
-    public void A_hardline_report_names_the_winner_on_the_team()
-    {
-        const string json = """
-            {"isFavorite":false,"platform":1,"id":"1930423038655086400","gameMode":"268435456","game":"8192","duration":"1221.0","createdAt":"1749084913",
-             "teams":{"1":{"name":"SWAT","isWinner":false,"cash":0,"cashNeeded":225,"players":["783086198","1008268354892"],"id":1},
-                      "2":{"name":"THIEVES","isWinner":true,"cash":52,"cashNeeded":225,"players":["930432212"],"id":2}},
-             "players":{
-              "783086198":{"personaId":"783086198","team":1,"kills":29,"deaths":9,"combatScore":7132,"rank":150,"squadId":0,"dnf":false,"killAssists":1,"accuracy":0.2147,"persona":{"personaName":"Bree_ArnoId","clanTag":""}},
-              "1008268354892":{"personaId":"1008268354892","team":1,"kills":6,"deaths":22,"combatScore":2982,"rank":17,"squadId":-1,"dnf":false,"persona":{"personaName":"STTL_ExcelsiorI","clanTag":""}},
-              "930432212":{"personaId":"930432212","team":2,"kills":17,"deaths":8,"combatScore":7108,"rank":147,"squadId":1,"dnf":false,"persona":{"personaName":"Ace","clanTag":""}}}}
-            """;
-
-        var details = BattleReports.ParseDetails(json, "783086198");
-
-        Assert.Equal(new BattleReportStats(29, 9, 7132, 150, BattleResult.Lost, 3), details.Me);
-        Assert.Equal(["SWAT", "THIEVES"], details.Teams.Select(t => t.Name));
-        Assert.True(details.Teams[1].Won);
-    }
-
-    [Fact]
     public void A_web_page_instead_of_data_is_recognised_by_its_title()
     {
         var page = "\n\n\n\n\n\n\n\n<!DOCTYPE html>\n<html><head><title>Battlelog - Something went wrong</title></head></html>";

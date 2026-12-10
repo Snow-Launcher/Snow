@@ -22,11 +22,9 @@ public sealed record BattleReportDetails(BattleReportStats? Me, IReadOnlyList<Sc
 
 public static partial class BattleReports
 {
-    public static readonly IReadOnlyList<string> Games = ["bf3", "bf4", "bfh"];
+    public static readonly IReadOnlyList<string> Games = ["bf3", "bf4"];
 
-    public static bool StoresNoNewReports(string game) => game == "bfh";
-
-    public static string GameName(string game) => game switch { "bf3" => "BF3", "bf4" => "BF4", "bfh" => "Hardline", _ => game };
+    public static string GameName(string game) => game switch { "bf3" => "BF3", "bf4" => "BF4", _ => game };
 
     public static string? WebPageTitle(string answer)
     {
@@ -41,10 +39,9 @@ public static partial class BattleReports
 
     public const string Bf3LatestPath = "/bf3/battlereport/loadLatestPlayerPreviews/16/";
 
-    public static string ListPath(string game, string personaId, DateTimeOffset before) => game switch
+    public static string ListPath(string game, string personaId) => game switch
     {
         "bf4" => $"/bf4/warsawbattlereportspopulate/{personaId}/2048/1/",
-        "bfh" => string.Create(CultureInfo.InvariantCulture, $"/bfh/warsawbattlereportspopulatemore/{personaId}/8192/1/{before.ToUnixTimeSeconds()}/"),
         _ => throw new ArgumentException($"No report list for {game}; Battlefield 3 lists only your own reports.", nameof(game)),
     };
 

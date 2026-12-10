@@ -57,25 +57,19 @@ public sealed class BattleReportService(SnowSession session) : IDisposable
                 }
                 foreach (var g in games)
                 {
-                    var once = BattleReports.StoresNoNewReports(g);
-                    if (once && game is null && BattleReportArchive.WasFetched(summary.Id, g)) continue;
                     try
                     {
-                        var path = g == "bf3" ? BattleReports.Bf3LatestPath : BattleReports.ListPath(g, persona, DateTimeOffset.UtcNow);
+                        var path = g == "bf3" ? BattleReports.Bf3LatestPath : BattleReports.ListPath(g, persona);
                         var json = await GetAsync(summary.Id, path, cancellationToken).ConfigureAwait(false);
                         if (BattleReports.WebPageTitle(json) is { } page)
                         {
                             if (played.Contains((summary.Id, g)))
                                 reporter.Warn($"{name}: Battlelog sent a web page ({page}) instead of the {BattleReports.GameName(g)} battle reports; try again later.");
-                            else
-                            {
-                                if (once) BattleReportArchive.MarkFetched(summary.Id, g);
-                                if (game is not null) reporter.Info($"{name}: Battlelog has no {BattleReports.GameName(g)} battle reports for this account.");
-                            }
+                            else if (game is not null)
+                                reporter.Info($"{name}: Battlelog has no {BattleReports.GameName(g)} battle reports for this account.");
                             continue;
                         }
                         var reports = g == "bf3" ? BattleReports.ParseBf3Previews(json) : BattleReports.ParseWarsawList(g, json);
-                        if (once) BattleReportArchive.MarkFetched(summary.Id, g);
                         all.AddRange(reports.Select(r => new AccountBattleReport(summary.Id, name, r with { PersonaId = r.PersonaId.Length > 0 ? r.PersonaId : persona })));
                     }
                     catch (System.Text.Json.JsonException ex) when (!cancellationToken.IsCancellationRequested)
@@ -93,7 +87,7 @@ public sealed class BattleReportService(SnowSession session) : IDisposable
         }
         foreach (var listed in all) BattleReportArchive.SaveSummary(listed);
         var seen = all.Select(Key).ToHashSet(StringComparer.Ordinal);
-        foreach (var archived in BattleReportArchive.All(game))
+        foreach (var archived in BattleReportArchive.All(game).Where(a => BattleReports.Games.Contains(a.Report.Game)))
             if (seen.Add(Key(new AccountBattleReport(archived.AccountId, archived.AccountName, archived.Report))))
                 all.Add(new AccountBattleReport(archived.AccountId, archived.AccountName, archived.Report));
         _ = ArchiveMissingAsync(all);

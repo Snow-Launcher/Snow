@@ -9,7 +9,7 @@ internal sealed class ReportCommands(BattleReportService reports)
     internal async Task<int> ReportsAsync(string[] args)
     {
         var game = args.Skip(1).FirstOrDefault(a => !a.StartsWith("--", StringComparison.Ordinal))?.ToLowerInvariant();
-        if (game is not null && !BattleReports.Games.Contains(game)) { Console.Error.WriteLine("Battle reports are for bf3, bf4 and bfh."); return 2; }
+        if (game is not null && !BattleReports.Games.Contains(game)) { Console.Error.WriteLine("Battle reports are for bf3 and bf4."); return 2; }
         var withStats = args.Contains("--stats");
         using var cts = new CancellationTokenSource();
         using var stop = CliSupport.StopOnSignals(cts);

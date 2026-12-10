@@ -276,7 +276,7 @@ public sealed class MainViewModel : ObservableObject
         ShowServers = Settings.SidebarShow || (Settings.SidebarAutomatic && owned.Any(GameResolver.HasBattlelogJoin));
         OnPropertyChanged(nameof(ShowServers));
         if (!ShowServers && CurrentPage == Page.Servers) CurrentPage = Page.Library;
-        ShowReportsPage = owned.Any(GameResolver.HasBattlelogJoin);
+        ShowReportsPage = owned.Any(Snow.Core.Battlelog.BattleReports.Games.Contains);
         OnPropertyChanged(nameof(ShowReportsPage));
         if (!ShowReportsPage && CurrentPage == Page.Reports) CurrentPage = Page.Library;
     }
