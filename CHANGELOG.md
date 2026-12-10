@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.5
+
+### Games bought on Steam
+
+- **Hardline's Getaway from a Steam copy shows as installed, and by its name.** 0.1.4 found it but called it "not installed" with its offer ID as name, so Battlelog still asked to download and install it.
+
+### Battle reports
+
+- **No more "try again later" warning for Hardline when your account never played it.** Battlelog keeps no new Hardline reports since June 2025, so Snow now reads your older ones once and keeps them.
+
 ## 0.1.4
 
 ### Games bought on Steam
