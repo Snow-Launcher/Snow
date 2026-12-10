@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.4
+
+### Games bought on Steam
+
+- **Hardline's Getaway counts as owned when it came with a Steam copy.** 0.1.3 still left it out, so Battlelog asked to download and install it although it was installed.
+
 ## 0.1.3
 
 ### Updates
