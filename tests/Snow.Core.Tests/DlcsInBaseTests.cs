@@ -35,6 +35,47 @@ public class DlcsInBaseTests
         Assert.False(DlcsInBase.Covered([Entry("package.mft"), Entry("__Installer/installerdata.xml")], [Entry("package.mft")]));
     }
 
+    private static void AddMap(string game, string map, bool whole = true)
+    {
+        var dir = Directory.CreateDirectory(Path.Combine(game, "Data", "Win32", "Levels", map)).FullName;
+        File.WriteAllText(Path.Combine(dir, map + ".toc"), "");
+        if (whole) File.WriteAllText(Path.Combine(dir, map + ".sb"), "");
+    }
+
+    [Fact]
+    public void A_dlc_whose_maps_are_in_the_games_own_data_is_part_of_it_without_a_record()
+    {
+        var game = Directory.CreateTempSubdirectory("snow-dlc-maps-").FullName;
+        try
+        {
+            DlcStatus Dlc(int pack) => new(new OwnedGame($"OFB-EAST:{pack}", $"Pack {pack}", true, "DIGITAL_EXTRA_CONTENT", null, null, "ACTIVE", ["PURCHASE"]),
+                Path.Combine(game, "Update", $"Xpack{pack}"), false) { CheckFile = $@"Update\Xpack{pack}\package.mft" };
+            AddMap(game, "MP_001");
+            Assert.Empty(BaseGameMaps.Packs(game));
+            Assert.False(Dlc(5).Refreshed(game).Installed);
+
+            AddMap(game, "XP5_002");
+            AddMap(game, "XP4_FD", whole: false);
+
+            Assert.True(BaseGameMaps.Has(game, "XP5_002"));
+            Assert.False(BaseGameMaps.Has(game, "XP4_FD"));
+            Assert.Equal([5], BaseGameMaps.Packs(game));
+            Assert.True(Dlc(5).Refreshed(game) is { Installed: true, InBase: true });
+            Assert.False(Dlc(4).Refreshed(game).Installed);
+            Assert.False(Dlc(5).Refreshed(game).HasOldCopy);
+
+            Directory.CreateDirectory(Path.Combine(game, "Update", "Xpack5"));
+            Directory.CreateDirectory(Path.Combine(game, "Update", "Xpack4"));
+            Assert.True(Dlc(5).Refreshed(game).HasOldCopy);
+            Assert.False(Dlc(4).Refreshed(game).HasOldCopy);
+            Assert.False((Dlc(5) with { Dir = game }).Refreshed(game).HasOldCopy);
+        }
+        finally
+        {
+            Directory.Delete(game, recursive: true);
+        }
+    }
+
     [Fact]
     public void A_dlc_recorded_as_part_of_the_game_counts_as_installed_without_its_folder()
     {

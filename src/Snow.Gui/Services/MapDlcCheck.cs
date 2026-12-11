@@ -20,6 +20,7 @@ public sealed partial class MapDlcCheck(GameResolver resolver, InstallLocator lo
         catch (Exception ex) when (IsFailure(ex, cancellationToken)) { return await AskUncheckedAsync(mapName, KnownPackName(gameId, pack), ex.Message); }
         if (profile is null || locator.Locate(profile, null) is not { } install) return true;
         if (!await owners.EnsureAsync(profile, game)) return false;
+        if (BaseGameMaps.Has(install.InstallDir, map)) return true;
 
         var packFolder = Path.Combine(install.InstallDir, "Update", $"Xpack{pack}");
         var (list, listError) = await DlcListAsync(profile, install.InstallDir, cancellationToken);
@@ -66,11 +67,11 @@ public sealed partial class MapDlcCheck(GameResolver resolver, InstallLocator lo
 
     private static HashSet<int> OwnedPacks(string installDir, IReadOnlyList<DlcStatus> list)
     {
-        var owned = new HashSet<int>();
+        var owned = new HashSet<int>(BaseGameMaps.Packs(installDir));
         var listed = new HashSet<int>();
         foreach (var dlc in list)
         {
-            if (PackFolderOf(dlc.CheckFile) is not { } pack) continue;
+            if (BaseGameMaps.PackOfFile(dlc.CheckFile) is not { } pack) continue;
             listed.Add(pack);
             if (dlc.InstalledNow(installDir)) owned.Add(pack);
         }
@@ -79,15 +80,6 @@ public sealed partial class MapDlcCheck(GameResolver resolver, InstallLocator lo
             foreach (var folder in Directory.EnumerateDirectories(update, "Xpack*", new EnumerationOptions { MatchCasing = MatchCasing.CaseInsensitive }))
                 if (int.TryParse(Path.GetFileName(folder)["Xpack".Length..], out var pack) && !listed.Contains(pack)) owned.Add(pack);
         return owned;
-    }
-
-    private static int? PackFolderOf(string checkFile)
-    {
-        var path = checkFile.Replace('/', '\\');
-        const string prefix = "Update\\Xpack";
-        if (!path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) return null;
-        var end = path.IndexOf('\\', prefix.Length);
-        return end > prefix.Length && int.TryParse(path[prefix.Length..end], out var pack) ? pack : null;
     }
 
     private async Task<(IReadOnlyList<DlcStatus>? List, string Error)> DlcListAsync(GameProfile profile, string installDir, CancellationToken cancellationToken)

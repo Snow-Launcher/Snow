@@ -61,7 +61,10 @@ build has every DLC file (by path; the DLC's `package.mft` and `__Installer` don
 of the game (`in-base-game` in `snow-dlc-builds.txt`), its own folder is deleted (only a folder inside the game's,
 never the game folder, where BF4 and Hardline DLCs land), and it counts as installed: no download, update, repair or
 Uninstall for it; the game page says "Part of the game". If a later base build no longer has its files, the record is
-dropped and the DLC is separate again.
+dropped and the DLC is separate again. The record is only written when Snow installs, updates or repairs, so a DLC
+also counts as part of the game when the game's own `Data\Win32\Levels` has a map of its pack: the EA app, Steam or an
+older Snow may have installed that build. Otherwise Snow would offer the old download, which loads over the new files.
+If the DLC's own folder is still there, the game page says so and offers Uninstall for that old copy; a repair removes it.
 
 DLC files land differently per game. Battlefield 3 DLCs install into `Update\XpackN`, with their files at the root of the DLC zip. Battlefield 4 and Hardline DLCs install into the game folder itself, and their zip already carries the `Update\XpackN` folder.
 

@@ -60,7 +60,7 @@ public static class DlcsInBase
         }
     }
 
-    private static bool OwnFolder(string gameDir, string dlcDir)
+    internal static bool OwnFolder(string gameDir, string dlcDir)
     {
         var game = Path.TrimEndingDirectorySeparator(Path.GetFullPath(gameDir)) + Path.DirectorySeparatorChar;
         var dir = Path.TrimEndingDirectorySeparator(Path.GetFullPath(dlcDir));

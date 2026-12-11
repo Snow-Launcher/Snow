@@ -13,13 +13,19 @@ public sealed record DlcStatus(OwnedGame Dlc, string Dir, bool Installed)
 
     public bool InBase { get; init; }
 
-    public bool InBaseOf(string gameDir) => InstalledBuild.ReadDlc(gameDir, Dlc.OfferId) == InstalledBuild.InBaseGame;
+    public bool HasOldCopy { get; init; }
+
+    public bool InBaseOf(string gameDir) =>
+        InstalledBuild.ReadDlc(gameDir, Dlc.OfferId) == InstalledBuild.InBaseGame ||
+        BaseGameMaps.PackOfFile(CheckFile) is { } pack && BaseGameMaps.Packs(gameDir).Contains(pack);
 
     public bool InstalledNow(string gameDir) =>
         InBaseOf(gameDir) ||
         CheckFile.Length > 0 && File.Exists(HostPath.Combine(gameDir, CheckFile)) && InstalledBuild.IsDlcComplete(Dir, Dlc.OfferId);
 
-    public DlcStatus Refreshed(string gameDir) => this with { Installed = InstalledNow(gameDir), InBase = InBaseOf(gameDir) };
+    public DlcStatus Refreshed(string gameDir) => InBaseOf(gameDir)
+        ? this with { Installed = true, InBase = true, HasOldCopy = DlcsInBase.OwnFolder(gameDir, Dir) && Directory.Exists(Dir) }
+        : this with { Installed = InstalledNow(gameDir), InBase = false, HasOldCopy = false };
 }
 
 public sealed record ArtTarget(string Name, string Slug);

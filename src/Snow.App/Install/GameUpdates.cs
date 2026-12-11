@@ -78,13 +78,12 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
         CancellationToken cancellationToken)
     {
         var outdated = new List<DlcStatus>();
-        foreach (var dlc in (await LibraryService.FindDlcsAsync(sal, profile, dir, cancellationToken).ConfigureAwait(false)).Where(d => d.Installed))
+        foreach (var dlc in (await LibraryService.FindDlcsAsync(sal, profile, dir, cancellationToken).ConfigureAwait(false)).Where(d => d.Installed && !d.InBase))
         {
             var live = await content.GetLiveBuildAsync(dlc.Dlc.OfferId, cancellationToken).ConfigureAwait(false);
             if (live is null) continue;
             if (InstalledBuild.ReadDlc(dir, dlc.Dlc.OfferId) is { } recorded)
             {
-                if (recorded == InstalledBuild.InBaseGame) continue;
                 if (recorded != live.BuildId) outdated.Add(dlc);
                 continue;
             }

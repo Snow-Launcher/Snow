@@ -83,8 +83,8 @@ public sealed class DlcRow(DlcStatus status, string name, Command install, Comma
     public bool InQueue => Job is not null;
     public bool ShowInstall => !Installed && !InQueue;
     public bool ShowInstalled => Installed && !InQueue;
-    public bool ShowUninstall => ShowInstalled && !status.InBase;
-    public string InstalledText => status.InBase ? "Part of the game" : "Installed";
+    public bool ShowUninstall => ShowInstalled && (!status.InBase || status.HasOldCopy);
+    public string InstalledText => status.HasOldCopy ? "Part of the game, old copy left" : status.InBase ? "Part of the game" : "Installed";
 
     public string QueueText => Job switch
     {
@@ -778,7 +778,9 @@ public sealed class GameViewModel : ObservableObject
         if (Install is not { } install || row.InQueue) return;
         var size = GameUninstall.DlcSize(row.Status);
         if (await _ui.AskAsync($"Uninstall {row.Name}?",
-                $"This deletes its files ({DiskSpace.Human(size)}). {Name} and its other DLCs stay, and you can install it again any time.",
+                row.Status.HasOldCopy
+                    ? $"This deletes the old copy ({DiskSpace.Human(size)}). {Name} has newer files of this DLC itself, so you can still play it."
+                    : $"This deletes its files ({DiskSpace.Human(size)}). {Name} and its other DLCs stay, and you can install it again any time.",
                 new DialogChoice("Cancel"), new DialogChoice("Uninstall", Danger: true)) != "Uninstall") return;
         await Task.Run(() => GameUninstall.RemoveDlc(install, row.Status, _reporter));
         RecheckDlcs();

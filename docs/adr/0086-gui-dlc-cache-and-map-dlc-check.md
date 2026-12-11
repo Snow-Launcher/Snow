@@ -16,6 +16,9 @@ a map it does not have. VU plays BF3's maps.
 - `MapDlcCheck.ConfirmAsync` matches the map against `^XP(\d+)_`, looks for a DLC whose check file is under
   `Update\XpackN\`, and if none is listed accepts an existing `Update\XpackN` folder. For packs you do not own, names
   come from a built-in table. A missing DLC offers: install it (queued in Downloads), join anyway, or cancel.
+- BF3 1.6.0.1 ships every expansion map in its own `Data\Win32\Levels`. A map found there (`.toc` and `.sb`) is
+  never warned about, whoever installed or updated the game and whether or not the DLC is owned. The filter counts its
+  pack as owned too.
 - When the DLC list cannot be had (not kept, and EA cannot be asked), an existing `Update\XpackN` folder still
   counts; otherwise, as when the game cannot be resolved, the user is told the check could not run and chooses
   between cancel and join anyway. A cancelled join stops the check.
@@ -29,5 +32,6 @@ a map it does not have. VU plays BF3's maps.
 ## Where
 - `src/Snow.Gui/Services/DlcCache.cs` (`DlcCache`)
 - `src/Snow.Gui/Services/MapDlcCheck.cs` (`MapDlcCheck`)
+- `src/Snow.Core/Game/BaseGameMaps.cs` (`Has`, `Packs`)
 - `src/Snow.Core/Game/MapNames.cs` (`PackOf`, `PackName`)
 - `src/Snow.Gui/ViewModels/GameViewModel.cs` (DLC rows)
