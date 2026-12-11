@@ -58,6 +58,7 @@ public sealed class PlayerViewModel : ObservableObject
         BackCommand = new Command(Back);
         AddFriendCommand = new Command(() => UiTask.Run(AddFriendAsync()));
         WithdrawCommand = new Command(() => UiTask.Run(WithdrawAsync()));
+        MessageCommand = new Command(() => { if (_profile is { } p) _requests.OpenChat(p.Player.Pd, Name); });
         CopyNameCommand = new Command(() => UiTask.Run(_ui.CopyAsync(Name)));
         BlockCommand = new Command(() => UiTask.Run(_blocking.BlockAsync(Name, _profile?.Player)));
         ShowAllFriendsCommand = new Command(() => { _allFriends = true; BuildFriends(); });
@@ -69,6 +70,7 @@ public sealed class PlayerViewModel : ObservableObject
     public Command BackCommand { get; }
     public Command AddFriendCommand { get; }
     public Command WithdrawCommand { get; }
+    public Command MessageCommand { get; }
     public Command CopyNameCommand { get; }
     public Command BlockCommand { get; }
     public Command ShowAllFriendsCommand { get; }

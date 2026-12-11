@@ -2,7 +2,7 @@ using System.Diagnostics;
 
 namespace Snow.App;
 
-public enum NotificationKind { Updates, Downloads, Friends }
+public enum NotificationKind { Updates, Downloads, Friends, Messages }
 
 public sealed class Notifications(ISettingsStore settingsStore)
 {
@@ -17,6 +17,7 @@ public sealed class Notifications(ISettingsStore settingsStore)
     public static NotificationKind? Parse(string text) =>
         Enum.TryParse<NotificationKind>(text, ignoreCase: true, out var kind) ? kind
         : text.Equals("friend", StringComparison.OrdinalIgnoreCase) ? NotificationKind.Friends
+        : text.Equals("message", StringComparison.OrdinalIgnoreCase) ? NotificationKind.Messages
         : text.Equals("update", StringComparison.OrdinalIgnoreCase) ? NotificationKind.Updates
         : text.Equals("download", StringComparison.OrdinalIgnoreCase) ? NotificationKind.Downloads
         : null;
@@ -66,15 +67,29 @@ public sealed class Notifications(ISettingsStore settingsStore)
         if (ShowOnDesktop(title, body) is { } problem) MarkUnavailable(problem);
     }
 
+    internal static string Printable(string text)
+    {
+        var kept = new System.Text.StringBuilder(text.Length);
+        foreach (var rune in text.EnumerateRunes())
+            if (rune.Value is '\t' or '\n' or '\r' or >= 0x20 && rune.Value is not (0xFFFE or 0xFFFF)) kept.Append(rune.ToString());
+        return kept.ToString();
+    }
+
+    internal static string WithoutMarkup(string text) => text.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;");
+
+    internal static string GVariantText(string text) => $"'{text.Replace("\\", "\\\\").Replace("'", "\\'").Replace("\r", "").Replace("\n", "\\n")}'";
+
     private static string? ShowOnDesktop(string title, string body)
     {
+        (title, body) = (Printable(title), Printable(body));
         try
         {
             if (OperatingSystem.IsWindows()) return Toast(title, body) ? null : WindowsProblem;
             var icon = IconFile() ?? "applications-games";
-            if (Run("notify-send", "-a", "Snow", "-i", icon, title, body)) return null;
+            body = WithoutMarkup(body);
+            if (Run("notify-send", "-a", "Snow", "-i", icon, "--", title, body)) return null;
             if (Run("gdbus", "call", "--session", "--dest", NotifyService, "--object-path", NotifyPath,
-                    "--method", NotifyService + ".Notify", "Snow", "0", icon, title, body, "[]", "{}", "-1"))
+                    "--method", NotifyService + ".Notify", "Snow", "0", icon, GVariantText(title), GVariantText(body), "[]", "{}", "int32 -1"))
                 return null;
             return LinuxProblem;
         }

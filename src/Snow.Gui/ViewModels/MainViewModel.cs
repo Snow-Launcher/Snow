@@ -23,8 +23,9 @@ public sealed class MainViewModel : ObservableObject
     private DialogViewModel? _dialog;
 
     public MainViewModel(SnowSession session, LibraryViewModel library, DownloadsViewModel downloads, SettingsViewModel settings, ServersViewModel servers, FriendsViewModel friends, NotificationsViewModel notifications, GamePages gamePages, AppHost host, GuiReporter reporter, AppUi ui,
-        FriendsHub friendsHub, AvatarStore avatarStore, JoinStatusViewModel join, ISettingsStore settingsStore, ServerListCache serverList, AppNavigation navigation, GameOwners owners, ReportsViewModel reports, PlayerViewModel player, EaPlayMembership eaPlay, LogsViewModel logs, ToastFeed toasts)
+        FriendsHub friendsHub, AvatarStore avatarStore, JoinStatusViewModel join, ISettingsStore settingsStore, ServerListCache serverList, AppNavigation navigation, GameOwners owners, ReportsViewModel reports, PlayerViewModel player, EaPlayMembership eaPlay, LogsViewModel logs, ToastFeed toasts, ChatViewModel chat)
     {
+        Chat = chat;
         _eaPlay = eaPlay;
         Logs = logs;
         Toasts = toasts;
@@ -32,6 +33,7 @@ public sealed class MainViewModel : ObservableObject
         owners.Switch = settings.SwitchForStartAsync;
         owners.DownloadsActive = () => host.Jobs.Any(j => j.State is Snow.App.JobState.Running or Snow.App.JobState.Queued);
         _settingsStore = settingsStore;
+        _friendsOpen = settingsStore.Load().FriendsPanel;
         _serverList = serverList;
         Join = join;
         _friendsHub = friendsHub;
@@ -221,7 +223,38 @@ public sealed class MainViewModel : ObservableObject
     public SettingsViewModel Settings { get; }
     public ServersViewModel Servers { get; }
     public FriendsViewModel Friends { get; }
+
+    private bool _friendsOpen;
+    private bool _friendsOpenNarrow;
+    private bool _isNarrow;
+
+    public bool ShowFriends => (_isNarrow ? _friendsOpenNarrow : _friendsOpen) && !NeedsSignIn;
+
+    public bool IsNarrow
+    {
+        get => _isNarrow;
+        set
+        {
+            if (!Set(ref _isNarrow, value)) return;
+            _friendsOpenNarrow = false;
+            OnPropertyChanged(nameof(ShowFriends));
+        }
+    }
+
+    public Command ToggleFriendsCommand => field ??= new Command(() =>
+    {
+        if (_isNarrow) _friendsOpenNarrow = !_friendsOpenNarrow;
+        else
+        {
+            _friendsOpen = !_friendsOpen;
+            _settingsStore.Update(s => s with { FriendsPanel = _friendsOpen });
+        }
+        OnPropertyChanged(nameof(ShowFriends));
+        if (ShowFriends) UiTask.Run(Friends.LoadAsync());
+    });
+
     public NotificationsViewModel Notifications { get; }
+    public ChatViewModel Chat { get; }
     public ReportsViewModel Reports { get; }
     public PlayerViewModel Player { get; }
 
@@ -322,7 +355,7 @@ public sealed class MainViewModel : ObservableObject
 
     private bool _needsSignIn;
 
-    public bool NeedsSignIn { get => _needsSignIn; private set => Set(ref _needsSignIn, value); }
+    public bool NeedsSignIn { get => _needsSignIn; private set { if (Set(ref _needsSignIn, value)) OnPropertyChanged(nameof(ShowFriends)); } }
 
     public Command SignInCommand { get; private set; } = null!;
     public Command OpenSettingsCommand { get; private set; } = null!;

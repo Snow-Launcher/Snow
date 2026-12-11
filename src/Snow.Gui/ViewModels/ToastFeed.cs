@@ -17,10 +17,12 @@ public sealed class ToastFeed : ObservableObject
     private readonly Notifications _notifications;
     private readonly Dictionary<string, string?> _playing = new(StringComparer.OrdinalIgnoreCase);
     private readonly SnowUpdatesViewModel _snowUpdates;
+    private readonly ChatViewModel _chat;
 
     public ToastFeed(GuiReporter reporter, AppHost host, LibraryViewModel library, FriendsViewModel friends, JoinStatusViewModel join,
-        MapArtStore maps, ServerListCache servers, AppNavigation navigation, Notifications notifications, SnowUpdatesViewModel snowUpdates)
+        MapArtStore maps, ServerListCache servers, AppNavigation navigation, Notifications notifications, SnowUpdatesViewModel snowUpdates, ChatViewModel chat)
     {
+        _chat = chat;
         _snowUpdates = snowUpdates;
         _notifications = notifications;
         _host = host;
@@ -52,6 +54,9 @@ public sealed class ToastFeed : ObservableObject
             case NotificationKind.Friends:
                 ShowFriend(note);
                 break;
+            case NotificationKind.Messages:
+                ShowMessage(note);
+                break;
             case NotificationKind.Downloads:
                 ShowDownload(note);
                 break;
@@ -71,6 +76,14 @@ public sealed class ToastFeed : ObservableObject
         var name = row?.Player.DisplayName ?? note.Title;
         Add(new ToastViewModel(ToastKind.Friend, name, Remove, note.Body, "Now playing",
             row is { CanJoin: true } ? "Join" : null, row is { CanJoin: true } ? () => row.Join.Execute(null) : null, row?.Avatar));
+    }
+
+    private void ShowMessage(AppNotification note)
+    {
+        if (note.Subject is not { } pd || _chat.Shows(pd)) return;
+        foreach (var earlier in Toasts.Where(t => t.Subject == pd).ToList()) Remove(earlier);
+        Add(new ToastViewModel(ToastKind.Friend, note.Title, Remove, note.Body, "Message", "Reply", () => _navigation.ShowChat(pd, note.Title),
+            _friends.RowFor(pd)?.Avatar) { Subject = pd });
     }
 
     private void ShowDownload(AppNotification note)

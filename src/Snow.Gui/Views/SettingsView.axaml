@@ -211,6 +211,11 @@
                 <TextBlock Classes="name" Text="Friends starting a game" VerticalAlignment="Center" />
                 <ToggleSwitch Grid.Column="1" IsChecked="{Binding NotifyFriends}" />
               </Grid>
+              <Border Classes="sep" />
+              <Grid Classes="row" ColumnDefinitions="*,Auto" IsEnabled="{Binding NotificationsOn}">
+                <TextBlock Classes="name" Text="Messages" VerticalAlignment="Center" />
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding NotifyMessages}" />
+              </Grid>
             </StackPanel>
           </Border>
 
@@ -238,6 +243,17 @@
         </StackPanel>
 
         <StackPanel IsVisible="{Binding IsFriends}">
+          <TextBlock Classes="group" Text="Messages" />
+          <Border Classes="card">
+            <Grid Classes="row" ColumnDefinitions="*,Auto">
+              <StackPanel>
+                <TextBlock Classes="name" Text="Only friends can message me" />
+                <TextBlock Classes="hint" Text="Snow hides messages from everyone else, except players you wrote to." TextWrapping="Wrap" />
+              </StackPanel>
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding MessagesFromFriendsOnly}" />
+            </Grid>
+          </Border>
+
           <TextBlock Classes="group" Text="How friends see you" />
           <Border Classes="card">
             <StackPanel>

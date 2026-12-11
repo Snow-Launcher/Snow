@@ -81,6 +81,13 @@ public sealed record SnowSettings
 
     public Dictionary<string, string> DefaultLaunchProfiles { get; init; } = new();
 
+    public bool FriendsPanel { get; init; } = true;
+    public List<string> FoldedFriendSections { get; init; } = new();
+
+    public bool MessagesFromFriendsOnly { get; init; }
+    public List<string> MessagedPlayers { get; init; } = new();
+    public Dictionary<string, DateTimeOffset> ClosedChats { get; init; } = new();
+
     public ServersInSidebar ServersInSidebar { get; init; } = ServersInSidebar.Automatic;
     public List<string> FavoriteFriends { get; init; } = new();
     public double? ServerListWidth { get; init; }

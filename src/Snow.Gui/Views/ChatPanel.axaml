@@ -1,0 +1,89 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Snow.Gui.ViewModels"
+             xmlns:c="using:Snow.Gui.Controls"
+             x:Class="Snow.Gui.Views.ChatPanel"
+             x:DataType="vm:ChatViewModel"
+             Width="340" Height="460">
+  <UserControl.Styles>
+    <Style Selector="Border.bubble">
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="11,7" />
+      <Setter Property="MaxWidth" Value="250" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="Background" Value="{DynamicResource Hover}" />
+    </Style>
+    <Style Selector="Border.bubble.mine">
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="Background" Value="{DynamicResource Accent}" />
+    </Style>
+    <Style Selector="Border.bubble.mine SelectableTextBlock">
+      <Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+    <Style Selector="TextBlock.time">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Foreground" Value="{DynamicResource Text3}" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="Margin" Value="4,0" />
+    </Style>
+    <Style Selector="TextBlock.time.mine">
+      <Setter Property="HorizontalAlignment" Value="Right" />
+    </Style>
+  </UserControl.Styles>
+
+  <Border CornerRadius="14" Background="{DynamicResource Raised}" BorderBrush="{DynamicResource Line2}" BorderThickness="1" BoxShadow="0 20 48 -16 #A6000000" ClipToBounds="True">
+    <DockPanel>
+      <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="14,10,8,10">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <c:Avatar Source="{Binding Avatar}" Size="32" />
+          <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding Status}" FontSize="12" Classes="muted" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
+            <Button Classes="small ghost" Width="28" Height="28" Padding="0" Command="{Binding AddCommand}" IsVisible="{Binding CanAdd}" ToolTip.Tip="{Binding AddTip}">
+              <c:Icon Data="{StaticResource IconAddFriend}" Size="16" />
+            </Button>
+            <Button Classes="small ghost" Width="28" Height="28" Padding="0" Command="{Binding CloseCommand}" ToolTip.Tip="Close">
+              <c:Icon Data="{StaticResource IconX}" Size="12" />
+            </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <StackPanel DockPanel.Dock="Bottom" Margin="10,6,10,10" Spacing="6">
+        <TextBlock Text="{Binding Error}" IsVisible="{Binding HasError}" FontSize="12" Foreground="{DynamicResource Warn}" TextWrapping="Wrap" Margin="4,0" />
+        <TextBox Name="Input" Text="{Binding Draft}" PlaceholderText="{Binding Placeholder}" AcceptsReturn="True" TextWrapping="Wrap" MaxLength="1000"
+                 MinHeight="36" MaxHeight="110" CornerRadius="8" VerticalContentAlignment="Center" IsEnabled="{Binding IsConnected}"
+                 Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" />
+      </StackPanel>
+
+      <Panel>
+        <ScrollViewer Name="Scroller" HorizontalScrollBarVisibility="Disabled" ScrollChanged="OnScrollChanged">
+          <StackPanel Margin="12,10" Spacing="6">
+            <Button Classes="link" Content="Show earlier messages" Command="{Binding EarlierCommand}" IsVisible="{Binding HasEarlier}" HorizontalAlignment="Center" />
+            <ItemsControl ItemsSource="{Binding Lines}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ChatLine">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="{Binding Day}" IsVisible="{Binding HasDay}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Text3}"
+                               HorizontalAlignment="Center" Margin="0,6,0,4" />
+                    <Border Classes="bubble" Classes.mine="{Binding Mine}">
+                      <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                    </Border>
+                    <TextBlock Classes="time" Classes.mine="{Binding Mine}" Text="{Binding Time}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+        <TextBlock Text="{Binding Hint}" IsVisible="{Binding HasHint}" Classes="muted" FontSize="12" TextWrapping="Wrap" TextAlignment="Center"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" Margin="32" IsHitTestVisible="False" />
+      </Panel>
+    </DockPanel>
+  </Border>
+</UserControl>

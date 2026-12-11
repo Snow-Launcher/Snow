@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 
@@ -8,15 +9,16 @@ public partial class FriendsPanel : UserControl
 {
     public FriendsPanel() => InitializeComponent();
 
+    private void OnFriendContextRequested(object? sender, ContextRequestedEventArgs e)
+    {
+        if (sender is not Panel row || row.Children.OfType<Button>().FirstOrDefault(b => b.Flyout is not null)?.Flyout is not { } menu) return;
+        menu.ShowAt(row);
+        e.Handled = true;
+    }
+
     private void OnFriendMenuClick(object? sender, RoutedEventArgs e)
     {
-        if (e.Source is not Button button || (sender as Control)?.FindLogicalAncestorOfType<Avalonia.Controls.Primitives.Popup>() is not { } popup) return;
-        var leavePanel = (sender as Control)?.DataContext is Snow.Gui.ViewModels.FriendRow row && button.Command == row.OpenEaProfile;
-        var panel = leavePanel ? popup.FindLogicalAncestorOfType<Avalonia.Controls.Primitives.Popup>() : null;
-        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
-        {
-            popup.IsOpen = false;
-            if (panel is not null) panel.IsOpen = false;
-        });
+        if (e.Source is not Button || (sender as Control)?.FindLogicalAncestorOfType<Avalonia.Controls.Primitives.Popup>() is not { } popup) return;
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => popup.IsOpen = false);
     }
 }

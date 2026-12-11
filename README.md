@@ -12,8 +12,8 @@ Snow isn't made by or affiliated with Electronic Arts. EA and its games and serv
   starts BF3's and Hardline's campaign; BF4 opens its own launcher, with Campaign in Snow's Play menu.
 - **Server browser:** every BF3, BF4, Hardline and Venice Unleashed server, password-protected ones too, with a live
   scoreboard. Join starts the game.
-- **Friends:** who's online and where they play; join their server or squad in one click. Your status shows on
-  Battlelog as well (online, away, or offline when you'd rather not be seen).
+- **Friends:** who's online and where they play; chat with them, or join their server or squad in one click.
+  Your status shows on Battlelog as well (online, away, or offline when you'd rather not be seen).
 - **Downloads:** only your language, resumable, in a queue, with updates, repairs, DLCs, moving games and a speed cap.
 - **Cloud saves:** synced before and after you play. When this PC and the cloud disagree, Snow asks.
 - **Venice Unleashed:** installed with Battlefield 3 and started from Snow.

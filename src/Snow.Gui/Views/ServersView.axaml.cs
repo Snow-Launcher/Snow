@@ -50,6 +50,13 @@ public partial class ServersView : UserControl
         if (sender is Control { DataContext: ServerItemViewModel item } && DataContext is ServersViewModel servers) servers.ShowDetailsOf(item);
     }
 
+    private void OnPlayerContextRequested(object? sender, Avalonia.Input.ContextRequestedEventArgs e)
+    {
+        if (sender is not Button { Flyout: { } menu } row) return;
+        menu.ShowAt(row);
+        e.Handled = true;
+    }
+
     private void OnPlayerRowEntered(object? sender, Avalonia.Input.PointerEventArgs e)
     {
         if (sender is not Control { DataContext: ViewModels.PlayerRow row } control) return;

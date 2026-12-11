@@ -59,6 +59,7 @@
         </StackPanel>
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
           <Button Classes="primary" Content="Add friend" Command="{Binding AddFriendCommand}" IsVisible="{Binding CanAdd}" />
+          <Button Content="Message" Command="{Binding MessageCommand}" IsVisible="{Binding CanBlock}" />
           <Button Content="Withdraw request" Command="{Binding WithdrawCommand}" IsVisible="{Binding IsPending}" />
           <Button Width="36" Padding="0" ToolTip.Tip="More" IsVisible="{Binding HasContent}">
             <c:Icon Data="{StaticResource IconChevronDown}" Size="14" />

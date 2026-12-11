@@ -77,12 +77,12 @@ public sealed class FriendsHub
         return sal is null ? null : await new FriendsService(sal).GetMeAsync(cancellationToken).ConfigureAwait(false);
     }
 
-    public async Task<IReadOnlyList<EaPlayer>> SearchAsync(string text, int max = 20, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<EaPlayer>> SearchAsync(string text, int max = 20, bool exactToo = true, CancellationToken cancellationToken = default)
     {
         using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);
         var friends = new FriendsService(sal);
         var found = await friends.SearchAsync(text, max, cancellationToken).ConfigureAwait(false);
-        if (found.Count > 0) return found;
+        if (found.Count > 0 || !exactToo) return found;
         return await FindByEaIdAsync(friends, text, cancellationToken).ConfigureAwait(false) is { } exact ? [exact] : found;
     }
 

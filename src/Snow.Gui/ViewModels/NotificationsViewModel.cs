@@ -28,9 +28,11 @@ public sealed class NotificationsViewModel : ObservableObject
 
     private DateTime _cleared = DateTime.MinValue;
 
+    private IEnumerable<AppNotification> Listed => _host.Notifications.Where(n => n.Kind != NotificationKind.Messages && n.At > _cleared);
+
     public ObservableCollection<NotificationRow> Items { get; } = new();
     public bool IsEmpty => Items.Count == 0;
-    public int Unseen => _host.Notifications.Count(n => n.At > _seen && n.At > _cleared);
+    public int Unseen => Listed.Count(n => n.At > _seen);
     public bool HasUnseen => Unseen > 0;
     public Command ClearCommand { get; }
 
@@ -45,7 +47,7 @@ public sealed class NotificationsViewModel : ObservableObject
     public void Rebuild()
     {
         Items.Clear();
-        foreach (var n in _host.Notifications.Where(n => n.At > _cleared)) Items.Add(new NotificationRow(n, n.At > _seen));
+        foreach (var n in Listed) Items.Add(new NotificationRow(n, n.At > _seen));
         OnPropertyChanged(nameof(IsEmpty));
         OnPropertyChanged(nameof(Unseen));
         OnPropertyChanged(nameof(HasUnseen));

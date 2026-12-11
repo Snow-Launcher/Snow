@@ -49,6 +49,7 @@ public partial class App : Application
         .AddSingleton<SettingsViewModel>()
         .AddSingleton<ServersViewModel>()
         .AddSingleton<FriendsViewModel>()
+        .AddSingleton<ChatViewModel>()
         .AddSingleton<NotificationsViewModel>()
         .AddSingleton<MainViewModel>()
         .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });

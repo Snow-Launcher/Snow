@@ -60,6 +60,10 @@
         </Animation>
       </Style.Animations>
     </Style>
+    <Style Selector="Button.icon.on">
+      <Setter Property="Background" Value="{DynamicResource Raised}" />
+      <Setter Property="Foreground" Value="{DynamicResource Text}" />
+    </Style>
     <Style Selector="Border.badge">
       <Setter Property="MinWidth" Value="15" />
       <Setter Property="Height" Value="15" />
@@ -92,7 +96,7 @@
     <DataTemplate DataType="vm:LogsViewModel"><v:LogsView /></DataTemplate>
   </Window.DataTemplates>
 
-  <Grid ColumnDefinitions="64,*" RowDefinitions="40,*">
+  <Grid ColumnDefinitions="64,*,Auto" RowDefinitions="40,*">
 
     <Border Grid.RowSpan="2" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
       <DockPanel>
@@ -154,7 +158,10 @@
     </Border>
 
     <ContentControl Grid.Column="1" Grid.RowSpan="2" Content="{Binding Content}" />
-    <Border Grid.Column="1" Grid.Row="1" Background="{DynamicResource Bg}" IsVisible="{Binding NeedsSignIn}">
+    <Border Grid.Column="2" Grid.Row="1" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="1,1,0,0" IsVisible="{Binding ShowFriends}">
+      <v:FriendsPanel DataContext="{Binding Friends}" />
+    </Border>
+    <Border Grid.Column="1" Grid.ColumnSpan="2" Grid.Row="1" Background="{DynamicResource Bg}" IsVisible="{Binding NeedsSignIn}">
       <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="400" Spacing="14">
         <Image Source="avares://snow-app/Assets/logo.png" Width="72" Height="72" HorizontalAlignment="Center" RenderOptions.BitmapInterpolationMode="HighQuality" />
         <TextBlock Text="Sign in to EA" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center" />
@@ -169,7 +176,7 @@
       </StackPanel>
     </Border>
 
-    <Panel Grid.Column="1">
+    <Panel Grid.Column="1" Grid.ColumnSpan="2">
       <Panel.Styles>
         <Style Selector="TextBlock.player">
           <Setter Property="Foreground" Value="{DynamicResource Text}" />
@@ -177,18 +184,13 @@
       </Panel.Styles>
       <Border Background="{DynamicResource Bg}" chrome:WindowDecorationProperties.ElementRole="TitleBar" />
       <StackPanel Name="TitleControls" Classes="controls" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,8,0">
-        <Button Name="FriendsButton" Classes="icon" ToolTip.Tip="Friends">
+        <Button Classes="icon" Classes.on="{Binding ShowFriends}" ToolTip.Tip="Friends" Command="{Binding ToggleFriendsCommand}">
           <Panel>
             <c:Icon Data="{StaticResource IconFriends}" />
-            <Border Classes="badge" IsVisible="{Binding Friends.HasRequestBadge}">
-              <TextBlock Text="{Binding Friends.RequestCount}" />
+            <Border Classes="badge" IsVisible="{Binding Friends.HasBadge}">
+              <TextBlock Text="{Binding Friends.BadgeCount}" />
             </Border>
           </Panel>
-          <Button.Flyout>
-            <Flyout Placement="BottomEdgeAlignedRight" Opened="OnFriendsOpened">
-              <v:FriendsPanel DataContext="{Binding Friends}" />
-            </Flyout>
-          </Button.Flyout>
         </Button>
         <Button Name="BellButton" Classes="icon" ToolTip.Tip="Notifications">
           <Panel>
@@ -309,7 +311,13 @@
     </Panel>
 
 
-    <StackPanel Grid.Column="1" Grid.Row="1" VerticalAlignment="Bottom">
+    <v:ChatPanel Grid.Column="1" Grid.Row="1" DataContext="{Binding Chat}" IsVisible="{Binding IsOpen}"
+                 HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,24,20" />
+
+    <StackPanel Grid.Column="1" Grid.Row="1" VerticalAlignment="Bottom" Classes="corner" Classes.beside="{Binding Chat.IsOpen}">
+      <StackPanel.Styles>
+        <Style Selector="StackPanel.corner.beside"><Setter Property="Margin" Value="0,0,352,0" /></Style>
+      </StackPanel.Styles>
       <ItemsControl ItemsSource="{Binding Toasts.Toasts}" IsVisible="{Binding Toasts.HasToasts}" HorizontalAlignment="Right" Width="380" Margin="0,0,24,16">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
@@ -421,7 +429,7 @@
       </Border>
     </StackPanel>
 
-    <Panel Grid.ColumnSpan="2" Grid.RowSpan="2" IsVisible="{Binding HasDialog}">
+    <Panel Grid.ColumnSpan="3" Grid.RowSpan="2" IsVisible="{Binding HasDialog}">
       <Border Background="#99000000" PointerPressed="OnDialogBackdrop" />
       <Border MinWidth="440" MaxWidth="540" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="24,22,24,20" CornerRadius="14"
               Background="{DynamicResource Raised}" BorderBrush="{DynamicResource Line2}" BorderThickness="1" BoxShadow="0 24 60 -20 #CC000000">
@@ -448,7 +456,7 @@
       </Border>
     </Panel>
 
-    <Panel Name="InstallPanel" Grid.ColumnSpan="2" Grid.RowSpan="2" IsVisible="{Binding HasInstallDialog}">
+    <Panel Name="InstallPanel" Grid.ColumnSpan="3" Grid.RowSpan="2" IsVisible="{Binding HasInstallDialog}">
       <Border Background="#99000000" PointerPressed="OnInstallDialogBackdrop" />
       <Border Width="480" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="24,22,24,20" CornerRadius="14"
               Background="{DynamicResource Raised}" BorderBrush="{DynamicResource Line2}" BorderThickness="1" BoxShadow="0 24 60 -20 #CC000000">
@@ -516,7 +524,7 @@
       </Border>
     </Panel>
 
-    <Panel Name="CoopPanel" Grid.ColumnSpan="2" Grid.RowSpan="2" IsVisible="{Binding HasCoopDialog}">
+    <Panel Name="CoopPanel" Grid.ColumnSpan="3" Grid.RowSpan="2" IsVisible="{Binding HasCoopDialog}">
       <Border Background="#99000000" PointerPressed="OnCoopDialogBackdrop" />
       <Border Width="440" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="24,22,24,20" CornerRadius="14"
               Background="{DynamicResource Raised}" BorderBrush="{DynamicResource Line2}" BorderThickness="1" BoxShadow="0 24 60 -20 #CC000000">

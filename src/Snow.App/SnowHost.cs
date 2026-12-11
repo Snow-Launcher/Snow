@@ -8,7 +8,7 @@ using Snow.Core.Platform;
 namespace Snow.App;
 
 public sealed record HostOptions(bool? Battlelog = null, PresenceMode? Presence = null, bool StubEa = false, bool LsxAtStart = false, bool Verbose = false,
-    Func<byte[], bool>? ShowsSomeone = null);
+    Func<byte[], bool>? ShowsSomeone = null, bool Chat = false);
 
 public sealed class SnowHost : IAsyncDisposable
 {
@@ -34,6 +34,7 @@ public sealed class SnowHost : IAsyncDisposable
     private readonly GameTracker _tracker;
     private readonly OwnServerFinder _serverFinder;
     private readonly PresenceConnection _presence;
+    private readonly ChatConnection _chat;
     private readonly BattlelogLauncher _battlelog;
     private readonly HostDownloads _downloads;
     private readonly UpdateChecker _updates;
@@ -73,6 +74,7 @@ public sealed class SnowHost : IAsyncDisposable
             ? Task.CompletedTask
             : Launcher.Cloud.AfterPlayAsync(profile, _reporter, CancellationToken.None), stop);
         _presence = new PresenceConnection(session, _play, _roster, () => _settings, options.Presence ?? settings.Presence, notifications, reporter, stop);
+        _chat = new ChatConnection(session, settingsStore, notifications, reporter, stop);
         _serverFinder = new OwnServerFinder(session, _play, () => _battlelog?.GameState, ReportServer, stop);
         _battlelog = new BattlelogLauncher(new BattlelogLaunchContext(session, site, _play, _tracker, _stubs, _serverFinder,
             () => _games, () => _lsx!, () => Launcher, tools, reporter, options.Verbose));
@@ -111,6 +113,8 @@ public sealed class SnowHost : IAsyncDisposable
     }
 
     public PresenceBook Friends => _roster.Presence;
+
+    public ChatConnection Chat => _chat;
 
     public SnowPlay? Server => _play.Server;
 
@@ -169,6 +173,7 @@ public sealed class SnowHost : IAsyncDisposable
             if (!_gravatar.Start()) { _gravatar.Dispose(); _gravatar = null; }
         }
         _presence.Start();
+        await _chat.SetEnabledAsync(_options.Chat && _presence.Mode != PresenceMode.Off).ConfigureAwait(false);
         if (Games.Select(g => g.Id).FirstOrDefault(GameResolver.HasBattlelogJoin) is { } section)
         {
             _battlelogPresence = new BattlelogPresenceLink(_session, section, _reporter, _stop.Token);
@@ -192,6 +197,7 @@ public sealed class SnowHost : IAsyncDisposable
     public async Task SetPresenceAsync(PresenceMode mode)
     {
         await _presence.SetModeAsync(mode).ConfigureAwait(false);
+        await _chat.SetEnabledAsync(_options.Chat && mode != PresenceMode.Off).ConfigureAwait(false);
         if (_battlelogPresence is { } battlelog) await battlelog.SetModeAsync(mode).ConfigureAwait(false);
     }
 
@@ -316,6 +322,7 @@ public sealed class SnowHost : IAsyncDisposable
         _lsx?.Dispose();
         _discord?.Dispose();
         await _presence.StopAsync().ConfigureAwait(false);
+        await _chat.SetEnabledAsync(false).ConfigureAwait(false);
         if (_battlelogPresence is { } battlelog) await battlelog.DisposeAsync().ConfigureAwait(false);
         _stubs.Dispose();
         if (battlelogWasRunning) _reporter.Info("Battlelog server stopped.");

@@ -34,6 +34,13 @@ public partial class TeamsList : UserControl
             Avalonia.Threading.Dispatcher.UIThread.Post(() => popup.IsOpen = false);
     }
 
+    private void OnPlayerContextRequested(object? sender, Avalonia.Input.ContextRequestedEventArgs e)
+    {
+        if (sender is not Button { Flyout: { } menu } row) return;
+        menu.ShowAt(row);
+        e.Handled = true;
+    }
+
     private void OnPlayerRowEntered(object? sender, Avalonia.Input.PointerEventArgs e)
     {
         if (sender is not Control { DataContext: PlayerRow row } control) return;

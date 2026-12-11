@@ -63,6 +63,7 @@ Why Snow's code is the way it is. Each record holds one decision: its context, w
 - [0043: Presence goes over EA's RTM service, spoken directly with a hand-written protobuf codec](0043-content-rtm-presence-protocol.md)
 - [0044: A downloaded game is registered by running its own touchup installer from installerdata.xml](0044-content-run-the-games-own-touchup.md)
 - [0108: Presence goes over EA's gRPC presence service, not RTM](0108-content-presence-over-eadp-presence-service.md)
+- [0139: Chat goes over EA's RTM service](0139-content-friends-chat-over-rtm.md)
 - [0045: SAL queries go as persisted-query GETs with a full-text POST fallback; Snow's own queries are free-form POSTs](0045-content-sal-graphql-persisted-queries.md)
 - [0046: Game acquisition lives in Snow.Content, apart from Snow.Core](0046-content-separate-acquisition-project.md)
 - [0110: EA Play games come from the owned list with ownership VAULT and are blocked once the membership ends](0110-content-ea-play-vault-games.md)

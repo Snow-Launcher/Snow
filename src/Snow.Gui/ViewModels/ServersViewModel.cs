@@ -66,6 +66,7 @@ public sealed record PlayerRow(int Place, string Name, string Squad, int Score, 
 {
     public Command? AddFriend { get; init; }
 
+    public Command? Message { get; init; }
     public Command? OpenEaProfile { get; init; }
 
     public Command? CopyName { get; init; }
@@ -735,6 +736,7 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
             ServerBrowser.ProfileUrl(server.Game, p.Name) is not null)
         {
             AddFriend = new Command(() => UiTask.Run(_requests.AddFriendAsync(p.AccountName ?? p.Name))),
+            Message = new Command(() => UiTask.Run(_requests.OpenChatAsync(p.AccountName ?? p.Name, AvatarOf(server, p)))),
             OpenEaProfile = new Command(() => _requests.OpenPlayer(p.AccountName ?? p.Name)),
             CopyName = new Command(() => UiTask.Run(_ui.CopyAsync(p.Name))),
             Block = new Command(() => UiTask.Run(_blocking.BlockAsync(p.AccountName ?? p.Name))),

@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.1.7
+
+### Chat
+
+- **Chat with your friends in Snow.** Click a friend to write to them. It's EA's own chat, so your messages are stored at EA and show up on your other PCs too. Unread messages show as a number on the friends button, and a notification tells you about new ones.
+- **Message players who aren't your friends.** Right-click a player in a server's player list, a battle report, the friends panel or the player search, or use Message on their profile. These chats are listed under "Other chats", where the ✕ closes one until that player writes again.
+- **You decide who can write to you.** "Only friends can message me" in Settings hides messages from everyone else, except players you wrote to first. Blocked players are always hidden. While your status is Offline, chat is off.
+
+### Friends
+
+- **Friends are now a panel on the right side** instead of a small popup. The friends button shows or hides it, and Snow remembers that.
+- **Search for players** by name in the friends panel, then add them, write to them or open their profile. Before, you had to type someone's exact EA ID and add them blindly.
+- **Friend requests take less space,** with accept and decline right next to the name and the rest in the right-click menu.
+- **Fold the sections of the friends panel,** such as Online, Other chats or Offline, with a click on their label.
+
+### DLCs
+
+- **No more "needs End Game" warning for maps that Battlefield 3 already has.** Since 1.6.0.1 the game includes every expansion, but Snow only noticed when it had installed, updated or repaired the game itself. With a copy from the EA app or Steam it still warned before joining and offered EA's old download, which the game would load instead of its newer files. If you installed a DLC that way, the game's page now offers to uninstall the old copy.
+- **Battlefield 4's free DLCs show up for Steam copies.** Night Operations, Community Operations and Legacy Operations were missing on the game's page.
+- **Joining from Battlelog right after Snow starts no longer asks to install DLCs you have.**
+
 ## 0.1.6
 
 ### Games bought on Steam

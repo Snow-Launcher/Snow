@@ -9,6 +9,21 @@ public sealed class PlayerRequests(FriendsHub friends, GuiReporter reporter, Ser
 
     public event Action? Changed;
 
+    public void OpenChat(string pd, string name, AvatarView? avatar = null) => navigation.ShowChat(pd, name, avatar);
+
+    public async Task OpenChatAsync(string name, AvatarView? avatar)
+    {
+        try
+        {
+            if (await Task.Run(() => friends.FindPlayerAsync(name)) is { } player) OpenChat(player.Pd, player.DisplayName, avatar);
+            else reporter.Warn($"Couldn't find {name} on EA, so you can't message them.");
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException or InvalidOperationException or NotSignedInException)
+        {
+            reporter.Warn($"Couldn't open a chat with {name}: {ex.Message}");
+        }
+    }
+
     public void OpenPlayer(string name, string? pd = null) => navigation.ShowPlayer(pd, name);
 
     public bool IsFriend(string name) => cache.FriendNames.Contains(name, StringComparer.OrdinalIgnoreCase);

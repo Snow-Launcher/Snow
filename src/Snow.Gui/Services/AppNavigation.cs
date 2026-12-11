@@ -19,6 +19,10 @@ public sealed class AppNavigation
         if (name.Length > 0 || pd is { Length: > 0 }) PlayerRequested?.Invoke(pd, name);
     }
 
+    public event Action<string, string, Snow.Gui.ViewModels.AvatarView?>? ChatRequested;
+
+    public void ShowChat(string pd, string name, Snow.Gui.ViewModels.AvatarView? avatar = null) => ChatRequested?.Invoke(pd, name, avatar);
+
     public void ShowServer(string game, string guid)
     {
         if (game.Length > 0 && guid.Length > 0) ServerRequested?.Invoke(game, guid);

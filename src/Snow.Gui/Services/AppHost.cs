@@ -48,6 +48,8 @@ public sealed class AppHost : IAsyncDisposable
 
     public event Action<AppNotification>? NotificationAdded;
 
+    public event Action<string>? ChatChanged;
+
     public event Action? SnowUpdated;
 
     public event Action<IReadOnlyList<UpdateNotice>>? UpdatesFound;
@@ -73,7 +75,7 @@ public sealed class AppHost : IAsyncDisposable
             Changed?.Invoke();
             return;
         }
-        var host = _factory.Create(new HostOptions(ShowsSomeone: AvatarStore.NotFlat), _reporter.Background);
+        var host = _factory.Create(new HostOptions(ShowsSomeone: AvatarStore.NotFlat, Chat: true), _reporter.Background);
         bool started;
         try { started = await host.StartAsync(); }
         catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidOperationException or TaskCanceledException
@@ -99,6 +101,8 @@ public sealed class AppHost : IAsyncDisposable
         host.PlayChanged += () => From(host, () => Changed?.Invoke());
         host.UpdatesFound += found => From(host, () => UpdatesFound?.Invoke(found));
         host.Friends.Changed += _ => From(host, () => Changed?.Invoke());
+        host.Chat.Book.Changed += pd => From(host, () => ChatChanged?.Invoke(pd));
+        host.Chat.ConnectedChanged += () => From(host, () => Changed?.Invoke());
         host.Downloads.Changed += job => From(host, () => DownloadChanged?.Invoke(job));
         host.Downloads.Removed += job => From(host, () => DownloadRemoved?.Invoke(job));
         _ = host.RestartRequested.ContinueWith(_ => From(host, () => SnowUpdated?.Invoke()), TaskScheduler.Default);

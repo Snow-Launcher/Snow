@@ -45,6 +45,8 @@ public sealed class ToastViewModel : ObservableObject
 
     public bool Stays { get; }
 
+    public string? Subject { get; init; }
+
     public ToastKind Kind { get; }
     public string Title { get; }
     public string Line { get; }

@@ -73,7 +73,7 @@
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:PlayerRow">
                       <Border Classes="player" Classes.friend="{Binding IsFriend}" Classes.you="{Binding IsMine}">
-                        <Button Classes="playerrow" PointerEntered="OnPlayerRowEntered">
+                        <Button Classes="playerrow" PointerEntered="OnPlayerRowEntered" ContextRequested="OnPlayerContextRequested">
                           <Grid ColumnDefinitions="26,*,66,62,54,40">
                             <TextBlock Text="{Binding Place}" Classes="muted" FontSize="12" VerticalAlignment="Center" />
                             <Grid Grid.Column="1" ColumnDefinitions="Auto,*">
@@ -106,6 +106,12 @@
                                   <StackPanel Orientation="Horizontal" Spacing="10">
                                     <c:Icon Data="{StaticResource IconPlay}" Filled="True" Size="13" VerticalAlignment="Center" />
                                     <TextBlock Text="Join their squad" />
+                                  </StackPanel>
+                                </Button>
+                                <Button Classes="menu" Command="{Binding Message}" IsVisible="{Binding CanBlock}">
+                                  <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <c:Icon Data="{StaticResource IconMessage}" Size="15" VerticalAlignment="Center" />
+                                    <TextBlock Text="Message" />
                                   </StackPanel>
                                 </Button>
                                 <Button Classes="menu" Command="{Binding AddFriend}" IsVisible="{Binding CanAddFriend}">

@@ -19,11 +19,27 @@ public partial class MainWindow : Window
         ui.Copy = async text => { if (Clipboard is { } clipboard) await Avalonia.Input.Platform.ClipboardExtensions.SetTextAsync(clipboard, text); };
         PlaceTitleControls();
         App.Services.GetRequiredService<Snow.App.Notifications>().ShownInApp = () => _active;
-        Activated += (_, _) => _active = true;
-        Deactivated += (_, _) => _active = false;
+        Activated += (_, _) => SetActive(true);
+        Deactivated += (_, _) => SetActive(false);
     }
 
+    private const double RoomForFriends = 1184;
+
     private volatile bool _active;
+
+    protected override void OnSizeChanged(SizeChangedEventArgs e)
+    {
+        base.OnSizeChanged(e);
+        if (DataContext is MainViewModel vm) vm.IsNarrow = e.NewSize.Width < RoomForFriends;
+    }
+
+    private void SetActive(bool active)
+    {
+        _active = active;
+        if (DataContext is not MainViewModel vm) return;
+        vm.Chat.WindowActive = active;
+        if (active && vm.ShowFriends) vm.Friends.Freshen();
+    }
 
     protected override void OnDataContextChanged(EventArgs e)
     {
@@ -51,7 +67,6 @@ public partial class MainWindow : Window
 
     private void ClosePanels()
     {
-        FriendsButton?.Flyout?.Hide();
         BellButton?.Flyout?.Hide();
         AccountButton?.Flyout?.Hide();
     }
@@ -85,11 +100,6 @@ public partial class MainWindow : Window
     {
         var picked = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = title, AllowMultiple = false });
         return picked.Count > 0 ? picked[0].TryGetLocalPath() : null;
-    }
-
-    private void OnFriendsOpened(object? sender, EventArgs e)
-    {
-        if (DataContext is MainViewModel vm) UiTask.Run(vm.Friends.LoadAsync());
     }
 
     private void OnNotificationsOpened(object? sender, EventArgs e) => (DataContext as MainViewModel)?.Notifications.Opened();

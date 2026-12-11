@@ -339,6 +339,7 @@ public sealed class ReportsViewModel : ObservableObject
             Joinable = false,
             LeftEarly = p.LeftEarly,
             AddFriend = new Command(() => UiTask.Run(_requests.AddFriendAsync(p.Name))),
+            Message = new Command(() => UiTask.Run(_requests.OpenChatAsync(p.Name, _requests.AvatarFor(game, p.Name, null, null)))),
             OpenEaProfile = new Command(() => _requests.OpenPlayer(p.Name)),
             CopyName = new Command(() => UiTask.Run(_ui.CopyAsync(p.Name))),
             Block = new Command(() => UiTask.Run(_blocking.BlockAsync(p.Name))),
