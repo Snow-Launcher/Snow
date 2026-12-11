@@ -52,8 +52,8 @@ internal sealed class BattlelogLauncher(BattlelogLaunchContext context)
         {
             server.Start();
             _server = server;
-            var names = Games.Values.Select(p => p.DisplayName).Distinct().OrderBy(n => n);
-            context.Reporter.Info($"Launchable from Battlelog: {string.Join(", ", names)}");
+            var names = Games.Values.Where(p => GameResolver.HasBattlelogJoin(p.Id)).Select(p => p.DisplayName).Distinct().OrderBy(n => n);
+            context.Reporter.Info($"Battlelog games found: {string.Join(", ", names)}");
             context.Reporter.Info("Snow Battlelog server running on 127.0.0.1:3215 and :4219 (EA-app-free).");
         }
         catch (Exception ex)
