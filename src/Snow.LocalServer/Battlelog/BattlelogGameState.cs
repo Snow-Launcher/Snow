@@ -5,7 +5,10 @@ namespace Snow.LocalServer.Battlelog;
 
 public sealed class BattlelogGameState
 {
+    private static readonly TimeSpan AlertHold = TimeSpan.FromSeconds(5);
+
     private readonly object _gate = new();
+    private (string Line, DateTime At)? _alert;
     private int _generation;
     private volatile string? _latestState;
     private volatile bool _everStarted;
@@ -105,6 +108,7 @@ public sealed class BattlelogGameState
             _tag = tag;
             _processName = processName;
             _latestState = null;
+            _alert = null;
             _everStarted = false;
             _synthetic = Wine.IsNeeded;
             _multiplayer = multiplayer;
@@ -139,7 +143,7 @@ public sealed class BattlelogGameState
             if (Volatile.Read(ref _generation) != generation) return;
             if (e.Kind == "state")
             {
-                if (e.Detail != "StateChanged") _latestState = e.Detail;
+                Receive(e.Detail, DateTime.UtcNow);
             }
             else if (_verbose && e.Kind == "pipe") Console.Error.WriteLine($"[pipe] {e.Detail}");
             else if (_verbose && e.Kind == "raw") Console.Error.WriteLine($"[pipe] bytes {e.Detail}");
@@ -147,10 +151,21 @@ public sealed class BattlelogGameState
         try { await watcher.RunAsync(ct); } catch { }
     }
 
-    public (int Code, string Body) Build()
+    internal void Receive(string state, DateTime now)
     {
-        var alive = IsRunning(_processName);
+        if (state == "StateChanged") return;
+        if (state.StartsWith("Alert ", StringComparison.Ordinal))
+            lock (_gate) _alert = (state, now);
+        _latestState = state;
+    }
+
+    public (int Code, string Body) Build() => Build(IsRunning(_processName), DateTime.UtcNow);
+
+    internal (int Code, string Body) Build(bool alive, DateTime now)
+    {
         if (alive) _everStarted = true;
+        lock (_gate)
+            if (_alert is { } alert && now - alert.At < AlertHold) return (200, $"{_tag}-GAME\t{ToStreamLine(alert.Line)}");
         var state = _latestState ?? (alive && _synthetic ? Synthesized() : null);
 
         if (alive)

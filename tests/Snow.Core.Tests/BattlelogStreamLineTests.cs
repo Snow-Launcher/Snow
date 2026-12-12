@@ -21,4 +21,22 @@ public sealed class BattlelogStreamLineTests
     [InlineData("StateChanged: ERR_MATCHMAKE_FAILED", "StateChanged\tERR_MATCHMAKE_FAILED")]
     public void An_errors_name_comes_first_so_battlelog_reads_its_source_and_reason_after_it(string state, string expected) =>
         Assert.Equal(expected, BattlelogGameState.ToStreamLine(state));
+
+    [Fact]
+    public void An_error_reaches_battlelog_even_when_the_game_closes_right_after_it()
+    {
+        var game = new BattlelogGameState();
+        var kicked = new DateTime(2026, 12, 12, 4, 0, 0, DateTimeKind.Utc);
+        const string error = "-GAME\tAlert\tERR_DISCONNECT_GAME_KICKEDVIAPUNKBUSTER\t0\t23\t-1\tbanned";
+
+        game.Receive("StateChanged : State_GameLoading State_Game 42", kicked.AddSeconds(-9));
+        Assert.Equal((200, "-GAME\tStateChanged\tState_GameLoading\tState_Game\t42"), game.Build(alive: true, kicked.AddSeconds(-8)));
+
+        game.Receive("Alert : ERR_DISCONNECT_GAME_KICKEDVIAPUNKBUSTER 0 23 -1 banned", kicked);
+        game.Receive("StateChanged : State_GameLeaving State_NA 42", kicked);
+
+        Assert.Equal((200, error), game.Build(alive: true, kicked.AddSeconds(1)));
+        Assert.Equal((200, error), game.Build(alive: false, kicked.AddSeconds(4)));
+        Assert.Equal((200, "-GAME\tStateChanged\tGAMEISGONE"), game.Build(alive: false, kicked.AddSeconds(5)));
+    }
 }

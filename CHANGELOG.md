@@ -10,7 +10,7 @@
 ### Battlefield 3 and Hardline on Battlelog
 
 - **Joining a Battlefield 3 server from Battlelog no longer asks for Back to Karkand.** It came up on every server with that expansion in its map rotation, even while a base game map was running. Snow now tells Battlelog about all expansions that come with the game.
-- **Battlelog shows the real reason when a join fails or you're kicked** instead of "Something went wrong (NaN 0)".
+- **Battlelog shows the real reason when a join fails or you're kicked** instead of "Something went wrong (NaN 0)", also when the game closes right after it.
 - **Steam's Play button opens Battlelog signed in** for Battlefield 3 and Hardline. Before, Battlelog could show "Wrong email or password".
 
 ### Updates
