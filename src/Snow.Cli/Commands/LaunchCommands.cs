@@ -122,10 +122,13 @@ internal sealed class LaunchCommands(GameResolver gameResolver, LaunchServiceFac
         using var cts = new CancellationTokenSource();
         using var stopSignals = CliSupport.StopOnSignals(cts);
         await EnsureAppAsync(cts.Token);
-        if (SteamCopy.KnownGame(steamAppId) is { } known && SteamCopy.AppId(known.Dir) == steamAppId &&
-            await HostControl.TryRunAsync(new HostCommand("launch", Game: known.Game, Dir: known.Dir, FromSteam: true),
-                ConsoleReporter.Instance, cts.Token) is { } hostedKnown)
-            return await FollowAsync(hostedKnown, known.Dir, steamAppId, cts.Token);
+        if (SteamCopy.KnownGame(steamAppId) is { } known && SteamCopy.AppId(known.Dir) == steamAppId)
+        {
+            if (LaunchService.StartsThroughBattlelog(known.Game)) return await OpenBattlelogAsync(known.Game);
+            if (await HostControl.TryRunAsync(new HostCommand("launch", Game: known.Game, Dir: known.Dir, FromSteam: true),
+                    ConsoleReporter.Instance, cts.Token) is { } hostedKnown)
+                return await FollowAsync(hostedKnown, known.Dir, steamAppId, cts.Token);
+        }
         var game = await SteamGameAsync(steamAppId);
         if (game is null)
         {
@@ -133,6 +136,7 @@ internal sealed class LaunchCommands(GameResolver gameResolver, LaunchServiceFac
             return 1;
         }
         SteamCopy.Remember(steamAppId, game.Profile.Id, game.InstallDir);
+        if (LaunchService.StartsThroughBattlelog(game.Profile.Id)) return await OpenBattlelogAsync(game.Profile.Id);
         if (await HostControl.TryRunAsync(new HostCommand("launch", Game: game.Profile.Id, Dir: game.InstallDir, FromSteam: true),
                 ConsoleReporter.Instance, cts.Token) is { } hosted)
             return await FollowAsync(hosted, game.InstallDir, steamAppId, cts.Token);

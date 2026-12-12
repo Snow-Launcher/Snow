@@ -73,4 +73,39 @@ public class BattlelogOffersTests
         }
         finally { Directory.Delete(dir, recursive: true); }
     }
+
+    [Fact]
+    public void Bf3ListsTheExpansionsInItsOwnFolderSoBattlelogDoesntAskForThem()
+    {
+        var dir = Directory.CreateTempSubdirectory("snow-bf3-packs-").FullName;
+        try
+        {
+            Assert.Empty(BattlelogOffers.WithBf3Packs([], BattlelogOffers.Bf3Packs(dir)));
+
+            foreach (var map in new[] { "MP_001", "XP1_001", "XP5_001" })
+            {
+                var folder = Directory.CreateDirectory(Path.Combine(dir, "Data", "Win32", "Levels", map)).FullName;
+                File.WriteAllText(Path.Combine(folder, map + ".toc"), "");
+                File.WriteAllText(Path.Combine(folder, map + ".sb"), "");
+            }
+            var dlcs = BattlelogOffers.WithBf3Packs([("OFB-EAST:109546437", "End Game", true), ("OFB-EAST:55172", "Aftermath", false)], BattlelogOffers.Bf3Packs(dir));
+
+            Assert.Equal([("OFB-EAST:109546437", true), ("OFB-EAST:55172", false), ("OFB-EAST:41331", true)], dlcs.Select(d => (d.OfferId, d.Installed)));
+        }
+        finally { Directory.Delete(dir, recursive: true); }
+    }
+
+    [Fact]
+    public void AnOlderBf3ListsBackToKarkandFromItsOwnDlcFolder()
+    {
+        var dir = Directory.CreateTempSubdirectory("snow-bf3-b2k-").FullName;
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(dir, "Update", "Xpack1"));
+            Directory.CreateDirectory(Path.Combine(dir, "Update", "Xpack2"));
+
+            Assert.Equal([1], BattlelogOffers.Bf3Packs(dir));
+        }
+        finally { Directory.Delete(dir, recursive: true); }
+    }
 }

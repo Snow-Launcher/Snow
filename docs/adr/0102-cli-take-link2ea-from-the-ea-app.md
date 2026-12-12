@@ -85,6 +85,14 @@ gone. A working handler, the EA app's included, is never replaced, so the
 admin rights, and `snow stub-ea off` and `snow uninstall` remove it like any
 other Snow handler.
 
+## Amendment: Steam's Play opens Battlelog for BF3 and Hardline
+
+Both games only bounce to Battlelog when started bare (ADR 0124). BF3's exe has the address `/bf3/sso/` built in, and
+a player's Steam start opened it with a 212-character token (2026-12-12). Battlelog refused that with "Wrong email or password"
+(`/gate/?reason=pass`), while Snow's own `?tokentype=code&code=` address signed in. So for these games the link handler
+opens Battlelog signed in, as `snow launch` does, and doesn't start the exe. Snow doesn't hand them to Steam either
+(`snow launch bf3 --raw`), since Steam would only send the link back.
+
 ## Where
 
 - `src/Snow.Core/Battlelog/Link2EaScheme.cs` (`IsTaken`, `IsTakenBy`, `ClaimUnhandled`, `Release`)

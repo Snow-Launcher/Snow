@@ -56,7 +56,7 @@ internal sealed class DirectLauncher(LaunchContext context)
         var account = (await context.Session.GetAccountAsync(cancellationToken).ConfigureAwait(false))!;
 
         if (OperatingSystem.IsWindows() && prepared.Request.SteamAppId is { Length: > 0 } steamAppId
-            && options.Profile is null && !options.FromSteam && options.Paused is null && context.Settings.LaunchViaSteam(profile.Id))
+            && options.Profile is null && !options.FromSteam && options.Paused is null && !LaunchService.StartsThroughBattlelog(profile.Id) && context.Settings.LaunchViaSteam(profile.Id))
             return await LaunchThroughSteamAsync(profile, prepared, steamAppId, reporter, cancellationToken).ConfigureAwait(false);
 
         await context.Activation.EnsureLicenseAsync(profile, prepared.Install.InstallDir, reporter, cancellationToken).ConfigureAwait(false);

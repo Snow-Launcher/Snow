@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using Snow.Core.Game;
+using Snow.Core.Platform;
 using Snow.LocalServer.Battlelog;
 
 namespace Snow.App;
@@ -11,6 +12,12 @@ internal sealed class BattlelogOffers(SnowSession session, Func<IReadOnlyDiction
     private static readonly TimeSpan InstallKeep = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan DlcKeep = TimeSpan.FromMinutes(10);
     private static readonly TimeSpan FirstDlcWait = TimeSpan.FromSeconds(10);
+
+    private static readonly Dictionary<int, string> Bf3PackOffers = new()
+    {
+        [BackToKarkand] = "OFB-EAST:41331", [2] = "OFB-EAST:50631", [3] = "OFB-EAST:51080", [4] = "OFB-EAST:55172", [5] = "OFB-EAST:109546437",
+    };
+    private const int BackToKarkand = 1;
 
     private readonly ConcurrentDictionary<string, (string? Dir, string Version, DateTime At)> _installs = new();
     private readonly ConcurrentDictionary<string, (IReadOnlyList<DlcStatus> Dlcs, DateTime At)> _dlcs = new();
@@ -34,6 +41,7 @@ internal sealed class BattlelogOffers(SnowSession session, Func<IReadOnlyDiction
         List<(string, string, bool)> dlcs;
         using (tools.Wine.ForGame(profile.Id))
             dlcs = (known.Dlcs ?? []).Select(d => (d.Dlc.OfferId, d.Dlc.Name, dir is not null && d.InstalledNow(dir))).ToList();
+        if (dir is not null && profile.Id == KnownGames.Bf3.Alias) dlcs = WithBf3Packs(dlcs, Bf3Packs(dir));
         return Build(owned.Select(g => (g.Key, g.Value)), dir is not null, dlcs, version);
     }
 
@@ -48,6 +56,23 @@ internal sealed class BattlelogOffers(SnowSession session, Func<IReadOnlyDiction
         }
         foreach (var (offerId, name, dlcInstalled) in dlcs) offers.Add(new BattlelogOffer(offerId, name, BaseGame: false, installed && dlcInstalled));
         return offers;
+    }
+
+    internal static IReadOnlySet<int> Bf3Packs(string installDir)
+    {
+        var packs = new HashSet<int>(BaseGameMaps.Packs(installDir));
+        if (Directory.Exists(HostPath.Combine(installDir, $"Update/Xpack{BackToKarkand}"))) packs.Add(BackToKarkand);
+        return packs;
+    }
+
+    internal static List<(string OfferId, string Name, bool Installed)> WithBf3Packs(
+        IEnumerable<(string OfferId, string Name, bool Installed)> dlcs, IReadOnlySet<int> packs)
+    {
+        var all = dlcs.ToList();
+        foreach (var (pack, offer) in Bf3PackOffers)
+            if (packs.Contains(pack) && !all.Any(d => d.OfferId.Equals(offer, StringComparison.OrdinalIgnoreCase)))
+                all.Add((offer, MapNames.PackName(KnownGames.Bf3.Alias, pack), true));
+        return all;
     }
 
     private (string? Dir, string Version) Install(GameProfile profile)

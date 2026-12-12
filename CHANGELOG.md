@@ -7,6 +7,11 @@
 - **Snow tells you why a server kicked or banned you.** When it happens while joining, the join card shows who did it (PunkBuster, FairFight or an admin) and the server's own reason instead of an error code.
 - **A notification when you're kicked or banned during a match,** with the same reason. You can turn it off in Settings.
 
+### Battlefield 3 and Hardline on Battlelog
+
+- **Joining a Battlefield 3 server from Battlelog no longer asks for Back to Karkand.** It came up on every server with that expansion in its map rotation, even while a base game map was running. Snow now tells Battlelog about all expansions that come with the game.
+- **Steam's Play button opens Battlelog signed in** for Battlefield 3 and Hardline. Before, Battlelog could show "Wrong email or password".
+
 ### Updates
 
 - **Snow opens from the tray again after updating itself.** When Snow started in the tray and installed an update before you had opened it, its window stayed closed or Snow crashed. It now restarts into the new version by itself while its window is closed, but never during a game, a download, a join or a cloud save upload.
