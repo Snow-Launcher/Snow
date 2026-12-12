@@ -16,6 +16,15 @@ manager.
 - A .deb install is not replaced: the new .deb is saved to Downloads and opened in the software installer.
 - With `selfUpdate` on (the default for new installs since 6 Dec 2026), the host installs an update when no game and no
   download runs, then asks to be restarted.
+- The app must not go on as the old version: a single-file .NET program loads its assemblies from its own file when they
+  are first needed, and finds that file by path. After the rename the path holds the new version, so the first use fails
+  (seen on Linux on 12 Dec 2026: an app in the tray since login crashed in `HarfBuzzSharp` when its window first opened;
+  .NET's loader does the same on Windows). `ProgramFile` notes the file's time and size at the start and tells when it changed.
+  - After installing an update the app restarts with `--tray` as soon as its window is closed and nothing is going on
+    (`SnowHost.Idle`: no game, no cloud save sync after one, no download, no command; and no join).
+  - Opening the window of a replaced app restarts it first, with the window or the `snow://` link. Only when the window
+    was already open once and something is going on does the old one show, since its parts are loaded.
+  - With the window open, the "Restart" button stays the user's choice.
 - `SNOW_UPDATE_SOURCE` points at another releases-API URL or a local JSON file of the same shape, for testing.
 
 ## Consequences
@@ -24,6 +33,7 @@ A failed update leaves the installed Snow untouched.
 ## Where
 - `src/Snow.App/SelfUpdate.cs` (`SelfUpdate`)
 - `src/Snow.App/Host/UpdateChecker.cs`
+- `src/Snow.App/ProgramFile.cs`, `src/Snow.Gui/App.axaml.cs` (`RestartsFirst`, `RestartWhenIdle`, `RestartAsync`)
 
 When the background check finds a newer Snow and does not install it itself, it hands the release to the app
 (`SelfUpdate.Announce`), and the "Snow updates" page shows **Update** at once instead of "Check for updates". Snow's own update messages in the app carry the next step as a button: **Update** when a new Snow is out, **Restart**

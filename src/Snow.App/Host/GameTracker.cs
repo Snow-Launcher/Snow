@@ -13,6 +13,10 @@ internal sealed class GameTracker(PlayState play, Func<GameProfile, string, Task
     private readonly ConcurrentDictionary<string, DateTime> _tracking = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentDictionary<string, ConcurrentDictionary<string, GameProfile>> _profiles = new(StringComparer.OrdinalIgnoreCase);
 
+    private int _atWork;
+
+    public bool Busy => Volatile.Read(ref _atWork) > 0;
+
     public bool IsTracking(string key) => _tracking.ContainsKey(Key(key));
 
     public void Track(GameProfile profile, string installDir, bool foundRunning = false) =>
@@ -27,6 +31,7 @@ internal sealed class GameTracker(PlayState play, Func<GameProfile, string, Task
         if (!isNew) _tracking[key] = now;
         play.Start(profile, foundRunning);
         if (!isNew) return;
+        Interlocked.Increment(ref _atWork);
         _ = Task.Run(async () =>
         {
             try
@@ -38,13 +43,17 @@ internal sealed class GameTracker(PlayState play, Func<GameProfile, string, Task
             catch (OperationCanceledException) { }
             finally
             {
-                _tracking.TryRemove(key, out _);
-                var started = _profiles.TryRemove(key, out var all) ? all.Values.ToList() : [profile];
-                if (!stop.IsCancellationRequested)
+                try
                 {
-                    foreach (var p in started) play.Stop(p);
-                    await ended(profile, key).ConfigureAwait(false);
+                    _tracking.TryRemove(key, out _);
+                    var started = _profiles.TryRemove(key, out var all) ? all.Values.ToList() : [profile];
+                    if (!stop.IsCancellationRequested)
+                    {
+                        foreach (var p in started) play.Stop(p);
+                        await ended(profile, key).ConfigureAwait(false);
+                    }
                 }
+                finally { Interlocked.Decrement(ref _atWork); }
             }
         });
     }

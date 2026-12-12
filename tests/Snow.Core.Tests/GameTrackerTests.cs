@@ -28,4 +28,24 @@ public class GameTrackerTests
         Assert.Empty(play.Sessions);
         Assert.False(tracker.IsTracking(@"D:\SteamLibrary\steamapps\common\Battlefield 4"));
     }
+
+    [Fact]
+    public async Task It_stays_busy_until_the_work_after_the_game_is_done()
+    {
+        var play = new PlayState();
+        var upload = new TaskCompletionSource();
+        var uploading = new TaskCompletionSource();
+        var tracker = new GameTracker(play, (_, _) => { uploading.TrySetResult(); return upload.Task; }, CancellationToken.None,
+            TimeSpan.FromMilliseconds(10), TimeSpan.FromMilliseconds(10));
+        Assert.False(tracker.Busy);
+
+        tracker.Track(Game("bf3"), "game", () => false);
+        await uploading.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.Empty(play.Sessions);
+        Assert.True(tracker.Busy);
+
+        upload.SetResult();
+        for (var i = 0; i < 200 && tracker.Busy; i++) await Task.Delay(10);
+        Assert.False(tracker.Busy);
+    }
 }

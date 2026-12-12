@@ -12,6 +12,8 @@ internal static class Program
 
     public static SingleInstance? Instance { get; private set; }
 
+    public static Snow.App.ProgramFile File { get; private set; } = new(null);
+
     [STAThread]
     public static int Main(string[] args)
     {
@@ -27,6 +29,7 @@ internal static class Program
             Console.Error.WriteLine(forwardProblem);
             return 1;
         }
+        File = Snow.App.ProgramFile.Running();
         WaitForPrevious(args);
         StartLink = args.FirstOrDefault(a => Snow.Core.Battlelog.SnowScheme.IsLink(a) || Snow.Core.Platform.DiscordLaunchScheme.IsLink(a));
         StartInTray = StartLink is not null ? IsLaunchLink(StartLink) : args.Contains("--tray");

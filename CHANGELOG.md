@@ -7,6 +7,10 @@
 - **Snow tells you why a server kicked or banned you.** When it happens while joining, the join card shows who did it (PunkBuster, FairFight or an admin) and the server's own reason instead of an error code.
 - **A notification when you're kicked or banned during a match,** with the same reason. You can turn it off in Settings.
 
+### Updates
+
+- **Snow opens from the tray again after updating itself.** When Snow started in the tray and installed an update before you had opened it, its window stayed closed or Snow crashed. It now restarts into the new version by itself while its window is closed, but never during a game, a download, a join or a cloud save upload.
+
 ## 0.2.0
 
 ### Chat

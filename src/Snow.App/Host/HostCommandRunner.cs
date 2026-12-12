@@ -20,7 +20,18 @@ internal sealed class HostCommandRunner(GameResolver resolver, Func<LaunchServic
         }
     }
 
+    private int _running;
+
+    public bool Busy => Volatile.Read(ref _running) > 0;
+
     public async Task<int> RunAsync(HostCommand c, IReporter reporter, CancellationToken cancellationToken)
+    {
+        Interlocked.Increment(ref _running);
+        try { return await RunOneAsync(c, reporter, cancellationToken).ConfigureAwait(false); }
+        finally { Interlocked.Decrement(ref _running); }
+    }
+
+    private async Task<int> RunOneAsync(HostCommand c, IReporter reporter, CancellationToken cancellationToken)
     {
         var launch = launcher();
         switch (c.Kind)

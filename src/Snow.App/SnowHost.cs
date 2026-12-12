@@ -134,6 +134,9 @@ public sealed class SnowHost : IAsyncDisposable
         remove => _updates.UpdatesFound -= value;
     }
 
+    public bool Idle => !_tracker.Busy && _play.Sessions.Count == 0 && !_commands.Busy
+        && _downloads.Jobs.Jobs.All(j => j.State is not (JobState.Running or JobState.Queued));
+
     public Task RestartRequested => _updates.RestartRequested;
 
     public async Task<bool> StartAsync(CancellationToken cancellationToken = default)

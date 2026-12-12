@@ -145,6 +145,8 @@ public sealed class AppHost : IAsyncDisposable
         if (ReferenceEquals(Host, host)) raise();
     });
 
+    public bool Idle => Host?.Idle ?? true;
+
     public GameProfile? Playing => Host?.Playing;
 
     public IReadOnlyList<PlaySession> Sessions => Host?.Sessions ?? [];

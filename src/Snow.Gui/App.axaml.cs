@@ -70,6 +70,9 @@ public partial class App : Application
     private IClassicDesktopStyleApplicationLifetime? _desktop;
     private MainWindow? _window;
     private bool _quitting;
+    private bool _opened;
+    private bool _restarting;
+    private Avalonia.Threading.DispatcherTimer? _restartWhenIdle;
 
     public override void OnFrameworkInitializationCompleted()
     {
@@ -95,7 +98,12 @@ public partial class App : Application
                 e.Cancel = true;
                 _window.Hide();
             };
-            if (!Program.StartInTray) desktop.MainWindow = _window;
+            if (!Program.StartInTray)
+            {
+                desktop.MainWindow = _window;
+                _opened = true;
+            }
+            Services.GetRequiredService<AppHost>().SnowUpdated += RestartWhenIdle;
             CreateTrayIcon();
             Services.GetRequiredService<AppUi>().ShowWindow = ShowWindow;
             var links = Services.GetRequiredService<SnowLinkHandler>();
@@ -131,6 +139,7 @@ public partial class App : Application
 
     private async Task OpenLinkAsync(SnowLinkHandler links, string link)
     {
+        if (RestartsFirst && await RestartAsync(link: link)) return;
         if (!Program.IsLaunchLink(link)) ShowWindow();
         await links.OpenAsync(link);
     }
@@ -174,23 +183,59 @@ public partial class App : Application
 
     public void ShowWindow()
     {
+        if (_window is null || _desktop is null || _restarting) return;
+        if (RestartsFirst) UiTask.Run(RestartOrShowAsync());
+        else ShowNow();
+    }
+
+    private static bool Idle => Services.GetRequiredService<AppHost>().Idle && !Services.GetRequiredService<JoinStatusViewModel>().IsJoining;
+
+    private bool RestartsFirst => _window is { IsVisible: false } && Program.File.Replaced && (!_opened || Idle);
+
+    private async Task RestartOrShowAsync()
+    {
+        if (!await RestartAsync()) ShowNow();
+    }
+
+    private void RestartWhenIdle()
+    {
+        if (_restartWhenIdle is not null) return;
+        _restartWhenIdle = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+        _restartWhenIdle.Tick += (_, _) =>
+        {
+            if (_window is { IsVisible: false } && Program.File.Replaced && Idle) UiTask.Run(RestartAsync(tray: true));
+        };
+        _restartWhenIdle.Start();
+    }
+
+    private void ShowNow()
+    {
         if (_window is null || _desktop is null) return;
+        _opened = true;
         _desktop.MainWindow ??= _window;
         _window.Show();
         if (_window.WindowState == WindowState.Minimized) _window.WindowState = WindowState.Normal;
         _window.Activate();
     }
 
-    public async Task<bool> RestartAsync()
+    public async Task<bool> RestartAsync(bool tray = false, string? link = null)
     {
+        if (_restarting || _quitting) return true;
         var installed = SelfUpdate.InstalledAppPath;
-        var exe = File.Exists(installed) ? installed : Environment.ProcessPath;
+        var exe = !Program.File.Replaced && File.Exists(installed) ? installed : Environment.ProcessPath;
         if (exe is null) return false;
         var start = new System.Diagnostics.ProcessStartInfo(exe) { UseShellExecute = false };
         start.ArgumentList.Add(Program.AfterArgument);
         start.ArgumentList.Add(Environment.ProcessId.ToString(CultureInfo.InvariantCulture));
+        if (tray) start.ArgumentList.Add("--tray");
+        if (link is not null) start.ArgumentList.Add(link);
         try { System.Diagnostics.Process.Start(start)?.Dispose(); }
-        catch (System.ComponentModel.Win32Exception) { return false; }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            _restartWhenIdle?.Stop();
+            return false;
+        }
+        _restarting = true;
         await QuitAsync();
         return true;
     }
