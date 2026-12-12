@@ -16,6 +16,7 @@ public partial class App : Application
     public static ServiceProvider Services { get; } = new ServiceCollection().AddSnow()
         .AddSingleton<AppUi>()
         .AddSingleton(_ => new Snow.Core.Platform.WineSetup())
+        .AddSingleton(_ => new SnowLog(Snow.Core.Platform.DetachedStart.LogFolder))
         .AddSingleton<GuiReporter>()
         .AddSingleton<GameOwners>()
         .AddSingleton<EaStubQuestion>()

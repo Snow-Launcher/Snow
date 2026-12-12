@@ -15,12 +15,14 @@ public sealed class GuiReporter : IAskingReporter
 {
     private const int Kept = 5000;
     private readonly AppUi _ui;
+    private readonly SnowLog _file;
     private readonly object _gate = new();
     private readonly List<LogLine> _log = new();
 
-    public GuiReporter(AppUi ui)
+    public GuiReporter(AppUi ui, SnowLog file)
     {
         _ui = ui;
+        _file = file;
         Background = new QuietReporter(this);
     }
 
@@ -56,6 +58,7 @@ public sealed class GuiReporter : IAskingReporter
             _log.Add(line);
             if (_log.Count > Kept) _log.RemoveRange(0, _log.Count - Kept);
         }
+        _file.Write(line.At, warning, message);
         Dispatcher.UIThread.Post(() =>
         {
             Logged?.Invoke(line);

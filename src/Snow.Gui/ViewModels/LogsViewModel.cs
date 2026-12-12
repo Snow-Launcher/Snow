@@ -47,12 +47,19 @@ public sealed class LogsViewModel : ObservableObject
         {
             if (Directory.Exists(DetachedStart.LogFolder))
                 foreach (var file in Directory.EnumerateFiles(DetachedStart.LogFolder, "*.log").OrderByDescending(File.GetLastWriteTimeUtc))
-                    Sources.Add(new LogSource(Path.GetFileNameWithoutExtension(file), file));
+                    Sources.Add(new LogSource(NameOf(file), file));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         _selected = null;
         Selected = Sources.FirstOrDefault(s => s.Name == keep) ?? Sources[0];
     }
+
+    private static string NameOf(string file) => Path.GetFileName(file) switch
+    {
+        Snow.App.SnowLog.FileName => "Snow, saved",
+        Snow.App.SnowLog.OlderFileName => "Snow, saved (older)",
+        _ => Path.GetFileNameWithoutExtension(file),
+    };
 
     private void Load()
     {
