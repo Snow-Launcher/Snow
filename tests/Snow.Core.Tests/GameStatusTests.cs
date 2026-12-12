@@ -58,7 +58,7 @@ public class GameStatusTests
     }
 
     [Fact]
-    public void Only_a_kick_after_playing_ends_a_match()
+    public void A_kick_needs_a_notice_once_no_join_card_shows_it()
     {
         static GameStatus Seen(string detail) => GameStatus.Parse(detail, At)!;
         var connecting = Seen("StateChanged : State_Connecting State_Game 1");
@@ -68,9 +68,13 @@ public class GameStatusTests
         var lost = Seen("Alert : ERR_DISCONNECT_CONNECTIONLOST 0 0 0");
         var watch = new RemovalWatch();
 
-        Assert.Equal([false, false, false], new[] { connecting, loading, kick }.Select(watch.EndsMatch));
-        Assert.Equal([false, false, false, true, false], new[] { playing, lost, loading, kick, kick }.Select(watch.EndsMatch));
-        Assert.Equal([false, false, false], new[] { playing, connecting, kick }.Select(watch.EndsMatch));
+        bool[] Notices(bool joinCardShows, params GameStatus[] seen) => seen.Select(s => watch.NeedsNotice(s, joinCardShows)).ToArray();
+
+        Assert.Equal([false, false, false], Notices(joinCardShows: true, connecting, loading, kick));
+        Assert.Equal([false, false, false, true, false], Notices(joinCardShows: true, playing, lost, loading, kick, kick));
+        Assert.Equal([false, false, false], Notices(joinCardShows: true, playing, connecting, kick));
+        Assert.Equal([false, false, true, false], Notices(joinCardShows: false, connecting, loading, kick, kick));
+        Assert.Equal([false, false, true], Notices(joinCardShows: false, connecting, playing, kick));
     }
 
     [Fact]

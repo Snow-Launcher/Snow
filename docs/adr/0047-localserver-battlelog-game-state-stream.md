@@ -45,9 +45,10 @@ Facts about the stream (as EA's own client serves it and Battlelog's reader expe
   `StateChanged` heartbeat is dropped.
 - A state is answered only when it changed since the last poll (else 502 `null`); `GAMEISGONE` is reported
   on every poll until the next launch. A new launch resets the last state.
-- An alert is answered for 5 s after it arrives, ahead of newer states and `GAMEISGONE`. The game can close right after
-  a kick, and Battlelog waits 2 s after every 502, so it could ask only once the game was gone, and then removed its bar
-  without an error. Once it has the error, its bar stays when `GAMEISGONE` follows.
+- An alert waits up to 2 minutes for Battlelog to ask, ahead of newer states and `GAMEISGONE`, and is then answered for
+  5 s. The game can close right after a kick, and Battlelog waits 2 s after every 502, or up to a minute when the
+  browser slows down a tab in the background. It then asked only once the game was gone and removed its bar without an
+  error. Once it has the error, its bar stays when `GAMEISGONE` follows.
 - Whether the game runs is a live process-list check, not the watcher's exit callback.
 - Each `StartTracking` bumps a generation number so a tracker from an earlier launch cannot write back.
 - Under Wine, states are synthesized in the pipe's own words from what Snow sees: the game's process

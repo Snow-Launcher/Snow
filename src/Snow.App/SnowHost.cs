@@ -159,6 +159,7 @@ public sealed class SnowHost : IAsyncDisposable
             if (_play.Activity is null) _ = _serverFinder.FindAsync(profile);
         };
         Launcher.Starting += _ => _stubs.ApplyForGamePrefix();
+        Launcher.Starting += profile => _play.SetFromBattlelog(profile.Id, false);
         Launcher.ServerJoined += (_, play) => ReportServer(play);
         Launcher.VuStarted += FollowVu;
         Launcher.VuServerJoined += (id, gameAddress) => _ = _serverFinder.ReportVuServerAsync(id, gameAddress);

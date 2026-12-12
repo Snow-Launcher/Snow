@@ -57,7 +57,7 @@ internal sealed class GameStatusFeed
                 _latest[game.Id] = status;
                 if (status.Error is not null) _lastError[game.Id] = status;
                 _reporter.Info($"{game.DisplayName}: {status.State ?? $"{status.ErrorCode} ({status.Error})"}");
-                if (removal.EndsMatch(status)) _ = Task.Run(() => TellRemoved(game, status.Error!), CancellationToken.None);
+                if (removal.NeedsNotice(status, joinCardShows: !_play.IsFromBattlelog(game.Id))) _ = Task.Run(() => TellRemoved(game, status.Error!), CancellationToken.None);
             };
             await watcher.RunAsync(cts.Token).ConfigureAwait(false);
         }

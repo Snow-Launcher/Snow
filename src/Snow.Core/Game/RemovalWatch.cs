@@ -3,13 +3,18 @@ namespace Snow.Core.Game;
 public sealed class RemovalWatch
 {
     private bool _played;
+    private bool _told;
 
-    public bool EndsMatch(GameStatus status)
+    public bool NeedsNotice(GameStatus status, bool joinCardShows)
     {
-        if (status.IsPlaying) _played = true;
-        else if (status.State == GameStatus.Connecting) _played = false;
-        if (!_played || !status.IsRemoval) return false;
-        _played = false;
+        if (status.State == GameStatus.Connecting) _played = _told = false;
+        else if (status.IsPlaying)
+        {
+            _played = true;
+            _told = false;
+        }
+        if (!status.IsRemoval || _told || (joinCardShows && !_played)) return false;
+        _told = true;
         return true;
     }
 }

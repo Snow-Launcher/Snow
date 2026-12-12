@@ -152,6 +152,7 @@ internal sealed class BattlelogLauncher(BattlelogLaunchContext context)
             await new ActivationService(context.Session).EnsureLicenseAsync(profile, install.InstallDir, reporter).ConfigureAwait(false);
             await context.Launcher().Cloud.BeforeLaunchAsync(profile, reporter).ConfigureAwait(false);
         }
+        context.Play.SetFromBattlelog(profile.Id, true);
         var launched = await new GameLauncher().LaunchAsync(new GameLaunchRequest
         {
             ExecutablePath = install.ExecutablePath,

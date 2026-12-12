@@ -30,6 +30,17 @@ internal sealed class PlayState
 
     public LsxPresence? GamePresence => Main?.GamePresence;
 
+    private readonly HashSet<string> _fromBattlelog = new(StringComparer.OrdinalIgnoreCase);
+
+    public bool IsFromBattlelog(string gameId) { lock (_gate) return _fromBattlelog.Contains(gameId); }
+
+    public void SetFromBattlelog(string gameId, bool value)
+    {
+        lock (_gate)
+            if (value) _fromBattlelog.Add(gameId);
+            else _fromBattlelog.Remove(gameId);
+    }
+
     public IReadOnlyList<PlaySession> Sessions { get { lock (_gate) return _sessions.ToList(); } }
 
     public string? Activity { get => _activity; set => _activity = value; }

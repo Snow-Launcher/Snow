@@ -32,7 +32,9 @@ the 64-bit BF4 and Hardline.
   short reason (`GameStatus.Describe`, for example "Wrong server password."). A kick or ban alert is the code, three
   numbers and the server's reason, percent-encoded (seen from BF3 on 12 Dec 2026, and how Battlelog's `Alert` handler reads
   it); Snow appends that reason. After `State_Game` the card is gone, so a kick then shows a notification (`RemovalWatch`,
-  kind "kicks"); a new `State_Connecting` starts over, a map change doesn't. Without states the card falls back to
+  kind "kicks"); a new `State_Connecting` starts over, a map change doesn't.
+  A join started by Battlelog has no card, so there a kick shows the notification while connecting or loading too
+  (`PlayState.IsFromBattlelog`). Without states the card falls back to
   Battlelog's "on a server" and its timer.
 
 ## Consequences

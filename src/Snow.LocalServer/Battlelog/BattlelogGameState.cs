@@ -6,9 +6,10 @@ namespace Snow.LocalServer.Battlelog;
 public sealed class BattlelogGameState
 {
     private static readonly TimeSpan AlertHold = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan AlertWaits = TimeSpan.FromMinutes(2);
 
     private readonly object _gate = new();
-    private (string Line, DateTime At)? _alert;
+    private (string Line, DateTime Until, bool Asked)? _alert;
     private int _generation;
     private volatile string? _latestState;
     private volatile bool _everStarted;
@@ -155,7 +156,7 @@ public sealed class BattlelogGameState
     {
         if (state == "StateChanged") return;
         if (state.StartsWith("Alert ", StringComparison.Ordinal))
-            lock (_gate) _alert = (state, now);
+            lock (_gate) _alert = (state, now + AlertWaits, false);
         _latestState = state;
     }
 
@@ -165,7 +166,11 @@ public sealed class BattlelogGameState
     {
         if (alive) _everStarted = true;
         lock (_gate)
-            if (_alert is { } alert && now - alert.At < AlertHold) return (200, $"{_tag}-GAME\t{ToStreamLine(alert.Line)}");
+            if (_alert is { } alert && now < alert.Until)
+            {
+                if (!alert.Asked) _alert = alert with { Until = now + AlertHold, Asked = true };
+                return (200, $"{_tag}-GAME\t{ToStreamLine(alert.Line)}");
+            }
         var state = _latestState ?? (alive && _synthetic ? Synthesized() : null);
 
         if (alive)

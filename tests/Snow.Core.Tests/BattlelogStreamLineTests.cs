@@ -37,6 +37,22 @@ public sealed class BattlelogStreamLineTests
 
         Assert.Equal((200, error), game.Build(alive: true, kicked.AddSeconds(1)));
         Assert.Equal((200, error), game.Build(alive: false, kicked.AddSeconds(4)));
-        Assert.Equal((200, "-GAME\tStateChanged\tGAMEISGONE"), game.Build(alive: false, kicked.AddSeconds(5)));
+        Assert.Equal((200, "-GAME\tStateChanged\tGAMEISGONE"), game.Build(alive: false, kicked.AddSeconds(6)));
+    }
+
+    [Fact]
+    public void An_error_waits_for_a_background_tab_but_not_forever()
+    {
+        var kicked = new DateTime(2026, 12, 12, 4, 0, 0, DateTimeKind.Utc);
+        (int, string) Asked(double seconds)
+        {
+            var game = new BattlelogGameState();
+            game.Build(alive: true, kicked.AddMinutes(-20));
+            game.Receive("Alert : ERR_DISCONNECT_GAME_KICKEDBYADMIN 0 22 -1 bye", kicked);
+            return game.Build(alive: false, kicked.AddSeconds(seconds));
+        }
+
+        Assert.Equal((200, "-GAME\tAlert\tERR_DISCONNECT_GAME_KICKEDBYADMIN\t0\t22\t-1\tbye"), Asked(62));
+        Assert.Equal((200, "-GAME\tStateChanged\tGAMEISGONE"), Asked(121));
     }
 }
