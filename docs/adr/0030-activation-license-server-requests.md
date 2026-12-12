@@ -20,8 +20,8 @@ Games that do activation over LSX (`RequestLicense`, e.g. Denuvo titles) need a 
 - The access token travels in the query string, as EA requires, so request URLs must never be logged.
 
 - Before a game starts (plain start, server join, campaign), Snow checks its license if the game uses OOA v0 to v3:
-  it computes this machine's hash and compares it with the license's. For v0 (BF3) the hash includes drive C:'s
-  volume serial, which under Wine belongs to the prefix, so a new or moved prefix makes the license stale and the
+  it computes this machine's hash and compares it with the license's. For v0 (BF3) the hash includes the OS install date
+  and OS serial, which under Wine belong to the prefix, so a new or moved prefix makes the license stale and the
   game shows "Could Not Activate" (BF3, 2026-12-05). BF4's and Hardline's v3 licenses from the old prefix still
   matched in the new one, so v3 only goes stale with real hardware changes. Newer versions are left alone: Snow's
   recipe for them isn't confirmed, and a wrong one would replace a working license. The check is `ActivationService.EnsureLicenseAsync`: the normal activation without
