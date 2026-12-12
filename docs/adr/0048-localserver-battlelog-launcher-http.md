@@ -60,8 +60,7 @@ Facts about Battlelog's page:
     listed as `INSTALLED`, with the offer ids Battlelog's script maps to them (`Bf3PackOffers`). Back to Karkand
     (`OFB-EAST:41331`) is not downloadable at EA, so the DLC list above never has it. Battlelog's script counts it as
     installed as soon as its offer is listed, whatever its state, and otherwise refuses a join to every server with it
-    in the rotation, also on a base map, when the player owns it. An older BF3 lists it when `Update\Xpack1` exists.
-    Until 12 Dec 2026 it was missing.
+    in the rotation, also on a base map, when the player owns it. Until 12 Dec 2026 it was missing.
   - A title the account doesn't own gets HTTP 404 `{"masterTitleId":"NNN","error":"OFFERS_NOT_FOUND"}`, as the
     EA app answers.
 - Base offers are `PLAYING` only while the game's process is alive, otherwise `READY_TO_PLAY`.
