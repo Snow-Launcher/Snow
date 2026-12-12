@@ -22,7 +22,7 @@
     <Style Selector="Border.dlc:pointerover Button.uninstall">
       <Setter Property="Opacity" Value="1" />
     </Style>
-    <Style Selector="Border.dlc:pointerover StackPanel.installed">
+    <Style Selector="Border.dlc:pointerover StackPanel.installed.removable">
       <Setter Property="Opacity" Value="0" />
     </Style>
     <Style Selector="Border.row">
@@ -262,7 +262,7 @@
                         </Panel>
                         <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="Medium" VerticalAlignment="Center" Margin="12,0" TextTrimming="CharacterEllipsis" />
                         <Panel Grid.Column="2" VerticalAlignment="Center">
-                          <StackPanel Classes="installed" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center" IsVisible="{Binding ShowInstalled}">
+                          <StackPanel Classes="installed" Classes.removable="{Binding ShowUninstall}" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center" IsVisible="{Binding ShowInstalled}">
                             <c:Icon Data="{StaticResource IconCheck}" Size="14" Foreground="{DynamicResource Ok}" />
                             <TextBlock Text="{Binding InstalledText}" Classes="muted" />
                           </StackPanel>
