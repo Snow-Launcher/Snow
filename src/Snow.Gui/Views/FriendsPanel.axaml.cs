@@ -1,7 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.LogicalTree;
 
 namespace Snow.Gui.Views;
 
@@ -16,9 +15,5 @@ public partial class FriendsPanel : UserControl
         e.Handled = true;
     }
 
-    private void OnFriendMenuClick(object? sender, RoutedEventArgs e)
-    {
-        if (e.Source is not Button || (sender as Control)?.FindLogicalAncestorOfType<Avalonia.Controls.Primitives.Popup>() is not { } popup) return;
-        Avalonia.Threading.Dispatcher.UIThread.Post(() => popup.IsOpen = false);
-    }
+    private void OnFriendMenuClick(object? sender, RoutedEventArgs e) => PlayerRowMenu.CloseAfterClick(sender, e);
 }

@@ -54,7 +54,7 @@ public class ChatMessagesTests
             """{"from":{"playerId":"2"},"members":[{"playerId":"1","displayName":"me"},{"playerId":2,"displayName":"them"}],"channel":{"id":"ch","name":"x"}}"""));
 
         Assert.NotNull(invite);
-        Assert.Equal(("ch", "2"), (invite.ChannelId, invite.FromPd));
+        Assert.Equal("ch", invite.ChannelId);
         Assert.Equal([new ChatMember("1", "me"), new ChatMember("2", "them")], invite.Members);
     }
 

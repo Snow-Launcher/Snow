@@ -1,7 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.LogicalTree;
 using Microsoft.Extensions.DependencyInjection;
 using Snow.App;
 using Snow.Gui.ViewModels;
@@ -39,23 +38,12 @@ public partial class ServersView : UserControl
         Settings.Update(s => s with { ServerListWidth = column.ActualWidth });
     }
 
-    private void OnPlayerMenuClick(object? sender, RoutedEventArgs e)
-    {
-        if (e.Source is Button && (sender as Control)?.FindLogicalAncestorOfType<Avalonia.Controls.Primitives.Popup>() is { } popup)
-            Avalonia.Threading.Dispatcher.UIThread.Post(() => popup.IsOpen = false);
-    }
-
     private void OnServerTapped(object? sender, TappedEventArgs e)
     {
         if (sender is Control { DataContext: ServerItemViewModel item } && DataContext is ServersViewModel servers) servers.ShowDetailsOf(item);
     }
 
-    private void OnPlayerContextRequested(object? sender, Avalonia.Input.ContextRequestedEventArgs e)
-    {
-        if (sender is not Button { Flyout: { } menu } row) return;
-        menu.ShowAt(row);
-        e.Handled = true;
-    }
+    private void OnPlayerContextRequested(object? sender, Avalonia.Input.ContextRequestedEventArgs e) => PlayerRowMenu.ShowFor(sender, e);
 
     private void OnPlayerRowEntered(object? sender, Avalonia.Input.PointerEventArgs e)
     {

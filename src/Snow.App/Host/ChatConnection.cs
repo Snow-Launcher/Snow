@@ -168,8 +168,7 @@ public sealed class ChatConnection
     public async Task SendAsync(string pd, string name, string text)
     {
         var link = _link ?? throw new ChatException("Chat isn't connected right now.");
-        Book.Learn(pd, name, null);
-        var channel = Book.Get(pd)?.ChannelId ?? await StartAsync(link, pd, _stop).ConfigureAwait(false);
+        var channel = Book.Learn(pd, name, null).ChannelId ?? await StartAsync(link, pd, _stop).ConfigureAwait(false);
         var (id, sent) = await link.Client.SendAsync(channel, text, _stop).ConfigureAwait(false);
         Book.Receive(pd, new ChatMessage(id, link.MyPd, "", text.ReplaceLineEndings("\n"), sent), counts: false);
         RememberMessaged(pd);
@@ -324,7 +323,7 @@ public sealed class ChatConnection
     {
         if (Book.PdOf(channelId) is not { } pd)
         {
-            _ = LearnInBackgroundAsync(link, new ChatChannel(channelId, ChatChannel.Invite, 0, null), null, message, stop);
+            _ = LearnInBackgroundAsync(link, ChatChannel.Direct(channelId), null, message, stop);
             return;
         }
         var mine = message.FromPd == link.MyPd;
@@ -363,7 +362,7 @@ public sealed class ChatConnection
                 client.MessageSkipped += _reporter.Info;
                 await client.ConnectAsync(token, ClientVersion, stop).ConfigureAwait(false);
                 client.MessageReceived += (channel, message) => Receive(link, channel, message, stop);
-                client.Invited += invite => _ = LearnInBackgroundAsync(link, new ChatChannel(invite.ChannelId, ChatChannel.Invite, 0, null), invite.Members, null, stop);
+                client.Invited += invite => _ = LearnInBackgroundAsync(link, ChatChannel.Direct(invite.ChannelId), invite.Members, null, stop);
                 client.Joined += channel => { if (channel.IsDirect) _ = LearnInBackgroundAsync(link, channel, null, null, stop); };
                 client.ReadElsewhere += channel => { if (Book.PdOf(channel) is { } pd) Book.Read(pd); };
 
@@ -421,9 +420,9 @@ public sealed class ChatConnection
     }
 
     private static string ClientVersion =>
-        JsonSerializer.Serialize(new { clientType = "Client", version = $"snow-{typeof(ChatConnection).Assembly.GetName().Version?.ToString(3) ?? "0"}", integrations = "" });
+        JsonSerializer.Serialize(new { clientType = "Client", version = $"snow-{SelfUpdate.CurrentText}", integrations = "" });
 
     public static bool IsExpected(Exception ex) =>
-        ex is ChatException or HttpRequestException or IOException or SocketException or AuthenticationException or OperationCanceledException or ObjectDisposedException
+        ex is ChatException or HttpRequestException or IOException or SocketException or AuthenticationException or OperationCanceledException
             or NotSignedInException or InvalidOperationException;
 }

@@ -27,8 +27,7 @@ public sealed partial class MapDlcCheck(GameResolver resolver, InstallLocator lo
         if (list is null)
             return Directory.Exists(packFolder) || await AskUncheckedAsync(mapName, KnownPackName(gameId, pack), listError);
 
-        var folder = $"Update\\Xpack{pack}\\";
-        var dlc = list.FirstOrDefault(d => d.CheckFile.Replace('/', '\\').StartsWith(folder, StringComparison.OrdinalIgnoreCase));
+        var dlc = list.FirstOrDefault(d => BaseGameMaps.PackOfFile(d.CheckFile) == pack);
         if (dlc is null)
         {
             if (Directory.Exists(packFolder)) return true;

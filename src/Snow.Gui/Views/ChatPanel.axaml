@@ -18,7 +18,7 @@
       <Setter Property="Background" Value="{DynamicResource Accent}" />
     </Style>
     <Style Selector="Border.bubble.mine SelectableTextBlock">
-      <Setter Property="Foreground" Value="#FFFFFF" />
+      <Setter Property="Foreground" Value="{StaticResource AccentInk}" />
     </Style>
     <Style Selector="TextBlock.time">
       <Setter Property="FontSize" Value="11" />

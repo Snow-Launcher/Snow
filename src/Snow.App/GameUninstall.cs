@@ -26,16 +26,14 @@ public sealed class GameUninstall(IWineEnvironment wine, IMachineRegistry regist
 
     public static bool RemoveDlc(GameInstall install, DlcStatus dlc, IReporter reporter)
     {
-        var game = Path.GetFullPath(install.InstallDir).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
-        var dir = Path.GetFullPath(dlc.Dir).TrimEnd(Path.DirectorySeparatorChar);
-        if (!dir.StartsWith(game, StringComparison.Ordinal) || dir.Length <= game.Length)
+        if (!DlcsInBase.OwnFolder(install.InstallDir, dlc.Dir))
         {
             reporter.Warn($"{dlc.Dlc.Name}: its folder isn't inside the game's ({dlc.Dir}); left alone.");
             return false;
         }
         try
         {
-            if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+            if (Directory.Exists(dlc.Dir)) Directory.Delete(dlc.Dir, recursive: true);
             InstalledBuild.ForgetDlc(install.InstallDir, dlc.Dlc.OfferId);
             reporter.Info($"{dlc.Dlc.Name} is uninstalled.");
             return true;

@@ -1,7 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Interactivity;
-using Avalonia.LogicalTree;
 using Snow.Gui.ViewModels;
 
 namespace Snow.Gui.Views;
@@ -28,18 +26,7 @@ public partial class TeamsList : UserControl
         set => SetValue(TeamsProperty, value);
     }
 
-    private void OnPlayerMenuClick(object? sender, RoutedEventArgs e)
-    {
-        if (e.Source is Button && (sender as Control)?.FindLogicalAncestorOfType<Avalonia.Controls.Primitives.Popup>() is { } popup)
-            Avalonia.Threading.Dispatcher.UIThread.Post(() => popup.IsOpen = false);
-    }
-
-    private void OnPlayerContextRequested(object? sender, Avalonia.Input.ContextRequestedEventArgs e)
-    {
-        if (sender is not Button { Flyout: { } menu } row) return;
-        menu.ShowAt(row);
-        e.Handled = true;
-    }
+    private void OnPlayerContextRequested(object? sender, Avalonia.Input.ContextRequestedEventArgs e) => PlayerRowMenu.ShowFor(sender, e);
 
     private void OnPlayerRowEntered(object? sender, Avalonia.Input.PointerEventArgs e)
     {

@@ -8,6 +8,8 @@ public sealed record ChatChannel(string Id, int Type, int Unread, ChatMessage? L
 {
     public const int Invite = 2;
 
+    public static ChatChannel Direct(string id) => new(id, Invite, 0, null);
+
     public bool IsDirect => Type == Invite;
 
     public DateTimeOffset? ReadUntil { get; init; }
@@ -20,7 +22,7 @@ public sealed record ChatChannel(string Id, int Type, int Unread, ChatMessage? L
     }
 }
 
-public sealed record ChatInvite(string ChannelId, string? FromPd, IReadOnlyList<ChatMember> Members);
+public sealed record ChatInvite(string ChannelId, IReadOnlyList<ChatMember> Members);
 
 public sealed record ChatLoss(string? Reason, bool ForcedOut = false);
 

@@ -314,9 +314,9 @@
     <v:ChatPanel Grid.Column="1" Grid.Row="1" DataContext="{Binding Chat}" IsVisible="{Binding IsOpen}"
                  HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,24,20" />
 
-    <StackPanel Grid.Column="1" Grid.Row="1" VerticalAlignment="Bottom" Classes="corner" Classes.beside="{Binding Chat.IsOpen}">
+    <StackPanel Grid.Column="1" Grid.Row="1" VerticalAlignment="Bottom" Classes.beside="{Binding Chat.IsOpen}">
       <StackPanel.Styles>
-        <Style Selector="StackPanel.corner.beside"><Setter Property="Margin" Value="0,0,352,0" /></Style>
+        <Style Selector="StackPanel.beside"><Setter Property="Margin" Value="0,0,352,0" /></Style>
       </StackPanel.Styles>
       <ItemsControl ItemsSource="{Binding Toasts.Toasts}" IsVisible="{Binding Toasts.HasToasts}" HorizontalAlignment="Right" Width="380" Margin="0,0,24,16">
         <ItemsControl.ItemsPanel>

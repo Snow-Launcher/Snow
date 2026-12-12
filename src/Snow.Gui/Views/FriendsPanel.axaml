@@ -233,10 +233,10 @@
 
         <ItemsControl ItemsSource="{Binding Groups}">
           <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="vm:FriendGroup">
+            <DataTemplate x:DataType="vm:FriendSection">
               <StackPanel Margin="0,0,0,8">
-                <ContentControl Content="{Binding Section}" ContentTemplate="{StaticResource SectionHeader}" HorizontalContentAlignment="Stretch" />
-                <ItemsControl ItemsSource="{Binding Friends}" IsVisible="{Binding Section.IsOpen}">
+                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource SectionHeader}" HorizontalContentAlignment="Stretch" />
+                <ItemsControl ItemsSource="{Binding Friends}" IsVisible="{Binding IsOpen}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:FriendRow">
                       <Panel Classes="row" Background="Transparent" ContextRequested="OnFriendContextRequested">
@@ -263,7 +263,7 @@
                             <TextBlock Text="{Binding ServerDetail}" FontSize="11" Foreground="{DynamicResource Text3}" TextTrimming="CharacterEllipsis" IsVisible="{Binding HasServerDetail}" />
                           </StackPanel>
                           <Border Grid.Column="2" Classes="unread" Background="{DynamicResource Accent}" CornerRadius="9" MinWidth="18" Height="18" Padding="5,0" HorizontalAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding HasUnread}">
-                            <TextBlock Text="{Binding Unread}" FontSize="11" FontWeight="SemiBold" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Unread}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource AccentInk}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                           </Border>
                         </Grid>
                       </Button>
@@ -308,26 +308,26 @@
                                   <TextBlock Text="{Binding FavoriteText}" />
                                 </StackPanel>
                               </Button>
-                              <Button Classes="menu" Command="{Binding OpenEaProfile}">
+                              <Button Classes="menu" Command="{Binding Menu.OpenEaProfile}">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                   <c:Icon Data="{StaticResource IconFriends}" Size="15" VerticalAlignment="Center" />
                                   <TextBlock Text="Friends and games" />
                                 </StackPanel>
                               </Button>
-                              <Button Classes="menu" Command="{Binding OpenProfile}">
+                              <Button Classes="menu" Command="{Binding Menu.OpenProfile}">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                   <c:Icon Data="{StaticResource IconExternal}" Size="15" VerticalAlignment="Center" />
                                   <TextBlock Text="Battlelog profile" />
                                 </StackPanel>
                               </Button>
-                              <Button Classes="menu" Command="{Binding CopyName}">
+                              <Button Classes="menu" Command="{Binding Menu.CopyName}">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                   <c:Icon Data="{StaticResource IconCopy}" Size="15" VerticalAlignment="Center" />
                                   <TextBlock Text="Copy name" />
                                 </StackPanel>
                               </Button>
                               <Border Height="1" Background="{DynamicResource Line}" Margin="0,4" />
-                              <Button Classes="menu danger" Command="{Binding Block}">
+                              <Button Classes="menu danger" Command="{Binding Menu.Block}">
                                 <StackPanel Orientation="Horizontal" Spacing="10">
                                   <c:Icon Data="{StaticResource IconX}" Size="15" VerticalAlignment="Center" />
                                   <TextBlock Text="Block" />

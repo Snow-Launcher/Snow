@@ -7,8 +7,8 @@ namespace Snow.Content.Social.Chat;
 
 public sealed class ChatClient : IAsyncDisposable
 {
-    public const string Host = "rtm.tnt-ea.com";
-    public const int Port = 9000;
+    private const string Host = "rtm.tnt-ea.com";
+    private const int Port = 9000;
     private const int LargestMessage = 16 * 1024 * 1024;
     private static readonly TimeSpan SignOutTimeout = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan HeartbeatInterval = TimeSpan.FromSeconds(15);
@@ -20,8 +20,8 @@ public sealed class ChatClient : IAsyncDisposable
     private readonly CancellationTokenSource _stop = new();
     private Stream? _stream;
     private Task? _reader, _heartbeat;
-    private int _requestIndex, _lost;
-    private volatile bool _leaving, _askedToReconnect;
+    private int _requestIndex;
+    private volatile bool _leaving, _askedToReconnect, _lost;
 
     public ChatClient() : this(OpenAsync) { }
 
@@ -110,7 +110,7 @@ public sealed class ChatClient : IAsyncDisposable
     }
 
     public Task MarkReadAsync(string channelId, DateTimeOffset until, CancellationToken cancellationToken) =>
-        Volatile.Read(ref _lost) != 0
+        _lost
             ? throw new ChatException("The chat connection is closed.")
             : WriteAsync(ChatMessages.Control(NextId(), ChatMessages.ChatChannelUpdate, ChatMessages.Read(channelId, until)), cancellationToken);
 
@@ -139,7 +139,7 @@ public sealed class ChatClient : IAsyncDisposable
         _pending[id] = answer;
         try
         {
-            if (Volatile.Read(ref _lost) != 0) throw new ChatException("The chat connection is closed.");
+            if (_lost) throw new ChatException("The chat connection is closed.");
             await WriteAsync(message(id), cancellationToken).ConfigureAwait(false);
             return await answer.Task.WaitAsync(ResponseTimeout, cancellationToken).ConfigureAwait(false);
         }
@@ -190,7 +190,7 @@ public sealed class ChatClient : IAsyncDisposable
         }
         catch (EndOfStreamException) { }
         catch (Exception ex) { loss = new ChatLoss(ex.Message); }
-        Volatile.Write(ref _lost, 1);
+        _lost = true;
         foreach (var waiter in _pending.Values) waiter.TrySetException(new ChatException(loss.Reason ?? "The chat connection is closed."));
         if (!_leaving && !_stop.IsCancellationRequested) Disconnected?.Invoke(loss);
     }
@@ -205,20 +205,16 @@ public sealed class ChatClient : IAsyncDisposable
                 waiter.TrySetResult(frame);
                 return null;
             }
-            return frame.Social ? HandleSocial(frame) : HandleControl(frame);
+            if (!frame.Social) return HandleControl(frame);
+            if (frame.Body == ChatMessages.ChannelMessage && ChatMessages.ReadChannelMessage(frame.Payload) is { } received)
+                MessageReceived?.Invoke(received.ChannelId, received.Message);
+            return null;
         }
         catch (Exception ex)
         {
             MessageSkipped?.Invoke($"Skipped a chat message Snow couldn't read: {ex.Message}");
             return null;
         }
-    }
-
-    private ChatLoss? HandleSocial(ChatFrame frame)
-    {
-        if (frame.Body == ChatMessages.ChannelMessage && ChatMessages.ReadChannelMessage(frame.Payload) is { } received)
-            MessageReceived?.Invoke(received.ChannelId, received.Message);
-        return null;
     }
 
     private ChatLoss? HandleControl(ChatFrame frame)
@@ -260,7 +256,7 @@ public sealed class ChatClient : IAsyncDisposable
 
     private async Task SignOutAsync()
     {
-        if (_heartbeat is null || _reader is null || Volatile.Read(ref _lost) != 0 && !_askedToReconnect) return;
+        if (_heartbeat is null || _reader is null || _lost && !_askedToReconnect) return;
         _leaving = true;
         try
         {

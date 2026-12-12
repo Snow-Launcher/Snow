@@ -8,6 +8,8 @@ namespace Snow.Gui.ViewModels;
 
 public sealed record FriendRow(EaPlayer Player, string Status, bool InGame, bool Online, bool CanJoin, Command Join)
 {
+    public required PlayerMenu Menu { get; init; }
+
     public string? ServerDetail { get; init; }
     public bool HasServerDetail => ServerDetail is not null;
 
@@ -23,20 +25,12 @@ public sealed record FriendRow(EaPlayer Player, string Status, bool InGame, bool
     public Command? ToggleFavorite { get; init; }
     public Command? Message { get; init; }
     public bool CanMessage => Message is not null;
-    public Command? Open => Message ?? OpenEaProfile;
+    public Command? Open => Message ?? Menu.OpenEaProfile;
     public int Unread { get; init; }
     public bool HasUnread => Unread > 0;
     public Command? Remove { get; init; }
 
-    public Command? Block { get; init; }
-    public Command? OpenProfile { get; init; }
-    public Command? OpenEaProfile { get; init; }
-    public Command? CopyName { get; init; }
-    private static readonly string[] Colors = { "#3A5A86", "#7A4E2E", "#4E6B3A", "#6B3A6B", "#2E6B6B", "#86503A" };
-
     public string Name => Player.DisplayName;
-    public string Initial => Name.Length > 0 ? Name[..1].ToUpperInvariant() : "?";
-    public string Color => Colors[(int)((uint)Player.Pd.Aggregate(17, (h, c) => h * 31 + c) % Colors.Length)];
     public bool Offline => !Online;
     public bool IsAway { get; init; }
 
@@ -57,7 +51,6 @@ public sealed record SentRow(EaPlayer Player, Command Withdraw)
     public PlayerMenu? Menu { get; init; }
     public AvatarView? Avatar { get; init; }
     public string Name => Player.DisplayName;
-    public string Initial => Name.Length > 0 ? Name[..1].ToUpperInvariant() : "?";
 }
 
 public sealed record RequestRow(EaPlayer Player, Command Accept, Command Decline)
@@ -65,7 +58,6 @@ public sealed record RequestRow(EaPlayer Player, Command Accept, Command Decline
     public PlayerMenu? Menu { get; init; }
     public AvatarView? Avatar { get; init; }
     public string Name => Player.DisplayName;
-    public string Initial => Name.Length > 0 ? Name[..1].ToUpperInvariant() : "?";
 }
 
 public sealed record ResultRow(EaPlayer Player, string Relation, PlayerMenu Menu, Command Add)
@@ -102,9 +94,8 @@ public sealed class FriendSection : ObservableObject
     public int Count { get => _count; set => Set(ref _count, value); }
     public bool IsOpen { get => _isOpen; private set => Set(ref _isOpen, value); }
     public Command ToggleCommand { get; }
+    public ObservableCollection<FriendRow> Friends { get; } = new();
 }
-
-public sealed record FriendGroup(FriendSection Section, IReadOnlyList<FriendRow> Friends);
 
 public sealed class FriendsViewModel : ObservableObject
 {
@@ -173,7 +164,7 @@ public sealed class FriendsViewModel : ObservableObject
 
     public ObservableCollection<BlockedRow> Blocked { get; } = new();
     public bool HasBlocked => Blocked.Count > 0;
-    public ObservableCollection<FriendGroup> Groups { get; } = new();
+    public ObservableCollection<FriendSection> Groups { get; } = new();
 
     private readonly Dictionary<string, FriendSection> _sections = new(StringComparer.Ordinal);
     public FriendSection RequestsSection => Section("Requests");
@@ -183,13 +174,6 @@ public sealed class FriendsViewModel : ObservableObject
 
     private FriendSection Section(string title) =>
         _sections.TryGetValue(title, out var known) ? known : _sections[title] = new FriendSection(title, _settings);
-
-    private FriendGroup Group(string title, IReadOnlyList<FriendRow> friends, int total)
-    {
-        var section = Section(title);
-        section.Count = total;
-        return new FriendGroup(section, friends);
-    }
 
     private IReadOnlyList<FriendRow> _rows = [];
     private List<(string Pd, int Unread)> _unread = [];
@@ -246,8 +230,7 @@ public sealed class FriendsViewModel : ObservableObject
 
     public string Summary { get; private set; } = "";
 
-    public int RequestCount => Requests.Count;
-    public int BadgeCount => RequestCount + _rows.Sum(r => r.Unread);
+    public int BadgeCount => Requests.Count + _rows.Sum(r => r.Unread);
     public bool HasBadge => BadgeCount > 0;
 
     public int HiddenOffline { get; private set; }
@@ -280,9 +263,14 @@ public sealed class FriendsViewModel : ObservableObject
         Summary = "";
         _servers.FriendNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         _servers.PendingNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var n in new[] { nameof(HasRequests), nameof(HasSent), nameof(HasBlocked), nameof(Summary), nameof(RequestCount), nameof(BadgeCount), nameof(HasBadge), nameof(HiddenOffline), nameof(HasHiddenOffline), nameof(HiddenOfflineText), nameof(NoPresence) })
-            OnPropertyChanged(n);
+        Announce();
         return LoadAsync();
+    }
+
+    private void Announce()
+    {
+        foreach (var n in new[] { nameof(HasRequests), nameof(HasSent), nameof(HasBlocked), nameof(Summary), nameof(BadgeCount), nameof(HasBadge), nameof(HiddenOffline), nameof(HasHiddenOffline), nameof(HiddenOfflineText), nameof(NoPresence) })
+            OnPropertyChanged(n);
     }
 
     private static readonly TimeSpan StaleAfter = TimeSpan.FromMinutes(1), RetryAfter = TimeSpan.FromSeconds(10);
@@ -344,37 +332,38 @@ public sealed class FriendsViewModel : ObservableObject
                 Message = _host.Host is null ? null : new Command(() => _navigation.ShowChat(f.Pd, f.DisplayName)),
                 Unread = unread.GetValueOrDefault(f.Pd),
                 Remove = new Command(() => UiTask.Run(RemoveAsync(f))),
-                Block = new Command(async () => { if (await _blocking.BlockAsync(f.DisplayName, f)) await LoadAsync(); }),
-                OpenProfile = new Command(() => OpenUrl(ServerBrowser.ProfileUrl("bf3", f.DisplayName))),
-                OpenEaProfile = new Command(() => _navigation.ShowPlayer(f.Pd, f.DisplayName)),
-                CopyName = new Command(() => UiTask.Run(_ui.CopyAsync(f.DisplayName))),
+                Menu = MenuOf(f),
             };
-        }).Concat((_host.Host?.Chat.Book.All ?? []).Where(IsOtherChat).Select(c => OtherChat(Stranger(c.Pd, c.Name), c.Unread))).Select(r => known.GetValueOrDefault(r.Player.Pd) is { } same && same.LooksLike(r) ? same : r).OrderBy(r => r.Name, StringComparer.OrdinalIgnoreCase).ToList();
+        }).Concat((_host.Host?.Chat.Book.All ?? []).Where(IsOtherChat).Select(OtherChat))
+            .Select(r => known.GetValueOrDefault(r.Player.Pd) is { } same && same.LooksLike(r) ? same : r)
+            .OrderBy(r => r.Name, StringComparer.OrdinalIgnoreCase).ToList();
 
         _rows = rows;
         Summary = $"{rows.Count(r => r.Online)} online";
-        var groups = new List<FriendGroup>();
-        var messaged = rows.Where(r => r.HasUnread).ToList();
-        if (messaged.Count > 0) groups.Add(Group("New messages", messaged, messaged.Count));
+        var groups = new List<FriendSection>();
+        void Add(string title, IReadOnlyList<FriendRow> friends, int shown = int.MaxValue)
+        {
+            if (friends.Count == 0) return;
+            var section = Section(title);
+            section.Count = friends.Count;
+            Update(section.Friends, friends.Take(shown), ReferenceEquals);
+            groups.Add(section);
+        }
+        Add("New messages", rows.Where(r => r.HasUnread).ToList());
         rows = rows.Where(r => !r.HasUnread).ToList();
-        var pinned = rows.Where(r => r.IsFavorite).OrderBy(r => r.Online ? 0 : 1).ThenBy(r => r.Name, StringComparer.OrdinalIgnoreCase).ToList();
-        if (pinned.Count > 0) groups.Add(Group("Favorites", pinned, pinned.Count));
+        Add("Favorites", rows.Where(r => r.IsFavorite).OrderBy(r => r.Online ? 0 : 1).ThenBy(r => r.Name, StringComparer.OrdinalIgnoreCase).ToList());
         rows = rows.Where(r => !r.IsFavorite).ToList();
-        var others = rows.Where(r => !r.IsFriend).ToList();
-        rows = rows.Where(r => r.IsFriend).ToList();
-        var offline = rows.Where(r => r.Offline).ToList();
+        var friends = rows.Where(r => r.IsFriend).ToList();
+        var offline = friends.Where(r => r.Offline).ToList();
         HiddenOffline = _showAllOffline ? 0 : Math.Max(0, offline.Count - OfflineShown);
-        var playing = rows.Where(r => r.InGame).ToList();
-        var online = rows.Where(r => r.Online && !r.InGame).ToList();
-        if (playing.Count > 0) groups.Add(Group("Playing", playing, playing.Count));
-        if (online.Count > 0) groups.Add(Group("Online", online, online.Count));
-        if (others.Count > 0) groups.Add(Group("Other chats", others, others.Count));
-        if (offline.Count > 0) groups.Add(Group("Offline", offline.Take(_showAllOffline ? offline.Count : OfflineShown).ToList(), offline.Count));
-        Update(Groups, groups, (a, b) => a.Section == b.Section && a.Friends.SequenceEqual(b.Friends, ReferenceEqualityComparer.Instance));
+        Add("Playing", friends.Where(r => r.InGame).ToList());
+        Add("Online", friends.Where(r => r.Online && !r.InGame).ToList());
+        Add("Other chats", rows.Where(r => !r.IsFriend).ToList());
+        Add("Offline", offline, _showAllOffline ? int.MaxValue : OfflineShown);
+        Update(Groups, groups, ReferenceEquals);
         ShowResults();
         Rebuilt?.Invoke();
-        foreach (var n in new[] { nameof(HasRequests), nameof(HasSent), nameof(HasBlocked), nameof(Summary), nameof(RequestCount), nameof(BadgeCount), nameof(HasBadge), nameof(HiddenOffline), nameof(HasHiddenOffline), nameof(HiddenOfflineText), nameof(NoPresence) })
-            OnPropertyChanged(n);
+        Announce();
     }
 
     private PlayerMenu MenuOf(EaPlayer player) => new(
@@ -382,34 +371,37 @@ public sealed class FriendsViewModel : ObservableObject
         new Command(() => _navigation.ShowPlayer(player.Pd, player.DisplayName)),
         new Command(() => OpenUrl(ServerBrowser.ProfileUrl("bf3", player.DisplayName))),
         new Command(() => UiTask.Run(_ui.CopyAsync(player.DisplayName))),
-        new Command(async () => { if (await _blocking.BlockAsync(player.DisplayName, player)) await LoadAsync(); }));
+        new Command(() => UiTask.Run(_blocking.BlockAsync(player.DisplayName, player))));
 
-    private FriendRow OtherChat(EaPlayer player, int unread) => OtherChat(player, unread, ResultOf(player));
-
-    private FriendRow OtherChat(EaPlayer player, int unread, ResultRow person) =>
-        new(player, person.HasRelation ? person.Relation : "Not your friend", false, false, false, new Command(() => { }))
+    private FriendRow OtherChat(ChatConversation chat)
     {
-        IsFriend = false,
-        Close = new Command(() => CloseChat(player.Pd)),
-        Add = person.Add,
-        CanAdd = person.CanAdd,
-        AddText = person.AddTip,
-        Avatar = StrangerAvatar(player.Pd, player.DisplayName),
-        Message = new Command(() => _navigation.ShowChat(player.Pd, player.DisplayName)),
-        Unread = unread,
-        Block = new Command(async () => { if (await _blocking.BlockAsync(player.DisplayName, player)) await LoadAsync(); }),
-        OpenProfile = new Command(() => OpenUrl(ServerBrowser.ProfileUrl("bf3", player.DisplayName))),
-        OpenEaProfile = new Command(() => _navigation.ShowPlayer(player.Pd, player.DisplayName)),
-        CopyName = new Command(() => UiTask.Run(_ui.CopyAsync(player.DisplayName))),
-    };
+        var player = Stranger(chat.Pd, chat.Name);
+        var person = ResultOf(player);
+        return new(player, person.HasRelation ? person.Relation : "Not your friend", false, false, false, new Command(() => { }))
+        {
+            IsFriend = false,
+            Close = new Command(() => CloseChat(player.Pd)),
+            Add = person.Add,
+            CanAdd = person.CanAdd,
+            AddText = person.AddTip,
+            Avatar = StrangerAvatar(player.Pd, player.DisplayName),
+            Message = new Command(() => _navigation.ShowChat(player.Pd, player.DisplayName)),
+            Unread = chat.Unread,
+            Menu = person.Menu,
+        };
+    }
 
     private static void Update<T>(ObservableCollection<T> shown, IEnumerable<T> wanted, Func<T, T, bool> same)
     {
         var rows = wanted.ToList();
+        for (var i = shown.Count - 1; i >= 0; i--)
+            if (!rows.Any(r => same(shown[i], r))) shown.RemoveAt(i);
         for (var i = 0; i < rows.Count; i++)
         {
-            if (i >= shown.Count) shown.Add(rows[i]);
-            else if (!same(shown[i], rows[i])) shown[i] = rows[i];
+            var at = i;
+            while (at < shown.Count && !same(shown[at], rows[i])) at++;
+            if (at == shown.Count) shown.Insert(i, rows[i]);
+            else if (at != i) shown.Move(at, i);
         }
         while (shown.Count > rows.Count) shown.RemoveAt(shown.Count - 1);
     }

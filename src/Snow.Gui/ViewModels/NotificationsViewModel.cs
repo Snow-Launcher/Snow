@@ -22,13 +22,13 @@ public sealed class NotificationsViewModel : ObservableObject
     public NotificationsViewModel(AppHost host)
     {
         _host = host;
-        host.NotificationAdded += _ => Rebuild();
+        host.NotificationAdded += n => { if (n.Kind != NotificationKind.Messages) Rebuild(); };
         ClearCommand = new Command(() => { _cleared = DateTime.Now; Rebuild(); });
     }
 
     private DateTime _cleared = DateTime.MinValue;
 
-    private IEnumerable<AppNotification> Listed => _host.Notifications.Where(n => n.Kind != NotificationKind.Messages && n.At > _cleared);
+    private IEnumerable<AppNotification> Listed => _host.Notifications.Where(n => n.At > _cleared);
 
     public ObservableCollection<NotificationRow> Items { get; } = new();
     public bool IsEmpty => Items.Count == 0;

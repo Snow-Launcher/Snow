@@ -27,8 +27,9 @@ public sealed class AppHost : IAsyncDisposable
         _owners = owners;
         notifications.Shown += (kind, title, body, subject) => Dispatcher.UIThread.Post(() =>
         {
-            _notifications.Insert(0, new AppNotification(kind, title, body, DateTime.Now, subject));
-            NotificationAdded?.Invoke(_notifications[0]);
+            var note = new AppNotification(kind, title, body, DateTime.Now, subject);
+            if (kind != NotificationKind.Messages) _notifications.Insert(0, note);
+            NotificationAdded?.Invoke(note);
         });
     }
 

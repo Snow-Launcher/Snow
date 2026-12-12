@@ -1,13 +1,11 @@
 using System.Collections.ObjectModel;
 using Snow.App;
-using Snow.Content.Social.Chat;
 using Snow.Gui.Services;
 
 namespace Snow.Gui.ViewModels;
 
 public sealed record ChatLine(string Text, bool Mine, string Time, string? Day)
 {
-    public bool Theirs => !Mine;
     public bool HasDay => Day is not null;
 }
 
@@ -59,7 +57,7 @@ public sealed class ChatViewModel : ObservableObject
 
     public AvatarView? Avatar => _pd is { } pd ? _friends.AvatarFor(pd, Name) : null;
 
-    public string Status => _pd is { } pd ? Person is { Relation.Length: > 0 } person ? person.Relation : _friends.RowFor(pd)?.Status ?? "Not your friend" : "";
+    public string Status => _pd is null ? "" : Person is { HasRelation: true } person ? person.Relation : "Not your friend";
 
     private ResultRow? Person => _pd is { } pd ? _friends.RelationTo(pd, Name) : null;
 

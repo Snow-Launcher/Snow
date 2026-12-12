@@ -204,7 +204,7 @@ internal static class ChatMessages
             var members = Property(root, "members") is { ValueKind: JsonValueKind.Array } list
                 ? list.EnumerateArray().Select(m => new ChatMember(String(m, "playerId") ?? "", String(m, "displayName") ?? "")).Where(m => m.Pd.Length > 0).ToList()
                 : [];
-            return new ChatInvite(id, Property(root, "from") is { } from ? String(from, "playerId") : null, members);
+            return new ChatInvite(id, members);
         }
         catch (JsonException) { return null; }
     }

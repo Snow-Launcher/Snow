@@ -6,7 +6,7 @@ public sealed record ChatConversation(string Pd, string Name, string? ChannelId,
 {
     public DateTimeOffset? LastSent { get; init; }
 
-    public bool HasMessages => LastSent is not null || Messages.Count > 0;
+    public bool HasMessages => Newest is not null;
 
     public DateTimeOffset? Newest => Messages is [.., var newest] && !(newest.Sent < LastSent) ? newest.Sent : LastSent;
 }
@@ -40,7 +40,7 @@ public sealed class ChatBook
         lock (_gate)
         {
             var before = _byPd.GetValueOrDefault(pd);
-            now = (before ?? new ChatConversation(pd, "", null, [], 0, Loaded: false, HasEarlier: false)) with { };
+            now = before ?? new ChatConversation(pd, "", null, [], 0, Loaded: false, HasEarlier: false);
             if (!string.IsNullOrEmpty(name)) now = now with { Name = name };
             if (channelId is not null && channelId != now.ChannelId)
             {

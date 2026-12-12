@@ -371,72 +371,7 @@
                             </Grid>
                             <Button.Flyout>
                                     <Flyout Placement="BottomEdgeAlignedLeft">
-                                      <StackPanel MinWidth="250" Button.Click="OnPlayerMenuClick">
-                                        <Grid ColumnDefinitions="Auto,*" Margin="12,10,12,10">
-                                          <c:Avatar Source="{Binding Avatar}" Size="44" VerticalAlignment="Center" />
-                                          <StackPanel Grid.Column="1" Margin="12,0,0,0" Spacing="2" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" />
-                                            <TextBlock Text="{Binding Summary}" Classes="muted" FontSize="12" TextWrapping="Wrap" MaxWidth="260" />
-                                          </StackPanel>
-                                        </Grid>
-                                        <Border Height="1" Background="{DynamicResource Line}" Margin="0,0,0,4" />
-                                        <Button Classes="menu" Command="{Binding Join}" IsVisible="{Binding CanJoin}">
-                                          <StackPanel Orientation="Horizontal" Spacing="10">
-                                            <c:Icon Data="{StaticResource IconPlay}" Filled="True" Size="13" VerticalAlignment="Center" />
-                                            <TextBlock Text="Join their squad" />
-                                          </StackPanel>
-                                        </Button>
-                                        <Button Classes="menu" Command="{Binding Message}" IsVisible="{Binding CanBlock}">
-                                          <StackPanel Orientation="Horizontal" Spacing="10">
-                                            <c:Icon Data="{StaticResource IconMessage}" Size="15" VerticalAlignment="Center" />
-                                            <TextBlock Text="Message" />
-                                          </StackPanel>
-                                        </Button>
-                                        <Button Classes="menu" Command="{Binding AddFriend}" IsVisible="{Binding CanAddFriend}">
-                                          <StackPanel Orientation="Horizontal" Spacing="10">
-                                            <c:Icon Data="{StaticResource IconFriends}" Size="15" VerticalAlignment="Center" />
-                                            <TextBlock Text="Add as friend" />
-                                          </StackPanel>
-                                        </Button>
-                                        <StackPanel Orientation="Horizontal" Spacing="10" Margin="12,8" IsVisible="{Binding IsFriend}">
-                                          <c:Icon Data="{StaticResource IconCheck}" Size="15" Foreground="{DynamicResource Ok}" VerticalAlignment="Center" />
-                                          <TextBlock Text="Friends" Classes="muted" />
-                                        </StackPanel>
-                                        <Button Classes="menu" Command="{Binding WithdrawRequest}" IsVisible="{Binding IsPending}">
-                                          <StackPanel Orientation="Horizontal" Spacing="10">
-                                            <c:Icon Data="{StaticResource IconX}" Size="15" VerticalAlignment="Center" />
-                                            <StackPanel>
-                                              <TextBlock Text="Withdraw friend request" />
-                                              <TextBlock Text="Sent, waiting for their answer" Classes="muted" FontSize="12" />
-                                            </StackPanel>
-                                          </StackPanel>
-                                        </Button>
-                                        <Button Classes="menu" Command="{Binding OpenEaProfile}">
-                                          <StackPanel Orientation="Horizontal" Spacing="10">
-                                            <c:Icon Data="{StaticResource IconFriends}" Size="15" VerticalAlignment="Center" />
-                                            <TextBlock Text="Friends and games" />
-                                          </StackPanel>
-                                        </Button>
-                                        <Button Classes="menu" Command="{Binding OpenProfile}" IsVisible="{Binding HasProfile}">
-                                          <StackPanel Orientation="Horizontal" Spacing="10">
-                                            <c:Icon Data="{StaticResource IconExternal}" Size="15" VerticalAlignment="Center" />
-                                            <TextBlock Text="Battlelog profile" />
-                                          </StackPanel>
-                                        </Button>
-                                        <Button Classes="menu" Command="{Binding CopyName}">
-                                          <StackPanel Orientation="Horizontal" Spacing="10">
-                                            <c:Icon Data="{StaticResource IconCopy}" Size="15" VerticalAlignment="Center" />
-                                            <TextBlock Text="Copy name" />
-                                          </StackPanel>
-                                        </Button>
-                                        <Border Height="1" Background="{DynamicResource Line}" Margin="0,4" IsVisible="{Binding CanBlock}" />
-                                        <Button Classes="menu danger" Command="{Binding Block}" IsVisible="{Binding CanBlock}">
-                                          <StackPanel Orientation="Horizontal" Spacing="10">
-                                            <c:Icon Data="{StaticResource IconX}" Size="15" VerticalAlignment="Center" />
-                                            <TextBlock Text="Block" />
-                                          </StackPanel>
-                                        </Button>
-                                      </StackPanel>
+                                      <v:PlayerRowMenu />
                                     </Flyout>
                                   </Button.Flyout>
                           </Button>
