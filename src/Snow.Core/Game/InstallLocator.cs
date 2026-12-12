@@ -100,7 +100,7 @@ public sealed class InstallLocator(IWineEnvironment wine, IMachineRegistry regis
 
     private GameInstall? LocateBySearch(GameProfile profile, bool recordedOnly)
     {
-        GameInstall? Counted(string dir) => Validate(profile, dir) is { } found && (!recordedOnly || InstalledBuild.HasRecord(found.InstallDir)) ? found : null;
+        GameInstall? Counted(string dir, bool fullyInstalled = false) => Validate(profile, dir) is { } found && (!recordedOnly || fullyInstalled || InstalledBuild.HasRecord(found.InstallDir)) ? found : null;
         string[][] subRoots =
         {
             new[] { "Games" }, new[] { "Origin Games" }, new[] { "EA Games" },
@@ -118,8 +118,8 @@ public sealed class InstallLocator(IWineEnvironment wine, IMachineRegistry regis
                 if (Counted(dir) is { } install) return install;
             }
         }
-        foreach (var dir in others.SelectMany(g => g.Folders))
-            if (Counted(dir) is { } install) return install;
+        foreach (var (game, dir) in others.SelectMany(g => g.Folders.Select(f => (g, f))))
+            if (Counted(dir, game.FullyInstalled) is { } install) return install;
         return null;
     }
 

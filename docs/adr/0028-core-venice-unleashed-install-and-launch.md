@@ -25,6 +25,8 @@ up to date afterwards and may rewrite that folder. Facts found under Wine:
 - Before each launch under Wine, copy `vubin/d3dcompiler_47.dll` and `vubin/msvcp140.dll` next to `vu.exe` and set
   `WINEDLLOVERRIDES=d3dcompiler_47=n,b` and `PULSE_LATENCY_MSEC=60` (unless the user set them).
 - Pass `-gamepath "<BF3 dir>\\"` as a path so VU finds BF3 in any prefix, not only where BF3's registry key exists.
+- Before the start Snow makes sure BF3's license fits the prefix, as for BF3 itself. Without it, BF3 shows its "Activate
+  Your Game" sign-in, for example in a new prefix.
 - A `-crashserver` process does not count as VU running.
 - The Discord bridge starts only once VU is running, and under umu with `PROTON_VERB=runinprefix`.
 

@@ -16,7 +16,8 @@ page was asked for.
   `general.useragent.override`, `general.platform.override=Win32`, `general.oscpu.override`,
   `general.appversion.override` and no first-run/default-browser prompts. It is started without `--no-remote`, so an
   open profile gets a new tab. Without Firefox, a Chromium-family browser with its own `--user-data-dir` and a Windows
-  `--user-agent`.
+  `--user-agent`: the known ones on `PATH`, else the default browser (`xdg-settings`) when its desktop entry starts a
+  Chromium-family program, which covers AppImages. Flatpak browsers aren't used: they can't reach the data folder.
 - The browser is started through `setsid -f` with output to `/dev/null`, so it outlives Snow and the terminal and does
   not print into it.
 - Every Battlelog page Snow opens goes through a fresh one-time SSO sign-in address for the active account:

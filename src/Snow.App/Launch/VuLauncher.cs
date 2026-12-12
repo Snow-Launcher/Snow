@@ -59,6 +59,7 @@ internal sealed class VuLauncher(LaunchContext context)
         if (!VeniceUnleashed.IsInstalled && !await InstallAsync(reporter, cancellationToken).ConfigureAwait(false)) return false;
         if (VeniceUnleashed.IsRunning) { reporter.Warn("Venice Unleashed is already running."); return false; }
         if (!await PrefixLeftovers.ReadyAsync("Venice Unleashed", null, reporter, cancellationToken).ConfigureAwait(false)) return false;
+        await context.Activation.EnsureLicenseAsync(bf3, install.InstallDir, reporter, cancellationToken).ConfigureAwait(false);
 
         var shared = context.SharedLsx;
         LsxHost? ownLsx = null;

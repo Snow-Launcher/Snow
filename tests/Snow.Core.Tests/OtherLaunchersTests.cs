@@ -121,6 +121,41 @@ public class OtherLaunchersTests
     }
 
     [Fact]
+    public void A_game_steam_fully_installed_counts_as_installed_and_needs_setup()
+    {
+        var home = Path.Combine(Path.GetTempPath(), "snow-steam-" + Guid.NewGuid().ToString("N"));
+        var library = Path.Combine(home, "mnt", "SteamLibrary");
+        var apps = Path.Combine(library, "steamapps");
+        static string Manifest(int id, string name, string dir, int state) =>
+            $"\"AppState\"\n{{\n\t\"appid\"\t\t\"{id}\"\n\t\"name\"\t\t\"{name}\"\n\t\"StateFlags\"\t\t\"{state}\"\n\t\"installdir\"\t\t\"{dir}\"\n}}\n";
+        var profile = new GameProfile("bfh", "Battlefield Hardline", "bfh.exe", @"SOFTWARE\EA Games\Battlefield Hardline", @"SOFTWARE\EA Games\Battlefield Hardline",
+            "Install Dir", "1", "", "bfh") { InstallFolder = "Snow Test " + Guid.NewGuid().ToString("N") };
+        try
+        {
+            Write(Path.Combine(home, ".local", "share", "Steam", "steamapps", "libraryfolders.vdf"),
+                $"\"libraryfolders\"\n{{\n\t\"0\"\n\t{{\n\t\t\"path\"\t\t\"{library}\"\n\t}}\n}}\n");
+            Write(Path.Combine(apps, "appmanifest_1238880.acf"), Manifest(1238880, "Battlefield™ Hardline", "BFH", 4));
+            Write(Path.Combine(apps, "appmanifest_1238860.acf"), Manifest(1238860, "Battlefield 4™", "Battlefield 4", 1026));
+            Write(Path.Combine(apps, "appmanifest_5.acf"), Manifest(5, "Beltmatic", "Beltmatic", 4));
+            Write(Path.Combine(apps, "common", "BFH", "bfh.exe"), "");
+            Write(Path.Combine(apps, "common", "BFH", "__Installer", "installerdata.xml"), "<x/>");
+            Write(Path.Combine(apps, "common", "Battlefield 4", "__Installer", "installerdata.xml"), "<x/>");
+            Write(Path.Combine(apps, "common", "Beltmatic", "Beltmatic.exe"), "");
+
+            var game = Assert.Single(OtherLaunchers.Find(home));
+            var found = new InstallLocator(new FakeWine { IsNeeded = true, OtherLauncherGames = [game] }, new FakeRegistry()).Locate(profile, null);
+
+            Assert.Equal((OtherLaunchers.Steam, "Battlefield™ Hardline", null), (game.Launcher, game.Title, game.Prefix));
+            Assert.Equal(Path.Combine(apps, "common", "BFH"), found?.InstallDir);
+            Assert.True(found!.NeedsSetup);
+        }
+        finally
+        {
+            if (Directory.Exists(home)) Directory.Delete(home, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Other_launchers_are_not_looked_at_without_wine()
     {
         var folder = Path.Combine(Path.GetTempPath(), "snow-other-" + Guid.NewGuid().ToString("N"));

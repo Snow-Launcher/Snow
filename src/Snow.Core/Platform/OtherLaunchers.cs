@@ -2,12 +2,18 @@ using System.Text.Json;
 
 namespace Snow.Core.Platform;
 
-public sealed record OtherLauncherGame(string Launcher, string Title, IReadOnlyList<string> Folders, string? Prefix);
+public sealed record OtherLauncherGame(string Launcher, string Title, IReadOnlyList<string> Folders, string? Prefix)
+{
+    public bool FullyInstalled { get; init; }
+}
 
 public static class OtherLaunchers
 {
     public const string Heroic = "Heroic";
     public const string Lutris = "Lutris";
+    public const string Steam = "Steam";
+
+    private const int SteamFullyInstalled = 4;
 
     public sealed record HeroicEntry(string AppName, string Title, string Folder);
 
@@ -25,13 +31,59 @@ public static class OtherLaunchers
         Path.Combine(home, ".var", "app", "net.lutris.Lutris", "config", "lutris", "games"),
     ];
 
+    public static IReadOnlyList<string> SteamDirs(string home) =>
+    [
+        Path.Combine(home, ".steam", "steam"),
+        Path.Combine(home, ".steam", "root"),
+        Path.Combine(home, ".local", "share", "Steam"),
+        Path.Combine(home, ".var", "app", "com.valvesoftware.Steam", ".local", "share", "Steam"),
+        Path.Combine(home, "snap", "steam", "common", ".local", "share", "Steam"),
+    ];
+
     public static IReadOnlyList<OtherLauncherGame> Find(string home)
     {
         var games = new List<OtherLauncherGame>();
         foreach (var config in HeroicConfigDirs(home)) games.AddRange(FindHeroic(config));
         foreach (var dir in LutrisGameDirs(home)) games.AddRange(FindLutris(dir));
+        games.AddRange(FindSteam(home));
         return games;
     }
+
+    private static IEnumerable<OtherLauncherGame> FindSteam(string home)
+    {
+        var libraries = new List<string>();
+        foreach (var steam in SteamDirs(home))
+        {
+            if (!Directory.Exists(steam)) continue;
+            libraries.Add(steam);
+            if (ReadText(Path.Combine(steam, "steamapps", "libraryfolders.vdf")) is { } folders) libraries.AddRange(VdfValues(folders, "path"));
+        }
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var apps in libraries.Select(l => Path.Combine(l, "steamapps")))
+        {
+            List<string> manifests;
+            try { manifests = Directory.Exists(apps) ? Directory.EnumerateFiles(apps, "appmanifest_*.acf").ToList() : []; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { continue; }
+            foreach (var file in manifests)
+                if (ReadText(file) is { } manifest && ParseSteamManifest(manifest, apps) is { } game
+                    && Directory.Exists(Path.Combine(game.Folders[0], "__Installer")) && seen.Add(Path.GetFileName(file) + "|" + game.Title))
+                    yield return game.Prefix is { } prefix && Directory.Exists(prefix) ? game : game with { Prefix = null };
+        }
+    }
+
+    public static OtherLauncherGame? ParseSteamManifest(string manifest, string steamApps)
+    {
+        string? First(string key) => VdfValues(manifest, key).FirstOrDefault(v => v.Length > 0);
+        if (First("appid") is not { } appId || First("installdir") is not { } folder) return null;
+        if (!int.TryParse(First("StateFlags"), NumberStyles.None, CultureInfo.InvariantCulture, out var state) || (state & SteamFullyInstalled) == 0) return null;
+        return new OtherLauncherGame(Steam, First("name") ?? folder, [Path.Combine(steamApps, "common", folder)],
+            Path.Combine(steamApps, "compatdata", appId, "pfx")) { FullyInstalled = true };
+    }
+
+    public static IReadOnlyList<string> VdfValues(string vdf, string key) =>
+        System.Text.RegularExpressions.Regex.Matches(vdf, "^\\s*\"" + System.Text.RegularExpressions.Regex.Escape(key) + "\"\\s+\"((?:[^\"\\\\]|\\\\.)*)\"",
+                System.Text.RegularExpressions.RegexOptions.Multiline | System.Text.RegularExpressions.RegexOptions.IgnoreCase)
+            .Select(m => m.Groups[1].Value.Replace("\\\"", "\"", StringComparison.Ordinal).Replace("\\\\", "\\", StringComparison.Ordinal)).ToList();
 
     private static IEnumerable<OtherLauncherGame> FindHeroic(string config)
     {

@@ -14,6 +14,12 @@
 - **Battlelog shows the real reason when a join fails or you're kicked** instead of "Something went wrong (NaN 0)", also when the game closes right after it.
 - **Steam's Play button opens Battlelog signed in** for Battlefield 3 and Hardline. Before, Battlelog could show "Wrong email or password".
 
+### Linux
+
+- **Games installed with Steam show up in Snow.** Click "Set up" once on a game's page and play it; nothing is downloaded again.
+- **Venice Unleashed no longer asks you to activate Battlefield 3** when you start it in a new Wine prefix.
+- **Battlelog opens in more browsers:** Helium, Vivaldi, Edge and any other Chromium browser that is your default.
+
 ### Logs
 
 - **Snow keeps its log after a restart,** so you can still send it when a problem came up earlier. With "Debug tools" on in Settings, the Logs page lists it as "Snow, saved". Sign-in data, passwords and email addresses are left out.

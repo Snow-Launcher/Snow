@@ -36,6 +36,16 @@ YAML file with the same paths. Heroic writes JSON files. Running a prefix with a
 - Snow never runs games in the other launcher's prefix and never changes the other launcher's files. The prefix is
   shown and searched, nothing more.
 
+### Steam (added 2026-12-12)
+
+- Steam is read too: `steamapps/libraryfolders.vdf` of the native, Flatpak and Snap Steam gives the library folders, and
+  each library's `appmanifest_*.acf` gives `installdir`, `name` and `StateFlags`. Only folders with `__Installer` (EA's
+  games) are kept. The prefix is `steamapps/compatdata/<app id>/pfx`, when it exists.
+- A game whose `StateFlags` has 4 (fully installed) counts as installed without Snow's build record, because the
+  manifest is Steam's own record. It shows as "Needs setup" until it is set up in Snow's prefix. A game Steam is still
+  downloading is ignored.
+- Every Steam game has its own prefix, so pointing Snow at one of them only ever shows that one game as registered.
+
 ## Consequences
 
 - No second download of a game Heroic or Lutris already has; Snow and the other launcher then share the game files.

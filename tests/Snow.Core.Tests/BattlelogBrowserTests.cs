@@ -25,6 +25,16 @@ public class BattlelogBrowserTests
         Assert.Equal((section, path), BattlelogBrowser.SignInTarget(url));
 
     [Theory]
+    [InlineData("Exec=/home/user/AppImages/Helium-0.23.AppImage %U", "/home/user/AppImages/Helium-0.23.AppImage")]
+    [InlineData("Exec=\"/opt/My Apps/helium\" %U", "/opt/My Apps/helium")]
+    [InlineData("Exec=helium-browser", "helium-browser")]
+    [InlineData("Exec=/usr/bin/flatpak run --command=chromium org.chromium.Chromium", null)]
+    [InlineData("Exec=falkon %u", null)]
+    [InlineData("Name=Nothing", null)]
+    public void The_default_browser_is_used_when_it_is_a_chromium(string line, string? program) =>
+        Assert.Equal(program, BattlelogBrowser.ChromiumProgram("[Desktop Entry]\n" + line + "\n"));
+
+    [Theory]
     [InlineData("https://battlelog.battlefield.com/")]
     [InlineData("https://example.com/bf4/servers/")]
     [InlineData("not a url")]
