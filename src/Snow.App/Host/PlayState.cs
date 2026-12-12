@@ -32,6 +32,13 @@ internal sealed class PlayState
 
     private readonly HashSet<string> _fromBattlelog = new(StringComparer.OrdinalIgnoreCase);
 
+    private readonly Dictionary<string, DateTimeOffset> _startedAt = new(StringComparer.OrdinalIgnoreCase);
+
+    public bool StartedSince(string gameId, DateTimeOffset since)
+    {
+        lock (_gate) return _startedAt.TryGetValue(gameId, out var at) && at > since;
+    }
+
     public bool IsFromBattlelog(string gameId) { lock (_gate) return _fromBattlelog.Contains(gameId); }
 
     public void SetFromBattlelog(string gameId, bool value)
@@ -59,6 +66,7 @@ internal sealed class PlayState
         SnowPlay? server;
         lock (_gate)
         {
+            if (!foundRunning) _startedAt[profile.Id] = DateTimeOffset.UtcNow;
             var before = _sessions.Count > 0 ? _sessions[^1] : null;
             var index = _sessions.FindIndex(s => s.Game.Id == profile.Id);
             newGame = index < 0;

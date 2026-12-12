@@ -6,6 +6,7 @@
 
 - **Snow tells you why a server kicked or banned you.** When it happens while joining, the join card shows who did it (PunkBuster, FairFight or an admin) and the server's own reason instead of an error code.
 - **A notification when you're kicked or banned during a match,** or at any time after joining from Battlelog, with the same reason. You can turn it off in Settings.
+- **A notification when you lose the connection to the server,** so you can see why the game closed.
 
 ### Battlefield 3 and Hardline on Battlelog
 

@@ -34,7 +34,11 @@ the 64-bit BF4 and Hardline.
   it); Snow appends that reason. After `State_Game` the card is gone, so a kick then shows a notification (`RemovalWatch`,
   kind "kicks"); a new `State_Connecting` starts over, a map change doesn't.
   A join started by Battlelog has no card, so there a kick shows the notification while connecting or loading too
-  (`PlayState.IsFromBattlelog`). Without states the card falls back to
+  (`PlayState.IsFromBattlelog`). Other `ERR_DISCONNECT…` and `ERR_SERVERCONNECT…` codes show it as well ("Disconnected
+  from …"), as Battlelog's bar does: BF3 sends `ERR_DISCONNECT_GAME_GENERICERROR` when the server drops the player.
+  Text after the three numbers is appended as the reason there too; Battlelog ignores it for that code.
+  Switching servers also ends the old game, so these wait 15 s and are dropped when Snow started the game again since that
+  connection began. `DISCONNECTEDBYCLIENT` after playing is the player leaving and shows nothing. Without states the card falls back to
   Battlelog's "on a server" and its timer.
 
 ## Consequences

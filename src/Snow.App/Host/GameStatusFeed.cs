@@ -5,6 +5,8 @@ namespace Snow.App;
 
 internal sealed class GameStatusFeed
 {
+    private static readonly TimeSpan SwitchShowsWithin = TimeSpan.FromSeconds(15);
+
     private readonly PlayState _play;
     private readonly Notifications _notifications;
     private readonly IReporter _reporter;
@@ -38,10 +40,15 @@ internal sealed class GameStatusFeed
         }
     }
 
-    private void TellRemoved(GameProfile game, string why)
+    private async Task TellRemovedAsync(GameProfile game, GameStatus status, DateTimeOffset connectingSince)
     {
         var server = _play.Sessions.FirstOrDefault(s => s.Game.Id == game.Id)?.Server?.ServerName;
-        _notifications.Show(NotificationKind.Kicks, $"Removed from {(string.IsNullOrEmpty(server) ? game.DisplayName : server)}", why, game.Id);
+        if (!status.IsRemoval)
+        {
+            await Task.Delay(SwitchShowsWithin, _stop).ConfigureAwait(false);
+            if (_play.StartedSince(game.Id, connectingSince)) return;
+        }
+        _notifications.Show(NotificationKind.Kicks, $"{(status.IsRemoval ? "Removed" : "Disconnected")} from {(string.IsNullOrEmpty(server) ? game.DisplayName : server)}", status.Error!, game.Id);
     }
 
     private async Task WatchAsync(GameProfile game, CancellationTokenSource cts)
@@ -57,7 +64,11 @@ internal sealed class GameStatusFeed
                 _latest[game.Id] = status;
                 if (status.Error is not null) _lastError[game.Id] = status;
                 _reporter.Info($"{game.DisplayName}: {status.State ?? $"{status.ErrorCode} ({status.Error})"}");
-                if (removal.NeedsNotice(status, joinCardShows: !_play.IsFromBattlelog(game.Id))) _ = Task.Run(() => TellRemoved(game, status.Error!), CancellationToken.None);
+                if (removal.NeedsNotice(status, joinCardShows: !_play.IsFromBattlelog(game.Id)))
+                {
+                    var since = removal.ConnectingSince;
+                    _ = Task.Run(() => TellRemovedAsync(game, status, since), CancellationToken.None);
+                }
             };
             await watcher.RunAsync(cts.Token).ConfigureAwait(false);
         }

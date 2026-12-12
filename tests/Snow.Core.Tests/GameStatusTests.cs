@@ -1,3 +1,4 @@
+using Snow.App;
 using Snow.Core.Game;
 
 namespace Snow.Core.Tests;
@@ -48,6 +49,14 @@ public class GameStatusTests
         Assert.Equal(error, status.Error);
     }
 
+    [Theory]
+    [InlineData("ERR_DISCONNECT_GAME_GENERICERROR 0 6 -1 Service%20Communication%20Failure", "The connection to the server was lost. Reason: Service Communication Failure")]
+    [InlineData("ERR_DISCONNECT_GAME_GENERICERROR 0 6 -1", "The connection to the server was lost.")]
+    [InlineData("ERR_DISCONNECT_GAME_GENERICERROR 0 6 -1 0", "The connection to the server was lost.")]
+    [InlineData("ERR_DISCONNECT_GAME_SERVERFULL Server full", "The server is full.")]
+    public void A_lost_connection_carries_the_servers_reason_if_there_is_one(string alert, string error) =>
+        Assert.Equal(error, GameStatus.Parse("Alert : " + alert, At)!.Error);
+
     [Fact]
     public void A_very_long_reason_is_cut()
     {
@@ -58,23 +67,43 @@ public class GameStatusTests
     }
 
     [Fact]
-    public void A_kick_needs_a_notice_once_no_join_card_shows_it()
+    public void A_kick_or_a_lost_connection_needs_a_notice_once_no_join_card_shows_it()
     {
         static GameStatus Seen(string detail) => GameStatus.Parse(detail, At)!;
         var connecting = Seen("StateChanged : State_Connecting State_Game 1");
         var playing = Seen("StateChanged : State_Game State_NA 1");
         var loading = Seen("StateChanged : State_GameLoading State_Game 1");
         var kick = Seen("Alert : ERR_DISCONNECT_GAME_KICKEDBYADMIN 0 23 -1 bye");
-        var lost = Seen("Alert : ERR_DISCONNECT_CONNECTIONLOST 0 0 0");
+        var lost = Seen("Alert : ERR_DISCONNECT_GAME_GENERICERROR 0 6 -1");
+        var left = Seen("Alert : ERR_DISCONNECT_GAME_DISCONNECTEDBYCLIENT 7 1 0");
         var watch = new RemovalWatch();
 
         bool[] Notices(bool joinCardShows, params GameStatus[] seen) => seen.Select(s => watch.NeedsNotice(s, joinCardShows)).ToArray();
 
         Assert.Equal([false, false, false], Notices(joinCardShows: true, connecting, loading, kick));
-        Assert.Equal([false, false, false, true, false], Notices(joinCardShows: true, playing, lost, loading, kick, kick));
+        Assert.Equal([false, false, true, false], Notices(joinCardShows: true, playing, loading, kick, kick));
+        Assert.Equal([false, true, false], Notices(joinCardShows: true, playing, lost, lost));
+        Assert.Equal([false, false, false], Notices(joinCardShows: true, connecting, loading, lost));
+        Assert.Equal([false, false, true], Notices(joinCardShows: false, connecting, loading, lost));
+        Assert.Equal([false, false], Notices(joinCardShows: false, playing, left));
+        Assert.Equal([false, true], Notices(joinCardShows: false, connecting, left));
         Assert.Equal([false, false, false], Notices(joinCardShows: true, playing, connecting, kick));
         Assert.Equal([false, false, true, false], Notices(joinCardShows: false, connecting, loading, kick, kick));
         Assert.Equal([false, false, true], Notices(joinCardShows: false, connecting, playing, kick));
+    }
+
+    [Fact]
+    public void Starting_the_game_again_counts_as_a_switch_but_finding_it_running_does_not()
+    {
+        var play = new PlayState();
+        var game = new GameProfile("bf3", "Battlefield 3", "", "", "", "", "", "", "");
+        var before = DateTimeOffset.UtcNow.AddSeconds(-1);
+
+        play.Start(game, foundRunning: true);
+        Assert.False(play.StartedSince(game.Id, before));
+        play.Start(game);
+        Assert.True(play.StartedSince(game.Id, before));
+        Assert.False(play.StartedSince(game.Id, DateTimeOffset.UtcNow.AddSeconds(1)));
     }
 
     [Fact]

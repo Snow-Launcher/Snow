@@ -218,7 +218,7 @@
               </Grid>
               <Border Classes="sep" />
               <Grid Classes="row" ColumnDefinitions="*,Auto" IsEnabled="{Binding NotificationsOn}">
-                <TextBlock Classes="name" Text="Kicks and bans" VerticalAlignment="Center" />
+                <TextBlock Classes="name" Text="Kicks, bans and lost connections" VerticalAlignment="Center" />
                 <ToggleSwitch Grid.Column="1" IsChecked="{Binding NotifyKicks}" />
               </Grid>
             </StackPanel>

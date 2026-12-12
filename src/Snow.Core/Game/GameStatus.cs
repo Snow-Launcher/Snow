@@ -16,6 +16,11 @@ public sealed record GameStatus(DateTimeOffset At, string? State, string? ErrorC
 
     public bool IsRemoval => ErrorCode is not null && Removes(ErrorCode);
 
+    public bool IsLostConnection => ErrorCode is not null && !Removes(ErrorCode) && ErrorCode != "ERR_DISCONNECT_GROUPLEFT"
+        && (ErrorCode.StartsWith("ERR_DISCONNECT", StringComparison.Ordinal) || ErrorCode.StartsWith("ERR_SERVERCONNECT", StringComparison.Ordinal));
+
+    public bool IsClosedByPlayer => ErrorCode == "ERR_DISCONNECT_GAME_DISCONNECTEDBYCLIENT";
+
     public bool IsMatchmaking => State is "State_MatchmakeCoOp" or "State_Matchmaking";
 
     public static GameStatus? Parse(string detail, DateTimeOffset at)
@@ -40,11 +45,11 @@ public sealed record GameStatus(DateTimeOffset At, string? State, string? ErrorC
     private static string WithReason(string[] words)
     {
         var what = Describe(words[0]);
-        if (!Removes(words[0])) return what;
         var numbers = words.Skip(1).Take(NumbersBeforeReason).TakeWhile(w => int.TryParse(w, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out _)).Count();
+        if (!Removes(words[0]) && numbers < NumbersBeforeReason) return what;
         var text = Uri.UnescapeDataString(string.Join(' ', words.Skip(1 + numbers)));
         var reason = string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-        if (reason.Length == 0) return what;
+        if (!reason.Any(char.IsLetter)) return what;
         return $"{what} Reason: {(reason.Length > LongestReason ? reason[..LongestReason] + "…" : reason)}";
     }
 
