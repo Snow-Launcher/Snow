@@ -22,10 +22,12 @@ Facts about the stream (as EA's own client serves it and Battlelog's reader expe
   (`State_Game\tState_NA\t1008268354892`), with the colon dropped for the `State_*` and `ERR` value
   families; otherwise it renders the value as one blob. This grammar is only known empirically; a looser
   split was wrong (the inner space stayed).
-- An error after a spaced colon (`Alert : ERR_… text`) becomes `Alert\t\tERR_…\ttext`, with an empty first
-  argument. That is what Battlelog's reader expects: its `Alert` handler takes the first argument as an
-  error source only when it is a number, and otherwise reads the error code from the second (checked in
-  Battlelog's `handleSnowrollerEvent`, 6 Dec 2026).
+- An alert is `Alert : ERR_<name> <source> <reason> <additional reason> <percent-encoded text>` (BF3's PunkBuster kick,
+  recorded 12 Dec 2026: `0 23 -1`). It becomes `Alert\tERR_…\t0\t23\t-1\t…`. Battlelog's `handleSnowrollerEvent`
+  skips a first argument that is not a number and reads source, reason and the rest after it; source 0 is a disconnect
+  by the server and 23 its PunkBuster kick. Until 12 Dec 2026 Snow put an empty argument before the name. Battlelog then
+  read the name as the source and the source as the reason, so every error showed as "Something went wrong (NaN 0)", or
+  "(NaN 18)" for source 18, a failed join.
 - The game also sends a value-less `StateChanged` heartbeat. Forwarded, it makes Battlelog's poller call
   `currentState.indexOf(...)` on undefined, throw, and, depending on its launcher state, stop polling. This
   was why the state progression intermittently vanished on a warm second join.

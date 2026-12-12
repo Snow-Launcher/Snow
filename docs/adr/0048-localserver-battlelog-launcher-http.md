@@ -43,8 +43,8 @@ Facts about Battlelog's page:
     slug), listed with their own offer id. Until 9 Dec 2026 only games bought from EA did: a Steam-only Hardline owner
     had no Battlelog game, so Snow didn't open the ports and Battlelog asked for the EA app.
   - Base offers carry the installed version as `localVersion` (Snow's build record, else the manifest's
-    `gameVersion`, else `1.0.0.0`). With `"0"` Battlelog showed "Something went wrong (NaN 18)": it splits
-    the version at its dots.
+    `gameVersion`, else `1.0.0.0`). Battlelog splits
+    the version at its dots. The "Something went wrong (NaN 18)" once blamed on `"0"` was a misread alert (0047).
   - The owned DLCs of the title (`LibraryService.FindDlcsAsync`, loaded in the background and kept 10 min) as
     `PDLC`, `INSTALLED` only when their files are complete. The first answer after Snow starts waits up to 10 s for
     that list. Until 10 Dec 2026 it went out without DLCs, so a join right after a start asked to install an

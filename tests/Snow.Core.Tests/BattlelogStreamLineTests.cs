@@ -15,9 +15,10 @@ public sealed class BattlelogStreamLineTests
         Assert.Equal(expected, BattlelogGameState.ToStreamLine(state));
 
     [Theory]
-    [InlineData("Alert : ERR_DISCONNECT_GAME_SERVERFULL Server full", "Alert\t\tERR_DISCONNECT_GAME_SERVERFULL\tServer\tfull")]
-    [InlineData("StateChanged : ERR_DISCONNECT", "StateChanged\t\tERR_DISCONNECT")]
+    [InlineData("Alert : ERR_DISCONNECT_GAME_KICKEDVIAPUNKBUSTER 0 23 -1 PunkBuster%20permanent%20ban",
+        "Alert\tERR_DISCONNECT_GAME_KICKEDVIAPUNKBUSTER\t0\t23\t-1\tPunkBuster%20permanent%20ban")]
+    [InlineData("StateChanged : ERR_DISCONNECT", "StateChanged\tERR_DISCONNECT")]
     [InlineData("StateChanged: ERR_MATCHMAKE_FAILED", "StateChanged\tERR_MATCHMAKE_FAILED")]
-    public void An_error_after_a_spaced_colon_keeps_an_empty_first_argument_so_battlelog_reads_the_code_second(string state, string expected) =>
+    public void An_errors_name_comes_first_so_battlelog_reads_its_source_and_reason_after_it(string state, string expected) =>
         Assert.Equal(expected, BattlelogGameState.ToStreamLine(state));
 }

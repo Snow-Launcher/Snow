@@ -167,6 +167,7 @@ public sealed class BattlelogGameState
     internal static string ToStreamLine(string state) =>
         state
             .Replace(" : S", "\tS", StringComparison.Ordinal)
+            .Replace(" : ERR", "\tERR", StringComparison.Ordinal)
             .Replace(' ', '\t')
             .Replace(":\tERR", "\tERR", StringComparison.Ordinal);
 
