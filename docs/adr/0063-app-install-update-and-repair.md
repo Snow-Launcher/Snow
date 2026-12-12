@@ -37,8 +37,10 @@ whose paths are relative to the game folder. A DLC's marker file exists even whi
   manifest's `<delete>` lists name (files or whole folders the EA patcher removes, such as The Sims 4's old runtime
   DLLs or Dragon Age's `/data/launcher`). A file the new build contains or the manifest ignores is never removed, nor
   anything outside the game folder; folders left empty go too. Files the installed build never had (saves, settings,
-  Snow's records, DXVK, PunkBuster, DLC folders) stay. When the installed build isn't known and the manifest names no
-  deletes, nothing is removed and the update says so. A failed update removes nothing; the next one, still knowing the
+  Snow's records, DXVK, PunkBuster, DLC folders) stay. When the installed build isn't known, the three newest older
+  builds EA lists stand in for it: what any of them had and the new one lacks is removed. EA gives no version for BF3's
+  older builds, so a copy from Steam or the EA app is never recognised, and until 12 Dec 2026 its `Update/Patch` stayed
+  (BF3 then says "Your game data is corrupt"). A repair does the same check, for games updated before that. A failed update removes nothing; the next one, still knowing the
   old build, does. Until 10 Dec 2026 nothing was removed: BF3 1.6.0.1 moved its 2015 `Update/Patch` and
   `Update/Xpack1` into `Data`, and the leftover folders would have been loaded on top of the new data.
 - Downloads into a folder with existing game files (another download, a copy, the EA app's) reuse them after a CRC
@@ -65,6 +67,9 @@ dropped and the DLC is separate again. The record is only written when Snow inst
 also counts as part of the game when the game's own `Data\Win32\Levels` has a map of its pack: the EA app, Steam or an
 older Snow may have installed that build. Otherwise Snow would offer the old download, which loads over the new files.
 If the DLC's own folder is still there, the game page says so and offers Uninstall for that old copy; a repair removes it.
+For BF3 an update to another build and a repair also delete `Update\XpackN` whenever `Data\Win32\Levels` has maps of
+pack N (`RemoveOldBf3Packs`), without asking EA: the DLC may not be on this account, EA may not answer, or an earlier
+removal may have failed after the DLC was already recorded as part of the game.
 
 DLC files land differently per game. Battlefield 3 DLCs install into `Update\XpackN`, with their files at the root of the DLC zip. Battlefield 4 and Hardline DLCs install into the game folder itself, and their zip already carries the `Update\XpackN` folder.
 

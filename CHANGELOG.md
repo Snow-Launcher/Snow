@@ -14,6 +14,10 @@
 - **Battlelog shows the real reason when a join fails or you're kicked** instead of "Something went wrong (NaN 0)", also when the game closes right after it.
 - **Steam's Play button opens Battlelog signed in** for Battlefield 3 and Hardline. Before, Battlelog could show "Wrong email or password".
 
+### Updates and repairs
+
+- **A repair now also removes old game files that don't belong there anymore,** and so does an update of a game that Snow didn't install itself. Battlefield 3 copies from Steam or the EA app kept the 2015 patch in `Update\Patch`, and sometimes old expansion files in `Update\Xpack` folders, after Snow updated them to 1.6.0.1. If Battlefield 3 says "Your game data is corrupt", repair it once. Your settings, saves and added mods are left alone, except mods inside those old `Update\Xpack` folders.
+
 ### Linux
 
 - **Games installed with Steam show up in Snow.** Click "Set up" once on a game's page and play it; nothing is downloaded again.

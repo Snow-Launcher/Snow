@@ -29,6 +29,17 @@ public class DroppedFilesTests
     }
 
     [Fact]
+    public void The_three_newest_released_older_builds_stand_in_for_an_unknown_one()
+    {
+        static Snow.Content.Library.GameBuild Build(string id, string? date, string? type = null) => new(id, type, null, date);
+
+        var older = GameUpdates.OlderBuilds([Build("2013", "2013-01-01"), Build("live", "2026-12-10", "LIVE"), Build("never", null),
+            Build("2016", "2016-01-01"), Build("2015", "2015-09-08"), Build("2014", "2014-01-01")]);
+
+        Assert.Equal(["2016", "2015", "2014"], older.Select(b => b.BuildId));
+    }
+
+    [Fact]
     public void Files_the_manifest_keeps_are_never_dropped()
     {
         var manifest = Manifest("<ignore>/system.cfg</ignore>");

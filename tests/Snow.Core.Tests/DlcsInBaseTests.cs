@@ -42,6 +42,29 @@ public class DlcsInBaseTests
         if (whole) File.WriteAllText(Path.Combine(dir, map + ".sb"), "");
     }
 
+    [Theory]
+    [InlineData("bf3", false)]
+    [InlineData("bf4", true)]
+    public void Old_bf3_expansion_folders_go_when_the_game_has_their_maps(string id, bool kept)
+    {
+        var game = Directory.CreateTempSubdirectory("snow-old-packs-").FullName;
+        try
+        {
+            AddMap(game, "XP5_002");
+            foreach (var pack in new[] { 4, 5 })
+            {
+                var levels = Directory.CreateDirectory(Path.Combine(game, "Update", $"Xpack{pack}", "Data")).FullName;
+                File.WriteAllText(Path.Combine(levels, "cas.cat"), "x");
+            }
+
+            DlcsInBase.RemoveOldBf3Packs(new GameProfile(id, "Battlefield", "", "", "", "", "", "", ""), game, NullReporter.Instance);
+
+            Assert.Equal(kept, Directory.Exists(Path.Combine(game, "Update", "Xpack5")));
+            Assert.True(Directory.Exists(Path.Combine(game, "Update", "Xpack4")));
+        }
+        finally { Directory.Delete(game, recursive: true); }
+    }
+
     [Fact]
     public void A_dlc_whose_maps_are_in_the_games_own_data_is_part_of_it_without_a_record()
     {

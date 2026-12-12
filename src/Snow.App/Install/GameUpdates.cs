@@ -143,7 +143,12 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
                 foreach (var (file, err) in result.Failures.Take(10)) reporter.Warn($"  {file}: {err}");
                 return false;
             }
-            if (baseUpdate && before.BuildId != live.BuildId) RemoveDropped(profile, dir, previous, all, reporter);
+            var newBuild = baseUpdate && before.BuildId != live.BuildId;
+            if (newBuild || settings.Verify)
+            {
+                RemoveDropped(profile, dir, previous ?? await OlderBuildsEntriesAsync(content, profile, cancellationToken).ConfigureAwait(false), all, reporter);
+                DlcsInBase.RemoveOldBf3Packs(profile, dir, reporter);
+            }
             InstalledBuild.Record(dir, live.BuildId, live.GameVersion);
             reporter.Info($"{profile.DisplayName}: {result.Downloaded} file(s) downloaded ({DiskSpace.Human(result.BytesDownloaded)}), {result.Skipped} unchanged.");
             if (baseUpdate && before.BuildId != live.BuildId) await DlcsInBase.ApplyAsync(sal, profile, dir, reporter, cancellationToken).ConfigureAwait(false);
@@ -204,12 +209,12 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
         var manifest = InstallerManifest.Load(dir);
         if (previous is null && manifest is not { DeleteWhenPatching.Count: > 0 })
         {
-            reporter.Info($"{profile.DisplayName}: the build you had isn't known, so files the new build dropped stay.");
+            reporter.Info($"{profile.DisplayName}: EA's older builds can't be read, so files the current build dropped stay.");
             return;
         }
         var dropped = DroppedFiles.Find(previous, next, manifest, manifest is { DeleteWhenPatching.Count: > 0 } ? DroppedFiles.OnDisk(dir) : []);
         var removed = DroppedFiles.Remove(dir, dropped, reporter);
-        if (removed > 0) reporter.Info($"{profile.DisplayName}: removed {removed} file(s) the new build no longer has.");
+        if (removed > 0) reporter.Info($"{profile.DisplayName}: removed {removed} file(s) the current build no longer has.");
     }
 
     private static async Task<List<Snow.Content.Download.ZipEntry>> NeededEntriesAsync(string url, string dir, GameProfile profile, CancellationToken cancellationToken) =>
@@ -257,6 +262,34 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
             ? new UpdateChanges(changed.Select(e => (e.Name.Replace('\\', '/'), e.CompressedSize)).OrderBy(f => f.Item1, StringComparer.OrdinalIgnoreCase).ToList(), entries.Count)
             : null;
     }
+
+    private const int OlderBuildsRead = 3;
+
+    public static IReadOnlyList<GameBuild> OlderBuilds(IEnumerable<GameBuild> builds) =>
+        builds.Where(b => !b.IsLive && !string.IsNullOrEmpty(b.BuildLiveDate)).OrderByDescending(b => b.BuildLiveDate, StringComparer.Ordinal).Take(OlderBuildsRead).ToList();
+
+    private static async Task<List<Snow.Content.Download.ZipEntry>?> OlderBuildsEntriesAsync(ContentService content, GameProfile profile, CancellationToken cancellationToken)
+    {
+        List<Snow.Content.Download.ZipEntry>? found = null;
+        try
+        {
+            foreach (var build in OlderBuilds(await content.GetBuildsAsync(profile.OfferId!, cancellationToken).ConfigureAwait(false)))
+            {
+                try
+                {
+                    if (await content.GetDownloadUrlAsync(profile.OfferId!, build.BuildId, cancellationToken).ConfigureAwait(false) is not { } location) continue;
+                    (found ??= []).AddRange(await EntriesAsync(location.Url, cancellationToken).ConfigureAwait(false));
+                }
+                catch (Exception ex) when (Unreadable(ex) && !cancellationToken.IsCancellationRequested) { }
+            }
+        }
+        catch (Exception ex) when (Unreadable(ex) && !cancellationToken.IsCancellationRequested) { }
+        return found;
+    }
+
+    private static bool Unreadable(Exception ex) =>
+        ex is HttpRequestException or TaskCanceledException or InvalidOperationException or IOException or System.Text.Json.JsonException
+            or Snow.Content.Library.SalGraphQlException;
 
     private static async Task<List<Snow.Content.Download.ZipEntry>?> InstalledBuildEntriesAsync(ContentService content, GameProfile profile, string dir,
         CancellationToken cancellationToken)

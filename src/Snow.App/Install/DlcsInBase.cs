@@ -1,6 +1,7 @@
 using Snow.Content.Download;
 using Snow.Content.Library;
 using Snow.Core.Game;
+using Snow.Core.Platform;
 
 namespace Snow.App;
 
@@ -24,7 +25,7 @@ public static class DlcsInBase
                     continue;
                 }
                 if (recorded) continue;
-                var removed = OwnFolder(gameDir, dlc.Dir) && Directory.Exists(dlc.Dir) && RemoveFolder(dlc, reporter);
+                var removed = OwnFolder(gameDir, dlc.Dir) && Directory.Exists(dlc.Dir) && RemoveFolder(dlc.Dir, dlc.Dlc.Name, reporter);
                 InstalledBuild.RecordDlc(gameDir, dlc.Dlc.OfferId, InstalledBuild.InBaseGame);
                 reporter.Info(removed
                     ? $"{dlc.Dlc.Name} is part of {profile.DisplayName} now; its separate folder is removed."
@@ -46,16 +47,27 @@ public static class DlcsInBase
         return payload.Count > 0 && payload.All(inGame.Contains);
     }
 
-    private static bool RemoveFolder(DlcStatus dlc, IReporter reporter)
+    public static void RemoveOldBf3Packs(GameProfile profile, string gameDir, IReporter reporter)
+    {
+        if (profile.Id != KnownGames.Bf3.Alias) return;
+        foreach (var pack in BaseGameMaps.Packs(gameDir).Order())
+        {
+            var folder = HostPath.Combine(gameDir, $"Update/Xpack{pack.ToString(CultureInfo.InvariantCulture)}");
+            if (Directory.Exists(folder) && OwnFolder(gameDir, folder) && RemoveFolder(folder, $"Update/Xpack{pack}", reporter))
+                reporter.Info($"{profile.DisplayName}: removed the old Update/Xpack{pack} folder; the game has these maps itself now.");
+        }
+    }
+
+    private static bool RemoveFolder(string folder, string? name, IReporter reporter)
     {
         try
         {
-            Directory.Delete(dlc.Dir, recursive: true);
+            Directory.Delete(folder, recursive: true);
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            reporter.Warn($"{dlc.Dlc.Name}: couldn't remove its old folder ({ex.Message}).");
+            reporter.Warn($"{name}: couldn't remove its old folder ({ex.Message}).");
             return false;
         }
     }
