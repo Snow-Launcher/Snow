@@ -77,6 +77,8 @@ public sealed class Notifications(ISettingsStore settingsStore)
 
     internal static string WithoutMarkup(string text) => text.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;");
 
+    internal static string NotifySendBody(string markup) => markup.Replace("\\", "\\\\");
+
     internal static string GVariantText(string text) => $"'{text.Replace("\\", "\\\\").Replace("'", "\\'").Replace("\r", "").Replace("\n", "\\n")}'";
 
     private static string? ShowOnDesktop(string title, string body)
@@ -87,7 +89,7 @@ public sealed class Notifications(ISettingsStore settingsStore)
             if (OperatingSystem.IsWindows()) return Toast(title, body) ? null : WindowsProblem;
             var icon = IconFile() ?? "applications-games";
             body = WithoutMarkup(body);
-            if (Run("notify-send", "-a", "Snow", "-i", icon, "--", title, body)) return null;
+            if (Run("notify-send", "-a", "Snow", "-i", icon, "--", title, NotifySendBody(body))) return null;
             if (Run("gdbus", "call", "--session", "--dest", NotifyService, "--object-path", NotifyPath,
                     "--method", NotifyService + ".Notify", "Snow", "0", icon, GVariantText(title), GVariantText(body), "[]", "{}", "int32 -1"))
                 return null;

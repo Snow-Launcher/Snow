@@ -76,6 +76,7 @@ public class MessageAlertsTests
     {
         Assert.Equal("ab😀\n", Notifications.Printable("a\u0008\0b😀\n"));
         Assert.Equal("&lt;img src=x&gt; &amp;", Notifications.WithoutMarkup("<img src=x> &"));
+        Assert.Equal(@"C:\\new \\074b\\076 \\", Notifications.NotifySendBody(@"C:\new \074b\076 \"));
         Assert.Equal(@"'--help it\'s \\ok'", Notifications.GVariantText(@"--help it's \ok"));
     }
 }

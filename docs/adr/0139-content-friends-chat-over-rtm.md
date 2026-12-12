@@ -65,7 +65,8 @@ the EA app uses them:
 - A message shows as a notification of the kind `messages`, with Reply in the app. Each player gets one at most every
   5 s, which then names the number of messages, as Windows needs a process per notification and anyone can write. The
   text is the other side's, so control characters are removed, and on Linux it can neither be an option of
-  `notify-send`/`gdbus` nor markup. The bell doesn't list them, since
+  `notify-send`/`gdbus` nor markup. `notify-send` decodes C escapes in the body (not the title), so `\074b\076` would
+  become `<b>` after the escaping; backslashes are therefore doubled for it, and only for it. The bell doesn't list them, since
   the friends button and list show unread messages.
 - Conversations with more than two members, and with blocked players, are left out.
 
