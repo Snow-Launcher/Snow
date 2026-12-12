@@ -6,15 +6,17 @@ namespace Snow.App;
 internal sealed class GameStatusFeed
 {
     private readonly PlayState _play;
+    private readonly Notifications _notifications;
     private readonly IReporter _reporter;
     private readonly CancellationToken _stop;
     private readonly ConcurrentDictionary<string, CancellationTokenSource> _watching = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentDictionary<string, GameStatus> _latest = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentDictionary<string, GameStatus> _lastError = new(StringComparer.OrdinalIgnoreCase);
 
-    public GameStatusFeed(PlayState play, IReporter reporter, CancellationToken stop)
+    public GameStatusFeed(PlayState play, Notifications notifications, IReporter reporter, CancellationToken stop)
     {
         _play = play;
+        _notifications = notifications;
         _reporter = reporter;
         _stop = stop;
         play.Changed += _ => Follow();
@@ -36,10 +38,17 @@ internal sealed class GameStatusFeed
         }
     }
 
+    private void TellRemoved(GameProfile game, string why)
+    {
+        var server = _play.Sessions.FirstOrDefault(s => s.Game.Id == game.Id)?.Server?.ServerName;
+        _notifications.Show(NotificationKind.Kicks, $"Removed from {(string.IsNullOrEmpty(server) ? game.DisplayName : server)}", why, game.Id);
+    }
+
     private async Task WatchAsync(GameProfile game, CancellationTokenSource cts)
     {
         try
         {
+            var removal = new RemovalWatch();
             var watcher = new GameWatcher(game.PipeName, game.ProcessName, game.DisplayName, StatePipeRelay.For(game.Id, _reporter));
             watcher.Event += e =>
             {
@@ -48,6 +57,7 @@ internal sealed class GameStatusFeed
                 _latest[game.Id] = status;
                 if (status.Error is not null) _lastError[game.Id] = status;
                 _reporter.Info($"{game.DisplayName}: {status.State ?? $"{status.ErrorCode} ({status.Error})"}");
+                if (removal.EndsMatch(status)) _ = Task.Run(() => TellRemoved(game, status.Error!), CancellationToken.None);
             };
             await watcher.RunAsync(cts.Token).ConfigureAwait(false);
         }

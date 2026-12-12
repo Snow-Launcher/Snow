@@ -33,6 +33,46 @@ public class GameStatusTests
     [InlineData("StateChanged")]
     public void Other_messages_are_ignored(string detail) => Assert.Null(GameStatus.Parse(detail, At));
 
+    [Theory]
+    [InlineData("ERR_DISCONNECT_GAME_KICKEDVIAPUNKBUSTER 0 23 -1 PunkBuster%20permanent%20ban%20issued%20for%20player%20%27Someone%27%20%20...%20GLOBAL",
+        "PunkBuster kicked you from the server. Reason: PunkBuster permanent ban issued for player 'Someone' ... GLOBAL")]
+    [InlineData("ERR_DISCONNECT_GAME_KICKEDBYADMIN 0 23 -1 50%25%20ping", "An admin kicked you from the server. Reason: 50% ping")]
+    [InlineData("ERR_DISCONNECT_GAME_KICKEDBYADMIN 0 23 -1 3 strikes", "An admin kicked you from the server. Reason: 3 strikes")]
+    [InlineData("ERR_DISCONNECT_GAME_KICKEDWITHBAN 0 23 -1", "You're banned from this server.")]
+    [InlineData("ERR_DISCONNECT_GAME_KICKEDOUTDEMOOVER", "You were kicked from the server (ERR_DISCONNECT_GAME_KICKEDOUTDEMOOVER).")]
+    public void A_kick_carries_the_servers_reason(string alert, string error)
+    {
+        var status = GameStatus.Parse("Alert : " + alert, At)!;
+
+        Assert.True(status.IsRemoval);
+        Assert.Equal(error, status.Error);
+    }
+
+    [Fact]
+    public void A_very_long_reason_is_cut()
+    {
+        var status = GameStatus.Parse("Alert : ERR_DISCONNECT_GAME_KICKEDBYADMIN 0 23 -1 " + new string('x', 900), At)!;
+
+        Assert.EndsWith(new string('x', 300) + "…", status.Error, StringComparison.Ordinal);
+        Assert.DoesNotContain(new string('x', 301), status.Error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Only_a_kick_after_playing_ends_a_match()
+    {
+        static GameStatus Seen(string detail) => GameStatus.Parse(detail, At)!;
+        var connecting = Seen("StateChanged : State_Connecting State_Game 1");
+        var playing = Seen("StateChanged : State_Game State_NA 1");
+        var loading = Seen("StateChanged : State_GameLoading State_Game 1");
+        var kick = Seen("Alert : ERR_DISCONNECT_GAME_KICKEDBYADMIN 0 23 -1 bye");
+        var lost = Seen("Alert : ERR_DISCONNECT_CONNECTIONLOST 0 0 0");
+        var watch = new RemovalWatch();
+
+        Assert.Equal([false, false, false], new[] { connecting, loading, kick }.Select(watch.EndsMatch));
+        Assert.Equal([false, false, false, true, false], new[] { playing, lost, loading, kick, kick }.Select(watch.EndsMatch));
+        Assert.Equal([false, false, false], new[] { playing, connecting, kick }.Select(watch.EndsMatch));
+    }
+
     [Fact]
     public void Unknown_codes_still_say_what_failed() =>
         Assert.Equal("The game couldn't join the server (ERR_SERVERCONNECT_SOMETHINGNEW).", GameStatus.Describe("ERR_SERVERCONNECT_SOMETHINGNEW"));

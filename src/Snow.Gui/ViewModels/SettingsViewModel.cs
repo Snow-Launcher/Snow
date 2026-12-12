@@ -197,7 +197,7 @@ public sealed class SettingsViewModel : ObservableObject
         get => S.Notifications;
         set
         {
-            Change(s => s with { Notifications = value }, nameof(NotificationsOn), nameof(NotifyUpdates), nameof(NotifyDownloads), nameof(NotifyFriends), nameof(NotifyMessages), nameof(NotificationProblem));
+            Change(s => s with { Notifications = value }, nameof(NotificationsOn), nameof(NotifyUpdates), nameof(NotifyDownloads), nameof(NotifyFriends), nameof(NotifyMessages), nameof(NotifyKicks), nameof(NotificationProblem));
             if (value) UiTask.Run(Task.Run(_notifications.CheckDesktop));
         }
     }
@@ -211,6 +211,7 @@ public sealed class SettingsViewModel : ObservableObject
     public bool MessagesFromFriendsOnly { get => S.MessagesFromFriendsOnly; set => Change(s => s with { MessagesFromFriendsOnly = value }, nameof(MessagesFromFriendsOnly)); }
 
     public bool NotifyMessages { get => _notifications.Enabled(NotificationKind.Messages); set => SetNotify(NotificationKind.Messages, value); }
+    public bool NotifyKicks { get => _notifications.Enabled(NotificationKind.Kicks); set => SetNotify(NotificationKind.Kicks, value); }
 
     private void SetNotify(NotificationKind kind, bool on)
     {

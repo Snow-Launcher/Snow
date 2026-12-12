@@ -11,7 +11,7 @@ public sealed record NotificationRow(AppNotification Note, bool IsNew)
     public string Time => Note.At.Date == DateTime.Today ? Note.At.ToString("HH:mm", CultureInfo.CurrentCulture) : Note.At.ToString("MMM d", CultureInfo.CurrentCulture);
     public bool IsFriends => Note.Kind == NotificationKind.Friends;
     public bool IsDownloads => Note.Kind == NotificationKind.Downloads;
-    public bool IsUpdates => Note.Kind == NotificationKind.Updates;
+    public bool IsUpdates => Note.Kind is NotificationKind.Updates or NotificationKind.Kicks;
 }
 
 public sealed class NotificationsViewModel : ObservableObject

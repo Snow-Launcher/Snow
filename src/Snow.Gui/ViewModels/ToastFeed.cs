@@ -60,6 +60,9 @@ public sealed class ToastFeed : ObservableObject
             case NotificationKind.Downloads:
                 ShowDownload(note);
                 break;
+            case NotificationKind.Kicks:
+                Add(new ToastViewModel(ToastKind.Warning, note.Title, Remove, note.Body, stays: true));
+                break;
             case NotificationKind.Updates when note.Title.StartsWith("Snow ", StringComparison.Ordinal):
                 Add(new ToastViewModel(ToastKind.Download, note.Title, Remove, note.Body,
                     actionText: note.Body == SelfUpdate.UpdatedItself ? "Restart" : "Update", action: () => _snowUpdates.ActionCommand.Execute(null), stays: true));

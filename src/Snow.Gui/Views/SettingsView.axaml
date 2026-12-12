@@ -216,6 +216,11 @@
                 <TextBlock Classes="name" Text="Messages" VerticalAlignment="Center" />
                 <ToggleSwitch Grid.Column="1" IsChecked="{Binding NotifyMessages}" />
               </Grid>
+              <Border Classes="sep" />
+              <Grid Classes="row" ColumnDefinitions="*,Auto" IsEnabled="{Binding NotificationsOn}">
+                <TextBlock Classes="name" Text="Kicks and bans during a match" VerticalAlignment="Center" />
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding NotifyKicks}" />
+              </Grid>
             </StackPanel>
           </Border>
 

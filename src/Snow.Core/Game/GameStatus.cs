@@ -7,9 +7,14 @@ public sealed record GameStatus(DateTimeOffset At, string? State, string? ErrorC
     public const string GameLoading = "State_GameLoading";
     public const string Game = "State_Game";
 
+    private const int NumbersBeforeReason = 3;
+    private const int LongestReason = 300;
+
     public bool IsLoading => State is GameLoading or WaitForLevel;
 
     public bool IsPlaying => State == Game;
+
+    public bool IsRemoval => ErrorCode is not null && Removes(ErrorCode);
 
     public bool IsMatchmaking => State is "State_MatchmakeCoOp" or "State_Matchmaking";
 
@@ -23,9 +28,24 @@ public sealed record GameStatus(DateTimeOffset At, string? State, string? ErrorC
         return key switch
         {
             "StateChanged" when words[0].StartsWith("State_", StringComparison.Ordinal) => new GameStatus(at, words[0], null, null),
-            "Alert" when words[0].StartsWith("ERR_", StringComparison.Ordinal) => new GameStatus(at, null, words[0], Describe(words[0])),
+            "Alert" when words[0].StartsWith("ERR_", StringComparison.Ordinal) => new GameStatus(at, null, words[0], WithReason(words)),
             _ => null,
         };
+    }
+
+    private static bool Removes(string code) =>
+        code.Contains("KICKED", StringComparison.Ordinal) || code.Contains("BANNED", StringComparison.Ordinal)
+        || code is "ERR_DISCONNECT_GAME_TEAMKILLS" or "ERR_DISCONNECT_GAME_INTERACTIVITYTIMEOUT";
+
+    private static string WithReason(string[] words)
+    {
+        var what = Describe(words[0]);
+        if (!Removes(words[0])) return what;
+        var numbers = words.Skip(1).Take(NumbersBeforeReason).TakeWhile(w => int.TryParse(w, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out _)).Count();
+        var text = Uri.UnescapeDataString(string.Join(' ', words.Skip(1 + numbers)));
+        var reason = string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        if (reason.Length == 0) return what;
+        return $"{what} Reason: {(reason.Length > LongestReason ? reason[..LongestReason] + "…" : reason)}";
     }
 
     public static string Describe(string code) => code switch
@@ -37,8 +57,15 @@ public sealed record GameStatus(DateTimeOffset At, string? State, string? ErrorC
         "ERR_SERVERCONNECT_TIMEOUT" or "ERR_DISCONNECT_GAME_TIMEDOUT" => "The connection to the server timed out.",
         "ERR_SERVERCONNECT_WRONG_VERSION" or "ERR_DISCONNECT_GAME_WRONGPROTOCOLVERSION" or "ERR_DISCONNECT_GAME_WRONGTITLEVERSION" =>
             "The game and the server are on different versions.",
-        "ERR_DISCONNECT_GAME_KICKED" or "ERR_DISCONNECT_GAME_KICKEDOUT" => "You were kicked from the server.",
-        "ERR_DISCONNECT_KICKEDWITHBAN" or "ERR_DISCONNECT_GAME_BANNED" => "You're banned from this server.",
+        "ERR_DISCONNECT_GAME_KICKEDVIAPUNKBUSTER" => "PunkBuster kicked you from the server.",
+        "ERR_DISCONNECT_GAME_KICKEDVIAFAIRFIGHT" => "FairFight kicked you from the server.",
+        "ERR_DISCONNECT_GAME_KICKEDBYADMIN" => "An admin kicked you from the server.",
+        "ERR_DISCONNECT_GAME_KICKEDFROMQUEUE" => "You were removed from the server's queue.",
+        "ERR_DISCONNECT_GAME_KICKEDOUTSERVERFULL" => "You were kicked because the server is full.",
+        "ERR_DISCONNECT_GAME_TEAMKILLS" => "You were kicked for killing teammates.",
+        "ERR_DISCONNECT_GAME_INTERACTIVITYTIMEOUT" => "You were kicked for being idle.",
+        "ERR_DISCONNECT_GAME_KICKED" or "ERR_DISCONNECT_GAME_KICKEDOUT" or "ERR_SERVER_KICKED" => "You were kicked from the server.",
+        "ERR_DISCONNECT_KICKEDWITHBAN" or "ERR_DISCONNECT_GAME_KICKEDWITHBAN" or "ERR_DISCONNECT_GAME_BANNED" or "ERR_SERVERCONNECT_BANNED" => "You're banned from this server.",
         "ERR_DISCONNECT_GAME_KICKEDOUTRANKTOOHIGH" => "Your rank is too high for this server.",
         "ERR_DISCONNECT_GAME_RANKRESTRICTED" => "Your rank doesn't fit this server's limits.",
         "ERR_DISCONNECT_GAME_MISSINGCONTENT" => "You're missing a DLC this server needs.",
@@ -52,8 +79,10 @@ public sealed record GameStatus(DateTimeOffset At, string? State, string? ErrorC
         "ERR_DISCONNECT_BACKENDSERVERCONNLOST" => "The game lost its connection to EA.",
         "ERR_LOGIN_INVALIDTOKEN" or "ERR_LOGIN_EXPIREDTOKEN" or "ERR_LOGIN_MISSING_TFA_AUTH" => "The game's sign-in expired. Sign in to Snow again.",
         "ERR_LOGIN_MISSING_ONLINE_ACCESS" => "This account isn't allowed to play this game online.",
+        "ERR_LOGIN_ACCOUNTBANNED" or "ERR_LOGIN_PERSONABANNED" => "This account is banned from playing this game online.",
         "ERR_LOGIN_TOOMANYLOGINS" => "This account is signed in in too many places.",
         "ERR_MATCHMAKE_FAILED" => "No co-op match was found. Try again, or pick \"Any mission\" or another difficulty.",
+        _ when code.StartsWith("ERR_DISCONNECT_GAME_KICKED", StringComparison.Ordinal) => $"You were kicked from the server ({code}).",
         _ when code.StartsWith("ERR_MATCHMAKE", StringComparison.Ordinal) => $"Co-op matchmaking failed ({code}).",
         _ when code.StartsWith("ERR_LOGIN", StringComparison.Ordinal) => $"The game couldn't sign in to EA ({code}).",
         _ when code.StartsWith("ERR_SERVERCONNECT", StringComparison.Ordinal) => $"The game couldn't join the server ({code}).",

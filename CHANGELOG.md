@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1
+
+### Kicks and bans
+
+- **Snow tells you why a server kicked or banned you.** When it happens while joining, the join card shows who did it (PunkBuster, FairFight or an admin) and the server's own reason instead of an error code.
+- **A notification when you're kicked or banned during a match,** with the same reason. You can turn it off in Settings.
+
 ## 0.2.0
 
 ### Chat

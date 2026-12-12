@@ -67,7 +67,7 @@ public sealed class SnowHost : IAsyncDisposable
         _reporter = reporter;
         var stop = _stop.Token;
         _play.Changed += _ => PlayChanged?.Invoke();
-        _status = new GameStatusFeed(_play, reporter, stop);
+        _status = new GameStatusFeed(_play, notifications, reporter, stop);
 
         _stubs = new EaClientStubs(reporter, tools.Wine);
         _tracker = new GameTracker(_play, (profile, key) => key == "vu"

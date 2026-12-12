@@ -63,7 +63,7 @@ internal sealed class SettingsCommands(GameResolver gameResolver, CloudSaves clo
             return 0;
         }
         else if (args.Length >= 3 && Notifications.Parse(args[1]) is { } kind && args[2] is "on" or "off") notifications.Set(kind, args[2] == "on");
-        else if (args.Length >= 2) { Console.Error.WriteLine("Usage: snow notifications [on|off | updates|downloads|friends|messages on|off | test]"); return 2; }
+        else if (args.Length >= 2) { Console.Error.WriteLine("Usage: snow notifications [on|off | updates|downloads|friends|messages|kicks on|off | test]"); return 2; }
         var settings = settingsStore.Load();
         Console.WriteLine($"Notifications: {State(settings.Notifications)}");
         foreach (var k in Enum.GetValues<NotificationKind>())

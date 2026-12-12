@@ -400,7 +400,7 @@ internal static class CommandTable
             Usage =
             [
                 new("notifications [on|off]", "Desktop notifications"),
-                new("notifications <kind> on|off", "One kind: updates, downloads or friends"),
+                new("notifications <kind> on|off", "One kind: updates, downloads, friends, messages or kicks"),
                 new("notifications test", "Show a test notification"),
             ],
         },

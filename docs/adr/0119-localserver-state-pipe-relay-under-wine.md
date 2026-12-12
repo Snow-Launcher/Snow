@@ -29,7 +29,10 @@ the 64-bit BF4 and Hardline.
 - With `--verbose`, `[pipe] bytes …` lines show the raw messages.
 - The app's join card follows the same states: `GameStatusFeed` (Snow.App) watches the pipe of every running game,
   "Loading the map" starts at GameLoading or WaitForLevel and "In game" at Game. An `ERR_…` Alert ends the card with a
-  short reason (`GameStatus.Describe`, for example "Wrong server password."). Without states the card falls back to
+  short reason (`GameStatus.Describe`, for example "Wrong server password."). A kick or ban alert is the code, three
+  numbers and the server's reason, percent-encoded (seen from BF3 on 12 Dec 2026, and how Battlelog's `Alert` handler reads
+  it); Snow appends that reason. After `State_Game` the card is gone, so a kick then shows a notification (`RemovalWatch`,
+  kind "kicks"); a new `State_Connecting` starts over, a map change doesn't. Without states the card falls back to
   Battlelog's "on a server" and its timer.
 
 ## Consequences
@@ -44,5 +47,5 @@ the 64-bit BF4 and Hardline.
 - `tools/state-pipe-relay/relay.c`, `src/Snow.App/Snow.App.csproj`
 - `src/Snow.App/StatePipeRelay.cs`, `src/Snow.Core/Game/IStatePipeRelay.cs`, `src/Snow.Core/Game/GameWatcher.cs`
 - `src/Snow.LocalServer/Battlelog/BattlelogGameState.cs`, `src/Snow.App/SnowHost.cs`, `src/Snow.App/Host/BattlelogLauncher.cs`
-- `src/Snow.Core/Game/GameStatus.cs`, `src/Snow.App/Host/GameStatusFeed.cs`, `src/Snow.Gui/ViewModels/JoinStatusViewModel.cs`
+- `src/Snow.Core/Game/RemovalWatch.cs`, `src/Snow.Core/Game/GameStatus.cs`, `src/Snow.App/Host/GameStatusFeed.cs`, `src/Snow.Gui/ViewModels/JoinStatusViewModel.cs`
 - `tests/Snow.Core.Tests/GameWatcherStreamTests.cs`, `tests/Snow.Core.Tests/GameStatusTests.cs`

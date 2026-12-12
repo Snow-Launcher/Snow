@@ -2,7 +2,7 @@ using System.Diagnostics;
 
 namespace Snow.App;
 
-public enum NotificationKind { Updates, Downloads, Friends, Messages }
+public enum NotificationKind { Updates, Downloads, Friends, Messages, Kicks }
 
 public sealed class Notifications(ISettingsStore settingsStore)
 {
@@ -18,6 +18,7 @@ public sealed class Notifications(ISettingsStore settingsStore)
         Enum.TryParse<NotificationKind>(text, ignoreCase: true, out var kind) ? kind
         : text.Equals("friend", StringComparison.OrdinalIgnoreCase) ? NotificationKind.Friends
         : text.Equals("message", StringComparison.OrdinalIgnoreCase) ? NotificationKind.Messages
+        : text.Equals("kick", StringComparison.OrdinalIgnoreCase) ? NotificationKind.Kicks
         : text.Equals("update", StringComparison.OrdinalIgnoreCase) ? NotificationKind.Updates
         : text.Equals("download", StringComparison.OrdinalIgnoreCase) ? NotificationKind.Downloads
         : null;

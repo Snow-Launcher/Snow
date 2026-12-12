@@ -179,8 +179,8 @@ public sealed class GameWatcher
         while (offset + 6 <= length)
         {
             int keyLen = array[offset + 4];
-            if (offset + 6 + keyLen > length) break;
-            int valLen = array[offset + 5 + keyLen];
+            if (offset + 7 + keyLen > length) break;
+            int valLen = array[offset + 5 + keyLen] | array[offset + 6 + keyLen] << 8;
             int total = 7 + keyLen + valLen;
             if (offset + total > length) break;
 
