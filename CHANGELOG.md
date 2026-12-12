@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.7
+## 0.2.0
 
 ### Chat
 
@@ -20,6 +20,7 @@
 - **No more "needs End Game" warning for maps that Battlefield 3 already has.** Since 1.6.0.1 the game includes every expansion, but Snow only noticed when it had installed, updated or repaired the game itself. With a copy from the EA app or Steam it still warned before joining and offered EA's old download, which the game would load instead of its newer files. If you installed a DLC that way, the game's page now offers to uninstall the old copy.
 - **Battlefield 4's free DLCs show up for Steam copies.** Night Operations, Community Operations and Legacy Operations were missing on the game's page.
 - **Joining from Battlelog right after Snow starts no longer asks to install DLCs you have.**
+- **"Part of the game" no longer disappears** when the mouse is over a DLC that comes with the game.
 
 ## 0.1.6
 
