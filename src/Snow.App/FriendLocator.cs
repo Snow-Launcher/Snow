@@ -34,7 +34,7 @@ public sealed class FriendLocator
         var rest = friends.Where(f => !found.ContainsKey(f.Player.Pd)).ToList();
         var sections = rest.Select(f => GameOf(f.Presence)).Where(g => g is not null).Cast<string>().Distinct().ToList();
         if (rest.Any(f => f.Presence is null)) sections = new List<string> { "bf3", "bf4", "bfh" };
-        if (sections.Count > 0 && await _session.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false) is not null)
+        if (sections.Count > 0)
         {
             BattlelogSession? battlelog = null;
             try { battlelog = await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false); }
@@ -92,10 +92,9 @@ public sealed class FriendLocator
 
     public async Task<IReadOnlyDictionary<string, string>> GravatarHashesAsync(CancellationToken cancellationToken = default)
     {
-        if (await _session.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false) is null) return new Dictionary<string, string>();
         try
         {
-            var battlelog = await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false);
+            if (await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false) is not { } battlelog) return new Dictionary<string, string>();
             return ReadGravatars(await battlelog.GetAjaxAsync("/bf3/comcenter/initComcenter/", cancellationToken).ConfigureAwait(false));
         }
         catch (Exception ex) when (ex is HttpRequestException or JsonException or InvalidOperationException ||

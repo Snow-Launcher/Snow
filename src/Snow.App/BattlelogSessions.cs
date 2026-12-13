@@ -27,13 +27,14 @@ public sealed class BattlelogSessions
 
     public event Action<string>? Noted;
 
-    public async Task<BattlelogSession> GetAsync(CancellationToken cancellationToken) =>
-        await GetForAsync(_session.Store.GetActiveId() ?? throw new InvalidOperationException("Not signed in."), cancellationToken).ConfigureAwait(false);
+    public async Task<BattlelogSession?> GetAsync(CancellationToken cancellationToken) =>
+        _session.Store.GetActiveId() is { } id ? await GetForAsync(id, cancellationToken).ConfigureAwait(false) : null;
 
-    public async Task<BattlelogSession> GetForAsync(string accountId, CancellationToken cancellationToken, bool recheck = false)
+    public async Task<BattlelogSession?> GetForAsync(string accountId, CancellationToken cancellationToken, bool recheck = false)
     {
-        var account = await _session.Store.LoadAsync(accountId, cancellationToken).ConfigureAwait(false) ?? throw new InvalidOperationException("Not signed in.");
-        return await _kept.GetAsync(Who.Of(account), recheck, cancellationToken).ConfigureAwait(false);
+        if (await _session.Store.LoadAsync(accountId, cancellationToken).ConfigureAwait(false) is not { } account) return null;
+        try { return await _kept.GetAsync(Who.Of(account), recheck, cancellationToken).ConfigureAwait(false); }
+        catch (NotSignedInException) { return null; }
     }
 
     public void Forget(BattlelogSession battlelog) => _kept.Forget(battlelog);
@@ -41,7 +42,7 @@ public sealed class BattlelogSessions
     private async Task<BattlelogSession> SignInAsync(Who who)
     {
         var token = await _session.GetAccessTokenForAsync(who.Slot, CancellationToken.None).ConfigureAwait(false)
-                    ?? throw new InvalidOperationException("This account is signed out; sign in again.");
+                    ?? throw new NotSignedInException();
         var battlelog = await BattlelogSession.CreateAsync(token, CancellationToken.None).ConfigureAwait(false);
         _log.SignedIn(who.Key, battlelog.PersonaName, battlelog.Owned);
         try { await StillSignedInAsync(who, battlelog).ConfigureAwait(false); }

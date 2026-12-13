@@ -16,11 +16,11 @@ internal sealed class BattlelogJoiner(LaunchContext context)
         using var wineScope = context.Wine.ForGame(profile.Id);
         var token = await context.Session.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false);
         var account = await context.Session.GetAccountAsync(cancellationToken).ConfigureAwait(false);
-        if (token is null || account is null) { reporter.Warn("Not signed in. Run: snow login"); return false; }
+        var session = await context.Session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false);
+        if (token is null || session is null || account is null) { reporter.Warn("Not signed in. Run: snow login"); return false; }
 
         var section = profile.Id.ToLowerInvariant();
         var usesLsx = section != "bf3";
-        var session = await context.Session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false);
 
         var shared = context.SharedLsx;
         EaLocalClient? ea = null;
@@ -153,7 +153,7 @@ internal sealed class BattlelogJoiner(LaunchContext context)
         {
             try
             {
-                var session = await context.Session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false);
+                if (await context.Session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false) is not { } session) { reporter.Warn("Not signed in. Run: snow login"); return false; }
                 playerName = session.PersonaName ?? playerName;
                 var battlelog = new JoinService(session, section);
                 if (coopMission is null)

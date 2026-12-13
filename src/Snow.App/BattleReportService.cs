@@ -180,9 +180,11 @@ public sealed class BattleReportService(SnowSession session)
         catch (System.Text.Json.JsonException) { return false; }
     }
 
+    private static InvalidOperationException SignedOut() => new("This account is signed out; sign in again to see its battle reports.");
+
     private async Task<string> GetAsync(string accountId, string path, CancellationToken cancellationToken)
     {
-        var battlelog = await session.Battlelog.GetForAsync(accountId, cancellationToken).ConfigureAwait(false);
+        var battlelog = await session.Battlelog.GetForAsync(accountId, cancellationToken).ConfigureAwait(false) ?? throw SignedOut();
         string? webPage = null;
         try
         {
@@ -191,7 +193,7 @@ public sealed class BattleReportService(SnowSession session)
             webPage = answer;
         }
         catch (HttpRequestException) { }
-        var again = await session.Battlelog.GetForAsync(accountId, cancellationToken, recheck: true).ConfigureAwait(false);
+        var again = await session.Battlelog.GetForAsync(accountId, cancellationToken, recheck: true).ConfigureAwait(false) ?? throw SignedOut();
         return webPage is not null && ReferenceEquals(again, battlelog)
             ? webPage
             : await again.GetXhrAsync(path, cancellationToken).ConfigureAwait(false);

@@ -140,14 +140,13 @@ public sealed partial class ServerBrowser
 
     private async Task<IReadOnlyList<BattlelogListedServer>> BattlelogAsync(string game, List<string> problems, CancellationToken cancellationToken)
     {
-        if (await _session.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false) is null)
-        {
-            lock (problems) problems.Add("Not signed in: Battlelog's list is left out (snow login)");
-            return Array.Empty<BattlelogListedServer>();
-        }
         try
         {
-            var battlelog = await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false);
+            if (await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false) is not { } battlelog)
+            {
+                lock (problems) problems.Add("Not signed in: Battlelog's list is left out (snow login)");
+                return Array.Empty<BattlelogListedServer>();
+            }
             return await BattlelogServerList.ListAsync(battlelog, game, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
@@ -243,10 +242,10 @@ public sealed partial class ServerBrowser
 
     public async Task<BattlelogPresence.PlayingServer?> FindPlayerAsync(string game, string playerName, CancellationToken cancellationToken = default)
     {
-        if (game is not ("bf3" or "bf4" or "bfh") || await _session.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false) is null) return null;
+        if (game is not ("bf3" or "bf4" or "bfh")) return null;
         try
         {
-            var battlelog = await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false);
+            if (await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false) is not { } battlelog) return null;
             return await BattlelogPresence.PlayingServerAsync(battlelog, game, playerName, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is HttpRequestException or JsonException or InvalidOperationException ||
@@ -258,11 +257,10 @@ public sealed partial class ServerBrowser
 
     public async Task<bool> WaitOnServerAsync(string game, string serverGuid, DateTimeOffset since, TimeSpan limit, CancellationToken cancellationToken = default)
     {
-        if (game is not ("bf3" or "bf4" or "bfh") || await _session.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false) is null) return false;
+        if (game is not ("bf3" or "bf4" or "bfh")) return false;
         try
         {
-            var battlelog = await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false);
-            if (battlelog.PersonaName is not { Length: > 0 } me) return false;
+            if (await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false) is not { PersonaName: { Length: > 0 } me } battlelog) return false;
             var until = DateTime.UtcNow + limit;
             while (DateTime.UtcNow < until)
             {
@@ -279,17 +277,16 @@ public sealed partial class ServerBrowser
 
     public async Task<IReadOnlyList<ServerPlayer>> GetBattlelogPlayersAsync(string game, string serverGuid, CancellationToken cancellationToken = default)
     {
-        if (game is not ("bf3" or "bf4" or "bfh") || await _session.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false) is null) return [];
-        var battlelog = await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false);
+        if (game is not ("bf3" or "bf4" or "bfh") || await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false) is not { } battlelog) return [];
         return ReadPlayers(await battlelog.GetXhrAsync($"/{game}/servers/getPlayersOnServer/pc/{serverGuid}/", cancellationToken).ConfigureAwait(false));
     }
 
     public async Task<string?> PlayerGravatarAsync(string game, string playerName, CancellationToken cancellationToken = default)
     {
-        if (game is not ("bf3" or "bf4" or "bfh") || await _session.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false) is null) return null;
+        if (game is not ("bf3" or "bf4" or "bfh")) return null;
         try
         {
-            var battlelog = await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false);
+            if (await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false) is not { } battlelog) return null;
             return BattlelogPresence.GravatarOf(await battlelog.GetAjaxAsync($"/{game}/user/{Uri.EscapeDataString(playerName)}/", cancellationToken).ConfigureAwait(false));
         }
         catch (Exception ex) when (ex is HttpRequestException or JsonException or InvalidOperationException ||
@@ -352,31 +349,33 @@ public sealed partial class ServerBrowser
             catch (Exception ex) when (ex is HttpRequestException or JsonException || (ex is TaskCanceledException && !cancellationToken.IsCancellationRequested)) { }
         }
 
-        if (server.Game != "vu" && await _session.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false) is not null)
+        if (server.Game != "vu")
         {
             try
             {
-                var battlelog = await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false);
-                var page = await battlelog.GetAjaxAsync($"/{server.Game}/servers/show/pc/{server.Guid}/", cancellationToken).ConfigureAwait(false);
-                (description, message) = ReadShowPage(page, rotation);
-                rules = ReadRules(page);
-                (currentIndex, nextIndex) = ReadRotationPosition(page);
-                if (players.Count == 0)
+                if (await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false) is { } battlelog)
                 {
-                    var liveQuery = server.Game switch
+                    var page = await battlelog.GetAjaxAsync($"/{server.Game}/servers/show/pc/{server.Guid}/", cancellationToken).ConfigureAwait(false);
+                    (description, message) = ReadShowPage(page, rotation);
+                    rules = ReadRules(page);
+                    (currentIndex, nextIndex) = ReadRotationPosition(page);
+                    if (players.Count == 0)
                     {
-                        "bf3" when ReadGameId(page) is { } gameId => QueryBf3Async(server, gameId, cancellationToken),
-                        "bf4" or "bfh" => new KeeperClient().SnapshotAsync(server.Guid, cancellationToken),
-                        _ => Task.FromResult<System.Text.Json.Nodes.JsonObject?>(null),
-                    };
-                    var names = await battlelog.GetXhrAsync($"/{server.Game}/servers/getPlayersOnServer/pc/{server.Guid}/", cancellationToken).ConfigureAwait(false);
-                    if (await liveQuery.ConfigureAwait(false) is { } live)
-                    {
-                        var (livePlayers, tickets, maxPlayers) = ReadLive(live);
-                        server = server with { Players = livePlayers.Count, MaxPlayers = maxPlayers > 0 ? maxPlayers : server.MaxPlayers, Tickets = tickets };
-                        players.AddRange(livePlayers);
+                        var liveQuery = server.Game switch
+                        {
+                            "bf3" when ReadGameId(page) is { } gameId => QueryBf3Async(server, gameId, cancellationToken),
+                            "bf4" or "bfh" => new KeeperClient().SnapshotAsync(server.Guid, cancellationToken),
+                            _ => Task.FromResult<System.Text.Json.Nodes.JsonObject?>(null),
+                        };
+                        var names = await battlelog.GetXhrAsync($"/{server.Game}/servers/getPlayersOnServer/pc/{server.Guid}/", cancellationToken).ConfigureAwait(false);
+                        if (await liveQuery.ConfigureAwait(false) is { } live)
+                        {
+                            var (livePlayers, tickets, maxPlayers) = ReadLive(live);
+                            server = server with { Players = livePlayers.Count, MaxPlayers = maxPlayers > 0 ? maxPlayers : server.MaxPlayers, Tickets = tickets };
+                            players.AddRange(livePlayers);
+                        }
+                        else players.AddRange(ReadPlayers(names));
                     }
-                    else players.AddRange(ReadPlayers(names));
                 }
             }
             catch (Exception ex) when (!cancellationToken.IsCancellationRequested) { Fallback.Report(reporter, "Reading the server's Battlelog page", ex); }

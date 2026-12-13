@@ -69,7 +69,7 @@ internal sealed class BattlelogPresenceLink : IAsyncDisposable
         {
             try
             {
-                var battlelog = await _session.Battlelog.GetAsync(stop).ConfigureAwait(false);
+                var battlelog = await _session.Battlelog.GetAsync(stop).ConfigureAwait(false) ?? throw new NotSignedInException();
                 if (!visibleChecked)
                 {
                     if (!(await BattlelogVisibility.ReadAsync(battlelog, _section, stop).ConfigureAwait(false)).Visible)
@@ -138,7 +138,7 @@ internal sealed class BattlelogPresenceLink : IAsyncDisposable
         {
             try
             {
-                var battlelog = await _session.Battlelog.GetAsync(stop).ConfigureAwait(false);
+                var battlelog = await _session.Battlelog.GetAsync(stop).ConfigureAwait(false) ?? throw new NotSignedInException();
                 var form = await BattlelogVisibility.ReadAsync(battlelog, _section, stop).ConfigureAwait(false);
                 if (!form.Visible) return;
                 var changed = await BattlelogVisibility.TurnInvisibleAsync(battlelog, _section, form, stop).ConfigureAwait(false);
