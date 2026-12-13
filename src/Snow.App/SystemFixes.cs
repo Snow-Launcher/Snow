@@ -50,7 +50,7 @@ public static class SystemFixes
     {
         if (OperatingSystem.IsWindows() && !Snow.Core.Platform.Wine.IsNeeded)
         {
-            await RunElevatedHereAsync(on ? GravatarOnArgument : GravatarOffArgument).ConfigureAwait(false);
+            await RunElevatedHereAsync([on ? GravatarOnArgument : GravatarOffArgument]).ConfigureAwait(false);
             return GravatarSetup.HostsReady == on;
         }
         const string marker = "# snow: gravatar relay for BF4";
@@ -75,27 +75,20 @@ public static class SystemFixes
     {
         if (Link2EaMissing) Snow.Core.Battlelog.Link2EaScheme.Take(SelfUpdate.InstalledPath);
         if (Snow.LocalServer.EaClientRedirect.IsApplied) return null;
-        if (Environment.ProcessPath is not { } self) return "Snow couldn't find its own program file.";
-        int exitCode;
-        try
-        {
-            using var process = Process.Start(new ProcessStartInfo(self, ApplyEaStubArgument) { UseShellExecute = true, Verb = "runas" });
-            if (process is null) return "Windows didn't start the elevated step.";
-            await process.WaitForExitAsync().ConfigureAwait(false);
-            exitCode = process.ExitCode;
-        }
-        catch (System.ComponentModel.Win32Exception) { return "admin rights were not granted."; }
+        if (await RunElevatedHereAsync([ApplyEaStubArgument]).ConfigureAwait(false) is not { } exitCode) return "admin rights were not granted.";
         return EaStubMissing ? $"the elevated step didn't change the registry (exit code {exitCode})." : null;
     }
 
-    private static async Task<int?> RunElevatedHereAsync(string argument)
+    internal static async Task<int?> RunElevatedHereAsync(IReadOnlyList<string> arguments, CancellationToken cancellationToken = default)
     {
         if (Environment.ProcessPath is not { } self) return null;
+        var start = new ProcessStartInfo(self) { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden };
+        foreach (var argument in arguments) start.ArgumentList.Add(argument);
         try
         {
-            using var process = Process.Start(new ProcessStartInfo(self, argument) { UseShellExecute = true, Verb = "runas" });
+            using var process = Process.Start(start);
             if (process is null) return null;
-            await process.WaitForExitAsync().ConfigureAwait(false);
+            await process.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
             return process.ExitCode;
         }
         catch (System.ComponentModel.Win32Exception) { return null; }

@@ -27,7 +27,7 @@ public sealed class GameFolderAccess
             reporter.Warn($"{name}: cancelled, nothing was changed. Snow needs your permission to change the game's files.");
             return false;
         }
-        await RunElevatedAsync(dir, cancellationToken).ConfigureAwait(false);
+        await SystemFixes.RunElevatedHereAsync([GrantArgument, Path.TrimEndingDirectorySeparator(Path.GetFullPath(dir)), CurrentUser()], cancellationToken).ConfigureAwait(false);
         if (Locked(dir) is not { } still) return true;
         reporter.Warn($"{name}: Snow may not change {still}, so nothing was changed. Try again and choose Yes when Windows asks for permission.");
         return false;
@@ -71,20 +71,6 @@ public sealed class GameFolderAccess
     {
         try { return new SecurityIdentifier(user).IsAccountSid(); }
         catch (ArgumentException) { return false; }
-    }
-
-    [SupportedOSPlatform("windows")]
-    private static async Task RunElevatedAsync(string dir, CancellationToken cancellationToken)
-    {
-        if (Environment.ProcessPath is not { } self) return;
-        var start = new ProcessStartInfo(self) { UseShellExecute = true, Verb = "runas", WindowStyle = ProcessWindowStyle.Hidden };
-        foreach (var argument in new[] { GrantArgument, Path.TrimEndingDirectorySeparator(Path.GetFullPath(dir)), CurrentUser() }) start.ArgumentList.Add(argument);
-        try
-        {
-            using var process = Process.Start(start);
-            if (process is not null) await process.WaitForExitAsync(cancellationToken).ConfigureAwait(false);
-        }
-        catch (System.ComponentModel.Win32Exception) { }
     }
 
     private static bool Refuses(string folder)
