@@ -2,7 +2,7 @@
 
 ## 0.2.3
 
-- **Battlefield V starts again after EA's December update.** It closed with "The title is installed in a language that you are not entitled to play", whatever the language or account.
+- **Battlefield V starts again after EA's December update on Windows.** It closed with "The title is installed in a language that you are not entitled to play", whatever the language or account. The fix applies to every game with EA's anti-cheat, since others can have the same error.
 - **Steam shows you as playing and its overlay works** when you own Battlefield 3, Battlefield 4 or Hardline on Steam and start it from Battlelog or Snow on Windows. If Steam is closed, Snow starts it first. You can turn it off with "Launch via Steam" on the game's page.
 - **Steam's overlay also works after pressing Play in Steam,** for Battlefield 4 and other EA games without EA's anti-cheat.
 - **Steam's Stop no longer closes Snow** when pressing Play in Steam had started Snow too. After you quit the game, Steam also no longer counts Snow as a part of it.
@@ -10,6 +10,7 @@
 - **Snow notices when Steam or the EA app has updated a game.** Before, it kept showing the old version and offered an update the game already had, for example for Battlefield V and The Sims 4.
 - **Open Snow's command line from the app:** in Settings under Troubleshooting, or from the tray icon's menu.
 - **Install an older build of a game:** `snow download bf4 --build` lists the builds EA still knows, and `snow download bf4 --build 1.5.2.34169` installs one. If the game is already installed, that copy changes to the build. Updates and repairs then keep it there until you run `snow download bf4 --build live`.
+- **A finished download is no longer reported as cancelled** on the command line.
 
 ## 0.2.2
 
