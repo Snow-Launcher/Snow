@@ -2,6 +2,7 @@ namespace Snow.App;
 
 public enum JoinStage
 {
+    StartingSteam,
     Finding,
     Reserving,
     Queued,

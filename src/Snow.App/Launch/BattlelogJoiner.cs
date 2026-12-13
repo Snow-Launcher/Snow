@@ -85,6 +85,7 @@ internal sealed class BattlelogJoiner(LaunchContext context)
             }
 
             if (!viaEaApp && install is not null && !wasRunning) await context.Cloud.BeforeLaunchAsync(profile, reporter, cancellationToken).ConfigureAwait(false);
+            if (!viaEaApp && install is not null && !wasRunning) await context.Tools.StartSteamAsync(install, reporter, cancellationToken).ConfigureAwait(false);
             if (!viaEaApp) context.RaiseStarting(profile);
             var joinReporter = reporter as IJoinReporter;
             joinReporter?.Join(new JoinUpdate(JoinStage.Reserving, null, null) { Game = section, ServerGuid = guid });
@@ -142,6 +143,7 @@ internal sealed class BattlelogJoiner(LaunchContext context)
         if (!await PrefixLeftovers.ReadyAsync(name, install.InstallDir, reporter, cancellationToken).ConfigureAwait(false)) return false;
         if (coopMission is not null && section != "bf3") { reporter.Warn("Only Battlefield 3 has co-op."); return false; }
         await context.Activation.EnsureLicenseAsync(profile, install.InstallDir, reporter, cancellationToken).ConfigureAwait(false);
+        await context.Tools.StartSteamAsync(install, reporter, cancellationToken).ConfigureAwait(false);
         var (token, noConnection) = await context.Session.GetLaunchTokenAsync(cancellationToken).ConfigureAwait(false);
         var account = await context.Session.GetAccountAsync(cancellationToken).ConfigureAwait(false);
         if (token is null || account is null) { reporter.Warn("Not signed in. Run: snow login"); return false; }

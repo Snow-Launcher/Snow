@@ -28,6 +28,7 @@ internal sealed class BattlelogLauncher(BattlelogLaunchContext context)
 
     private readonly object _launchGate = new();
     private string? _lastLaunchCmd;
+    private bool _starting;
     private DateTime _lastLaunchAt = DateTime.MinValue;
 
     public BattlelogGameState? GameState { get; private set; }
@@ -124,9 +125,10 @@ internal sealed class BattlelogLauncher(BattlelogLaunchContext context)
         {
             var sameServer = cmdParams == _lastLaunchCmd;
             var justLaunched = DateTime.UtcNow - _lastLaunchAt < TimeSpan.FromSeconds(8);
-            skip = justLaunched || (sameServer && GameProcesses.IsRunning(profile.ProcessName));
+            skip = _starting || justLaunched || (sameServer && GameProcesses.IsRunning(profile.ProcessName));
             if (!skip)
             {
+                _starting = true;
                 _lastLaunchCmd = cmdParams;
                 _lastLaunchAt = DateTime.UtcNow;
             }
@@ -138,8 +140,22 @@ internal sealed class BattlelogLauncher(BattlelogLaunchContext context)
             reporter.Info($"{profile.DisplayName} already launching/running; not relaunching.");
             return true;
         }
+        try { return await StartAsync(profile, install, cmdParams).ConfigureAwait(false); }
+        finally
+        {
+            lock (_launchGate)
+            {
+                _starting = false;
+                if (_lastLaunchCmd is not null) _lastLaunchAt = DateTime.UtcNow;
+            }
+        }
+    }
 
+    private async Task<bool> StartAsync(GameProfile profile, GameInstall install, string cmdParams)
+    {
+        var reporter = context.Reporter;
         if (!await PrefixLeftovers.ReadyAsync(profile.DisplayName, install.InstallDir, reporter, CancellationToken.None).ConfigureAwait(false)) return false;
+        if (!GameLauncher.IsAnyRunningUnder(install.InstallDir)) await context.Tools.StartSteamAsync(install, reporter, CancellationToken.None).ConfigureAwait(false);
         var token = await context.Session.GetAccessTokenAsync().ConfigureAwait(false);
         var account = await context.Session.GetAccountAsync().ConfigureAwait(false);
         if (token is null || account is null) { reporter.Warn("Access token unavailable; sign in again."); return false; }

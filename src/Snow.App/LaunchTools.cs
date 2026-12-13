@@ -9,6 +9,17 @@ public sealed record LaunchTools(IWineEnvironment Wine, InstallLocator Locator, 
     public string? ShowInSteamAs(GameInstall install) =>
         OperatingSystem.IsWindows() && !Wine.IsNeeded && Settings.Load().LaunchViaSteam(install.Profile.Id) ? SteamCopy.AppId(install.InstallDir) : null;
 
+    public async Task StartSteamAsync(GameInstall install, IReporter reporter, CancellationToken cancellationToken)
+    {
+        if (!OperatingSystem.IsWindows() || ShowInSteamAs(install) is null) return;
+        var problem = await SteamStart.EnsureAsync(() =>
+        {
+            reporter.Info("Starting Steam first, so it shows the game and its overlay works ...");
+            (reporter as IJoinReporter)?.Join(new JoinUpdate(JoinStage.StartingSteam, null, null));
+        }, cancellationToken).ConfigureAwait(false);
+        if (problem is not null) reporter.Warn($"{install.Profile.DisplayName} starts without Steam's status and overlay: {problem}.");
+    }
+
     public static void Report(Snow.Core.Battlelog.GameLaunchResult launched, IReporter reporter)
     {
         foreach (var note in launched.Notes) reporter.Info(note);

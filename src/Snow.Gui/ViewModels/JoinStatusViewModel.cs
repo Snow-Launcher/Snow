@@ -312,6 +312,11 @@ public sealed class JoinStatusViewModel : ObservableObject, IDisposable
         if (update.ServerGuid is { } serverGuid) ServerGuid = serverGuid;
         switch (update.Stage)
         {
+            case JoinStage.StartingSteam when _reserve is not null && Steps.Contains(_reserve):
+                var steam = new JoinStep("Starting Steam");
+                Steps.Insert(Steps.IndexOf(_reserve), steam);
+                Advance(steam);
+                break;
             case JoinStage.Reserving:
                 Advance(_reserve!);
                 break;

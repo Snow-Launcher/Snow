@@ -27,6 +27,11 @@ here: a .NET process that loads it passes it on to a 64-bit and to a 32-bit chil
   or ended before it tried; if the helper ends while starting it, the join fails instead of starting twice.
 - The helper gets the game's path and raw command line in an environment variable, which it removes before starting the
   game, since they hold sign-in codes and quoting them again could change them. What it did goes to Snow's log.
+- If the setting is on and Steam is closed, Snow starts it first (`steam.exe -silent`) and waits until its registry key
+  `ActiveProcess` names a signed-in user, for 30 seconds at most; then the game starts without Steam and Snow says so. A player expected
+  this, since Play already opens Steam (2026-12-13). Snow's joins wait before reserving the spot, so it isn't lost meanwhile. On the
+  Battlelog page the spot is already reserved, and a second request from the page during the wait starts nothing. A Steam that
+  has run for a minute with nobody signed in isn't waited for.
 - Games with EA's anti-cheat don't use it: there the link handler connects to Steam itself (ADR 0102). For all other
   games it no longer does, so a game isn't registered twice.
 
@@ -36,6 +41,7 @@ here: a .NET process that loads it passes it on to a 64-bit and to a 32-bit chil
   and for BF4 started with Steam's Play button. Hardline isn't confirmed yet.
 
 ## Where
+- `src/Snow.Core/Platform/SteamStart.cs`, `src/Snow.App/LaunchTools.cs` (`StartSteamAsync`)
 - `src/Snow.Core/Platform/SteamGameHost.cs`, `src/Snow.Core/Platform/SteamPresence.cs` (`LoadOverlay`)
 - `src/Snow.Core/Battlelog/GameLauncher.cs` (`ShowInSteamAs`), `src/Snow.App/LaunchTools.cs`
 - `src/Snow.App/Host/BattlelogLauncher.cs`, `src/Snow.App/Launch/BattlelogJoiner.cs`,

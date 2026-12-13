@@ -132,7 +132,7 @@
               <Grid Classes="row" ColumnDefinitions="*,Auto" IsVisible="{Binding ShowSteamLaunch}">
                 <StackPanel>
                   <TextBlock Classes="name" Text="Launch Steam copies through Steam" />
-                  <TextBlock Classes="hint" Text="For games you own on Steam, hand the launch to Steam so it does the ownership check. Turn off to start them directly. A game's own page can override this." />
+                  <TextBlock Classes="hint" Text="For games you own on Steam: Steam checks that you own them, shows you as playing, and its overlay works. If Steam is closed, Snow starts it first. Turn off to start them without Steam. A game's own page can override this." />
                 </StackPanel>
                 <ToggleSwitch Grid.Column="1" IsChecked="{Binding SteamLaunch}" />
               </Grid>

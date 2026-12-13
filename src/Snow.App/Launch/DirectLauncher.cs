@@ -60,6 +60,7 @@ internal sealed class DirectLauncher(LaunchContext context)
             && options.Profile is null && !options.FromSteam && options.Paused is null && !LaunchService.StartsThroughBattlelog(profile.Id) && context.Settings.LaunchViaSteam(profile.Id))
             return await LaunchThroughSteamAsync(profile, prepared, steamAppId, reporter, cancellationToken).ConfigureAwait(false);
 
+        if (!options.FromSteam) await context.Tools.StartSteamAsync(prepared.Install, reporter, cancellationToken).ConfigureAwait(false);
         await context.Activation.EnsureLicenseAsync(profile, prepared.Install.InstallDir, reporter, cancellationToken).ConfigureAwait(false);
         var shared = context.SharedLsx;
         var ownLsx = shared is null ? context.OwnLsx(account, new[] { profile }, reporter, options.Verbose) : null;

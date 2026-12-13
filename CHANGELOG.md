@@ -2,7 +2,7 @@
 
 ## 0.2.3
 
-- **Steam shows you as playing and its overlay works** when you own Battlefield 3, Battlefield 4 or Hardline on Steam and start it from Battlelog or Snow on Windows. Steam has to be running. You can turn it off with "Launch via Steam" on the game's page.
+- **Steam shows you as playing and its overlay works** when you own Battlefield 3, Battlefield 4 or Hardline on Steam and start it from Battlelog or Snow on Windows. If Steam is closed, Snow starts it first. You can turn it off with "Launch via Steam" on the game's page.
 - **Steam's overlay also works after pressing Play in Steam,** for Battlefield 4 and other EA games without EA's anti-cheat.
 - **Steam's Stop no longer closes Snow** when pressing Play in Steam had started Snow too. After you quit the game, Steam also no longer counts Snow as a part of it.
 - **No more command line window in the taskbar** while a game started from Steam runs, and Snow's part of it ends a few seconds after the game instead of up to a minute later.
