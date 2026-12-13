@@ -108,38 +108,34 @@ internal sealed class OwnServerFinder(SnowSession session, PlayState play, Func<
             var started = alreadyRunning ? DateTimeOffset.MinValue : DateTimeOffset.UtcNow.AddSeconds(-5);
             var bflist = new BflistClient();
             BattlelogSession? battlelog = null;
-            try
+            try { battlelog = await session.Battlelog.GetAsync(stop).ConfigureAwait(false); }
+            catch (HttpRequestException) { }
+            var until = DateTime.UtcNow.AddMinutes(3);
+            for (var round = 1; DateTime.UtcNow < until; round++)
             {
-                try { battlelog = await BattlelogSession.CreateAsync(token, stop).ConfigureAwait(false); }
-                catch (HttpRequestException) { }
-                var until = DateTime.UtcNow.AddMinutes(3);
-                for (var round = 1; DateTime.UtcNow < until; round++)
+                await Task.Delay(TimeSpan.FromSeconds(4), stop).ConfigureAwait(false);
+                if (!Running()) return;
+                if (battlelog is not null)
                 {
-                    await Task.Delay(TimeSpan.FromSeconds(4), stop).ConfigureAwait(false);
-                    if (!Running()) return;
-                    if (battlelog is not null)
+                    try
                     {
-                        try
+                        var server = await BattlelogPresence.PlayingServerAsync(battlelog, profile.Id, personaName, stop).ConfigureAwait(false);
+                        if (server is not null && (server.PersonaId is null || server.PersonaId == personaId) &&
+                            (server.UpdatedAt is null || server.UpdatedAt >= started))
                         {
-                            var server = await BattlelogPresence.PlayingServerAsync(battlelog, profile.Id, personaName, stop).ConfigureAwait(false);
-                            if (server is not null && (server.PersonaId is null || server.PersonaId == personaId) &&
-                                (server.UpdatedAt is null || server.UpdatedAt >= started))
-                            {
-                                Found(server.Guid, server.Name);
-                                break;
-                            }
+                            Found(server.Guid, server.Name);
+                            break;
                         }
-                        catch (HttpRequestException) { }
                     }
-                    if ((round % 5 == 0 || (alreadyRunning && round == 1)) &&
-                        await bflist.FindPlayerServerAsync(game, personaName, stop).ConfigureAwait(false) is { } listed)
-                    {
-                        Found(listed.Guid, listed.Name);
-                        break;
-                    }
+                    catch (HttpRequestException) { }
+                }
+                if ((round % 5 == 0 || (alreadyRunning && round == 1)) &&
+                    await bflist.FindPlayerServerAsync(game, personaName, stop).ConfigureAwait(false) is { } listed)
+                {
+                    Found(listed.Guid, listed.Name);
+                    break;
                 }
             }
-            finally { battlelog?.Dispose(); }
 
             while (Running())
             {

@@ -140,14 +140,14 @@ public sealed partial class ServerBrowser
 
     private async Task<IReadOnlyList<BattlelogListedServer>> BattlelogAsync(string game, List<string> problems, CancellationToken cancellationToken)
     {
-        if (await _session.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false) is not { } token)
+        if (await _session.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false) is null)
         {
             lock (problems) problems.Add("Not signed in: Battlelog's list is left out (snow login)");
             return Array.Empty<BattlelogListedServer>();
         }
         try
         {
-            using var battlelog = await BattlelogSession.CreateAsync(token, cancellationToken).ConfigureAwait(false);
+            var battlelog = await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false);
             return await BattlelogServerList.ListAsync(battlelog, game, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
@@ -243,10 +243,10 @@ public sealed partial class ServerBrowser
 
     public async Task<BattlelogPresence.PlayingServer?> FindPlayerAsync(string game, string playerName, CancellationToken cancellationToken = default)
     {
-        if (game is not ("bf3" or "bf4" or "bfh") || await _session.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false) is not { } token) return null;
+        if (game is not ("bf3" or "bf4" or "bfh") || await _session.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false) is null) return null;
         try
         {
-            using var battlelog = await BattlelogSession.CreateAsync(token, cancellationToken).ConfigureAwait(false);
+            var battlelog = await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false);
             return await BattlelogPresence.PlayingServerAsync(battlelog, game, playerName, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is HttpRequestException or JsonException or InvalidOperationException ||
@@ -258,10 +258,10 @@ public sealed partial class ServerBrowser
 
     public async Task<bool> WaitOnServerAsync(string game, string serverGuid, DateTimeOffset since, TimeSpan limit, CancellationToken cancellationToken = default)
     {
-        if (game is not ("bf3" or "bf4" or "bfh") || await _session.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false) is not { } token) return false;
+        if (game is not ("bf3" or "bf4" or "bfh") || await _session.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false) is null) return false;
         try
         {
-            using var battlelog = await BattlelogSession.CreateAsync(token, cancellationToken).ConfigureAwait(false);
+            var battlelog = await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false);
             if (battlelog.PersonaName is not { Length: > 0 } me) return false;
             var until = DateTime.UtcNow + limit;
             while (DateTime.UtcNow < until)
@@ -279,17 +279,17 @@ public sealed partial class ServerBrowser
 
     public async Task<IReadOnlyList<ServerPlayer>> GetBattlelogPlayersAsync(string game, string serverGuid, CancellationToken cancellationToken = default)
     {
-        if (game is not ("bf3" or "bf4" or "bfh") || await _session.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false) is not { } token) return [];
-        using var battlelog = await BattlelogSession.CreateAsync(token, cancellationToken).ConfigureAwait(false);
+        if (game is not ("bf3" or "bf4" or "bfh") || await _session.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false) is null) return [];
+        var battlelog = await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false);
         return ReadPlayers(await battlelog.GetXhrAsync($"/{game}/servers/getPlayersOnServer/pc/{serverGuid}/", cancellationToken).ConfigureAwait(false));
     }
 
     public async Task<string?> PlayerGravatarAsync(string game, string playerName, CancellationToken cancellationToken = default)
     {
-        if (game is not ("bf3" or "bf4" or "bfh") || await _session.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false) is not { } token) return null;
+        if (game is not ("bf3" or "bf4" or "bfh") || await _session.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false) is null) return null;
         try
         {
-            using var battlelog = await BattlelogSession.CreateAsync(token, cancellationToken).ConfigureAwait(false);
+            var battlelog = await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false);
             return BattlelogPresence.GravatarOf(await battlelog.GetAjaxAsync($"/{game}/user/{Uri.EscapeDataString(playerName)}/", cancellationToken).ConfigureAwait(false));
         }
         catch (Exception ex) when (ex is HttpRequestException or JsonException or InvalidOperationException ||
@@ -352,11 +352,11 @@ public sealed partial class ServerBrowser
             catch (Exception ex) when (ex is HttpRequestException or JsonException || (ex is TaskCanceledException && !cancellationToken.IsCancellationRequested)) { }
         }
 
-        if (server.Game != "vu" && await _session.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false) is { } token)
+        if (server.Game != "vu" && await _session.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false) is not null)
         {
             try
             {
-                using var battlelog = await BattlelogSession.CreateAsync(token, cancellationToken).ConfigureAwait(false);
+                var battlelog = await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false);
                 var page = await battlelog.GetAjaxAsync($"/{server.Game}/servers/show/pc/{server.Guid}/", cancellationToken).ConfigureAwait(false);
                 (description, message) = ReadShowPage(page, rotation);
                 rules = ReadRules(page);

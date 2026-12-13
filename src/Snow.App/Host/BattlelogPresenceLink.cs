@@ -69,8 +69,7 @@ internal sealed class BattlelogPresenceLink : IAsyncDisposable
         {
             try
             {
-                var token = await _session.GetAccessTokenAsync(stop).ConfigureAwait(false) ?? throw new InvalidOperationException("not signed in");
-                using var battlelog = await BattlelogSession.CreateAsync(token, stop).ConfigureAwait(false);
+                var battlelog = await _session.Battlelog.GetAsync(stop).ConfigureAwait(false);
                 if (!visibleChecked)
                 {
                     if (!(await BattlelogVisibility.ReadAsync(battlelog, _section, stop).ConfigureAwait(false)).Visible)
@@ -119,6 +118,7 @@ internal sealed class BattlelogPresenceLink : IAsyncDisposable
 
     private async Task SignOutAsync(BattlelogSession battlelog)
     {
+        _session.Battlelog.Forget(battlelog);
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
         try
         {
@@ -138,8 +138,7 @@ internal sealed class BattlelogPresenceLink : IAsyncDisposable
         {
             try
             {
-                var token = await _session.GetAccessTokenAsync(stop).ConfigureAwait(false) ?? throw new InvalidOperationException("not signed in");
-                using var battlelog = await BattlelogSession.CreateAsync(token, stop).ConfigureAwait(false);
+                var battlelog = await _session.Battlelog.GetAsync(stop).ConfigureAwait(false);
                 var form = await BattlelogVisibility.ReadAsync(battlelog, _section, stop).ConfigureAwait(false);
                 if (!form.Visible) return;
                 var changed = await BattlelogVisibility.TurnInvisibleAsync(battlelog, _section, form, stop).ConfigureAwait(false);

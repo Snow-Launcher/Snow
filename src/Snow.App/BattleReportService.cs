@@ -13,11 +13,8 @@ public sealed record AccountBattleReport(string AccountId, string AccountName, B
     public string PageUrl => BattleReports.PageUrl(Report.Game, Report.ReportId, Report.PersonaId);
 }
 
-public sealed class BattleReportService(SnowSession session) : IDisposable
+public sealed class BattleReportService(SnowSession session)
 {
-    private static readonly TimeSpan SessionLife = TimeSpan.FromMinutes(10);
-
-    private readonly Dictionary<string, (Task<BattlelogSession> Session, DateTime Since)> _sessions = new();
     private readonly object _lock = new();
 
     public static IReadOnlyList<AccountBattleReport> Saved(string? game = null) =>
@@ -185,49 +182,18 @@ public sealed class BattleReportService(SnowSession session) : IDisposable
 
     private async Task<string> GetAsync(string accountId, string path, CancellationToken cancellationToken)
     {
-        var (battlelog, reused) = SessionFor(accountId, fresh: false, cancellationToken);
+        var battlelog = await session.Battlelog.GetForAsync(accountId, cancellationToken).ConfigureAwait(false);
+        string? webPage = null;
         try
         {
-            var answer = await (await battlelog.ConfigureAwait(false)).GetXhrAsync(path, cancellationToken).ConfigureAwait(false);
-            if (!reused || BattleReports.WebPageTitle(answer) is null) return answer;
-            (battlelog, _) = SessionFor(accountId, fresh: true, cancellationToken);
-            return await (await battlelog.ConfigureAwait(false)).GetXhrAsync(path, cancellationToken).ConfigureAwait(false);
+            var answer = await battlelog.GetXhrAsync(path, cancellationToken).ConfigureAwait(false);
+            if (BattleReports.WebPageTitle(answer) is null) return answer;
+            webPage = answer;
         }
-        catch (Exception ex) when (reused && ex is HttpRequestException or InvalidOperationException or ObjectDisposedException && !cancellationToken.IsCancellationRequested)
-        {
-            (battlelog, _) = SessionFor(accountId, fresh: true, cancellationToken);
-            return await (await battlelog.ConfigureAwait(false)).GetXhrAsync(path, cancellationToken).ConfigureAwait(false);
-        }
-    }
-
-    private (Task<BattlelogSession> Session, bool Reused) SessionFor(string accountId, bool fresh, CancellationToken cancellationToken)
-    {
-        lock (_lock)
-        {
-            if (!fresh && _sessions.TryGetValue(accountId, out var known) && !known.Session.IsFaulted && !known.Session.IsCanceled
-                && DateTime.UtcNow - known.Since < SessionLife)
-                return (known.Session, known.Session.IsCompletedSuccessfully);
-            if (_sessions.TryGetValue(accountId, out var old)) _ = old.Session.ContinueWith(t => t.Result.Dispose(), TaskContinuationOptions.OnlyOnRanToCompletion);
-            var created = CreateAsync(accountId, cancellationToken);
-            _sessions[accountId] = (created, DateTime.UtcNow);
-            return (created, false);
-        }
-    }
-
-    private async Task<BattlelogSession> CreateAsync(string accountId, CancellationToken cancellationToken)
-    {
-        var token = await session.GetAccessTokenForAsync(accountId, cancellationToken).ConfigureAwait(false)
-                    ?? throw new InvalidOperationException("This account is signed out; sign in again to see its battle reports.");
-        return await BattlelogSession.CreateAsync(token, cancellationToken).ConfigureAwait(false);
-    }
-
-    public void Dispose()
-    {
-        lock (_lock)
-        {
-            foreach (var (created, _) in _sessions.Values)
-                if (created.IsCompletedSuccessfully) created.Result.Dispose();
-            _sessions.Clear();
-        }
+        catch (HttpRequestException) { }
+        var again = await session.Battlelog.GetForAsync(accountId, cancellationToken, recheck: true).ConfigureAwait(false);
+        return webPage is not null && ReferenceEquals(again, battlelog)
+            ? webPage
+            : await again.GetXhrAsync(path, cancellationToken).ConfigureAwait(false);
     }
 }

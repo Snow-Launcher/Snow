@@ -9,10 +9,12 @@ public sealed class SnowSession
     {
         Store = store;
         Options = options;
+        Battlelog = new BattlelogSessions(this);
     }
 
     public AccountStore Store { get; }
     public OAuthOptions Options { get; }
+    public BattlelogSessions Battlelog { get; }
 
     public Task<StoredAccount?> GetAccountAsync(CancellationToken cancellationToken = default) =>
         Store.GetActiveAsync(cancellationToken);

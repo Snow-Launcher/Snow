@@ -85,9 +85,8 @@ internal sealed class DiscordStatusUpdater
         {
             if (!_addresses.TryGetValue(play.Server, out var address))
             {
-                var token = await _session.GetAccessTokenAsync(_stop).ConfigureAwait(false);
-                if (token is null) return;
-                using var battlelog = await BattlelogSession.CreateAsync(token, _stop).ConfigureAwait(false);
+                if (await _session.GetAccessTokenAsync(_stop).ConfigureAwait(false) is null) return;
+                var battlelog = await _session.Battlelog.GetAsync(_stop).ConfigureAwait(false);
                 var json = await battlelog.GetAjaxAsync($"/{play.Game}/servers/show/pc/{play.Server}/x/?json=1&join=true", _stop).ConfigureAwait(false);
                 using var doc = System.Text.Json.JsonDocument.Parse(json.AsMemory(Math.Max(0, json.IndexOf('{'))));
                 if (!doc.RootElement.TryGetProperty("data", out var data) || data.ValueKind != System.Text.Json.JsonValueKind.Object ||

@@ -173,5 +173,11 @@ public sealed class BattlelogSession : IDisposable
         return await res.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
     }
 
+    public async Task<bool> IsSignedInAsync(CancellationToken cancellationToken) =>
+        SignedInUser(await GetXhrAsync("/bf3/feed/profileevents/0/", cancellationToken).ConfigureAwait(false)) is not null;
+
+    internal static string? SignedInUser(string feed) =>
+        Match(feed, "\"sessionUserId\":\"?([0-9]+)") is { } id && id != "0" ? id : null;
+
     public void Dispose() => Http.Dispose();
 }

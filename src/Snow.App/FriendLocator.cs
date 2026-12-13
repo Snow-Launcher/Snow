@@ -34,19 +34,18 @@ public sealed class FriendLocator
         var rest = friends.Where(f => !found.ContainsKey(f.Player.Pd)).ToList();
         var sections = rest.Select(f => GameOf(f.Presence)).Where(g => g is not null).Cast<string>().Distinct().ToList();
         if (rest.Any(f => f.Presence is null)) sections = new List<string> { "bf3", "bf4", "bfh" };
-        if (sections.Count > 0 && await _session.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false) is { } token)
+        if (sections.Count > 0 && await _session.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false) is not null)
         {
             BattlelogSession? battlelog = null;
-            try { battlelog = await BattlelogSession.CreateAsync(token, cancellationToken).ConfigureAwait(false); }
+            try { battlelog = await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false); }
             catch (Exception ex) when (!cancellationToken.IsCancellationRequested) { Fallback.Report(reporter, "Finding friends through Battlelog", ex); }
             if (battlelog is not null)
             {
-                using var session = battlelog;
                 foreach (var section in sections)
                 {
                     try
                     {
-                        var playing = await BattlelogPlayingAsync(session, section, cancellationToken).ConfigureAwait(false);
+                        var playing = await BattlelogPlayingAsync(battlelog, section, cancellationToken).ConfigureAwait(false);
                         foreach (var f in rest.Where(f => !found.ContainsKey(f.Player.Pd)))
                             if (NamesOf(f.Player).Select(n => playing.GetValueOrDefault(n.ToLowerInvariant())).FirstOrDefault(p => p is not null) is { } at)
                                 found[f.Player.Pd] = new FriendLocation(f.Player, section, at.Server, at.ServerName, at.PersonaId, null, "battlelog");
@@ -93,10 +92,10 @@ public sealed class FriendLocator
 
     public async Task<IReadOnlyDictionary<string, string>> GravatarHashesAsync(CancellationToken cancellationToken = default)
     {
-        if (await _session.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false) is not { } token) return new Dictionary<string, string>();
+        if (await _session.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false) is null) return new Dictionary<string, string>();
         try
         {
-            using var battlelog = await BattlelogSession.CreateAsync(token, cancellationToken).ConfigureAwait(false);
+            var battlelog = await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false);
             return ReadGravatars(await battlelog.GetAjaxAsync("/bf3/comcenter/initComcenter/", cancellationToken).ConfigureAwait(false));
         }
         catch (Exception ex) when (ex is HttpRequestException or JsonException or InvalidOperationException ||

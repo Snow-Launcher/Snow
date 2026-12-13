@@ -20,7 +20,7 @@ internal sealed class BattlelogJoiner(LaunchContext context)
 
         var section = profile.Id.ToLowerInvariant();
         var usesLsx = section != "bf3";
-        using var session = await BattlelogSession.CreateAsync(token, cancellationToken).ConfigureAwait(false);
+        var session = await context.Session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false);
 
         var shared = context.SharedLsx;
         EaLocalClient? ea = null;
@@ -153,7 +153,7 @@ internal sealed class BattlelogJoiner(LaunchContext context)
         {
             try
             {
-                using var session = await BattlelogSession.CreateAsync(token, cancellationToken).ConfigureAwait(false);
+                var session = await context.Session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false);
                 playerName = session.PersonaName ?? playerName;
                 var battlelog = new JoinService(session, section);
                 if (coopMission is null)

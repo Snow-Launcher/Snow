@@ -21,9 +21,20 @@ their page, so those must be sent as a plain XHR.
   (plain `/sso/` always lands on `/bf4/`); the other form passes the game as `state`. Battlelog will not land on any
   other page after a sign-in.
 - `GetAjaxAsync` sends both headers; `GetXhrAsync` only `X-Requested-With`.
+- A running Snow signs in once per account and everything shares that session (`SnowSession.Battlelog`). Before, each
+  friend picture, server list, join and friend lookup made its own sign-in. One session works in all three sections
+  and has one post checksum. It is replaced after 6 hours, so Battlelog reads the owned games again now and then.
+- A session last checked more than a minute ago is checked before use: `/bf3/feed/profileevents/0/` answers with
+  `sessionUserId`, which is 0 when signed out. The call changes nothing on the account, unlike `checkIdle`.
+- A sign-in under way is shared, and goes on when the caller who started it gives up.
+- Presence signs its session out when it goes offline, so it is taken out of use first. A join or queue that uses it at
+  that moment fails.
 
 ## Consequences
+- Replaced sessions are not disposed, because another caller may still use them. Their idle connections close by themselves.
+- The `snow` command still signs in on each run, because nothing of the session is written to disk.
 - An EA account without a `cem_ea_id` persona cannot use Battlelog features.
 
 ## Where
 - `src/Snow.Core/Battlelog/BattlelogSession.cs` (`BattlelogSession`)
+- `src/Snow.App/BattlelogSessions.cs` (`BattlelogSessions`), `src/Snow.App/KeptSessions.cs` (`KeptSessions`)
