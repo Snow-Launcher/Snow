@@ -39,6 +39,7 @@ internal sealed class DirectLauncher(LaunchContext context)
             ContentId = profile.ContentId,
             OfferId = profile.OfferId,
             SteamAppId = steamAppId,
+            ShowInSteamAs = OperatingSystem.IsWindows() && (options.FromSteam || context.Settings.LaunchViaSteam(profile.Id)) ? steamAppId : null,
             Locale = context.Language.Apply(profile, install.InstallDir, reporter),
         }.WithProfile(chosen));
     }
@@ -71,10 +72,9 @@ internal sealed class DirectLauncher(LaunchContext context)
             if (LicenseStore.RememberGameToken(profile.ContentId).Failure is { } backupProblem) reporter.Warn(backupProblem);
             if (!GameLauncher.IsAnyRunningUnder(prepared.Install.InstallDir)) await context.Cloud.BeforeLaunchAsync(profile, reporter, cancellationToken).ConfigureAwait(false);
             context.RaiseStarting(profile);
-            var warnings = options.Paused is { } paused && OperatingSystem.IsWindows()
-                ? await StartPausedAsync(request, paused, cancellationToken).ConfigureAwait(false)
-                : (await new GameLauncher().LaunchAsync(request, cancellationToken).ConfigureAwait(false)).Warnings;
-            foreach (var warning in warnings) reporter.Warn(warning);
+            LaunchTools.Report(options.Paused is { } paused && OperatingSystem.IsWindows()
+                ? new GameLaunchResult(await StartPausedAsync(request, paused, cancellationToken).ConfigureAwait(false))
+                : await new GameLauncher().LaunchAsync(request, cancellationToken).ConfigureAwait(false), reporter);
             reporter.Info($"Launched {profile.DisplayName} from {prepared.Install.InstallDir}.");
             context.RaiseStarted(profile, prepared.Install.InstallDir, LaunchService.ActivityOf(request.CommandLine));
 

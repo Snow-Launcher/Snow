@@ -65,6 +65,8 @@ it connects as the Steam app id and stays connected until the game exits. This
 uses Steam's unpublished client interface (`SteamClient021`, falling back to
 older versions); if Steam changes it, the only loss is the "playing" status.
 
+Since 2026-12-13 only for games with EA's anti-cheat; other games start from a helper that does this (ADR 0141).
+
 ## Amendment: Steam's Stop closes the game
 
 Steam's Stop ends only what it tracks: the link handler. While the game runs,

@@ -8,7 +8,7 @@ public sealed class SteamPresence : IDisposable
 {
     private const uint LoadWithAlteredSearchPath = 0x8;
 
-    private static readonly string[] AppVariables = ["SteamAppId", "SteamGameId", "SteamOverlayGameId"];
+    internal static readonly string[] AppVariables = ["SteamAppId", "SteamGameId", "SteamOverlayGameId"];
 
     private static readonly string[] ClientVersions = ["SteamClient021", "SteamClient020", "SteamClient017"];
 
@@ -74,11 +74,6 @@ public sealed class SteamPresence : IDisposable
         }
         problem = "Steam's client library doesn't offer a known interface version";
         return null;
-    }
-
-    public static void ForgetApp()
-    {
-        foreach (var name in AppVariables) Environment.SetEnvironmentVariable(name, null);
     }
 
     [SupportedOSPlatform("windows")]

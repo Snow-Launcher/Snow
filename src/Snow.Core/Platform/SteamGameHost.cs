@@ -22,7 +22,6 @@ public static class SteamGameHost
     private const uint Inheritable = 1;
 
     private static readonly TimeSpan StartWait = TimeSpan.FromSeconds(30);
-    private static readonly TimeSpan HandOffWindow = TimeSpan.FromSeconds(60);
     private static readonly TimeSpan CheckEvery = TimeSpan.FromSeconds(2);
 
     internal sealed record Order(string AppId, string FileName, string Arguments, string WorkingDirectory);
@@ -101,9 +100,11 @@ public static class SteamGameHost
         foreach (var handle in new[] { StandardInput, StandardOutput, StandardError }) SetHandleInformation(GetStdHandle(handle), Inheritable, 0);
         using var output = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: false)) { AutoFlush = true };
 
+        var asGiven = SteamPresence.AppVariables.ToDictionary(name => name, Environment.GetEnvironmentVariable);
         using var presence = SteamPresence.Register(order.AppId, out var problem);
         output.WriteLine(Note + (presence is null ? $"Steam won't show the game as running: {problem}." : $"Steam shows the game as running (app {order.AppId})."));
-        if (presence is null) SteamPresence.ForgetApp();
+        if (presence is null)
+            foreach (var (name, value) in asGiven) Environment.SetEnvironmentVariable(name, value);
         else output.WriteLine(Note + (SteamPresence.LoadOverlay() is { } overlayProblem ? $"Steam's overlay won't work in the game: {overlayProblem}." : "Steam's overlay is passed on to the game."));
 
         output.WriteLine(Starting);
@@ -121,10 +122,8 @@ public static class SteamGameHost
         output.WriteLine(Started);
         if (presence is null) return 0;
 
-        var ran = Stopwatch.StartNew();
         using (game) game.WaitForExit();
-        if (ran.Elapsed < HandOffWindow)
-            while (GameLauncher.IsAnyRunningUnder(order.WorkingDirectory)) Thread.Sleep(CheckEvery);
+        while (GameLauncher.IsAnyRunningUnder(order.WorkingDirectory)) Thread.Sleep(CheckEvery);
         return 0;
     }
 }

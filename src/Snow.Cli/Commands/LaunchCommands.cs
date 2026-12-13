@@ -141,7 +141,7 @@ internal sealed class LaunchCommands(GameResolver gameResolver, LaunchServiceFac
                 ConsoleReporter.Instance, cts.Token) is { } hosted)
             return await FollowAsync(hosted, game.InstallDir, steamAppId, cts.Token);
         var options = new LaunchOptions(game.InstallDir, steamAppId, StubEa: !EaClientStubNeedsElevation, FromSteam: true);
-        using var presence = ShowInSteam(steamAppId);
+        using var presence = ShowInSteam(steamAppId, game.InstallDir);
         return await launchFactory.Create().LaunchAsync(game.Profile, options, ConsoleReporter.Instance, cts.Token) ? 0 : 1;
     }
 
@@ -185,7 +185,7 @@ internal sealed class LaunchCommands(GameResolver gameResolver, LaunchServiceFac
     private static async Task<int> FollowAsync(int hosted, string installDir, string? steamAppId, CancellationToken cancellationToken)
     {
         if (hosted != 0) return hosted;
-        var presence = ShowInSteam(steamAppId);
+        var presence = ShowInSteam(steamAppId, installDir);
         var held = HostControl.TryRunAsync(new HostCommand("follow", Dir: installDir), ConsoleReporter.Instance, cancellationToken);
         try
         {
@@ -197,7 +197,7 @@ internal sealed class LaunchCommands(GameResolver gameResolver, LaunchServiceFac
                 if (launcherWasRunning && !launcherRunning)
                 {
                     presence?.Dispose();
-                    presence = ShowInSteam(steamAppId);
+                    presence = ShowInSteam(steamAppId, installDir);
                 }
                 launcherWasRunning = launcherRunning;
                 await Task.Delay(2000, cancellationToken);
@@ -212,13 +212,13 @@ internal sealed class LaunchCommands(GameResolver gameResolver, LaunchServiceFac
 
     private static bool AntiCheatLauncherRunning(string installDir)
     {
-        var launcher = Path.Combine(Path.GetFullPath(installDir), "EAAntiCheat.GameServiceLauncher.exe");
+        if (GameLauncher.AntiCheatLauncherIn(Path.GetFullPath(installDir)) is not { } launcher) return false;
         return Snow.Core.Platform.GameProcesses.RunningImagePaths().Any(p => string.Equals(p, launcher, StringComparison.OrdinalIgnoreCase));
     }
 
-    private static Snow.Core.Platform.SteamPresence? ShowInSteam(string? steamAppId)
+    private static Snow.Core.Platform.SteamPresence? ShowInSteam(string? steamAppId, string installDir)
     {
-        if (!OperatingSystem.IsWindows() || steamAppId is null) return null;
+        if (!OperatingSystem.IsWindows() || steamAppId is null || GameLauncher.AntiCheatLauncherIn(installDir) is null) return null;
         var presence = Snow.Core.Platform.SteamPresence.Register(steamAppId, out var problem);
         if (problem is not null) Console.Error.WriteLine($"Steam won't show the game as running: {problem}.");
         return presence;

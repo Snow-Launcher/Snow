@@ -103,9 +103,11 @@ public sealed class GameLauncher
 
     public static bool UsesEaAntiCheat(string executablePath) => AntiCheatLauncher(executablePath) is not null;
 
+    public static string? AntiCheatLauncherIn(string installDir) =>
+        Path.Combine(installDir, "EAAntiCheat.GameServiceLauncher.exe") is var launcher && File.Exists(launcher) ? launcher : null;
+
     private static string? AntiCheatLauncher(string executablePath) =>
-        Path.GetDirectoryName(executablePath) is { } dir && Path.Combine(dir, "EAAntiCheat.GameServiceLauncher.exe") is var launcher && File.Exists(launcher)
-            ? launcher : null;
+        Path.GetDirectoryName(executablePath) is { } dir ? AntiCheatLauncherIn(dir) : null;
 
     public static bool IsRunning(string executablePath)
     {

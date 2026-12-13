@@ -2,7 +2,8 @@
 
 ## 0.2.3
 
-- **Steam shows you as playing Battlefield 3, Battlefield 4 and Hardline** when you own them on Steam and start them from Battlelog or Snow on Windows. Steam has to be running. You can turn it off with "Launch via Steam" on the game's page.
+- **Steam shows you as playing and its overlay works** when you own Battlefield 3, Battlefield 4 or Hardline on Steam and start it from Battlelog or Snow on Windows. Steam has to be running. You can turn it off with "Launch via Steam" on the game's page.
+- **Steam's overlay also works after pressing Play in Steam,** for Battlefield 4 and other EA games without EA's anti-cheat.
 
 ## 0.2.2
 
