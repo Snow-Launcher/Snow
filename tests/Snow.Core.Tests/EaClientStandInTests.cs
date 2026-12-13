@@ -33,4 +33,22 @@ public class EaClientStandInTests
         Assert.Null(EaClientStandIn.RunningId);
         Assert.DoesNotContain(Process.GetProcessesByName("sdiagnhost"), p => p.Id == id && !p.HasExited);
     }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void OnlyTheOnesAGameStartedAreClosedAfterIt(bool byTheGame)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var process = Assert.IsType<Process>(Process.Start(new ProcessStartInfo(EaClientStandIn.Program) { UseShellExecute = false, CreateNoWindow = true }));
+        try
+        {
+            var left = new LeftStandIns("game");
+            left.Note(parent => byTheGame && parent == Environment.ProcessId);
+            Assert.Equal(byTheGame ? 1 : 0, left.Close());
+            Assert.Equal(byTheGame, process.WaitForExit(byTheGame ? 5000 : 200));
+            Assert.Equal(0, left.Close());
+        }
+        finally { if (!process.HasExited) process.Kill(); }
+    }
 }

@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using Snow.Core.Battlelog;
 using Snow.Core.Game;
+using Snow.Core.Platform;
 
 namespace Snow.App;
 
@@ -19,10 +20,17 @@ internal sealed class GameTracker(PlayState play, Func<GameProfile, string, Task
 
     public bool IsTracking(string key) => _tracking.ContainsKey(Key(key));
 
-    public void Track(GameProfile profile, string installDir, bool foundRunning = false) =>
-        Track(profile, installDir, () => GameLauncher.IsAnyRunningUnder(installDir), foundRunning);
+    public void Track(GameProfile profile, string installDir, bool foundRunning = false)
+    {
+        var standIns = new LeftStandIns(installDir);
+        Track(profile, installDir, () =>
+        {
+            standIns.Note();
+            return GameLauncher.IsAnyRunningUnder(installDir);
+        }, foundRunning, () => standIns.Close());
+    }
 
-    public void Track(GameProfile profile, string key, Func<bool> stillRunning, bool foundRunning = false)
+    public void Track(GameProfile profile, string key, Func<bool> stillRunning, bool foundRunning = false, Action? over = null)
     {
         key = Key(key);
         var now = DateTime.UtcNow;
@@ -37,8 +45,8 @@ internal sealed class GameTracker(PlayState play, Func<GameProfile, string, Task
             try
             {
                 bool InGrace() => _tracking.TryGetValue(key, out var started) && DateTime.UtcNow - started < _startGrace;
-                await Task.Delay(_startGrace, stop).ConfigureAwait(false);
                 while (stillRunning() || InGrace()) await Task.Delay(_checkEvery, stop).ConfigureAwait(false);
+                over?.Invoke();
             }
             catch (OperationCanceledException) { }
             finally

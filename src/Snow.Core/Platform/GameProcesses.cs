@@ -52,7 +52,7 @@ public static class GameProcesses
         return closed;
     }
 
-    private static string? ImagePathLimited(int processId)
+    internal static string? ImagePathLimited(int processId)
     {
         var handle = OpenProcess(ProcessQueryLimitedInformation, false, processId);
         if (handle == IntPtr.Zero) return null;
