@@ -189,10 +189,14 @@ internal sealed class LaunchCommands(GameResolver gameResolver, LaunchServiceFac
         var held = HostControl.TryRunAsync(new HostCommand("follow", Dir: installDir), ConsoleReporter.Instance, cancellationToken);
         try
         {
-            await Task.Delay(TimeSpan.FromSeconds(60), cancellationToken);
-            var launcherWasRunning = true;
-            while (GameLauncher.IsAnyRunningUnder(installDir))
+            var antiCheat = GameLauncher.AntiCheatLauncherIn(Path.GetFullPath(installDir)) is not null;
+            var sinceStart = System.Diagnostics.Stopwatch.StartNew();
+            TimeSpan? lastRunning = null;
+            var launcherWasRunning = false;
+            while (true)
             {
+                if (GameLauncher.IsAnyRunningUnder(installDir)) lastRunning = sinceStart.Elapsed;
+                else if (GameEnded(antiCheat, sinceStart.Elapsed, lastRunning)) break;
                 var launcherRunning = AntiCheatLauncherRunning(installDir);
                 if (launcherWasRunning && !launcherRunning)
                 {
@@ -209,6 +213,12 @@ internal sealed class LaunchCommands(GameResolver gameResolver, LaunchServiceFac
         catch (OperationCanceledException) { }
         return hosted;
     }
+
+    private static readonly TimeSpan StartGrace = TimeSpan.FromSeconds(60);
+    private static readonly TimeSpan HandOver = TimeSpan.FromSeconds(4);
+
+    internal static bool GameEnded(bool antiCheat, TimeSpan sinceStart, TimeSpan? lastRunning) =>
+        lastRunning is { } last && !antiCheat ? sinceStart - last >= HandOver : sinceStart >= StartGrace;
 
     private static bool AntiCheatLauncherRunning(string installDir)
     {

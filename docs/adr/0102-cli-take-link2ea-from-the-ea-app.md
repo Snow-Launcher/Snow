@@ -82,6 +82,17 @@ the game: Steam's Stop closed Snow too, and after quitting in the game Snow stay
 started with the desktop's process as its parent and without Steam's variables, which would also have reached every
 game started from that app later. If that fails, it starts as before.
 
+## Amendment: the handler has no window and leaves with the game
+
+The handler is the console program, so Windows gives it a window. Hiding that only works in the old console: in Windows
+Terminal, the default on Windows 11, it is merely minimised (checked 2026-12-13). So the handler also lets go of its
+console, which closes the window; nobody could read what it prints there anyway.
+
+It also waited 60 seconds before it first looked whether the game still ran, so after a short game it stayed for the rest of
+that minute (a player saw about 20 seconds with BF4, 2026-12-13). Now it looks from the start and leaves a few
+seconds after the game. The minute is kept for a game that hasn't appeared yet, and for games with EA's anti-cheat, whose
+launcher may be gone before the game is there.
+
 ## Amendment: a link nothing can open is taken without asking
 
 Steam copies are handed to Steam by default (ADR 0100), and Steam opens
@@ -110,3 +121,4 @@ opens Battlelog signed in, as `snow launch` does, and doesn't start the exe. Sno
 - `src/Snow.Cli/Commands/SnowSetupCommands.cs` (`StubEa`, `HandlerExe`)
 - `src/Snow.App/SystemFixes.cs` (`Link2EaMissing`)
 - `src/Snow.Core/Platform/IndependentProcess.cs`
+- `src/Snow.Cli/ConsoleWindow.cs`, `src/Snow.Cli/Commands/LaunchCommands.cs` (`GameEnded`)
