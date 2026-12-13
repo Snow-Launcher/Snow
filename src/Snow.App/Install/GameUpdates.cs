@@ -126,10 +126,19 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
             var entries = Needed(all, dir);
             var before = InstalledBuild.Read(dir);
             var sameBuildUnfinished = before.Unfinished is not null && (before.BuildId is null || before.BuildId == live.BuildId);
-            var previous = baseUpdate && before.BuildId != live.BuildId
+            var newBuild = baseUpdate && before.BuildId != live.BuildId;
+            var previous = newBuild
                 ? await InstalledBuildEntriesAsync(content, profile, dir, cancellationToken).ConfigureAwait(false)
                 : null;
-            InstalledBuild.Begin(dir, Work.Update);
+            if (newBuild || settings.Verify)
+            {
+                var manifest = await ManifestOfAsync(location.Url, all, dir, cancellationToken).ConfigureAwait(false);
+                var older = previous ?? await OlderBuildsEntriesAsync(content, profile, cancellationToken).ConfigureAwait(false);
+                InstalledBuild.Begin(dir, Work.Update);
+                RemoveDropped(profile, dir, older, all, manifest, reporter);
+                DlcsInBase.RemoveOldBf3Packs(profile, dir, all.Select(e => e.Name), reporter);
+            }
+            else InstalledBuild.Begin(dir, Work.Update);
             if (baseUpdate && !settings.Verify && !sameBuildUnfinished && previous is not null &&
                 ChangedBetweenBuilds(entries, previous, name => File.Exists(HostPath.Combine(dir, name))) is var changed)
             {
@@ -144,15 +153,9 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
                 foreach (var (file, err) in result.Failures.Take(10)) reporter.Warn($"  {file}: {err}");
                 return false;
             }
-            var newBuild = baseUpdate && before.BuildId != live.BuildId;
-            if (newBuild || settings.Verify)
-            {
-                RemoveDropped(profile, dir, previous ?? await OlderBuildsEntriesAsync(content, profile, cancellationToken).ConfigureAwait(false), all, reporter);
-                DlcsInBase.RemoveOldBf3Packs(profile, dir, reporter);
-            }
             InstalledBuild.Record(dir, live.BuildId, live.GameVersion);
             reporter.Info($"{profile.DisplayName}: {result.Downloaded} file(s) downloaded ({DiskSpace.Human(result.BytesDownloaded)}), {result.Skipped} unchanged.");
-            if (baseUpdate && before.BuildId != live.BuildId) await DlcsInBase.ApplyAsync(sal, profile, dir, reporter, cancellationToken).ConfigureAwait(false);
+            if (newBuild) await DlcsInBase.ApplyAsync(sal, profile, dir, reporter, cancellationToken).ConfigureAwait(false);
         }
 
         var dlcUpdates = check.Dlcs.Where(d => !d.InBaseOf(dir)).ToList();
@@ -204,10 +207,27 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
         return true;
     }
 
-    private static void RemoveDropped(GameProfile profile, string dir, IReadOnlyList<Snow.Content.Download.ZipEntry>? previous,
-        IReadOnlyList<Snow.Content.Download.ZipEntry> next, IReporter reporter)
+    private async Task<InstallerManifest?> ManifestOfAsync(string url, IReadOnlyList<Snow.Content.Download.ZipEntry> build, string dir, CancellationToken cancellationToken)
     {
-        var manifest = InstallerManifest.Load(dir);
+        if (build.FirstOrDefault(e => e.Name.Replace('\\', '/').Equals(InstallerManifest.RelativePath, StringComparison.OrdinalIgnoreCase)) is not { } entry)
+            return InstallerManifest.Load(dir);
+        var temp = Directory.CreateTempSubdirectory("snow-manifest-").FullName;
+        try
+        {
+            var result = await new GameDownloader(url, throttle: throttle) { Concurrency = 1 }.DownloadAsync([entry], temp, null, cancellationToken).ConfigureAwait(false);
+            if (!result.Success) throw new IOException($"EA's list of the new version couldn't be downloaded ({result.Failures[0].Error}); nothing was changed.");
+            return InstallerManifest.Load(temp);
+        }
+        finally
+        {
+            try { Directory.Delete(temp, recursive: true); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
+    private static void RemoveDropped(GameProfile profile, string dir, IReadOnlyList<Snow.Content.Download.ZipEntry>? previous,
+        IReadOnlyList<Snow.Content.Download.ZipEntry> next, InstallerManifest? manifest, IReporter reporter)
+    {
         if (previous is null && manifest is not { DeleteWhenPatching.Count: > 0 })
         {
             reporter.Info($"{profile.DisplayName}: EA's older builds can't be read, so files the current build dropped stay.");

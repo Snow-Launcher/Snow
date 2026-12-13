@@ -32,7 +32,7 @@ whose paths are relative to the game folder. A DLC's marker file exists even whi
   anti-cheat launcher, which updates itself).
 - The manifest's `forceTouchupInstallerAfterUpdate` (set by almost every game) is not followed: re-running the touchup
   after an update is what fails under Wine (above).
-- After every file of a new build has downloaded, and before the new build is recorded, an update removes the files
+- Before an update downloads anything, it removes the files
   the new build no longer has: those in the installed build's archive index that the new one lacks, and those the new
   manifest's `<delete>` lists name (files or whole folders the EA patcher removes, such as The Sims 4's old runtime
   DLLs or Dragon Age's `/data/launcher`). A file the new build contains or the manifest ignores is never removed, nor
@@ -40,8 +40,12 @@ whose paths are relative to the game folder. A DLC's marker file exists even whi
   Snow's records, DXVK, PunkBuster, DLC folders) stay. When the installed build isn't known, the three newest older
   builds EA lists stand in for it: what any of them had and the new one lacks is removed. EA gives no version for BF3's
   older builds, so a copy from Steam or the EA app is never recognised, and until 12 Dec 2026 its `Update/Patch` stayed
-  (BF3 then says "Your game data is corrupt"). A repair does the same check, for games updated before that. A failed update removes nothing; the next one, still knowing the
-  old build, does. Until 10 Dec 2026 nothing was removed: BF3 1.6.0.1 moved its 2015 `Update/Patch` and
+  (BF3 then says "Your game data is corrupt"). A repair does the same check, for games updated before that. Until 13 Dec
+  2026 this came after the download, so one file that couldn't be written skipped it, and BF3 needed room for 25 GB twice.
+  It runs after the permission check (below) and once the new build's file list and `installerdata.xml` are read from EA,
+  so an update that can't start removes nothing. One that stops halfway leaves the game marked as unfinished, which blocks
+  Play; that was so before too, as files are replaced in place. The next one still knows the old build.
+  Until 10 Dec 2026 nothing was removed: BF3 1.6.0.1 moved its 2015 `Update/Patch` and
   `Update/Xpack1` into `Data`, and the leftover folders would have been loaded on top of the new data.
 - Downloads into a folder with existing game files (another download, a copy, the EA app's) reuse them after a CRC
   check. Free space is checked first, counting files of the right size as present, with a margin.
@@ -67,13 +71,9 @@ dropped and the DLC is separate again. The record is only written when Snow inst
 also counts as part of the game when the game's own `Data\Win32\Levels` has a map of its pack: the EA app, Steam or an
 older Snow may have installed that build. Otherwise Snow would offer the old download, which loads over the new files.
 If the DLC's own folder is still there, the game page says so and offers Uninstall for that old copy; a repair removes it.
-For BF3 an update to another build and a repair also delete `Update\XpackN` whenever `Data\Win32\Levels` has maps of
-pack N (`RemoveOldBf3Packs`), without asking EA: the DLC may not be on this account, EA may not answer, or an earlier
+For BF3 an update to another build and a repair also delete `Update\XpackN` whenever the new build has maps of
+pack N in `Data\Win32\Levels` (`RemoveOldBf3Packs`), without looking at the DLC: it may not be on this account, or an earlier
 removal may have failed after the DLC was already recorded as part of the game.
-
-DLC files land differently per game. Battlefield 3 DLCs install into `Update\XpackN`, with their files at the root of the DLC zip. Battlefield 4 and Hardline DLCs install into the game folder itself, and their zip already carries the `Update\XpackN` folder.
-
-## Updating, repairing and played games
 
 The EA app's installer gives some folders their own permissions, with write access for administrators only: seen on 13 Dec
 2026 on a BF3 from 2024, `__Installer` and `Update\Xpack2` to `Xpack5`. Its update to 1.6.0.1 replaced the game's files,
@@ -84,6 +84,10 @@ app explains it and asks, then Snow runs itself once with admin rights (`--allow
 Snow and not `icacls`) and gives the user change rights on the whole game folder. Existing permissions stay. Without the
 permission nothing is started, so the game stays playable as it was. An automatic update never asks: it becomes a
 notification, and the question comes when the user clicks Update.
+
+DLC files land differently per game. Battlefield 3 DLCs install into `Update\XpackN`, with their files at the root of the DLC zip. Battlefield 4 and Hardline DLCs install into the game folder itself, and their zip already carries the `Update\XpackN` folder.
+
+## Updating, repairing and played games
 
 Games rewrite files of their build while they are played (BF1942 keeps 53 settings files in `Mods/<mod>/Settings`;
 its manifest ignores only the four server configs). As the EA app does, nothing is kept per game by hand:

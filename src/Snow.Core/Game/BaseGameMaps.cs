@@ -25,6 +25,14 @@ public static class BaseGameMaps
         return packs;
     }
 
+    public static IReadOnlySet<int> PacksIn(IEnumerable<string> files)
+    {
+        var names = files.Select(f => f.Replace('\\', '/')).Where(f => f.StartsWith(Levels + "/", StringComparison.OrdinalIgnoreCase)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return names.Select(f => f.Split('/')[3]).Distinct(StringComparer.OrdinalIgnoreCase)
+            .Where(map => names.Contains($"{Levels}/{map}/{map}.toc") && names.Contains($"{Levels}/{map}/{map}.sb"))
+            .Select(MapNames.PackOf).OfType<int>().ToHashSet();
+    }
+
     public static int? PackOfFile(string checkFile)
     {
         var path = checkFile.Replace('/', '\\');

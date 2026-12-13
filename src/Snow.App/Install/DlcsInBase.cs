@@ -47,14 +47,14 @@ public static class DlcsInBase
         return payload.Count > 0 && payload.All(inGame.Contains);
     }
 
-    public static void RemoveOldBf3Packs(GameProfile profile, string gameDir, IReporter reporter)
+    public static void RemoveOldBf3Packs(GameProfile profile, string gameDir, IEnumerable<string> build, IReporter reporter)
     {
         if (profile.Id != KnownGames.Bf3.Alias) return;
-        foreach (var pack in BaseGameMaps.Packs(gameDir).Order())
+        foreach (var pack in BaseGameMaps.PacksIn(build).Order())
         {
             var folder = HostPath.Combine(gameDir, $"Update/Xpack{pack.ToString(CultureInfo.InvariantCulture)}");
             if (Directory.Exists(folder) && OwnFolder(gameDir, folder) && RemoveFolder(folder, $"Update/Xpack{pack}", reporter))
-                reporter.Info($"{profile.DisplayName}: removed the old Update/Xpack{pack} folder; the game has these maps itself now.");
+                reporter.Info($"{profile.DisplayName}: removed the old Update/Xpack{pack} folder; the game itself comes with these maps now.");
         }
     }
 

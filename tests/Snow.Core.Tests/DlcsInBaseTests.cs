@@ -45,19 +45,19 @@ public class DlcsInBaseTests
     [Theory]
     [InlineData("bf3", false)]
     [InlineData("bf4", true)]
-    public void Old_bf3_expansion_folders_go_when_the_game_has_their_maps(string id, bool kept)
+    public void Old_bf3_expansion_folders_go_when_the_new_build_has_their_maps(string id, bool kept)
     {
         var game = Directory.CreateTempSubdirectory("snow-old-packs-").FullName;
         try
         {
-            AddMap(game, "XP5_002");
+            string[] build = ["bf3.exe", "Data/Win32/Levels/XP5_002/XP5_002.toc", @"Data\Win32\Levels\XP5_002\XP5_002.sb", "Data/Win32/Levels/XP4_FD/XP4_FD.toc"];
             foreach (var pack in new[] { 4, 5 })
             {
                 var levels = Directory.CreateDirectory(Path.Combine(game, "Update", $"Xpack{pack}", "Data")).FullName;
                 File.WriteAllText(Path.Combine(levels, "cas.cat"), "x");
             }
 
-            DlcsInBase.RemoveOldBf3Packs(new GameProfile(id, "Battlefield", "", "", "", "", "", "", ""), game, NullReporter.Instance);
+            DlcsInBase.RemoveOldBf3Packs(new GameProfile(id, "Battlefield", "", "", "", "", "", "", ""), game, build, NullReporter.Instance);
 
             Assert.Equal(kept, Directory.Exists(Path.Combine(game, "Update", "Xpack5")));
             Assert.True(Directory.Exists(Path.Combine(game, "Update", "Xpack4")));
