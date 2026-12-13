@@ -18,7 +18,7 @@
 ### Updates and repairs
 
 - **A repair now also removes old game files that don't belong there anymore,** and so does an update of a game that Snow didn't install itself. Battlefield 3 copies from Steam or the EA app kept the 2015 patch in `Update\Patch`, and sometimes old expansion files in `Update\Xpack` folders, after Snow updated them to 1.6.0.1. If Battlefield 3 says "Your game data is corrupt", repair it once. Your settings, saves and added mods are left alone, except mods inside those old `Update\Xpack` folders.
-- **Updates no longer fail with "Access to the path … is denied"** for games the EA app installed. It locked some of their folders, so Snow couldn't change or remove files there. Snow now explains this and Windows asks once for permission before anything starts. If you say no, nothing is changed.
+- **Updates no longer fail with "Access to the path … is denied"** for games the EA app installed. It locked some of their folders, so Snow couldn't change or remove files there. Snow now explains this and Windows asks once for permission before anything starts. If you say no, nothing is changed. The same goes for moving such a game, removing its DLCs or downloading it again into its folder.
 - **Updates and repairs remove old files before they download the new ones,** so they need less free space, and one file that fails no longer leaves the old ones behind.
 
 ### Venice Unleashed
@@ -34,10 +34,10 @@
 
 ### Logs
 
-- **The log shows when Battlelog changes its list of your games,** and when it puts "started playing" posts on your profile. Battlelog sometimes posts one for every game and expansion you own, and this helps find out why.
+- **The log shows when Battlelog changes its list of your games,** and when "started playing" posts appear on your profile. Battlelog sometimes posts one for every game and expansion you own; the log helps us find out why.
 - **Snow keeps its log after a restart,** so you can still send it when a problem came up earlier. With "Debug tools" on in Settings, the Logs page lists it as "Snow, saved". Sign-in data, passwords and email addresses are left out.
 
-### Updates
+### Updating Snow
 
 - **Snow opens from the tray again after updating itself.** When Snow started in the tray and installed an update before you had opened it, its window stayed closed or Snow crashed. It now restarts into the new version by itself while its window is closed, but never during a game, a download, a join or a cloud save upload.
 
