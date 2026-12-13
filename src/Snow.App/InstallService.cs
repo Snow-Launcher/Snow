@@ -36,6 +36,7 @@ public sealed class InstallService
     {
         using var wineScope = _wine.ForGame(profile.Id);
         var dir = Path.GetFullPath(outDir ?? _locator.DefaultDirectory(profile, _settings.Load().GamesDir));
+        if (!await _access.EnsureAsync(profile.DisplayName, dir, reporter, cancellationToken).ConfigureAwait(false)) return false;
         if (!await _prefix.EnsureAsync(reporter, cancellationToken).ConfigureAwait(false)) return false;
 
         using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);

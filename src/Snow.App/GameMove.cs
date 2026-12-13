@@ -3,7 +3,7 @@ using Snow.Core.Platform;
 
 namespace Snow.App;
 
-public sealed class GameMove(IWineEnvironment wine, IMachineRegistry registry, GameUninstall uninstall)
+public sealed class GameMove(IWineEnvironment wine, IMachineRegistry registry, GameUninstall uninstall, GameFolderAccess access)
 {
     public static string Destination(GameInstall install, string target)
     {
@@ -23,6 +23,7 @@ public sealed class GameMove(IWineEnvironment wine, IMachineRegistry registry, G
         if (to.StartsWith(from + Path.DirectorySeparatorChar, StringComparison.Ordinal)) { reporter.Warn("The new folder can't be inside the old one."); return false; }
         if (Directory.Exists(to) && Directory.EnumerateFileSystemEntries(to).Any()) { reporter.Warn($"{to} exists and isn't empty."); return false; }
         if (!GameUninstall.LooksLikeGameFolder(install)) { reporter.Warn($"{from} doesn't look like the game's own folder; not moving it."); return false; }
+        if (!await access.EnsureAsync(install.Profile.DisplayName, from, reporter, cancellationToken).ConfigureAwait(false)) return false;
 
         var plan = uninstall.Plan(install);
         var oldPath = wine.ToGamePath(from);

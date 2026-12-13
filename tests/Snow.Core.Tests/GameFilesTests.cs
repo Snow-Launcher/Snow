@@ -60,7 +60,7 @@ public class GameFilesTests
                 .With(Bf3.RegistryKey, "Other", oldPath + " Premium");
             var to = Path.Combine(root, "new", "Battlefield 3");
 
-            var moved = await new GameMove(Wine, registry, new GameUninstall(Wine, registry, TempSettings.Create())).RunAsync(install, to, new NullReporter());
+            var moved = await new GameMove(Wine, registry, new GameUninstall(Wine, registry, TempSettings.Create()), new GameFolderAccess()).RunAsync(install, to, new NullReporter());
 
             Assert.True(moved);
             Assert.True(File.Exists(Path.Combine(to, "bf3.exe")));
@@ -81,7 +81,7 @@ public class GameFilesTests
         try
         {
             var registry = new FakeRegistry();
-            var moved = await new GameMove(Wine, registry, new GameUninstall(Wine, registry, TempSettings.Create()))
+            var moved = await new GameMove(Wine, registry, new GameUninstall(Wine, registry, TempSettings.Create()), new GameFolderAccess())
                 .RunAsync(install, Path.Combine(install.InstallDir, "inside"), new NullReporter());
 
             Assert.False(moved);

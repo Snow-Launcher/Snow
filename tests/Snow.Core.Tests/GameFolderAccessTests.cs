@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using System.Runtime.Versioning;
 using Snow.App;
+using Snow.Core.Game;
+using Snow.Core.Platform;
 
 namespace Snow.Core.Tests;
 
@@ -66,6 +68,38 @@ public class GameFolderAccessTests
         {
             Icacls($"\"{game}\" /reset /T /C /Q");
             Directory.Delete(game, recursive: true);
+        }
+    }
+
+    [WindowsOnlyFact]
+    public async Task Moving_or_downloading_over_a_locked_game_asks_first()
+    {
+        var root = Directory.CreateTempSubdirectory("snow-locked-game-").FullName;
+        var game = Directory.CreateDirectory(Path.Combine(root, "Battlefield 3")).FullName;
+        File.WriteAllText(Path.Combine(game, "bf3.exe"), "game");
+        var pack = Directory.CreateDirectory(Path.Combine(game, "Update")).FullName;
+        Icacls($"\"{pack}\" /inheritance:r /grant *S-1-5-32-545:RX");
+        try
+        {
+            var asked = 0;
+            var access = new GameFolderAccess { Ask = _ => { asked++; return Task.FromResult(false); } };
+            var wine = new WineEnvironment();
+            var profile = new GameProfile("bf3", "Battlefield 3", "bf3.exe", "k", "k2", "v", "1", "pipe", "bf3");
+            var target = Path.Combine(root, "moved");
+
+            Assert.False(await new GameMove(wine, MachineRegistry.Create(wine), null!, access)
+                .RunAsync(new GameInstall(profile, game, Path.Combine(game, "bf3.exe")), target, NullReporter.Instance));
+            Assert.False(await new InstallService(null!, wine, null!, null!, null!, null!, null!, access)
+                .InstallGameAsync(profile, game, new DownloadSettings(), NullReporter.Instance));
+
+            Assert.Equal(2, asked);
+            Assert.False(Directory.Exists(target));
+            Assert.Equal("game", File.ReadAllText(Path.Combine(game, "bf3.exe")));
+        }
+        finally
+        {
+            Icacls($"\"{root}\" /reset /T /C /Q");
+            Directory.Delete(root, recursive: true);
         }
     }
 

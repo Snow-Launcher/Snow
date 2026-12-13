@@ -78,7 +78,8 @@ removal may have failed after the DLC was already recorded as part of the game.
 The EA app's installer gives some folders their own permissions, with write access for administrators only: seen on 13 Dec
 2026 on a BF3 from 2024, `__Installer` and `Update\Xpack2` to `Xpack5`. Its update to 1.6.0.1 replaced the game's files,
 failed on `__Installer/installerdata.xml`, and so never reached the removal of old files; Snow's own records in
-`__Installer` were lost without a message. Before an update, a repair, a DLC or language download, or removing a DLC,
+`__Installer` were lost without a message. Before an update, a repair, a DLC or language download, removing a DLC,
+moving the game or downloading it into a folder that already has it,
 `GameFolderAccess` asks Windows for each folder of the game whether the user may add files there. If one refuses, the
 app explains it and asks, then Snow runs itself once with admin rights (`--allow-game-folder`, so the UAC prompt names
 Snow and not `icacls`) and gives the user change rights on the whole game folder. Existing permissions stay. Without the
