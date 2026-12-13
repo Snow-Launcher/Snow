@@ -4,7 +4,7 @@ namespace Snow.App;
 
 public static class CommandLineWindow
 {
-    private const string Hint = "Type snow help to see every command.";
+    private const string Hint = "Type 'snow help' to see every command.";
 
     internal static readonly IReadOnlyList<(string Program, string[] Before)> Terminals =
     [
@@ -49,7 +49,7 @@ public static class CommandLineWindow
             if (find(program) is not { } path) continue;
             var start = new ProcessStartInfo(path);
             foreach (var argument in before) start.ArgumentList.Add(argument);
-            foreach (var argument in new[] { "/bin/sh", "-c", $"echo '{Hint}'; echo; exec \"${{SHELL:-/bin/sh}}\"" }) start.ArgumentList.Add(argument);
+            foreach (var argument in new[] { "/bin/sh", "-c", $"echo \"{Hint}\"; echo; exec \"${{SHELL:-/bin/sh}}\"" }) start.ArgumentList.Add(argument);
             return start;
         }
         return null;

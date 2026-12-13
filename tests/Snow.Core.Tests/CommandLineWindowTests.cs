@@ -12,6 +12,7 @@ public sealed class CommandLineWindowTests
 
         Assert.Equal("/usr/bin/konsole", start.FileName);
         Assert.Equal(["-e", "/bin/sh", "-c"], start.ArgumentList.Take(3));
+        Assert.StartsWith("echo \"Type 'snow help' to see every command.\"; ", start.ArgumentList[3], StringComparison.Ordinal);
         Assert.EndsWith("exec \"${SHELL:-/bin/sh}\"", start.ArgumentList[3], StringComparison.Ordinal);
     }
 
