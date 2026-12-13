@@ -42,7 +42,12 @@ internal static class Program
         }
         using var quitOnTerm = System.Runtime.InteropServices.PosixSignalRegistration.Create(System.Runtime.InteropServices.PosixSignal.SIGTERM,
             signal => signal.Cancel = App.QuitFromSignal());
-        using (Instance) return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args, Avalonia.Controls.ShutdownMode.OnExplicitShutdown);
+        using (Instance)
+        {
+            var exitCode = BuildAvaloniaApp().StartWithClassicDesktopLifetime(args, Avalonia.Controls.ShutdownMode.OnExplicitShutdown);
+            App.StopAfterSystemShutdown();
+            return exitCode;
+        }
     }
 
     public static bool IsLaunchLink(string link)

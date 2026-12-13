@@ -16,6 +16,10 @@ The Windows tray shrinks a large icon with a filter that breaks the snowflake's 
   connects (300 ms timeout), writes `show` (or `tray` for the login start, which does not open the window) and exits.
 - `--tray` (the login start) starts in the tray without a window. Closing the window hides it; only "Quit Snow" in
   the tray menu ends the app (`ShutdownMode.OnExplicitShutdown`).
+- A shutdown, restart or logout must close Snow: Avalonia asks every opened window to close (`OSShutdown`, or
+  `ApplicationShutdown` for a Windows logoff), and a cancelled close tells the system that Snow refuses. Until 13 Dec
+  2026 Snow hid its window then too, which stopped the shutdown on CachyOS until Snow was quit. Only a close by the user
+  (`WindowClosing`) hides it now. The host is stopped after the main loop ends, for at most 3 seconds.
 - The tray icon is the frame of `logo.ico` closest to the tray's size, handed over as is: on Windows the width from
   `GetSystemMetrics(SM_CXSMICON = 49)` (at least 16 px, larger when scaled), elsewhere 32 px. The frame is found by
   reading the ICO directory: a 6-byte header (image count at offset 4), then 16 bytes per image with width at 0,

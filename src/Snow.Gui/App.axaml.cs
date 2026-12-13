@@ -95,7 +95,7 @@ public partial class App : Application
             _window = new MainWindow { DataContext = main };
             _window.Closing += (_, e) =>
             {
-                if (_quitting) return;
+                if (_quitting || e.CloseReason is WindowCloseReason.OSShutdown or WindowCloseReason.ApplicationShutdown) return;
                 e.Cancel = true;
                 _window.Hide();
             };
@@ -246,6 +246,13 @@ public partial class App : Application
         if (Current is not App { _desktop: not null } app) return false;
         Avalonia.Threading.Dispatcher.UIThread.Post(() => UiTask.Run(app.QuitAsync()));
         return true;
+    }
+
+    public static void StopAfterSystemShutdown()
+    {
+        if (Current is not App { _quitting: false }) return;
+        try { Task.Run(() => Services.GetRequiredService<AppHost>().DisposeAsync().AsTask()).Wait(TimeSpan.FromSeconds(3)); }
+        catch (AggregateException ex) { Snow.App.ErrorLog.Write("stopping at system shutdown failed", ex); }
     }
 
     private async Task QuitAsync()

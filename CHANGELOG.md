@@ -20,6 +20,7 @@
 
 ### Linux
 
+- **Snow no longer stops your PC from shutting down or restarting.** After its window had been open once, you had to quit Snow first.
 - **Games installed with Steam show up in Snow.** Click "Set up" once on a game's page and play it; nothing is downloaded again.
 - **Venice Unleashed no longer asks you to activate Battlefield 3** when you start it in a new Wine prefix.
 - **Battlelog opens in more browsers:** Helium, Vivaldi, Edge and any other Chromium browser that is your default.
