@@ -60,6 +60,8 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
             build is null or BuildChoice.Live ? "EA serves no build" : $"EA no longer offers the build it stays at. The newest: snow download {profile.Id} --build {BuildChoice.Live}");
         if (installed.Unfinished is not null)
             return new UpdateCheck(profile, dir, installed.Version, live.GameVersion, UpdateState.Available, "the last update didn't finish");
+        if (InstalledBuild.CatchUp(dir, live.BuildId, live.GameVersion))
+            return new UpdateCheck(profile, dir, live.GameVersion, live.GameVersion, UpdateState.UpToDate, null);
         if (installed.BuildId is { } id)
             return new UpdateCheck(profile, dir, installed.Version, live.GameVersion,
                 id == live.BuildId ? UpdateState.UpToDate : UpdateState.Available, id == live.BuildId ? null : "a newer build");
@@ -119,6 +121,7 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
         if (check.State == UpdateState.UpToDate && !settings.Verify)
         {
             InstalledBuild.Pin(dir, settings.PinnedBuild);
+            UpdateWatch.Forget(profile.Id);
             reporter.Info(check.Pinned ? PinnedText(profile) : $"{profile.DisplayName} is up to date{(check.Live is { } v ? $" ({v})" : "")}.");
             return true;
         }

@@ -20,11 +20,36 @@ public static class InstalledBuild
             if (line.StartsWith("build=", StringComparison.Ordinal)) buildId = line["build=".Length..].Trim();
             else if (line.StartsWith("version=", StringComparison.Ordinal)) version = line["version=".Length..].Trim();
         }
-        return new Info(string.IsNullOrEmpty(buildId) ? null : buildId, NullIfEmpty(version) ?? InstallerVersion(installDir), Unfinished(installDir), Pinned(installDir));
+        var unfinished = Unfinished(installDir);
+        if (unfinished is null && ChangedElsewhere(installDir)) return new Info(null, InstallerVersion(installDir), null, Pinned(installDir));
+        return new Info(string.IsNullOrEmpty(buildId) ? null : buildId, NullIfEmpty(version) ?? InstallerVersion(installDir), unfinished, Pinned(installDir));
     }
 
+    private const string ManifestKey = "manifest=";
+
+    private static string? RecordedManifest(string installDir) =>
+        NullIfEmpty((Lines(installDir) ?? []).LastOrDefault(l => l.StartsWith(ManifestKey, StringComparison.Ordinal))?[ManifestKey.Length..]);
+
+    private static string[] ManifestLine(string installDir) =>
+        InstallerManifest.Load(installDir)?.GameVersion is { } version ? [ManifestKey + version] : [];
+
+    private static bool ChangedElsewhere(string installDir) =>
+        RecordedManifest(installDir) is { } recorded && InstallerManifest.Load(installDir)?.GameVersion is { } now && !SameVersion(recorded, now);
+
+    public static bool CatchUp(string installDir, string buildId, string? version)
+    {
+        var recorded = Read(installDir);
+        if (recorded is not { BuildId: not null, Unfinished: null } || RecordedManifest(installDir) is not null) return false;
+        if (version is null || !SameVersion(InstallerManifest.Load(installDir)?.GameVersion, version)) return false;
+        if (recorded.BuildId != buildId && (recorded.Version is null || SameVersion(recorded.Version, version))) return false;
+        Record(installDir, buildId, version);
+        return true;
+    }
+
+    private static bool SameVersion(string? one, string? other) => string.Equals(one, other, StringComparison.OrdinalIgnoreCase);
+
     public static void Record(string installDir, string buildId, string? version) =>
-        Write(installDir, new[] { "build=" + buildId, "version=" + (version ?? "") }.Concat(PinLine(Pinned(installDir))));
+        Write(installDir, new[] { "build=" + buildId, "version=" + (version ?? "") }.Concat(ManifestLine(installDir)).Concat(PinLine(Pinned(installDir))));
 
     private const string PinKey = "pinned=";
 

@@ -36,6 +36,70 @@ public sealed class InstalledBuildTests : IDisposable
         InstalledBuild.Record(_dir, "/shift/y.zip", null);
         Assert.Equal(new InstalledBuild.Info("/shift/y.zip", null), InstalledBuild.Read(_dir));
     }
+
+    private void GameSays(string version)
+    {
+        Directory.CreateDirectory(Path.Combine(_dir, "__Installer"));
+        File.WriteAllText(Path.Combine(_dir, "__Installer", "installerdata.xml"),
+            $"<DiPManifest version=\"4.0\"><buildMetaData><gameVersion version=\"{version}\" /></buildMetaData></DiPManifest>");
+    }
+
+    private void RecordedWithoutTheGamesVersion(string build, string version)
+    {
+        Directory.CreateDirectory(Path.Combine(_dir, "__Installer"));
+        File.WriteAllLines(Path.Combine(_dir, InstalledBuild.RecordPath), ["build=" + build, "version=" + version]);
+    }
+
+    [Fact]
+    public void AGameUpdatedBySteamHasTheVersionItSays()
+    {
+        GameSays("1.0");
+        InstalledBuild.Record(_dir, "/old.zip", "1.0");
+        Assert.Equal(new InstalledBuild.Info("/old.zip", "1.0"), InstalledBuild.Read(_dir));
+        GameSays("2.0");
+        Assert.Equal(new InstalledBuild.Info(null, "2.0"), InstalledBuild.Read(_dir));
+    }
+
+    [Fact]
+    public void AnUnfinishedUpdateKeepsTheBuildItStartedFrom()
+    {
+        GameSays("1.0");
+        InstalledBuild.Record(_dir, "/old.zip", "1.0");
+        InstalledBuild.Begin(_dir, Work.Update);
+        GameSays("2.0");
+        Assert.Equal(new InstalledBuild.Info("/old.zip", "1.0", Work.Update), InstalledBuild.Read(_dir));
+    }
+
+    [Fact]
+    public void ACatalogVersionUnlikeTheGamesOwnIsNoChange()
+    {
+        GameSays("1.0");
+        InstalledBuild.Record(_dir, "/old.zip", "catalog 7");
+        Assert.Equal(new InstalledBuild.Info("/old.zip", "catalog 7"), InstalledBuild.Read(_dir));
+        Assert.False(InstalledBuild.CatchUp(_dir, "/live.zip", "1.0"));
+    }
+
+    [Fact]
+    public void AnOlderRecordCatchesUpWhenTheGameIsAtTheLiveVersion()
+    {
+        RecordedWithoutTheGamesVersion("/old.zip", "1.0");
+        GameSays("2.0");
+        Assert.True(InstalledBuild.CatchUp(_dir, "/live.zip", "2.0"));
+        Assert.Equal(new InstalledBuild.Info("/live.zip", "2.0"), InstalledBuild.Read(_dir));
+        GameSays("3.0");
+        Assert.Equal(new InstalledBuild.Info(null, "3.0"), InstalledBuild.Read(_dir));
+    }
+
+    [Theory]
+    [InlineData("1.0", "2.0")]
+    [InlineData("2.0", "2.0")]
+    public void AnOlderRecordStaysWhenTheGameIsNotNewerThanIt(string game, string live)
+    {
+        RecordedWithoutTheGamesVersion("/old.zip", game);
+        GameSays(game);
+        Assert.False(InstalledBuild.CatchUp(_dir, "/live.zip", live));
+        Assert.Equal("/old.zip", InstalledBuild.Read(_dir).BuildId);
+    }
 }
 
 public class GameUninstallTests

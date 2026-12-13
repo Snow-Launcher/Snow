@@ -6,6 +6,7 @@
 - **Steam's overlay also works after pressing Play in Steam,** for Battlefield 4 and other EA games without EA's anti-cheat.
 - **Steam's Stop no longer closes Snow** when pressing Play in Steam had started Snow too. After you quit the game, Steam also no longer counts Snow as a part of it.
 - **No more command line window in the taskbar** while a game started from Steam runs, and Snow's part of it ends a few seconds after the game instead of up to a minute later.
+- **Snow notices when Steam or the EA app has updated a game.** Before, it kept showing the old version and offered an update the game already had, for example for Battlefield V and The Sims 4.
 - **Open Snow's command line from the app:** in Settings under Troubleshooting, or from the tray icon's menu.
 - **Install an older build of a game:** `snow download bf4 --build` lists the builds EA still knows, and `snow download bf4 --build 1.5.2.34169` installs one. If the game is already installed, that copy changes to the build. Updates and repairs then keep it there until you run `snow download bf4 --build live`.
 

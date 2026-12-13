@@ -15,6 +15,13 @@ without Snow's records. Snow can download only chosen languages.
 - `__Installer/snow-build.txt`: `build=<EA build id (a CDN path)>` and `version=`; else the installer data's version,
   taken only when the manifest's flag allows it (a DiP manifest without the flag counts as allowing it, an older one
   without it does not, so BF3 keeps the size comparison and Hardline now uses `1.4.0.10`).
+- `manifest=` in the same file is the manifest's own `gameVersion` at that time. Steam and the EA app update a game without
+  touching Snow's record, which went on offering an update the game already had (Battlefield V and The Sims 4, Dec 2026).
+  When the manifest now says another version, the recorded build no longer counts and the manifest's version does,
+  except during an unfinished update, whose new manifest may already be there. It isn't compared with `version=`,
+  since EA's catalog can name a version differently.
+- A record without `manifest=` (before 0.2.3) is moved to the live build when the manifest has the live version and the
+  record another one. The same version under another build id stays an update.
 - `__Installer/snow-dlc-builds.txt`: `<offer id> <build id>` lines. A `.snow-incomplete` file sits in a DLC's folder
   while it downloads (kept when paused or cancelled). A DLC is complete when it has no marker; its files are taken as
   they are, recorded or not. Until 10 Dec 2026 a game with any DLC record also needed one for the DLC, so a DLC that
