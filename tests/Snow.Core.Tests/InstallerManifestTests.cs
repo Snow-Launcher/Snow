@@ -21,6 +21,21 @@ public sealed class InstallerManifestTests : IDisposable
 
     private static InstallerManifest Fixture(string name) => InstallerManifest.Parse(Document(name));
 
+    [Theory]
+    [InlineData("battlefield-2042", true)]
+    [InlineData("battlefield-4", false)]
+    [InlineData("the-sims-4", false)]
+    [InlineData("mirrors-edge", false)]
+    public void Only_the_games_own_manifest_is_for_it(string fixture, bool own)
+    {
+        const string key = @"SOFTWARE\EA Games\Battlefield 2042";
+        var bf2042 = new GameProfile("bf2042", "Battlefield 2042", @"__Installer\installerdata.xml", key, key, "Install Dir", "193874", "", "");
+
+        Assert.Equal(own, Fixture(fixture).IsFor(bf2042));
+        Assert.Equal(own, Fixture(fixture).IsFor(bf2042 with { ContentId = "another edition" }));
+        Assert.Equal(own, Fixture(fixture).IsFor(bf2042 with { RegistryKey = "", RegistryKeyFallback = "" }));
+    }
+
     private string GameWith(string fixture, params string[] files)
     {
         Directory.CreateDirectory(Path.Combine(_dir, "__Installer"));

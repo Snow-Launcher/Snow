@@ -30,11 +30,11 @@ folder is the catalog's `installationDirectory` ("Battlefield 3"), not the displ
   a launcher that `requires64BitOS` is skipped on a 32-bit one. The chosen launcher's `<parameters>` become the
   launch's command line; `executeElevated` is recorded and warned about on Windows but not followed, since an
   elevated start cannot carry the EA environment Snow passes on.
-- Battlefield 2042, Battlefield 6 and Apex have `__Installer\installerdata.xml` itself as check file, which every EA
-  game has. A folder then only counts as that game if its manifest names the game's registry key in a `<launcher>`'s
-  `<filePath>`, or lists its content ID. The key comes first because editions of one game can have their own content ID
-  that the manifest doesn't list (The Sims 4 EA Play Edition). Without this, the search through other launchers' folders
-  took Mirror's Edge Catalyst for Battlefield 2042.
+- A check file that belongs to the installer says nothing about which game a folder holds. Battlefield 2042,
+  Battlefield 6 and Apex have `__Installer\installerdata.xml` itself, which every EA game has. A folder then only counts
+  as that game if its manifest names the game's registry key in a `<launcher>`'s `<filePath>` or lists its content ID.
+  Either is enough: the content ID alone would miss editions with an ID the manifest doesn't list (The Sims 4 EA Play
+  Edition). Without this, the search through other launchers' folders took Mirror's Edge Catalyst for Battlefield 2042.
 - Older manifests (`<game manifestVersion="1.0"–"3.0">`: Mass Effect 3, Crysis 2, Dead Space 2/3, Medal of Honor,
   Battlefield 3; and DiP manifests with an empty `<runtime/>`: Jade Empire, Mirror's Edge, Crysis Warhead) name no
   launcher. Then the catalog offer's `executePathOverride` (same bracket form) names the exe; it is
