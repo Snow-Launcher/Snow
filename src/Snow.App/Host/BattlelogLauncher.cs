@@ -112,7 +112,7 @@ internal sealed class BattlelogLauncher(BattlelogLaunchContext context)
             reporter.Warn($"{profile.DisplayName} install not found; cannot launch.");
             return false;
         }
-        if (UnfinishedUpdate.Refuse(install, reporter)) return false;
+        if (UnfinishedUpdate.Refuse(install, reporter) || OtherGameOpen.Refuse(install, reporter)) return false;
         context.Tools.WarnIfSetUpElsewhere(install, reporter);
         if (DownloadJobs.BlockingLaunch(profile.Id, install.InstallDir) is { } busy)
         {

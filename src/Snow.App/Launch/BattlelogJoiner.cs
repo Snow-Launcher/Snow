@@ -48,7 +48,7 @@ internal sealed class BattlelogJoiner(LaunchContext context)
                     reporter.Warn($"{profile.DisplayName} install not found. (Use --via-ea-app to launch through the EA app instead.)");
                     return false;
                 }
-                if (UnfinishedUpdate.Refuse(install, reporter)) return false;
+                if (UnfinishedUpdate.Refuse(install, reporter) || OtherGameOpen.Refuse(install, reporter)) return false;
                 context.Tools.WarnIfSetUpElsewhere(install, reporter);
                 wasRunning = GameLauncher.IsRunning(install.ExecutablePath);
                 if (!wasRunning && !await PrefixLeftovers.ReadyAsync(profile.DisplayName, install.InstallDir, reporter, cancellationToken).ConfigureAwait(false)) return false;
@@ -138,7 +138,7 @@ internal sealed class BattlelogJoiner(LaunchContext context)
         var name = profile.DisplayName;
         var install = context.Locator.Locate(profile, null);
         if (install is null) { reporter.Warn($"{name} isn't installed. Run: snow download {section}"); return false; }
-        if (UnfinishedUpdate.Refuse(install, reporter)) return false;
+        if (UnfinishedUpdate.Refuse(install, reporter) || OtherGameOpen.Refuse(install, reporter)) return false;
         if (GameLauncher.IsRunning(install.ExecutablePath)) { reporter.Warn($"{name} is already running. Close it first."); return false; }
         if (!await PrefixLeftovers.ReadyAsync(name, install.InstallDir, reporter, cancellationToken).ConfigureAwait(false)) return false;
         if (coopMission is not null && section != "bf3") { reporter.Warn("Only Battlefield 3 has co-op."); return false; }

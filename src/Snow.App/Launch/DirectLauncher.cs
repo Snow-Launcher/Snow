@@ -18,7 +18,7 @@ internal sealed class DirectLauncher(LaunchContext context)
             reporter.Warn($"{profile.DisplayName} install not found. Try: snow launch {profile.Id} <dir>");
             return null;
         }
-        if (UnfinishedUpdate.Refuse(install, reporter)) return null;
+        if (UnfinishedUpdate.Refuse(install, reporter) || OtherGameOpen.Refuse(install, reporter)) return null;
         context.Tools.WarnIfSetUpElsewhere(install, reporter);
         var account = await context.Session.GetAccountAsync(cancellationToken).ConfigureAwait(false);
         var (token, offline) = await context.Session.GetLaunchTokenAsync(cancellationToken).ConfigureAwait(false);

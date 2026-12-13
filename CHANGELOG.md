@@ -12,6 +12,7 @@
 - **Install an older build of a game:** `snow download bf4 --build` lists the builds EA still knows, and `snow download bf4 --build 1.5.2.34169` installs one. If the game is already installed, that copy changes to the build. Updates and repairs then keep it there until you run `snow download bf4 --build live`.
 - **A finished download is no longer reported as cancelled** on the command line.
 - **A missed permission prompt no longer spoils a finished install.** Windows closes the prompt after 2 minutes, for example when you're away. Retry now runs only the setup instead of checking the whole game again, and removing the entry from Downloads no longer deletes the game.
+- **Snow says why a game can't start next to another one.** Battlefield 3, Hardline, Battlefield 2042 and Star Wars Battlefront II close again without a message while another of them or Venice Unleashed is open. Snow now tells you which game to close first.
 
 ## 0.2.2
 
