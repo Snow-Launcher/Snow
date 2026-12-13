@@ -26,6 +26,8 @@ their page, so those must be sent as a plain XHR.
   and has one post checksum. It is replaced after 6 hours, so Battlelog reads the owned games again now and then.
 - A session last checked more than a minute ago is checked before use: `/bf3/feed/profileevents/{userId}/` answers with
   `sessionUserId`, which is 0 when signed out. The call changes nothing on the account, unlike `checkIdle`.
+- The session belongs to the EA account (its persona ID), not only to Snow's account number: a number is given to the
+  next account added once its account is removed.
 - A sign-in under way is shared, and goes on when the caller who started it gives up.
 - Presence signs its session out when it goes offline, so it is taken out of use first. A join or queue that uses it at
   that moment fails.

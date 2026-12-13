@@ -1,4 +1,5 @@
 using Snow.App;
+using Snow.Core.Auth;
 using Snow.Core.Battlelog;
 
 namespace Snow.Core.Tests;
@@ -18,7 +19,7 @@ public class KeptSessionsTests
     private bool _valid = true;
     private Task _signInReady = Task.CompletedTask;
 
-    private KeptSessions<object> Create() => new(async account =>
+    private KeptSessions<string, object> Create() => new(async account =>
     {
         lock (_signIns) _signIns.Add(account);
         await _signInReady;
@@ -59,7 +60,7 @@ public class KeptSessionsTests
     {
         var kept = Create();
         var first = await kept.GetAsync("a", false, default);
-        _clock.Now += KeptSessions<object>.TrustFor;
+        _clock.Now += KeptSessions<string, object>.TrustFor;
 
         Assert.Same(first, await kept.GetAsync("a", false, default));
         Assert.Same(first, await kept.GetAsync("a", false, default));
@@ -85,12 +86,25 @@ public class KeptSessionsTests
         var first = await kept.GetAsync("a", false, default);
         kept.Forget(first);
         var second = await kept.GetAsync("a", false, default);
-        _clock.Now += KeptSessions<object>.Life;
+        _clock.Now += KeptSessions<string, object>.Life;
         var third = await kept.GetAsync("a", false, default);
 
         Assert.NotSame(first, second);
         Assert.NotSame(second, third);
         Assert.Equal(0, _checks);
+    }
+
+    [Fact]
+    public async Task AnotherEaAccountInTheSameSlotGetsItsOwnSession()
+    {
+        var kept = new KeptSessions<BattlelogSessions.Who, object>(_ => Task.FromResult(new object()), (_, _) => Task.FromResult(true), _clock);
+        var tokens = new TokenSet("access", "refresh", _clock.Now);
+        var removed = await kept.GetAsync(BattlelogSessions.Who.Of(new StoredAccount("1", "Old", "100", tokens)), false, default);
+        var signedInAgain = await kept.GetAsync(BattlelogSessions.Who.Of(new StoredAccount("1", "Old", "100", tokens with { AccessToken = "newer" })), false, default);
+        var added = await kept.GetAsync(BattlelogSessions.Who.Of(new StoredAccount("1", "New", "200", tokens)), false, default);
+
+        Assert.Same(removed, signedInAgain);
+        Assert.NotSame(removed, added);
     }
 
     [Fact]

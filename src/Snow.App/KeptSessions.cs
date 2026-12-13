@@ -1,12 +1,13 @@
 namespace Snow.App;
 
-internal sealed class KeptSessions<T>(Func<string, Task<T>> signIn, Func<string, T, Task<bool>> stillSignedIn, TimeProvider time) where T : class
+internal sealed class KeptSessions<TAccount, T>(Func<TAccount, Task<T>> signIn, Func<TAccount, T, Task<bool>> stillSignedIn, TimeProvider time)
+    where TAccount : notnull where T : class
 {
     internal static readonly TimeSpan TrustFor = TimeSpan.FromMinutes(1);
     internal static readonly TimeSpan Life = TimeSpan.FromHours(6);
 
     private readonly Lock _gate = new();
-    private readonly Dictionary<string, Entry> _entries = new(StringComparer.Ordinal);
+    private readonly Dictionary<TAccount, Entry> _entries = new();
 
     private sealed class Entry
     {
@@ -16,7 +17,7 @@ internal sealed class KeptSessions<T>(Func<string, Task<T>> signIn, Func<string,
         public Task<T>? Work { get; set; }
     }
 
-    public Task<T> GetAsync(string account, bool recheck, CancellationToken cancellationToken)
+    public Task<T> GetAsync(TAccount account, bool recheck, CancellationToken cancellationToken)
     {
         lock (_gate)
         {
@@ -38,7 +39,7 @@ internal sealed class KeptSessions<T>(Func<string, Task<T>> signIn, Func<string,
                 if (ReferenceEquals(entry.Session, session)) entry.Session = null;
     }
 
-    private async Task<T> RefreshAsync(string account, Entry entry, T? kept)
+    private async Task<T> RefreshAsync(TAccount account, Entry entry, T? kept)
     {
         if (kept is not null && await stillSignedIn(account, kept).ConfigureAwait(false))
         {
