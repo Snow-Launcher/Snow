@@ -31,7 +31,7 @@ here: a .NET process that loads it passes it on to a 64-bit and to a 32-bit chil
   games it no longer does, so a game isn't registered twice.
 
 ## Consequences
-- After a start from Battlelog, Steam's Stop probably ends the helper, not the game (not tested).
+- Steam's Stop closes the game too, not only the helper (reported by the same player, 2026-12-13).
 - A player confirmed status and overlay for a Steam copy of BF3 (2026-12-13), started from Battlelog and from Snow.
   BF4, Hardline and Steam's Play button aren't confirmed yet.
 
