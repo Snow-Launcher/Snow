@@ -1,6 +1,7 @@
 namespace Snow.Cli;
 
-internal sealed class LaunchCommands(GameResolver gameResolver, LaunchServiceFactory launchFactory, LibraryService libraryService, InstallLocator locator, SnowSession session)
+internal sealed class LaunchCommands(GameResolver gameResolver, LaunchServiceFactory launchFactory, LibraryService libraryService, InstallLocator locator, SnowSession session,
+    GameArgument gameArgument)
 {
     private static string? CoopMissionId(string pick)
     {
@@ -15,9 +16,8 @@ internal sealed class LaunchCommands(GameResolver gameResolver, LaunchServiceFac
 
     internal async Task<int> LaunchGameAsync(string[] args)
     {
-        var (alias, dirArg) = CliSupport.ParseGameAndDir(args);
-        var profile = await gameResolver.ResolveAsync(alias, ConsoleReporter.Instance);
-        if (profile is null) { Console.Error.WriteLine($"Could not resolve '{alias}' (sign in, or confirm it's owned)."); return 1; }
+        var (profile, alias, dirArg) = await gameArgument.ResolveAsync(args);
+        if (profile is null) return 1;
         var follow = args.Contains("--follow");
         if (follow)
         {

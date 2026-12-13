@@ -18,6 +18,9 @@ Games differ in how they can be started outside the EA app:
 ## Decision
 - `launch bf3` starts the campaign, or with `--coop [mission]` a public co-op match; `--raw` starts the bare game.
   A mission can be given by id, by its last digits or by part of its name.
+- Commands that take `[game] [dir]` look up which game is in the folder when only a folder is given: first among the
+  games Snow knows by name, without asking EA, then in the whole library, by the folder's own manifest. They end with an
+  error if none fits. Only with neither given do they mean Battlefield 3.
 - `--steam-appid <id>` launches with Steam's app context.
 - `--suspended` creates the process paused with the EA environment (so it does not hand off to the EA app), prints its
   PID and waits. Otherwise it is the normal direct start: license, EA launch token and Snow's LSX, hosted while the game

@@ -51,15 +51,29 @@ public sealed class LibraryService
     public static string DefaultArtDirectory => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create), "Snow", "art");
 
-    public async Task<IReadOnlyList<GameInstall>> InstalledGamesAsync(CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<GameInstall>> InstalledGamesAsync(CancellationToken cancellationToken = default) =>
+        (await ProfilesAsync(cancellationToken).ConfigureAwait(false)).Select(p => _locator.Locate(p, null)).OfType<GameInstall>()
+            .OrderBy(i => i.Profile.DisplayName, StringComparer.OrdinalIgnoreCase).ToList();
+
+    public async Task<GameProfile?> GameInAsync(string dir, CancellationToken cancellationToken = default) =>
+        GameIn(dir, KnownGames.All.Select(g => GameCatalogCache.Load(g.Alias) is { } entry ? GameResolver.BuildProfile(g, entry) : null).OfType<GameProfile>(), _locator)
+        ?? GameIn(dir, await ProfilesAsync(cancellationToken).ConfigureAwait(false), _locator);
+
+    internal static GameProfile? GameIn(string dir, IEnumerable<GameProfile> profiles, InstallLocator locator)
+    {
+        var found = profiles.Where(p => locator.Validate(p, dir) is not null).ToList();
+        var manifest = InstallerManifest.Load(dir);
+        return found.FirstOrDefault(p => manifest?.IsFor(p) == true) ?? (found.Count == 1 ? found[0] : null);
+    }
+
+    private async Task<List<GameProfile>> ProfilesAsync(CancellationToken cancellationToken)
     {
         var library = await GetAsync(otherStores: true, cancellationToken).ConfigureAwait(false);
         var profiles = (await _resolver.ResolveOwnedAsync(library.Owned, null, cancellationToken).ConfigureAwait(false)).Values.ToList();
         foreach (var other in library.OtherStores)
             if (await _resolver.ResolveAsync(other.Slug, null, cancellationToken).ConfigureAwait(false) is { } p && profiles.All(x => x.Id != p.Id))
                 profiles.Add(p);
-        return profiles.Select(p => _locator.Locate(p, null)).OfType<GameInstall>()
-            .OrderBy(i => i.Profile.DisplayName, StringComparer.OrdinalIgnoreCase).ToList();
+        return profiles;
     }
 
     public async Task<Library> GetAsync(bool otherStores = true, CancellationToken cancellationToken = default)

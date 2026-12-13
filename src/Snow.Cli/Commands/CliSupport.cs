@@ -4,13 +4,13 @@ internal static class CliSupport
 {
     internal static bool HasBattlelogJoin(string alias) => GameResolver.HasBattlelogJoin(alias);
 
-    internal static (string Game, string? Dir) ParseGameAndDir(string[] args)
+    internal static (string? Game, string? Dir) ParseGameAndDir(string[] args)
     {
         var profileName = ValueAfter(args, "--profile") ?? ValueAfter(args, "-p");
         var rest = args.Skip(1).Where(a => !a.StartsWith('-') && a != profileName).ToList();
         static bool IsPath(string s) => s.Contains('\\') || s.Contains('/') || Directory.Exists(s);
         if (rest.Count == 0) return (KnownGames.Bf3.Alias, null);
-        if (rest.Count == 1) return IsPath(rest[0]) ? (KnownGames.Bf3.Alias, rest[0]) : (rest[0], null);
+        if (rest.Count == 1) return IsPath(rest[0]) ? (null, rest[0]) : (rest[0], null);
         return (rest[0], rest[1]);
     }
 

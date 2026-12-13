@@ -3,7 +3,7 @@ using Snow.Core.Platform;
 namespace Snow.Cli;
 
 internal sealed class WineCommands(AccountStore store, GameResolver gameResolver, GameSetup gameSetup,
-    IWineEnvironment wine, InstallLocator locator, PrefixSetup prefix, Dxvk dxvk, PunkBusterSetup punkBuster, LibraryService library)
+    IWineEnvironment wine, InstallLocator locator, PrefixSetup prefix, Dxvk dxvk, PunkBusterSetup punkBuster, LibraryService library, GameArgument gameArgument)
 {
     internal async Task<int> WineCommandAsync(string[] args)
     {
@@ -103,9 +103,8 @@ internal sealed class WineCommands(AccountStore store, GameResolver gameResolver
 
     internal async Task<int> SetupCommandAsync(string[] args)
     {
-        var (alias, dirArg) = CliSupport.ParseGameAndDir(args);
-        var profile = await gameResolver.ResolveAsync(alias, ConsoleReporter.Instance);
-        if (profile is null) { Console.Error.WriteLine($"Could not resolve '{alias}' (sign in, or confirm it's owned)."); return 1; }
+        var (profile, _, dirArg) = await gameArgument.ResolveAsync(args);
+        if (profile is null) return 1;
         var dir = dirArg ?? locator.Locate(profile, null)?.InstallDir;
         if (dir is null)
         {
@@ -254,8 +253,13 @@ internal sealed class WineCommands(AccountStore store, GameResolver gameResolver
     {
         var named = args.Skip(1).Any(a => !a.StartsWith('-'));
         var (alias, dirArg) = CliSupport.ParseGameAndDir(args);
-        var aliases = named ? new[] { alias } : new[] { "bf3", "bf4", "bfh" };
-        if (named && PunkBuster.Abbreviation(alias) is null)
+        if (named && alias is null)
+        {
+            (var inFolder, alias, dirArg) = await gameArgument.ResolveAsync(args);
+            if (inFolder is null) return 1;
+        }
+        var aliases = named ? new[] { alias! } : new[] { "bf3", "bf4", "bfh" };
+        if (named && PunkBuster.Abbreviation(alias!) is null)
         {
             Console.Error.WriteLine($"'{alias}' has no PunkBuster. It's used by: bf3, bf4, bfh");
             return 2;

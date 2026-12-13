@@ -1,14 +1,17 @@
 namespace Snow.Cli;
 
-internal sealed class ActivationCommands(GameResolver gameResolver, ActivationService activationService, InstallLocator locator)
+internal sealed class ActivationCommands(GameResolver gameResolver, ActivationService activationService, InstallLocator locator, GameArgument gameArgument)
 {
     internal async Task<int> ActivateAsync(string[] args)
     {
         var flagValues = new[] { CliSupport.ValueAfter(args, "--content"), CliSupport.ValueAfter(args, "--version") };
-        var (alias, dirArg) = CliSupport.ParseGameAndDir(
-            args.Where((a, i) => i == 0 || (!a.StartsWith('-') && !flagValues.Contains(a))).ToArray());
+        var gameArgs = args.Where((a, i) => i == 0 || (!a.StartsWith('-') && !flagValues.Contains(a))).ToArray();
+        var (alias, dirArg) = CliSupport.ParseGameAndDir(gameArgs);
         var contentArg = CliSupport.ValueAfter(args, "--content");
-        var profile = contentArg is null || dirArg is null ? await gameResolver.ResolveAsync(alias, ConsoleReporter.Instance) : null;
+        var profile = contentArg is not null && dirArg is not null ? null
+            : alias is null ? (await gameArgument.ResolveAsync(gameArgs)).Profile
+            : await gameResolver.ResolveAsync(alias, ConsoleReporter.Instance);
+        if (alias is null && contentArg is null && profile is null) return 2;
         var contentId = contentArg ?? profile?.ContentId;
         if (contentId is null)
         {

@@ -1,6 +1,6 @@
 namespace Snow.Cli;
 
-internal sealed class LibraryCommands(SnowSession session, GameResolver gameResolver, LibraryService libraryService, InstallLocator locator, EaPlayMembership eaPlay)
+internal sealed class LibraryCommands(SnowSession session, LibraryService libraryService, InstallLocator locator, EaPlayMembership eaPlay, GameArgument gameArgument)
 {
     internal async Task<int> EntitlementsAsync(string[] args)
     {
@@ -208,9 +208,8 @@ internal sealed class LibraryCommands(SnowSession session, GameResolver gameReso
 
     internal async Task<int> LocateAsync(string[] args)
     {
-        var (alias, dirArg) = CliSupport.ParseGameAndDir(args);
-        var profile = await gameResolver.ResolveAsync(alias, ConsoleReporter.Instance);
-        if (profile is null) { Console.Error.WriteLine($"Could not resolve '{alias}' (sign in, or confirm it's owned)."); return 1; }
+        var (profile, _, dirArg) = await gameArgument.ResolveAsync(args);
+        if (profile is null) return 1;
         var found = locator.Locate(profile, dirArg);
         var copy = found is null && dirArg is null ? locator.FindCopy(profile) : null;
         Console.WriteLine(found is not null

@@ -1,6 +1,6 @@
 namespace Snow.Cli;
 
-internal sealed class HostCommands(SnowSession session, GameResolver gameResolver, SnowHostFactory hostFactory)
+internal sealed class HostCommands(SnowSession session, SnowHostFactory hostFactory, GameArgument gameArgument)
 {
     internal async Task<int> BattlelogAsync(string[] args)
     {
@@ -73,9 +73,8 @@ internal sealed class HostCommands(SnowSession session, GameResolver gameResolve
 
     internal async Task<int> WatchAsync(string[] args)
     {
-        var (alias, _) = CliSupport.ParseGameAndDir(args);
-        var profile = await gameResolver.ResolveAsync(alias, ConsoleReporter.Instance);
-        if (profile is null) { Console.Error.WriteLine($"Could not resolve '{alias}' (sign in, or confirm it's owned)."); return 1; }
+        var (profile, _, _) = await gameArgument.ResolveAsync(args);
+        if (profile is null) return 1;
         var dir = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create), "Snow", "sessions");
         Directory.CreateDirectory(dir);

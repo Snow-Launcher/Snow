@@ -1,6 +1,6 @@
 namespace Snow.Cli;
 
-internal sealed class GameFileCommands(SnowSession session, GameResolver gameResolver, LibraryService libraryService, InstallService installService,
+internal sealed class GameFileCommands(GameArgument gameArgument, SnowSession session, GameResolver gameResolver, LibraryService libraryService, InstallService installService,
     OfferDownloader downloader, GameUpdates updates, GameLanguageFiles languageFiles,
     InstallLocator locator, PrefixSetup prefix, GameUninstall uninstall, GameMove move, ISettingsStore settingsStore)
 {
@@ -262,9 +262,8 @@ internal sealed class GameFileCommands(SnowSession session, GameResolver gameRes
     {
         var accessToken = await session.GetAccessTokenAsync();
         if (accessToken is null) { Console.Error.WriteLine("Not signed in. Run: snow login"); return 1; }
-        var (alias, dirArg) = CliSupport.ParseGameAndDir(args);
-        var profile = await gameResolver.ResolveAsync(alias, ConsoleReporter.Instance);
-        if (profile is null) { Console.Error.WriteLine($"Could not resolve '{alias}' (sign in, or confirm it's owned)."); return 1; }
+        var (profile, _, dirArg) = await gameArgument.ResolveAsync(args);
+        if (profile is null) return 1;
         var install = locator.Locate(profile, dirArg);
         var gameDir = install?.InstallDir ?? locator.DefaultDirectory(profile, settingsStore.Load().GamesDir);
 

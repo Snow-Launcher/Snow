@@ -14,6 +14,7 @@
 - **A missed permission prompt no longer spoils a finished install.** Windows closes the prompt after 2 minutes, for example when you're away. Retry now runs only the setup instead of checking the whole game again, and removing the entry from Downloads no longer deletes the game.
 - **Snow says why a game can't start next to another one.** Battlefield 3, Hardline, Battlefield 2042 and Star Wars Battlefront II close again without a message while another of them or Venice Unleashed is open. Snow now tells you which game to close first.
 - **No more `sdiagnhost.exe` left running** after an EA game closes on Windows. Games start it in place of the EA app; Snow now ends the ones they leave behind.
+- **`snow launch` with only a folder starts the game in that folder.** It always took it for Battlefield 3 before. The same goes for `setup`, `dlc`, `locate`, `activate` and `punkbuster`.
 
 ## 0.2.2
 

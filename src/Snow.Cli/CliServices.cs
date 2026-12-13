@@ -7,6 +7,7 @@ internal static class CliServices
     public static IServiceCollection AddSnowCli(this IServiceCollection services)
     {
         services.AddTransient<CloudSaves>();
+        services.AddTransient<GameArgument>();
         services.AddTransient<AccountCommands>();
         services.AddTransient<ActivationCommands>();
         services.AddTransient<EaPlayCommands>();
