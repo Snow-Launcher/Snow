@@ -177,8 +177,9 @@ public sealed class InstallLocator(IWineEnvironment wine, IMachineRegistry regis
         var checkPath = HostPath.Combine(directory, profile.ExecutableName);
         if (!File.Exists(checkPath)) return null;
 
-        if (profile.ExecutableName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
-            && !InstallerManifest.IsInstallerProgram(profile.ExecutableName))
+        var everyGameHasIt = InstallerManifest.IsInstallerProgram(profile.ExecutableName);
+        if (everyGameHasIt && InstallerManifest.Load(directory)?.IsFor(profile) != true) return null;
+        if (profile.ExecutableName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && !everyGameHasIt)
             return new GameInstall(profile, directory, checkPath) { UpdateUnfinished = unfinished == Work.Update };
         var launcher = DipManifest.FindLauncher(directory, profile.ExecutePathOverride,
             wine.IsNeeded ? wine.Is64BitPrefix : Environment.Is64BitOperatingSystem);

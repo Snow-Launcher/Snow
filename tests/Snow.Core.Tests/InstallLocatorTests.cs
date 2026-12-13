@@ -1,4 +1,5 @@
 using Snow.Core.Game;
+using Snow.Core.Platform;
 using Xunit;
 
 namespace Snow.Core.Tests;
@@ -97,6 +98,38 @@ public class InstallLocatorTests
             InstalledBuild.Record(dir, "build-2", "2.0");
             Assert.Null(InstalledBuild.Unfinished(dir));
             Assert.Equal("build-2", InstalledBuild.Read(dir).BuildId);
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData(@"SOFTWARE\EA Games\Mirrors Edge Catalyst", "1026480", false)]
+    [InlineData(@"SOFTWARE\EA Games\Battlefield 2042", "another edition", true)]
+    [InlineData(@"SOFTWARE\WOW6432Node\EA Games\Battlefield 2042", "another edition", true)]
+    [InlineData(@"SOFTWARE\EA Games\Renamed", "193874", true)]
+    public void A_check_file_every_game_has_needs_the_manifest_to_name_the_game(string key, string contentId, bool found)
+    {
+        var bf2042 = Bf3 with
+        {
+            Id = "bf2042", ExecutableName = @"__Installer\installerdata.xml", ContentId = "193874",
+            RegistryKey = @"SOFTWARE\EA Games\Battlefield 2042", RegistryKeyFallback = @"SOFTWARE\EA Games\Battlefield 2042",
+            InstallFolder = "Snow Test " + Guid.NewGuid().ToString("N"),
+        };
+        var dir = NewTempDir();
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(dir, "__Installer"));
+            File.WriteAllText(Path.Combine(dir, "game.exe"), "");
+            File.WriteAllText(Path.Combine(dir, "__Installer", "installerdata.xml"),
+                $@"<DiPManifest version=""4.0""><contentIDs><contentID>{contentId}</contentID></contentIDs><runtime><launcher><filePath>[HKEY_LOCAL_MACHINE\{key}\Install Dir]game.exe</filePath></launcher></runtime></DiPManifest>");
+            var steam = new OtherLauncherGame(OtherLaunchers.Steam, "Some game", [dir], null) { FullyInstalled = true };
+            var locator = new InstallLocator(new FakeWine { IsNeeded = true, OtherLauncherGames = [steam] }, new FakeRegistry());
+
+            Assert.Equal(found ? dir : null, locator.Locate(bf2042, null)?.InstallDir);
+            Assert.Equal(found, locator.FindCopy(bf2042) is not null || locator.Locate(bf2042, dir) is not null);
         }
         finally
         {

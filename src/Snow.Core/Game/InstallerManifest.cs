@@ -38,6 +38,9 @@ public sealed class InstallerManifest
             .ToDictionary(g => g.Key, g => g.First().Value.Trim(), StringComparer.OrdinalIgnoreCase);
         Launchers = Named(root, "runtime").SelectMany(r => Children(r, "launcher")).Select(ReadLauncher)
             .Where(l => l.FilePath.Length > 0).ToList();
+        RegistryKeys = Named(root, "runtime").SelectMany(r => Children(r, "launcher"))
+            .Select(l => WithoutWowNode(InstallCheckOverride.Parse(Text(l, "filePath")).RegistryKey))
+            .Where(k => k.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         Touchup = ReadTouchup(root);
         var listed = Named(root, "locales").FirstOrDefault()?.Value;
         Locales = (!string.IsNullOrWhiteSpace(listed)
@@ -61,6 +64,8 @@ public sealed class InstallerManifest
 
     public IReadOnlyList<ManifestLauncher> Launchers { get; }
 
+    public IReadOnlyList<string> RegistryKeys { get; }
+
     public ManifestTouchup? Touchup { get; }
 
     public IReadOnlyList<string> Locales { get; }
@@ -70,6 +75,12 @@ public sealed class InstallerManifest
     public IReadOnlyList<string> DeleteWhenPatching { get; }
 
     public string? UninstallRegistryPath { get; }
+
+    public bool IsFor(GameProfile profile) =>
+        new[] { profile.RegistryKey, profile.RegistryKeyFallback }.Any(k => RegistryKeys.Contains(WithoutWowNode(k), StringComparer.OrdinalIgnoreCase))
+        || ContentIds.Contains(profile.ContentId, StringComparer.OrdinalIgnoreCase);
+
+    private static string WithoutWowNode(string key) => key.Replace(@"\Wow6432Node\", @"\", StringComparison.OrdinalIgnoreCase);
 
     public bool IsKeptWhenPatching(string path)
     {

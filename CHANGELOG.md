@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+- **Another EA game from Steam no longer shows up as Battlefield 2042, Battlefield 6 or Apex Legends on Linux.** For example, Mirror's Edge Catalyst appeared a second time as Battlefield 2042. If you see such a wrong entry in 0.2.1, turn off automatic game updates and don't use Set up, Update, Repair, Move or Uninstall on it: they would work on the other game's folder.
+
 ## 0.2.1
 
 ### Kicks and bans
