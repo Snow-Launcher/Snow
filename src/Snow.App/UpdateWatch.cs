@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace Snow.App;
 
-public sealed record UpdateNotice(string GameId, string Name, string? From, string? To);
+public sealed record UpdateNotice(string GameId, string Name, string? From, string? To, string? Dir = null);
 
 public static class UpdateWatch
 {
@@ -38,7 +38,7 @@ public static class UpdateWatch
                 var check = await service.CheckUpdateAsync(game.Profile, game.InstallDir, cancellationToken).ConfigureAwait(false);
                 if (check.State == UpdateState.Available)
                     updates.Add(new UpdateNotice(game.Profile.Id, game.Profile.DisplayName,
-                        check.BaseUpToDate ? null : check.Installed, check.BaseUpToDate ? null : check.Live));
+                        check.BaseUpToDate ? null : check.Installed, check.BaseUpToDate ? null : check.Live, game.InstallDir));
             }
             catch (Exception ex) when (!cancellationToken.IsCancellationRequested) { Fallback.Report(reporter, $"The update check for {game.Profile.DisplayName}", ex); }
         }

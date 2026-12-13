@@ -23,7 +23,7 @@ public sealed record UpdateCheck(GameProfile Profile, string Dir, string? Instal
 
 public enum UpdateState { UpToDate, Available, NoBuild }
 
-public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, DownloadThrottle throttle, OfferDownloader downloader, GameSetup setup)
+public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, DownloadThrottle throttle, OfferDownloader downloader, GameSetup setup, GameFolderAccess access)
 {
     public async Task<UpdateCheck> CheckUpdateAsync(GameProfile profile, string dir, CancellationToken cancellationToken = default)
     {
@@ -108,6 +108,7 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
             return true;
         }
         if (Snow.Core.Battlelog.GameLauncher.IsAnyRunningUnder(dir)) { reporter.Warn($"{profile.DisplayName} is running; close it first."); return false; }
+        if (!await access.EnsureAsync(profile.DisplayName, dir, reporter, cancellationToken).ConfigureAwait(false)) return false;
 
         using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);
         var content = new ContentService(sal);

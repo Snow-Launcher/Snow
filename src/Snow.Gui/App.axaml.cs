@@ -20,6 +20,7 @@ public partial class App : Application
         .AddSingleton<GuiReporter>()
         .AddSingleton<GameOwners>()
         .AddSingleton<EaStubQuestion>()
+        .AddSingleton<GameFolderQuestion>()
         .AddSingleton<AppHost>()
         .AddSingleton<ServerListCache>()
         .AddSingleton<DlcCache>()
@@ -107,6 +108,7 @@ public partial class App : Application
             Services.GetRequiredService<AppHost>().SnowUpdated += RestartWhenIdle;
             CreateTrayIcon();
             Services.GetRequiredService<AppUi>().ShowWindow = ShowWindow;
+            Services.GetRequiredService<GameFolderAccess>().Ask = Services.GetRequiredService<GameFolderQuestion>().AskAsync;
             var links = Services.GetRequiredService<SnowLinkHandler>();
             if (Program.Instance is { } instance)
             {

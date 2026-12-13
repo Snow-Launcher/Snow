@@ -108,6 +108,7 @@ public sealed class GameViewModel : ObservableObject
     private readonly ServerListCache _servers;
     private readonly GameMove _move;
     private readonly GameUninstall _uninstall;
+    private readonly GameFolderAccess _folderAccess;
     private readonly DlcCache _dlcs;
     private readonly JoinStatusViewModel _join;
     private Bitmap? _keyArt;
@@ -118,8 +119,9 @@ public sealed class GameViewModel : ObservableObject
 
     public GameViewModel(GameTileViewModel tile, Action back, AppHost host, AppUi ui, GuiReporter reporter, ISettingsStore settings,
         LaunchProfiles profiles, LibraryService library, ServerListCache servers, GameMove move, GameUninstall uninstall, DlcCache dlcs, JoinStatusViewModel join, MapDlcCheck mapCheck, AppNavigation navigation, ServerPasswords passwords,
-        BattleReportCache reports, MapArtStore maps)
+        BattleReportCache reports, MapArtStore maps, GameFolderAccess folderAccess)
     {
+        _folderAccess = folderAccess;
         _reports = reports;
         _maps = maps;
         _navigation = navigation;
@@ -782,7 +784,7 @@ public sealed class GameViewModel : ObservableObject
                     ? $"This deletes the old copy ({DiskSpace.Human(size)}). {Name} has newer files of this DLC itself, so you can still play it."
                     : $"This deletes its files ({DiskSpace.Human(size)}). {Name} and its other DLCs stay, and you can install it again any time.",
                 new DialogChoice("Cancel"), new DialogChoice("Uninstall", Danger: true)) != "Uninstall") return;
-        await Task.Run(() => GameUninstall.RemoveDlc(install, row.Status, _reporter));
+        await Task.Run(() => GameUninstall.RemoveDlcAsync(install, row.Status, _folderAccess, _reporter));
         RecheckDlcs();
     }
 

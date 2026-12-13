@@ -1,6 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using Snow.Cli;
 
+if (args.Length > 0 && args[0] == GameFolderAccess.GrantArgument) return GameFolderAccess.GrantHere(args[1..]);
+
 PlainConsole.UseWhereSymbolsDontPrint();
 await using var services = new ServiceCollection().AddSnow().AddSnowCli()
     .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });

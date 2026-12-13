@@ -75,6 +75,16 @@ DLC files land differently per game. Battlefield 3 DLCs install into `Update\Xpa
 
 ## Updating, repairing and played games
 
+The EA app's installer gives some folders their own permissions, with write access for administrators only: seen on 13 Dec
+2026 on a BF3 from 2024, `__Installer` and `Update\Xpack2` to `Xpack5`. Its update to 1.6.0.1 replaced the game's files,
+failed on `__Installer/installerdata.xml`, and so never reached the removal of old files; Snow's own records in
+`__Installer` were lost without a message. Before an update, a repair, a DLC or language download, or removing a DLC,
+`GameFolderAccess` asks Windows for each folder of the game whether the user may add files there. If one refuses, the
+app explains it and asks, then Snow runs itself once with admin rights (`--allow-game-folder`, so the UAC prompt names
+Snow and not `icacls`) and gives the user change rights on the whole game folder. Existing permissions stay. Without the
+permission nothing is started, so the game stays playable as it was. An automatic update never asks: it becomes a
+notification, and the question comes when the user clicks Update.
+
 Games rewrite files of their build while they are played (BF1942 keeps 53 settings files in `Mods/<mod>/Settings`;
 its manifest ignores only the four server configs). As the EA app does, nothing is kept per game by hand:
 - The update check compares builds and versions, never files (ADR 0022).
@@ -89,7 +99,7 @@ its manifest ignores only the four server configs). As the EA app does, nothing 
 Updates never overwrite player settings; checks are slow only once per game.
 
 ## Where
-- `src/Snow.App/Install/GameSetup.cs`, `src/Snow.App/Install/GameUpdates.cs` (`NeededEntriesAsync`, `RemoveDropped`), `src/Snow.App/Install/DroppedFiles.cs`, `src/Snow.App/Install/DlcsInBase.cs`, `src/Snow.App/Install/OfferDownloader.cs`
+- `src/Snow.App/Install/GameSetup.cs`, `src/Snow.App/Install/GameUpdates.cs` (`NeededEntriesAsync`, `RemoveDropped`), `src/Snow.App/Install/DroppedFiles.cs`, `src/Snow.App/Install/DlcsInBase.cs`, `src/Snow.App/Install/OfferDownloader.cs`, `src/Snow.App/Install/GameFolderAccess.cs`
 - `src/Snow.Core/Game/InstallerManifest.cs` (`KeepWhenPatching`, `IsKeptWhenPatching`, `DeleteWhenPatching`, `IsDeletedWhenPatching`)
 - `src/Snow.App/InstallService.cs`, `src/Snow.App/LibraryService.cs` (`LibraryService.FindDlcsAsync`)
 - `src/Snow.App/DownloadJobs.cs` (`DownloadJobs`, `Requeued`, `StillQueued`)

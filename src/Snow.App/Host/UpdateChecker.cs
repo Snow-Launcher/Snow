@@ -50,7 +50,8 @@ internal sealed class UpdateChecker(LibraryService library, GameUpdates updates,
             {
                 reported.Add($"{u.GameId}|{u.To}");
                 var running = play.Sessions.Select(r => r.Game.Id == "vu" ? "bf3" : r.Game.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
-                if (auto && !running.Contains(u.GameId))
+                var locked = auto && GameFolderAccess.NeedsPermission(u.Dir);
+                if (auto && !locked && !running.Contains(u.GameId))
                 {
                     downloads.Jobs.Enqueue(new DownloadJob { Kind = JobKind.Update, Game = u.GameId, Label = u.Name, Automatic = true });
                     reporter.Info($"Updating {u.Name} (auto-update){(u.From is { } from && u.To is { } to ? $": {from} -> {to}" : "")}.");
@@ -59,7 +60,8 @@ internal sealed class UpdateChecker(LibraryService library, GameUpdates updates,
                 {
                     reporter.Info(UpdateWatch.Describe(u));
                     notifications.Show(NotificationKind.Updates, $"Update for {u.Name}",
-                        (u.From is { } from && u.To is { } to ? $"{from} → {to}. " : "") + $"Run: snow update {u.GameId}");
+                        (u.From is { } from && u.To is { } to ? $"{from} → {to}. " : "") +
+                        (locked ? "Snow needs your permission to change its files: click Update on its page in Snow." : $"Run: snow update {u.GameId}"));
                 }
             }
             UpdatesFound?.Invoke(updates);

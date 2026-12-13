@@ -7,13 +7,14 @@ using Snow.Core.Platform;
 
 namespace Snow.App;
 
-public sealed class GameLanguageFiles(SnowSession session, IWineEnvironment wine, DownloadThrottle throttle)
+public sealed class GameLanguageFiles(SnowSession session, IWineEnvironment wine, DownloadThrottle throttle, GameFolderAccess access)
 {
     public async Task<bool> AddLanguageAsync(GameProfile profile, string dir, string locale, DownloadSettings settings, IReporter reporter,
         IProgress<DownloadStats>? progress = null, CancellationToken cancellationToken = default)
     {
         using var wineScope = wine.ForGame(profile.Id);
         if (Snow.Core.Battlelog.GameLauncher.IsAnyRunningUnder(dir)) { reporter.Warn($"{profile.DisplayName} is running; close it first."); return false; }
+        if (!await access.EnsureAsync(profile.DisplayName, dir, reporter, cancellationToken).ConfigureAwait(false)) return false;
         if (LocaleFilter.Load(Path.Combine(dir, LocaleFilter.InstallerDataPath)) is not { CanFilter: true } filter)
         {
             reporter.Warn($"{profile.DisplayName} doesn't say which files are {locale}'s; download it with --all-languages.");

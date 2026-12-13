@@ -16,10 +16,12 @@ public sealed class InstallService
     private readonly ISettingsStore _settings;
     private readonly OfferDownloader _downloader;
     private readonly GameSetup _setup;
+    private readonly GameFolderAccess _access;
 
     public InstallService(SnowSession session, IWineEnvironment wine, InstallLocator locator, PrefixSetup prefix, ISettingsStore settings,
-        OfferDownloader downloader, GameSetup setup)
+        OfferDownloader downloader, GameSetup setup, GameFolderAccess access)
     {
+        _access = access;
         _session = session;
         _wine = wine;
         _locator = locator;
@@ -96,6 +98,7 @@ public sealed class InstallService
             return false;
         }
         if (Snow.Core.Battlelog.GameLauncher.IsAnyRunningUnder(install.InstallDir)) { reporter.Warn($"{profile.DisplayName} is running; close it first."); return false; }
+        if (!await _access.EnsureAsync(profile.DisplayName, install.InstallDir, reporter, cancellationToken).ConfigureAwait(false)) return false;
         if (!await _prefix.EnsureAsync(reporter, cancellationToken).ConfigureAwait(false)) return false;
 
         using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);

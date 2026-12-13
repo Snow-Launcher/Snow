@@ -38,6 +38,7 @@ public static class SnowServices
         services.AddSingleton<ActivationService>();
         services.AddSingleton<OfferDownloader>();
         services.AddSingleton<GameSetup>();
+        services.AddSingleton<GameFolderAccess>();
         services.AddSingleton<GameUpdates>();
         services.AddSingleton<GameLanguageFiles>();
         services.AddSingleton<InstallService>();

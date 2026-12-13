@@ -24,13 +24,14 @@ public sealed class GameUninstall(IWineEnvironment wine, IMachineRegistry regist
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return 0; }
     }
 
-    public static bool RemoveDlc(GameInstall install, DlcStatus dlc, IReporter reporter)
+    public static async Task<bool> RemoveDlcAsync(GameInstall install, DlcStatus dlc, GameFolderAccess access, IReporter reporter)
     {
         if (!DlcsInBase.OwnFolder(install.InstallDir, dlc.Dir))
         {
             reporter.Warn($"{dlc.Dlc.Name}: its folder isn't inside the game's ({dlc.Dir}); left alone.");
             return false;
         }
+        if (!await access.EnsureAsync(install.Profile.DisplayName, install.InstallDir, reporter).ConfigureAwait(false)) return false;
         try
         {
             if (Directory.Exists(dlc.Dir)) Directory.Delete(dlc.Dir, recursive: true);
