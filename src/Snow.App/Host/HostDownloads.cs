@@ -39,6 +39,8 @@ internal sealed class HostDownloads(GameResolver resolver, InstallService instal
         return $"{j.Label} · {j.Kind.ToString().ToLowerInvariant()} · {j.State.ToString().ToLowerInvariant()}{progress}{(j.Message is { Length: > 0 } m && j.State != JobState.Running ? $" · {m}" : "")}";
     }
 
+    private static readonly TimeSpan EndNotice = TimeSpan.FromSeconds(5);
+
     public async Task<int> QueueAndFollowAsync(DownloadJob request, IReporter follower, CancellationToken watching)
     {
         var downloads = Jobs;
@@ -83,6 +85,7 @@ internal sealed class HostDownloads(GameResolver resolver, InstallService instal
                 await Task.WhenAny(ended.Task, Task.Delay(1000, watching)).ConfigureAwait(false);
                 if (!ended.Task.IsCompleted) watching.ThrowIfCancellationRequested();
             }
+            await Task.WhenAny(ended.Task, Task.Delay(EndNotice, watching)).ConfigureAwait(false);
             var state = ended.Task.IsCompleted ? await ended.Task.ConfigureAwait(false) : null;
             if (state is null) follower.Warn($"{job.Label}: cancelled.");
             return FollowExit(state);
