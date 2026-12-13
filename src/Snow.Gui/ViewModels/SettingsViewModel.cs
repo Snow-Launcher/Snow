@@ -84,6 +84,7 @@ public sealed class SettingsViewModel : ObservableObject
         BattlelogScoreboardCommand = new Command(() => Links.Open(SnowSettings.DefaultSiteOrigin + "/battlelog/"));
         CancelSignInCommand = new Command(() => _cancelSignIn?.Invoke());
         ClearCacheCommand = new Command(ClearCache);
+        CommandLineCommand = new Command(() => { if (CommandLineWindow.Open() is { } problem) _reporter.Warn(problem); });
         Languages.Add(new Choice(null, $"Same as the system ({LanguageName(Snow.Core.Game.GameLanguage.SystemLocale())})"));
         foreach (var l in Locales) Languages.Add(new Choice(l, LanguageName(l)));
         foreach (var (id, name) in new[] { ("bf3", "Battlefield 3"), ("bf4", "Battlefield 4"), ("bfh", "Battlefield Hardline"), ("vu", "Venice Unleashed") })
@@ -128,6 +129,8 @@ public sealed class SettingsViewModel : ObservableObject
     }
 
     public Command ClearCacheCommand { get; }
+
+    public Command CommandLineCommand { get; }
 
     private string? _cacheResult;
 

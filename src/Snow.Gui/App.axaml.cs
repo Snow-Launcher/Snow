@@ -152,13 +152,15 @@ public partial class App : Application
     {
         var open = new NativeMenuItem("Open Snow");
         open.Click += (_, _) => ShowWindow();
+        var commandLine = new NativeMenuItem("Command line");
+        commandLine.Click += (_, _) => { if (CommandLineWindow.Open() is { } problem) Services.GetRequiredService<GuiReporter>().Warn(problem); };
         var quit = new NativeMenuItem("Quit Snow");
         quit.Click += (_, _) => UiTask.Run(QuitAsync());
         var tray = new TrayIcon
         {
             Icon = TrayIconImage(),
             ToolTipText = "Snow",
-            Menu = new NativeMenu { Items = { open, new NativeMenuItemSeparator(), quit } },
+            Menu = new NativeMenu { Items = { open, commandLine, new NativeMenuItemSeparator(), quit } },
         };
         tray.Clicked += (_, _) => ShowWindow();
         TrayIcon.SetIcons(this, new TrayIcons { tray });

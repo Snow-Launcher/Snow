@@ -237,13 +237,23 @@
 
           <TextBlock Classes="group" Text="Troubleshooting" />
           <Border Classes="card">
-            <Grid Classes="row" ColumnDefinitions="*,Auto">
-              <StackPanel>
-                <TextBlock Classes="name" Text="Debug tools" />
-                <TextBlock Classes="hint" TextWrapping="Wrap" Text="Adds Logs to the sidebar: everything Snow reported and each game's own output." />
-              </StackPanel>
-              <ToggleSwitch Grid.Column="1" IsChecked="{Binding Debug}" />
-            </Grid>
+            <StackPanel>
+              <Grid Classes="row" ColumnDefinitions="*,Auto">
+                <StackPanel>
+                  <TextBlock Classes="name" Text="Debug tools" />
+                  <TextBlock Classes="hint" TextWrapping="Wrap" Text="Adds Logs to the sidebar: everything Snow reported and each game's own output." />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding Debug}" />
+              </Grid>
+              <Border Classes="sep" />
+              <Grid Classes="row" ColumnDefinitions="*,Auto">
+                <StackPanel>
+                  <TextBlock Classes="name" Text="Command line" />
+                  <TextBlock Classes="hint" TextWrapping="Wrap" Text="Opens a terminal where you can use the snow command." />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="small" Content="Open" VerticalAlignment="Center" Command="{Binding CommandLineCommand}" />
+              </Grid>
+            </StackPanel>
           </Border>
         </StackPanel>
 
