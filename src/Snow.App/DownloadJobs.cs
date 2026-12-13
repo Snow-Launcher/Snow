@@ -23,6 +23,7 @@ public sealed record DownloadJob
     public bool Automatic { get; init; }
     public bool WithDlcs { get; init; }
     public bool LeftFilesAlone { get; init; }
+    public bool FinishesInstall { get; init; }
     public string? Build { get; init; }
 
     public JobState State { get; init; }
@@ -86,8 +87,7 @@ public sealed class DownloadJobs : IDisposable
             if (_jobs.FirstOrDefault(j => j.Kind == job.Kind && string.Equals(j.Game, job.Game, StringComparison.OrdinalIgnoreCase) && j.Filter == job.Filter &&
                                           j.State is JobState.Queued or JobState.Running or JobState.Paused) is { } existing)
                 return existing;
-            foreach (var failed in _jobs.Where(j => j.Kind == job.Kind && string.Equals(j.Game, job.Game, StringComparison.OrdinalIgnoreCase) &&
-                                                    j.Filter == job.Filter && j.State == JobState.Failed).ToList())
+            foreach (var failed in _jobs.Where(j => j.State == JobState.Failed && Replaces(job, j)).ToList())
             {
                 _jobs.Remove(failed);
                 Raise(() => Removed?.Invoke(failed));
@@ -135,8 +135,14 @@ public sealed class DownloadJobs : IDisposable
 
     public static DownloadJob Requeued(DownloadJob job) => job with { State = JobState.Queued, Message = "Waiting", LeftFilesAlone = false };
 
+    internal static bool Replaces(DownloadJob job, DownloadJob failed) =>
+        string.Equals(failed.Game, job.Game, StringComparison.OrdinalIgnoreCase) && failed.Filter == job.Filter &&
+        (failed.Kind == job.Kind || (failed.FinishesInstall && job.Kind is JobKind.Install or JobKind.Repair));
+
+    internal static DownloadJob OnlySetupLeft(DownloadJob job, string dir) => job with { Kind = JobKind.Setup, Dir = dir, FinishesInstall = true };
+
     public static bool Blocks(DownloadJob job) =>
-        job is { State: JobState.Failed, LeftFilesAlone: false, Kind: JobKind.Install or JobKind.Update or JobKind.Repair };
+        job is { State: JobState.Failed, LeftFilesAlone: false } and ({ Kind: JobKind.Install or JobKind.Update or JobKind.Repair } or { FinishesInstall: true });
 
     public int DismissFailed()
     {
@@ -241,8 +247,11 @@ public sealed class DownloadJobs : IDisposable
         switch (job.Kind)
         {
             case JobKind.Install:
-                return await WithVeniceUnleashedAsync(profile, false, await service.InstallGameAsync(profile, job.Dir, new DownloadSettings(Verify: job.Verify, Languages: job.Languages, AllLanguages: job.AllLanguages, Ledger: LedgerFor(job), WithDlcs: job.WithDlcs, Build: job.Build),
-                    reporter, progress, cancellationToken).ConfigureAwait(false), reporter, cancellationToken).ConfigureAwait(false);
+                string? downloadedTo = null;
+                var installed = await WithVeniceUnleashedAsync(profile, false, await service.InstallGameAsync(profile, job.Dir, new DownloadSettings(Verify: job.Verify, Languages: job.Languages, AllLanguages: job.AllLanguages, Ledger: LedgerFor(job), WithDlcs: job.WithDlcs, Build: job.Build),
+                    reporter, progress, dir => downloadedTo = dir, cancellationToken).ConfigureAwait(false), reporter, cancellationToken).ConfigureAwait(false);
+                if (downloadedTo is { } downloaded && !cancellationToken.IsCancellationRequested) KeepDownload(job, downloaded);
+                return installed;
             case JobKind.Update when install is not null:
                 return NoteUntouched(job, install.InstallDir,
                     await _updates.UpdateGameAsync(profile, install.InstallDir, new DownloadSettings(Verify: job.Verify, Build: job.Build), reporter, progress, cancellationToken).ConfigureAwait(false));
@@ -252,13 +261,23 @@ public sealed class DownloadJobs : IDisposable
             case JobKind.Language when install is not null && job.Filter is { Length: > 0 } locale:
                 return await _languageFiles.AddLanguageAsync(profile, install.InstallDir, locale, new DownloadSettings(Verify: job.Verify, Ledger: LedgerFor(job)), reporter, progress, cancellationToken).ConfigureAwait(false);
             case JobKind.Setup when install is not null:
-                return await service.SetupAsync(profile, install.InstallDir, reporter, cancellationToken).ConfigureAwait(false);
+                if (!await service.SetupAsync(profile, install.InstallDir, reporter, cancellationToken).ConfigureAwait(false)) return false;
+                if (!job.FinishesInstall) return true;
+                return await WithVeniceUnleashedAsync(profile, false, !job.WithDlcs || await service.InstallDlcsAsync(profile, install.InstallDir, null,
+                    new DownloadSettings(Verify: job.Verify), reporter, progress, cancellationToken).ConfigureAwait(false), reporter, cancellationToken).ConfigureAwait(false);
             case JobKind.Dlc when install is not null:
                 return await service.InstallDlcsAsync(profile, install.InstallDir, job.Filter, new DownloadSettings(Verify: job.Verify, Ledger: LedgerFor(job)), reporter, progress, cancellationToken).ConfigureAwait(false);
             default:
                 reporter.Warn($"{profile.DisplayName} isn't installed.");
                 return false;
         }
+    }
+
+    private void KeepDownload(DownloadJob job, string dir)
+    {
+        LedgerFor(job)?.Forget();
+        lock (_gate) Set(job.Id, j => OnlySetupLeft(j, dir));
+        Flush();
     }
 
     private bool NoteUntouched(DownloadJob job, string dir, bool ok)
@@ -346,7 +365,7 @@ public sealed class DownloadJobs : IDisposable
         jobs.FirstOrDefault(j => (string.Equals(j.Game, gameId, StringComparison.OrdinalIgnoreCase)
                                   || (installDir is not null && j.Dir is { Length: > 0 } dir && SameDir(dir, installDir)))
                                  && (j.State is JobState.Queued or JobState.Running or JobState.Paused
-                                     || (Blocks(j) && (j.Kind == JobKind.Install || installDir is null
+                                     || (Blocks(j) && (j.Kind == JobKind.Install || j.FinishesInstall || installDir is null
                                                        || InstalledBuild.Read(installDir).Unfinished is not null))));
 
     public static string BlockedText(DownloadJob job, string name)
@@ -362,6 +381,7 @@ public sealed class DownloadJobs : IDisposable
         };
         return job.State switch
         {
+            JobState.Failed when job.FinishesInstall => $"{name} can't start yet: it's downloaded, but setting it up didn't finish. Retry it in Downloads; that runs only the setup.",
             JobState.Failed => $"{name} can't start: {what[..1].ToUpperInvariant()}{what[1..]} it failed and left its files half replaced. Retry or remove it in Downloads first.",
             JobState.Paused => $"{name} can't start while Snow is {what} it (paused). Finish or cancel it in Downloads first.",
             _ => $"{name} can't start while Snow is {what} it. Wait until it's done, or cancel it in Downloads.",

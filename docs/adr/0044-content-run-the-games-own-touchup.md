@@ -46,6 +46,11 @@ Facts about the manifests and the touchup:
 - It follows `InstallLog.txt` (read shared, as UTF-16), counting only lines after those present at start (a shorter
   log means a fresh one), reports step lines as progress, and ends the touchup with `TouchupStuckException` when the
   log has not changed for 10 minutes or after 60 minutes in total.
+- Windows closes an unanswered permission prompt after 2 minutes and reports it like a "No" (error 1223), so a long
+  install that ends unattended fails there. This is `TouchupDeclinedException`: Snow doesn't ask again by itself.
+- When an install's download is complete and only its setup failed, the failed entry in Downloads becomes a setup job
+  (`FinishesInstall`): retrying runs the setup and then what the install still had to do (DLCs, Venice Unleashed),
+  and removing the entry keeps the files. The game doesn't start until the setup is done.
 - Snow only locates and launches the game's own executable; it does not reimplement what the touchup does.
 
 ## Consequences
@@ -58,3 +63,4 @@ Facts about the manifests and the touchup:
 - `src/Snow.Core/Platform/WindowsCommandLine.cs` (`Split`), `src/Snow.Core/Platform/Wine.cs` (`StartInfo` with an
   argument list)
 - `src/Snow.Cli/Commands/GameFileCommands.cs` (`TouchupAsync`)
+- `src/Snow.App/DownloadJobs.cs` (`OnlySetupLeft`, `Blocks`, `Replaces`)

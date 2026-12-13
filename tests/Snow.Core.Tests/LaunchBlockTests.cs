@@ -37,6 +37,27 @@ public class LaunchBlockTests
         Assert.NotNull(DownloadJobs.BlockingLaunch([Job(JobKind.Repair, JobState.Queued, "the-sims-4", dir + Path.DirectorySeparatorChar)], "sims4", dir));
     }
 
+    [Fact]
+    public void A_downloaded_game_whose_setup_failed_only_needs_the_setup()
+    {
+        var left = DownloadJobs.OnlySetupLeft(Job(JobKind.Install, JobState.Failed) with { WithDlcs = true }, "dir");
+
+        Assert.Equal((JobKind.Setup, "dir", true), (left.Kind, left.Dir, left.WithDlcs));
+        Assert.False(DownloadJobs.CancelDeletesFiles(left));
+        Assert.Same(left, DownloadJobs.BlockingLaunch([left], "sims4", Path.GetTempPath()));
+        Assert.Contains("only the setup", DownloadJobs.BlockedText(left, "The Sims 4"), StringComparison.Ordinal);
+        Assert.Null(DownloadJobs.BlockingLaunch([left with { State = JobState.Done }], "sims4", null));
+    }
+
+    [Theory]
+    [InlineData(JobKind.Install, true)]
+    [InlineData(JobKind.Repair, true)]
+    [InlineData(JobKind.Setup, true)]
+    [InlineData(JobKind.Update, false)]
+    [InlineData(JobKind.Dlc, false)]
+    public void A_new_job_that_sets_the_game_up_replaces_the_failed_setup(JobKind kind, bool replaces) =>
+        Assert.Equal(replaces, DownloadJobs.Replaces(Job(kind, JobState.Queued), DownloadJobs.OnlySetupLeft(Job(JobKind.Install, JobState.Failed), "dir")));
+
     [Theory]
     [InlineData(JobKind.Install, true)]
     [InlineData(JobKind.Update, true)]

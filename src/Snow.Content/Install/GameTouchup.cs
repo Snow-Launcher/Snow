@@ -60,7 +60,7 @@ public static class GameTouchup
         var overall = overallTimeout ?? TimeSpan.FromMinutes(60);
 
         RefuseWhileAnotherIsRunning(command);
-        using var process = (Snow.Core.Platform.Wine.IsNeeded ? Snow.Core.Platform.Wine.StartQuietly(startInfo) : Process.Start(startInfo))
+        using var process = (Snow.Core.Platform.Wine.IsNeeded ? Snow.Core.Platform.Wine.StartQuietly(startInfo) : StartElevated(startInfo))
             ?? throw new InvalidOperationException("Failed to start the touchup process.");
         var exited = process.WaitForExitAsync(cancellationToken);
         while (!exited.IsCompleted)
@@ -92,6 +92,14 @@ public static class GameTouchup
         }
         await exited.ConfigureAwait(false);
         return process.ExitCode;
+    }
+
+    private const int PermissionNotGiven = 1223;
+
+    private static Process? StartElevated(ProcessStartInfo startInfo)
+    {
+        try { return Process.Start(startInfo); }
+        catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == PermissionNotGiven) { throw new TouchupDeclinedException(); }
     }
 
     private static bool TryEnd(Process process)
@@ -178,11 +186,21 @@ public static class GameTouchup
     }
 }
 
-public class TouchupStuckException(string message) : Exception(message);
+public class TouchupStuckException(string message) : Exception(message)
+{
+    public virtual bool WorthAnotherTry => true;
+}
 
 public sealed class TouchupStillRunningException(int processId, string message) : TouchupStuckException(message)
 {
     public int ProcessId { get; } = processId;
+    public override bool WorthAnotherTry => false;
+}
+
+public sealed class TouchupDeclinedException() : TouchupStuckException(
+    "Windows asked for permission to set the game up, but nobody chose Yes (the prompt closes by itself after 2 minutes). Try again and choose Yes.")
+{
+    public override bool WorthAnotherTry => false;
 }
 
 public sealed record TouchupCommand(string ExecutablePath, string Arguments)

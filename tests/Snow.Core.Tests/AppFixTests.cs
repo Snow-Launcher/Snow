@@ -69,4 +69,16 @@ public class AppFixTests
         }, new ListReporter()));
         Assert.Equal(1, runs);
     }
+
+    [Fact]
+    public async Task Touchup_without_permission_does_not_ask_twice()
+    {
+        var runs = 0;
+        await Assert.ThrowsAsync<TouchupDeclinedException>(() => GameSetup.RunTouchupStepAsync(() =>
+        {
+            runs++;
+            throw new TouchupDeclinedException();
+        }, new ListReporter()));
+        Assert.Equal(1, runs);
+    }
 }

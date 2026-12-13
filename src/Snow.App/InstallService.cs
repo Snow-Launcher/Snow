@@ -32,7 +32,7 @@ public sealed class InstallService
     }
 
     public async Task<bool> InstallGameAsync(GameProfile profile, string? outDir, DownloadSettings settings, IReporter reporter,
-        IProgress<DownloadStats>? progress = null, CancellationToken cancellationToken = default)
+        IProgress<DownloadStats>? progress = null, Action<string>? onlySetupFailed = null, CancellationToken cancellationToken = default)
     {
         using var wineScope = _wine.ForGame(profile.Id);
         var dir = Path.GetFullPath(outDir ?? _locator.DefaultDirectory(profile, _settings.Load().GamesDir));
@@ -58,7 +58,11 @@ public sealed class InstallService
         if (settings.PinnedBuild is not null) reporter.Info(GameUpdates.PinnedText(profile));
         await DlcsInBase.ApplyAsync(sal, profile, dir, reporter, cancellationToken).ConfigureAwait(false);
 
-        if (!await _setup.SetupAsync(profile, dir, reporter, cancellationToken).ConfigureAwait(false)) return false;
+        if (!await _setup.SetupAsync(profile, dir, reporter, cancellationToken).ConfigureAwait(false))
+        {
+            onlySetupFailed?.Invoke(dir);
+            return false;
+        }
         if (settings.WithDlcs)
             return await InstallDlcsAsync(profile, dir, null, settings with { Languages = null, Build = null }, reporter, progress, cancellationToken).ConfigureAwait(false);
         try

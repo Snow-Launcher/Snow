@@ -74,7 +74,7 @@ public sealed class GameSetup(IWineEnvironment wine, PrefixSetup prefix, Dxvk dx
         catch (TouchupStuckException ex)
         {
             reporter.Warn(ex.Message);
-            if (ex is not TouchupStillRunningException)
+            if (ex.WorthAnotherTry)
                 reporter.Warn($"It got stuck {TouchupAttempts} times. Run it again: snow touchup \"{dir}\"   (or snow setup)");
             return false;
         }
@@ -95,7 +95,7 @@ public sealed class GameSetup(IWineEnvironment wine, PrefixSetup prefix, Dxvk dx
             {
                 return await run().ConfigureAwait(false);
             }
-            catch (TouchupStuckException ex) when (ex is not TouchupStillRunningException && attempt < TouchupAttempts && !cancellationToken.IsCancellationRequested)
+            catch (TouchupStuckException ex) when (ex.WorthAnotherTry && attempt < TouchupAttempts && !cancellationToken.IsCancellationRequested)
             {
                 reporter.Warn(ex.Message);
                 reporter.Info($"Running the installer step again (attempt {attempt + 1} of {TouchupAttempts}) ...");
