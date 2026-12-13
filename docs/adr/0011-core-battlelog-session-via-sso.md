@@ -24,11 +24,16 @@ their page, so those must be sent as a plain XHR.
 - A running Snow signs in once per account and everything shares that session (`SnowSession.Battlelog`). Before, each
   friend picture, server list, join and friend lookup made its own sign-in. One session works in all three sections
   and has one post checksum. It is replaced after 6 hours, so Battlelog reads the owned games again now and then.
-- A session last checked more than a minute ago is checked before use: `/bf3/feed/profileevents/0/` answers with
+- A session last checked more than a minute ago is checked before use: `/bf3/feed/profileevents/{userId}/` answers with
   `sessionUserId`, which is 0 when signed out. The call changes nothing on the account, unlike `checkIdle`.
 - A sign-in under way is shared, and goes on when the caller who started it gives up.
 - Presence signs its session out when it goes offline, so it is taken out of use first. A join or queue that uses it at
   that moment fails.
+- Battlelog itself posts "started playing [game]" (event `GAMEACCESS`) on the profile when it thinks the account got a
+  game or expansion. On about 2026-12-10 and again by 2026-12-13 it posted one for everything the account owned. Nothing
+  in Snow sends such posts, and the cause isn't known; a sign-in during which EA lists no games is a guess. To find out,
+  each sign-in, each change of the games Battlelog has for the account (`userGames` and `userGameExpansions` on the
+  page) and each new post's time go to Snow's log. `battlelog-games.json` in Snow's data folder keeps the last state.
 
 ## Consequences
 - Replaced sessions are not disposed, because another caller may still use them. Their idle connections close by themselves.
@@ -38,3 +43,4 @@ their page, so those must be sent as a plain XHR.
 ## Where
 - `src/Snow.Core/Battlelog/BattlelogSession.cs` (`BattlelogSession`)
 - `src/Snow.App/BattlelogSessions.cs` (`BattlelogSessions`), `src/Snow.App/KeptSessions.cs` (`KeptSessions`)
+- `src/Snow.Core/Battlelog/BattlelogAccess.cs` (`BattlelogAccess`), `src/Snow.App/BattlelogAccessLog.cs` (`BattlelogAccessLog`)

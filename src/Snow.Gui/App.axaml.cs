@@ -92,6 +92,7 @@ public partial class App : Application
             };
             var session = Services.GetRequiredService<SnowSession>();
             Links.Token = session.GetAccessTokenAsync;
+            session.Battlelog.Noted += reporter.Background.Info;
             var main = Services.GetRequiredService<MainViewModel>();
             _window = new MainWindow { DataContext = main };
             _window.Closing += (_, e) =>

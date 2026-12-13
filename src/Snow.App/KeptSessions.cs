@@ -1,6 +1,6 @@
 namespace Snow.App;
 
-internal sealed class KeptSessions<T>(Func<string, Task<T>> signIn, Func<T, Task<bool>> stillSignedIn, TimeProvider time) where T : class
+internal sealed class KeptSessions<T>(Func<string, Task<T>> signIn, Func<string, T, Task<bool>> stillSignedIn, TimeProvider time) where T : class
 {
     internal static readonly TimeSpan TrustFor = TimeSpan.FromMinutes(1);
     internal static readonly TimeSpan Life = TimeSpan.FromHours(6);
@@ -40,7 +40,7 @@ internal sealed class KeptSessions<T>(Func<string, Task<T>> signIn, Func<T, Task
 
     private async Task<T> RefreshAsync(string account, Entry entry, T? kept)
     {
-        if (kept is not null && await stillSignedIn(kept).ConfigureAwait(false))
+        if (kept is not null && await stillSignedIn(account, kept).ConfigureAwait(false))
         {
             lock (_gate)
             {

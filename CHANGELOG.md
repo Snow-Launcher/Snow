@@ -34,6 +34,7 @@
 
 ### Logs
 
+- **The log shows when Battlelog changes its list of your games,** and when it puts "started playing" posts on your profile. Battlelog sometimes posts one for every game and expansion you own, and this helps find out why.
 - **Snow keeps its log after a restart,** so you can still send it when a problem came up earlier. With "Debug tools" on in Settings, the Logs page lists it as "Snow, saved". Sign-in data, passwords and email addresses are left out.
 
 ### Updates

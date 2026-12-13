@@ -23,7 +23,7 @@ public class KeptSessionsTests
         lock (_signIns) _signIns.Add(account);
         await _signInReady;
         return new object();
-    }, _ => { _checks++; return Task.FromResult(_valid); }, _clock);
+    }, (_, _) => { _checks++; return Task.FromResult(_valid); }, _clock);
 
     [Fact]
     public async Task OneSignInServesEveryone()

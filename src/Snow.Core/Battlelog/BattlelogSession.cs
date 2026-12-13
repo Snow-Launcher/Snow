@@ -13,13 +13,15 @@ public sealed class BattlelogSession : IDisposable
     public string PostChecksum { get; }
     public string PersonaId { get; }
     public string? PersonaName { get; }
+    public IReadOnlyList<string> Owned { get; }
 
-    private BattlelogSession(HttpClient http, string postChecksum, string personaId, string? personaName)
+    private BattlelogSession(HttpClient http, string postChecksum, string personaId, string? personaName, IReadOnlyList<string> owned)
     {
         Http = http;
         PostChecksum = postChecksum;
         PersonaId = personaId;
         PersonaName = personaName;
+        Owned = owned;
     }
 
     public static async Task<BattlelogSession> CreateAsync(string eaAccessToken, CancellationToken cancellationToken)
@@ -56,7 +58,7 @@ public sealed class BattlelogSession : IDisposable
             throw new InvalidOperationException("Signed in, but this EA account has no Battlefield (cem_ea_id) persona.");
         }
 
-        return new BattlelogSession(http, checksum, personaId, personaName);
+        return new BattlelogSession(http, checksum, personaId, personaName, BattlelogAccess.Owned(page));
     }
 
     public static async Task<string> BrowserSignInUrlAsync(string eaAccessToken, string section,
@@ -173,8 +175,16 @@ public sealed class BattlelogSession : IDisposable
         return await res.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
     }
 
-    public async Task<bool> IsSignedInAsync(CancellationToken cancellationToken) =>
-        SignedInUser(await GetXhrAsync("/bf3/feed/profileevents/0/", cancellationToken).ConfigureAwait(false)) is not null;
+    public async Task<string?> OwnFeedAsync(CancellationToken cancellationToken)
+    {
+        var feed = await GetXhrAsync($"/bf3/feed/profileevents/{_userId ?? "0"}/", cancellationToken).ConfigureAwait(false);
+        var user = SignedInUser(feed);
+        if (user is null || user == _userId) return user is null ? null : feed;
+        _userId = user;
+        return await GetXhrAsync($"/bf3/feed/profileevents/{user}/", cancellationToken).ConfigureAwait(false);
+    }
+
+    private string? _userId;
 
     internal static string? SignedInUser(string feed) =>
         Match(feed, "\"sessionUserId\":\"?([0-9]+)") is { } id && id != "0" ? id : null;
