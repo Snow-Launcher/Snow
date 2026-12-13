@@ -17,7 +17,7 @@ public class GameFolderAccessTests
         Assert.Equal(0, process.ExitCode);
     }
 
-    [WindowsOnlyFact]
+    [WindowsUserFact]
     public void A_folder_only_administrators_may_change_is_found_and_opened_for_the_user()
     {
         var game = Directory.CreateTempSubdirectory("snow locked game ").FullName;
@@ -50,7 +50,7 @@ public class GameFolderAccessTests
         }
     }
 
-    [WindowsOnlyFact]
+    [WindowsUserFact]
     public async Task Saying_no_changes_nothing()
     {
         var game = Directory.CreateTempSubdirectory("snow-locked-game-").FullName;
@@ -71,7 +71,7 @@ public class GameFolderAccessTests
         }
     }
 
-    [WindowsOnlyFact]
+    [WindowsUserFact]
     public async Task Moving_or_downloading_over_a_locked_game_asks_first()
     {
         var root = Directory.CreateTempSubdirectory("snow-locked-game-").FullName;
