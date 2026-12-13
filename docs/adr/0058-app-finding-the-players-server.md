@@ -19,7 +19,9 @@ Battlelog join).
   runs per game at a time. A Battlelog status older than the launch (minus 5 s) is ignored unless the game
   ran before Snow followed it; then bflist is asked at once too.
 - VU's console is read (both streams to the end, so VU never blocks on a full pipe) to learn the server id and address;
-  bflist's VU list gives its name.
+  bflist's VU list gives its name. The console names the id first and the address a second later, so until then the
+  name comes from the favorites and recent servers. "Joined" is only shown once the name is known, never with the id, and the
+  recent list gets the name too.
 - With several games running, every 45 seconds the player's soldier is looked up on bflist in each; the game whose
   score, kills or deaths moved becomes the main game. If any running game cannot be read there (private server, VU), the
   latest started stays the main game.

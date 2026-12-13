@@ -58,8 +58,31 @@ public static class ServerBookmarks
                 var store = Load();
                 var old = store.Recent.FirstOrDefault(r => Same(r, game, guid));
                 store.Recent.RemoveAll(r => Same(r, game, guid));
-                store.Recent.Insert(0, new ServerRef(game, guid, name ?? old?.Name, DateTimeOffset.Now));
+                store.Recent.Insert(0, new ServerRef(game, guid, name ?? old?.Name ?? store.Favorites.FirstOrDefault(f => Same(f, game, guid))?.Name, DateTimeOffset.Now));
                 if (store.Recent.Count > RecentKept) store.Recent.RemoveRange(RecentKept, store.Recent.Count - RecentKept);
+                Save(store);
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+    }
+
+    public static string? NameOf(string game, string guid)
+    {
+        var store = Load();
+        return store.Recent.Concat(store.Favorites).FirstOrDefault(r => Same(r, game, guid) && !string.IsNullOrEmpty(r.Name))?.Name;
+    }
+
+    public static void NameRecent(string game, string guid, string name)
+    {
+        lock (Gate)
+        {
+            try
+            {
+                var store = Load();
+                var at = store.Recent.FindIndex(r => Same(r, game, guid));
+                if (at < 0 || store.Recent[at].Name == name) return;
+                store.Recent[at] = store.Recent[at] with { Name = name };
                 Save(store);
             }
             catch (IOException) { }

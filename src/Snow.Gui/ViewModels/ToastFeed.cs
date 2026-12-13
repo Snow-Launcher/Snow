@@ -110,7 +110,7 @@ public sealed class ToastFeed : ObservableObject
         {
             var id = session.Game.Id;
             var server = session.Server?.Server;
-            var tile = _library.TileFor(id);
+            var tile = _library.TileFor(id) ?? (id == "vu" ? _library.TileFor("bf3") : null);
             var name = id == "vu" ? "Venice Unleashed" : LibraryViewModel.CleanName(session.Game.DisplayName);
             if (!_playing.TryGetValue(id, out var before))
             {
@@ -121,10 +121,10 @@ public sealed class ToastFeed : ObservableObject
                 continue;
             }
             if (server is null || string.Equals(before, server, StringComparison.OrdinalIgnoreCase)) continue;
+            var live = session.Server is { } play ? _servers.TryFind(play.Game, play.Server) : null;
+            if ((session.Server?.ServerName ?? live?.Name) is not { Length: > 0 } title) continue;
             _playing[id] = server;
             if (_join.IsVisible) continue;
-            var live = session.Server is { } play ? _servers.TryFind(play.Game, play.Server) : null;
-            var title = session.Server?.ServerName ?? live?.Name ?? server;
             var line = live is null ? name : string.Join(" · ", new[] { name, live.MapLabel ?? live.Map, $"{live.Players}/{live.MaxPlayers}" }.Where(s => !string.IsNullOrEmpty(s)));
             var joined = new ToastViewModel(ToastKind.Join, title, Remove, line, "Joined");
             joined.SetImage(tile?.Cover);

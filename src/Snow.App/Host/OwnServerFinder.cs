@@ -21,9 +21,11 @@ internal sealed class OwnServerFinder(SnowSession session, PlayState play, Func<
             }
             catch (Exception) when (!stop.IsCancellationRequested) { }
         }
+        if (name is { Length: > 0 }) ServerBookmarks.NameRecent("vu", id, name);
+        else name = ServerBookmarks.NameOf("vu", id);
         var known = play.Sessions.LastOrDefault(r => r.Game.Id == "vu")?.Server;
         if (known is { Game: "vu" } current && current.Server == id && (name is null || current.ServerName == name)) return;
-        report(new SnowPlay("vu", id, name ?? known?.ServerName));
+        report(new SnowPlay("vu", id, name));
     }
 
     private static readonly TimeSpan VuFirstLook = TimeSpan.FromSeconds(20);
@@ -52,6 +54,7 @@ internal sealed class OwnServerFinder(SnowSession session, PlayState play, Func<
                 if (server is not null && server.Guid != reported)
                 {
                     reported = server.Guid;
+                    ServerBookmarks.NameRecent("vu", server.Guid, server.Name);
                     report(new SnowPlay("vu", server.Guid, server.Name));
                 }
                 else if (server is null && reported is not null)

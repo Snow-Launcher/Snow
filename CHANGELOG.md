@@ -18,6 +18,10 @@
 
 - **A repair now also removes old game files that don't belong there anymore,** and so does an update of a game that Snow didn't install itself. Battlefield 3 copies from Steam or the EA app kept the 2015 patch in `Update\Patch`, and sometimes old expansion files in `Update\Xpack` folders, after Snow updated them to 1.6.0.1. If Battlefield 3 says "Your game data is corrupt", repair it once. Your settings, saves and added mods are left alone, except mods inside those old `Update\Xpack` folders.
 
+### Venice Unleashed
+
+- **The "Joined" message shows the server's name** instead of a long ID, and the server is also saved under its name in your recent servers.
+
 ### Linux
 
 - **Snow no longer stops your PC from shutting down or restarting.** After its window had been open once, you had to quit Snow first.
