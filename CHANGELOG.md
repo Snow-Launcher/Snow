@@ -2,7 +2,7 @@
 
 ## 0.2.3
 
-- **Battlefield V starts again after EA's December update on Windows.** It closed with "The title is installed in a language that you are not entitled to play", whatever the language or account. The fix applies to every game with EA's anti-cheat, since others can have the same error.
+- **Battlefield V and other games with EA's anti-cheat start again after EA's December update on Windows.** They could close with "The title is installed in a language that you are not entitled to play", whatever the language or account.
 - **Steam shows you as playing and its overlay works** when you own Battlefield 3, Battlefield 4 or Hardline on Steam and start it from Battlelog or Snow on Windows. If Steam is closed, Snow starts it first. You can turn it off with "Launch via Steam" on the game's page.
 - **Steam's overlay also works after pressing Play in Steam,** for Battlefield 4 and other EA games without EA's anti-cheat.
 - **Steam's Stop no longer closes Snow** when pressing Play in Steam had started Snow too. After you quit the game, Steam also no longer counts Snow as a part of it.
