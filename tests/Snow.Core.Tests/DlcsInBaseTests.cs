@@ -61,6 +61,10 @@ public class DlcsInBaseTests
 
             Assert.Equal(kept, Directory.Exists(Path.Combine(game, "Update", "Xpack5")));
             Assert.True(Directory.Exists(Path.Combine(game, "Update", "Xpack4")));
+
+            string[] both = [.. build, "Data/Win32/Levels/XP4_FD/XP4_FD.sb"];
+            DlcsInBase.RemoveOldBf3Packs(new GameProfile(id, "Battlefield", "", "", "", "", "", "", ""), game, both, NullReporter.Instance);
+            Assert.Equal(kept, Directory.Exists(Path.Combine(game, "Update")));
         }
         finally { Directory.Delete(game, recursive: true); }
     }

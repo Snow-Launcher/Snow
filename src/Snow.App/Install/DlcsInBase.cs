@@ -56,6 +56,9 @@ public static class DlcsInBase
             if (Directory.Exists(folder) && OwnFolder(gameDir, folder) && RemoveFolder(folder, $"Update/Xpack{pack}", reporter))
                 reporter.Info($"{profile.DisplayName}: removed the old Update/Xpack{pack} folder; the game itself comes with these maps now.");
         }
+        var update = HostPath.Combine(gameDir, "Update");
+        try { if (Directory.Exists(update) && !Directory.EnumerateFileSystemEntries(update).Any()) Directory.Delete(update); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 
     private static bool RemoveFolder(string folder, string? name, IReporter reporter)
