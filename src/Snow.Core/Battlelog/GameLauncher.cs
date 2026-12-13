@@ -3,7 +3,10 @@ using Snow.Core.Platform;
 
 namespace Snow.Core.Battlelog;
 
-public sealed record GameLaunchResult(IReadOnlyList<string> Warnings);
+public sealed record GameLaunchResult(IReadOnlyList<string> Warnings)
+{
+    public IReadOnlyList<string> Notes { get; init; } = [];
+}
 
 public sealed class GameLauncher
 {
@@ -65,11 +68,19 @@ public sealed class GameLauncher
             warnings.Add($"Could not start {Path.GetFileName(startInfo.FileName)} through the shell for its anti-cheat ({problem}); starting it directly.");
         }
 
+        IReadOnlyList<string> notes = [];
+        if (!Wine.IsNeeded && OperatingSystem.IsWindows() && request.ShowInSteamAs is { } steamAppId)
+        {
+            var hosted = await SteamGameHost.StartAsync(startInfo, steamAppId).ConfigureAwait(false);
+            notes = hosted.Notes;
+            if (hosted.GameStarted) return new GameLaunchResult(warnings) { Notes = notes };
+        }
+
         var detached = DetachedStart.Detach(startInfo, Path.GetFileNameWithoutExtension(request.ExecutablePath));
         if (detached.LogProblem is { } logProblem) warnings.Add(logProblem);
         using var process = Process.Start(detached.Start)
                       ?? throw new InvalidOperationException("Failed to start the game process.");
-        return new GameLaunchResult(warnings);
+        return new GameLaunchResult(warnings) { Notes = notes };
     }
 
     public static async Task<GameLaunchRequest> WithLaunchTokenAsync(GameLaunchRequest request, List<string> warnings, CancellationToken cancellationToken)
@@ -249,4 +260,6 @@ public sealed record GameLaunchRequest
     public int? LsxPort { get; init; }
 
     public string? SteamAppId { get; init; }
+
+    public string? ShowInSteamAs { get; init; }
 }

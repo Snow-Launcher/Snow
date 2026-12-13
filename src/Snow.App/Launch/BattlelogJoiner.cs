@@ -77,9 +77,10 @@ internal sealed class BattlelogJoiner(LaunchContext context)
                         ContentId = profile.ContentId,
                         OfferId = profile.OfferId,
                         LsxPort = lsxPort,
+                        ShowInSteamAs = context.Tools.ShowInSteamAs(install),
                         Locale = locale,
                     }.WithProfile(joinProfile), ct).ConfigureAwait(false);
-                    foreach (var warning in launched.Warnings) reporter.Warn(warning);
+                    LaunchTools.Report(launched, reporter);
                 };
             }
 
@@ -209,9 +210,10 @@ internal sealed class BattlelogJoiner(LaunchContext context)
                 ContentId = profile.ContentId,
                 OfferId = profile.OfferId,
                 LsxPort = lsxPort,
+                ShowInSteamAs = context.Tools.ShowInSteamAs(install),
                 Locale = context.Language.Apply(profile, install.InstallDir, reporter),
             }.WithProfile(context.ProfileOrNull(profile.Id, launchProfile, reporter)), cancellationToken).ConfigureAwait(false);
-            foreach (var warning in launched.Warnings) reporter.Warn(warning);
+            LaunchTools.Report(launched, reporter);
             reporter.Info($"Launched {name}: {activity}.");
             context.RaiseStarted(profile, install.InstallDir, activity);
             if (ownLsx?.IsListening == true)

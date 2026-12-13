@@ -21,6 +21,7 @@ internal static class Program
         if (args.Length > 0 && args[0] == Snow.App.SystemFixes.ApplyEaStubArgument) return Snow.App.SystemFixes.ApplyEaStubHere();
         if (args.Length > 0 && args[0] == Snow.App.SystemFixes.GravatarOnArgument) return Snow.App.SystemFixes.SetGravatarHere(on: true);
         if (args.Length > 0 && args[0] == Snow.App.SystemFixes.GravatarOffArgument) return Snow.App.SystemFixes.SetGravatarHere(on: false);
+        if (args.Length > 0 && args[0] == Snow.Core.Platform.SteamGameHost.Argument) return Snow.Core.Platform.SteamGameHost.Run();
         if (args.Length > 0 && args[0] == Snow.App.GameFolderAccess.GrantArgument) return Snow.App.GameFolderAccess.GrantHere(args[1..]);
         if (args.Length > 0 && Snow.Core.Auth.QrcScheme.IsCallback(args[0]))
         {

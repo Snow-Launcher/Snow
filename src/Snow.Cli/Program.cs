@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Snow.Cli;
 
+if (args.Length > 0 && args[0] == Snow.Core.Platform.SteamGameHost.Argument) return Snow.Core.Platform.SteamGameHost.Run();
 if (args.Length > 0 && args[0] == GameFolderAccess.GrantArgument) return GameFolderAccess.GrantHere(args[1..]);
 
 PlainConsole.UseWhereSymbolsDontPrint();

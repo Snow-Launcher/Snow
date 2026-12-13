@@ -6,6 +6,15 @@ namespace Snow.App;
 public sealed record LaunchTools(IWineEnvironment Wine, InstallLocator Locator, PrefixSetup Prefix, LaunchLanguage Language,
     LaunchProfiles Profiles, LsxAccountFactory LsxAccounts, ISettingsStore Settings)
 {
+    public string? ShowInSteamAs(GameInstall install) =>
+        OperatingSystem.IsWindows() && !Wine.IsNeeded && Settings.Load().LaunchViaSteam(install.Profile.Id) ? SteamCopy.AppId(install.InstallDir) : null;
+
+    public static void Report(Snow.Core.Battlelog.GameLaunchResult launched, IReporter reporter)
+    {
+        foreach (var note in launched.Notes) reporter.Info(note);
+        foreach (var warning in launched.Warnings) reporter.Warn(warning);
+    }
+
     public void WarnIfSetUpElsewhere(GameInstall install, IReporter reporter)
     {
         if (!install.NeedsSetup) return;

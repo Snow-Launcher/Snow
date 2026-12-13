@@ -8,6 +8,8 @@ public sealed class SteamPresence : IDisposable
 {
     private const uint LoadWithAlteredSearchPath = 0x8;
 
+    private static readonly string[] AppVariables = ["SteamAppId", "SteamGameId", "SteamOverlayGameId"];
+
     private static readonly string[] ClientVersions = ["SteamClient021", "SteamClient020", "SteamClient017"];
 
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
@@ -49,8 +51,7 @@ public sealed class SteamPresence : IDisposable
         var dll = Path.Combine(dir, "steamclient64.dll");
         if (!File.Exists(dll)) { problem = $"{dll} doesn't exist"; return null; }
 
-        Environment.SetEnvironmentVariable("SteamAppId", steamAppId);
-        Environment.SetEnvironmentVariable("SteamGameId", steamAppId);
+        foreach (var name in AppVariables) Environment.SetEnvironmentVariable(name, steamAppId);
         var module = LoadLibraryExW(dll, IntPtr.Zero, LoadWithAlteredSearchPath);
         if (module == IntPtr.Zero) { problem = $"Steam's client library didn't load (error {Marshal.GetLastWin32Error()})"; return null; }
         if (!NativeLibrary.TryGetExport(module, "CreateInterface", out var export)) { problem = "Steam's client library has no CreateInterface"; return null; }
@@ -73,6 +74,20 @@ public sealed class SteamPresence : IDisposable
         }
         problem = "Steam's client library doesn't offer a known interface version";
         return null;
+    }
+
+    public static void ForgetApp()
+    {
+        foreach (var name in AppVariables) Environment.SetEnvironmentVariable(name, null);
+    }
+
+    [SupportedOSPlatform("windows")]
+    public static string? LoadOverlay()
+    {
+        if (SteamDir() is not { } dir) return "Steam's folder wasn't found";
+        var dll = Path.Combine(dir, "GameOverlayRenderer64.dll");
+        if (!File.Exists(dll)) return $"{dll} doesn't exist";
+        return LoadLibraryExW(dll, IntPtr.Zero, LoadWithAlteredSearchPath) == IntPtr.Zero ? $"it didn't load (error {Marshal.GetLastWin32Error()})" : null;
     }
 
     public void Dispose()

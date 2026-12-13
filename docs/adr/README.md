@@ -41,6 +41,7 @@ Why Snow's code is the way it is. Each record holds one decision: its context, w
 - [0122: Changing the Wine setup asks first and can set the games up; a game not set up in its prefix says so](0122-core-changing-the-wine-setup-asks-and-sets-games-up.md)
 - [0123: Battlelog shows you online or offline the way Snow's presence says](0123-core-battlelog-presence-follows-snows.md)
 - [0129: On Linux, games Heroic or Lutris installed are offered as copies; their prefixes are not used](0129-core-games-from-heroic-and-lutris.md)
+- [0141: Battlelog starts of a Steam copy go through a helper process that Steam knows as the game](0141-core-steam-copies-start-from-a-helper-steam-knows.md)
 
 ## Activation
 

@@ -1,0 +1,37 @@
+# Battlelog starts of a Steam copy go through a helper process that Steam knows as the game
+
+Status: Accepted
+
+## Context
+BF3 and Hardline start from Battlelog or Snow, never from Steam's Play button (ADR 0102 sends that to Battlelog), so
+Steam didn't show a Steam copy as running and its overlay was missing. A player watched the EA app with Process
+Explorer (2026-12-13): `EADesktop.exe` starts `EASteamLauncher.exe`, which starts `BF3WebHelper.exe`, which starts
+`bf3.exe`. Only the launcher and `EASteamAuthHelper.exe` have `steam_api64.dll` and `steamclient64.dll` loaded; the web
+helper and `bf3.exe` only have `GameOverlayRenderer.dll`. The launcher stays until the game exits.
+
+BF3 doesn't talk to Steam itself, so passing it `SteamAppId` isn't enough. `GameOverlayRenderer64.dll` hooks
+`CreateProcess` in the process that loads it and loads the overlay into each program that process starts. Checked
+here: a .NET process that loads it passes it on to a 64-bit and to a 32-bit child.
+
+## Decision
+- On Windows, when the copy has a `steam_appid.txt` and "Launch via Steam" is on for the game, the three Battlelog
+  starts (the Battlelog page, Snow's join, campaign and co-op) run Snow's own program with `--start-in-steam`.
+- The helper connects to Steam as the game's app, loads `GameOverlayRenderer64.dll` from the user's Steam folder,
+  starts the game, and stays until it exits. Nothing of Valve's is shipped.
+- It is a separate process, not the app: Steam tracks the process that connects, and Steam's Stop ends it.
+- `BF3WebHelper.exe` isn't used. It starts the game and tells Battlelog its state, which Snow does itself.
+- The join command works only once, so the game is started by one process only. If Steam isn't running, the helper still
+  starts the game, without Steam's variables. Snow starts the game itself only when the helper reports that it couldn't,
+  or ended before it tried; if the helper ends while starting it, the join fails instead of starting twice.
+- The helper gets the game's path and raw command line in an environment variable, which it removes before starting the
+  game, since they hold sign-in codes and quoting them again could change them. What it did goes to Snow's log.
+- Games with EA's anti-cheat and starts from Steam's Play button don't use it; ADR 0102 covers those.
+
+## Consequences
+- Steam's Stop ends the helper, not the game.
+- The overlay and status are tested with stand-in programs only, until someone with a Steam copy confirms them.
+
+## Where
+- `src/Snow.Core/Platform/SteamGameHost.cs`, `src/Snow.Core/Platform/SteamPresence.cs` (`LoadOverlay`)
+- `src/Snow.Core/Battlelog/GameLauncher.cs` (`ShowInSteamAs`), `src/Snow.App/LaunchTools.cs`
+- `src/Snow.App/Host/BattlelogLauncher.cs`, `src/Snow.App/Launch/BattlelogJoiner.cs`

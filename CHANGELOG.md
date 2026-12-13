@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3
+
+- **Steam shows you as playing Battlefield 3, Battlefield 4 and Hardline** when you own them on Steam and start them from Battlelog or Snow on Windows. Steam has to be running. You can turn it off with "Launch via Steam" on the game's page.
+
 ## 0.2.2
 
 - **Another EA game from Steam no longer shows up as Battlefield 2042, Battlefield 6 or Apex Legends on Linux.** For example, Mirror's Edge Catalyst appeared a second time as Battlefield 2042. If you see such a wrong entry in 0.2.1, turn off automatic game updates and don't use Set up, Update, Repair, Move or Uninstall on it: they would work on the other game's folder. If you already used Update or Repair there, let Steam check the other game's files (Properties, Installed Files, Verify integrity of game files).

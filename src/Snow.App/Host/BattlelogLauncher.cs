@@ -162,9 +162,10 @@ internal sealed class BattlelogLauncher(BattlelogLaunchContext context)
             ContentId = profile.ContentId,
             OfferId = profile.OfferId,
             LsxPort = lsxPort,
+            ShowInSteamAs = context.Tools.ShowInSteamAs(install),
             Locale = context.Tools.Language.Apply(profile, install.InstallDir, reporter),
         }.WithProfile(context.Tools.Profiles.Pick(profile.Id, null, out _)), CancellationToken.None).ConfigureAwait(false);
-        foreach (var warning in launched.Warnings) reporter.Warn(warning);
+        LaunchTools.Report(launched, reporter);
         context.Play.Activity = LaunchService.ActivityOf(cmdParams);
         GameState!.StartTracking(profile.PipeName, profile.ProcessName, profile.BattlelogTag, multiplayer: context.Play.Activity is null,
             relay: StatePipeRelay.For(profile.Id, reporter));
