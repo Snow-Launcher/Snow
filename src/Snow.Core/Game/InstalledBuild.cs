@@ -10,7 +10,7 @@ public static class InstalledBuild
 
     public const string RecordPath = "__Installer/" + FileName;
 
-    public sealed record Info(string? BuildId, string? Version, Work? Unfinished = null);
+    public sealed record Info(string? BuildId, string? Version, Work? Unfinished = null, string? Pinned = null);
 
     public static Info Read(string installDir)
     {
@@ -20,11 +20,24 @@ public static class InstalledBuild
             if (line.StartsWith("build=", StringComparison.Ordinal)) buildId = line["build=".Length..].Trim();
             else if (line.StartsWith("version=", StringComparison.Ordinal)) version = line["version=".Length..].Trim();
         }
-        return new Info(string.IsNullOrEmpty(buildId) ? null : buildId, NullIfEmpty(version) ?? InstallerVersion(installDir), Unfinished(installDir));
+        return new Info(string.IsNullOrEmpty(buildId) ? null : buildId, NullIfEmpty(version) ?? InstallerVersion(installDir), Unfinished(installDir), Pinned(installDir));
     }
 
     public static void Record(string installDir, string buildId, string? version) =>
-        Write(installDir, new[] { "build=" + buildId, "version=" + (version ?? "") });
+        Write(installDir, new[] { "build=" + buildId, "version=" + (version ?? "") }.Concat(PinLine(Pinned(installDir))));
+
+    private const string PinKey = "pinned=";
+
+    public static string? Pinned(string installDir) =>
+        NullIfEmpty((Lines(installDir) ?? []).LastOrDefault(l => l.StartsWith(PinKey, StringComparison.Ordinal))?[PinKey.Length..]);
+
+    public static void Pin(string installDir, string? buildId)
+    {
+        if (Pinned(installDir) == buildId) return;
+        Write(installDir, (Lines(installDir) ?? []).Where(l => !l.StartsWith(PinKey, StringComparison.Ordinal)).Concat(PinLine(buildId)));
+    }
+
+    private static string[] PinLine(string? buildId) => buildId is null ? [] : [PinKey + buildId];
 
     private const string WorkKey = "unfinished=";
 

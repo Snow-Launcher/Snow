@@ -66,6 +66,11 @@ internal sealed class HostDownloads(GameResolver resolver, InstallService instal
         {
             var job = downloads.Enqueue(request);
             followed = job.Id;
+            if (request.Build is not null && job.Build != request.Build)
+            {
+                follower.Warn($"{job.Label} already has a download of another build. Finish or cancel it first: snow downloads");
+                return 1;
+            }
             if (job.State == JobState.Paused)
             {
                 follower.Warn($"{job.Label} is paused. Resume it in Downloads.");

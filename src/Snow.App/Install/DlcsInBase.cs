@@ -14,10 +14,10 @@ public static class DlcsInBase
             var dlcs = await LibraryService.FindDlcsAsync(sal, profile, gameDir, cancellationToken).ConfigureAwait(false);
             if (dlcs.Count == 0) return;
             var content = new ContentService(sal);
-            if (await LiveEntriesAsync(content, profile.OfferId!, cancellationToken).ConfigureAwait(false) is not { } game) return;
+            if (await EntriesAsync(content, profile.OfferId!, InstalledBuild.Pinned(gameDir), cancellationToken).ConfigureAwait(false) is not { } game) return;
             foreach (var dlc in dlcs)
             {
-                if (await LiveEntriesAsync(content, dlc.Dlc.OfferId, cancellationToken).ConfigureAwait(false) is not { } files) continue;
+                if (await EntriesAsync(content, dlc.Dlc.OfferId, null, cancellationToken).ConfigureAwait(false) is not { } files) continue;
                 var recorded = InstalledBuild.ReadDlc(gameDir, dlc.Dlc.OfferId) == InstalledBuild.InBaseGame;
                 if (!Covered(files, game))
                 {
@@ -82,10 +82,10 @@ public static class DlcsInBase
         return dir.StartsWith(game, StringComparison.Ordinal) && dir.Length > game.Length;
     }
 
-    private static async Task<List<ZipEntry>?> LiveEntriesAsync(ContentService content, string offerId, CancellationToken cancellationToken)
+    private static async Task<List<ZipEntry>?> EntriesAsync(ContentService content, string offerId, string? buildId, CancellationToken cancellationToken)
     {
-        if (await content.GetLiveBuildAsync(offerId, cancellationToken).ConfigureAwait(false) is not { } live) return null;
-        if (await content.GetDownloadUrlAsync(offerId, live.BuildId, cancellationToken).ConfigureAwait(false) is not { } location) return null;
+        if (await content.GetBuildAsync(offerId, buildId, cancellationToken).ConfigureAwait(false) is not { } build) return null;
+        if (await content.GetDownloadUrlAsync(offerId, build.BuildId, cancellationToken).ConfigureAwait(false) is not { } location) return null;
         return (await new RemoteZipArchive(location.Url).ReadEntriesAsync(cancellationToken).ConfigureAwait(false)).Where(e => !e.IsDirectory).ToList();
     }
 

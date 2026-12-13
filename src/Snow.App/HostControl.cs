@@ -8,7 +8,10 @@ public sealed record HostCommand(
     string? FriendPersonaId = null, string? Dir = null, string? Args = null, bool Spectate = false, bool UseLsx = false,
     string? CoopMission = null, string Difficulty = "NORMAL",
     string? Job = null, IReadOnlyList<string>? Languages = null, bool AllLanguages = false, bool Verify = false, string? Filter = null,
-    string? Profile = null, bool Interactive = false, bool WithDlcs = false, bool FromSteam = false);
+    string? Profile = null, bool Interactive = false, bool WithDlcs = false, bool FromSteam = false, string? Build = null)
+{
+    public const string QueueBuild = "queue-build";
+}
 
 public interface IAskingReporter : IReporter
 {

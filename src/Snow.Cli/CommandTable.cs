@@ -141,6 +141,7 @@ internal static class CommandTable
                 new("download [game] [folder]", "Download, then set up automatically; files already\nin the folder are used"),
                 new("download <game> --with-dlc", "The game and then every DLC you own for it"),
                 new("download <game> --dlc [name]", "The game's owned DLCs (or one of them)"),
+                new("download <game> --build [version]", "An older build, which updates then leave alone;\nwithout a version: the list. Newest again: live"),
             ],
             Options =
             [

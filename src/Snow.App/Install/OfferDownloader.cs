@@ -8,9 +8,11 @@ using Snow.Core.Platform;
 namespace Snow.App;
 
 public sealed record DownloadSettings(int Jobs = 16, bool Resume = true, bool Verify = false, string? Only = null, int? Max = null,
-    IReadOnlyList<string>? Languages = null, bool AllLanguages = false, DownloadLedger? Ledger = null, bool WithDlcs = false)
+    IReadOnlyList<string>? Languages = null, bool AllLanguages = false, DownloadLedger? Ledger = null, bool WithDlcs = false, string? Build = null)
 {
     public bool Partial => Only is not null || Max is not null;
+
+    public string? PinnedBuild => Build == BuildChoice.Live ? null : Build;
 }
 
 public sealed class OfferDownloader(SnowSession session, DownloadThrottle throttle)
@@ -27,9 +29,9 @@ public sealed class OfferDownloader(SnowSession session, DownloadThrottle thrott
         DownloadSettings settings, IReporter reporter, IProgress<DownloadStats>? progress, CancellationToken cancellationToken,
         Action<GameBuild>? done = null)
     {
-        var live = await content.GetLiveBuildAsync(offerId, cancellationToken).ConfigureAwait(false);
-        if (live is null) { reporter.Warn($"{label}: no builds available."); return null; }
-        var location = await content.GetDownloadUrlAsync(offerId, live.BuildId, cancellationToken).ConfigureAwait(false);
+        var chosen = await content.GetBuildAsync(offerId, settings.Build, cancellationToken).ConfigureAwait(false);
+        if (chosen is null) { reporter.Warn(settings.Build is null ? $"{label}: no builds available." : $"{label}: EA no longer offers that build."); return null; }
+        var location = await content.GetDownloadUrlAsync(offerId, chosen.BuildId, cancellationToken).ConfigureAwait(false);
         if (location is null) { reporter.Warn($"{label}: no download URL returned."); return null; }
 
         var fullOut = Path.GetFullPath(outDir);
@@ -85,9 +87,9 @@ public sealed class OfferDownloader(SnowSession session, DownloadThrottle thrott
             {
                 if (!GameLanguage.RecordInstalled(fullOut, languages))
                     reporter.Warn($"{label}: installed, but Snow could not save which languages it has in {Path.Combine(fullOut, "__Installer")}.");
-                InstalledBuild.Record(fullOut, live.BuildId, live.GameVersion);
+                InstalledBuild.Record(fullOut, chosen.BuildId, chosen.GameVersion);
             }
-            done?.Invoke(live);
+            done?.Invoke(chosen);
             reporter.Info($"Done. {result.Downloaded} downloaded, {result.Skipped} already present, " +
                           $"{DiskSpace.Human(result.BytesWritten)} total, all CRCs verified.");
             return selected.Select(e => e.Name).ToList();

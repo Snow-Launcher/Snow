@@ -132,9 +132,49 @@ internal sealed class GameFileCommands(SnowSession session, GameResolver gameRes
     }
 
     private static GameBuild? PickBuild(IReadOnlyList<GameBuild> builds, string? wanted) =>
-        wanted is null
-            ? builds.FirstOrDefault(b => b.IsLive) ?? (builds.Count > 0 ? builds[0] : null)
-            : builds.FirstOrDefault(b => b.GameVersion == wanted || b.BuildId.Contains(wanted, StringComparison.OrdinalIgnoreCase));
+        BuildChoice.Find(builds, wanted ?? BuildChoice.Live) is [var first, ..] ? first : null;
+
+    private async Task<(string? BuildId, int Exit)> ChooseBuildAsync(string offerId, string label, string? wanted)
+    {
+        using var sal = await session.CreateSalAsync(CancellationToken.None) ?? throw new NotSignedInException();
+        var content = new ContentService(sal);
+        var builds = await content.GetBuildsAsync(offerId, CancellationToken.None);
+        static void List(IEnumerable<GameBuild> some)
+        {
+            foreach (var b in some) Console.WriteLine($"  {b.GameVersion ?? "-",-16} {(b.IsLive ? "newest" : b.BuildLiveDate?.Split('T')[0] ?? "-"),-12} {BuildChoice.ShortId(b)}");
+        }
+        if (wanted is null || wanted.StartsWith('-'))
+        {
+            Console.WriteLine($"{label}, {builds.Count} builds:");
+            List(builds);
+            Console.WriteLine("Install one by its version, or by a part of its name: --build <version>. EA may have deleted some of them.");
+            return (null, wanted is null ? 0 : 2);
+        }
+        var found = BuildChoice.Find(builds, wanted);
+        if (found.Count == 0) { Console.Error.WriteLine($"No build matches '{wanted}'. The list: --build without a version."); return (null, 1); }
+        if (found.Count > 1)
+        {
+            Console.Error.WriteLine($"{found.Count} builds match '{wanted}'; use a part of the name that only one has:");
+            List(found);
+            return (null, 2);
+        }
+        var chosen = found[0];
+        if (wanted.Equals(BuildChoice.Live, StringComparison.OrdinalIgnoreCase)) return (BuildChoice.Live, 0);
+        try
+        {
+            if (await content.GetDownloadUrlAsync(offerId, chosen.BuildId, CancellationToken.None) is { } location)
+            {
+                await new RemoteZipArchive(location.Url).ReadEntriesAsync(CancellationToken.None);
+                return (chosen.BuildId, 0);
+            }
+            Console.Error.WriteLine($"{label}: EA gives no download for {BuildChoice.ShortId(chosen)}.");
+        }
+        catch (Exception ex) when (ex is IOException or HttpRequestException)
+        {
+            Console.Error.WriteLine($"{label}: the files of {BuildChoice.ShortId(chosen)} can't be read; EA has probably deleted them ({ex.Message})");
+        }
+        return (null, 1);
+    }
 
     internal async Task<int> DownloadAsync(string[] args)
     {
@@ -148,7 +188,7 @@ internal sealed class GameFileCommands(SnowSession session, GameResolver gameRes
         if (accessToken is null) { Console.Error.WriteLine("Not signed in. Run: snow login"); return 1; }
 
         var flagValues = new[] { outDir, CliSupport.ValueAfter(args, "--max"), CliSupport.ValueAfter(args, "--jobs"), CliSupport.ValueAfter(args, "--only"), CliSupport.ValueAfter(args, "--dlc"),
-            CliSupport.ValueAfter(args, "--language"), CliSupport.ValueAfter(args, "--languages") };
+            CliSupport.ValueAfter(args, "--language"), CliSupport.ValueAfter(args, "--languages"), CliSupport.ValueAfter(args, "--build") };
         var positional = args.Skip(1).Where(a => !a.StartsWith('-') && !flagValues.Contains(a)).ToList();
         var query = positional.FirstOrDefault() ?? KnownGames.Bf3.Alias;
         if (outDir is null && positional.Count > 1) outDir = positional[1];
@@ -166,16 +206,39 @@ internal sealed class GameFileCommands(SnowSession session, GameResolver gameRes
         if (languageList is not null && languageList.Any(l => l is null)) { Console.Error.WriteLine("Languages look like en_US, de_DE."); return 2; }
         var settings = new DownloadSettings(jobs, resume, verify, CliSupport.ValueAfter(args, "--only")?.Replace('\\', '/'), max,
             languageList?.OfType<string>().ToList(), args.Contains("--all-languages"), WithDlcs: args.Contains("--with-dlc"));
+        GameInstall? switched = null;
+        if (args.Contains("--build"))
+        {
+            if (args.Contains("--dlc")) { Console.Error.WriteLine("--build is for the game itself, not for its DLCs."); return 2; }
+            if (settings.Partial && outDir is null) { Console.Error.WriteLine("Name a folder for some files of another build, so they don't end up in the installed game."); return 2; }
+            var (build, exit) = await ChooseBuildAsync(offerId, label, CliSupport.ValueAfter(args, "--build"));
+            if (build is null) return exit;
+            settings = settings with { Build = build };
+            if (profile is not null && !settings.Partial)
+                switched = outDir is null ? locator.Locate(profile, null) : locator.Validate(profile, Path.GetFullPath(outDir));
+            if (switched is not null && (languageList is not null || settings.AllLanguages || settings.WithDlcs))
+            {
+                Console.Error.WriteLine($"{label} is installed in {switched.InstallDir} and keeps its languages and DLCs; leave those options out.");
+                return 2;
+            }
+            if (switched is not null) Console.WriteLine($"Changing the build of {label} in {switched.InstallDir} ...");
+        }
         var install = installService;
         using var progress = new ConsoleDownloadProgress();
         try
         {
             var dlcFilter = CliSupport.ValueAfter(args, "--dlc") is { } f && !f.StartsWith('-') ? f : null;
             if (profile is not null && !settings.Partial &&
-                await CliSupport.QueueInHostAsync(new HostCommand("queue", Game: query, Dir: outDir is null ? null : Path.GetFullPath(outDir),
-                    Job: args.Contains("--dlc") ? "dlc" : "install", Languages: settings.Languages, AllLanguages: settings.AllLanguages,
+                await CliSupport.QueueInHostAsync(new HostCommand(settings.Build is null ? "queue" : HostCommand.QueueBuild, Game: query,
+                    Dir: switched?.InstallDir ?? (outDir is null ? null : Path.GetFullPath(outDir)), Build: settings.Build,
+                    Job: args.Contains("--dlc") ? "dlc" : switched is not null ? "update" : "install", Languages: settings.Languages, AllLanguages: settings.AllLanguages,
                     Verify: verify, Filter: dlcFilter, WithDlcs: settings.WithDlcs), progress) is { } queued)
+            {
+                if (queued == 2 && settings.Build is not null) Console.Error.WriteLine("The running Snow is older than this command and can't install other builds. Update or quit it, then try again.");
                 return queued;
+            }
+            if (switched is not null)
+                return await updates.UpdateGameAsync(switched.Profile, switched.InstallDir, settings, ConsoleReporter.Instance, progress) ? 0 : 1;
             if (args.Contains("--dlc"))
             {
                 if (profile is null) { Console.Error.WriteLine("Name the game: snow download <game> --dlc [name]"); return 2; }
@@ -376,6 +439,7 @@ internal sealed class GameFileCommands(SnowSession session, GameResolver gameRes
                 if (check.State == UpdateState.Available) found.Add(new UpdateNotice(game.Profile.Id, game.Profile.DisplayName, check.Installed, check.Live));
                 Console.WriteLine(check.State switch
                 {
+                    UpdateState.UpToDate when check.Pinned => $"stays at {check.Installed ?? "its build"} (newest: snow download {game.Profile.Id} --build {BuildChoice.Live})",
                     UpdateState.UpToDate => $"up to date{(check.Live is { } v ? $" ({v})" : "")}",
                     UpdateState.Available => $"update available: {(check.Installed is { } from && check.Live is { } to && from != to ? $"{from} -> {to}" : check.Detail)}" +
                                              (check.Installed is { } f2 && check.Live is { } t2 && f2 != t2 && check.Dlcs.Count > 0 ? $" (+ DLC: {string.Join(", ", check.Dlcs.Select(d => d.Dlc.Name))})" : ""),

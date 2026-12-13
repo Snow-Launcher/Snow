@@ -23,6 +23,7 @@ public sealed record DownloadJob
     public bool Automatic { get; init; }
     public bool WithDlcs { get; init; }
     public bool LeftFilesAlone { get; init; }
+    public string? Build { get; init; }
 
     public JobState State { get; init; }
     public string? Message { get; init; }
@@ -240,11 +241,11 @@ public sealed class DownloadJobs : IDisposable
         switch (job.Kind)
         {
             case JobKind.Install:
-                return await WithVeniceUnleashedAsync(profile, false, await service.InstallGameAsync(profile, job.Dir, new DownloadSettings(Verify: job.Verify, Languages: job.Languages, AllLanguages: job.AllLanguages, Ledger: LedgerFor(job), WithDlcs: job.WithDlcs),
+                return await WithVeniceUnleashedAsync(profile, false, await service.InstallGameAsync(profile, job.Dir, new DownloadSettings(Verify: job.Verify, Languages: job.Languages, AllLanguages: job.AllLanguages, Ledger: LedgerFor(job), WithDlcs: job.WithDlcs, Build: job.Build),
                     reporter, progress, cancellationToken).ConfigureAwait(false), reporter, cancellationToken).ConfigureAwait(false);
             case JobKind.Update when install is not null:
                 return NoteUntouched(job, install.InstallDir,
-                    await _updates.UpdateGameAsync(profile, install.InstallDir, new DownloadSettings(Verify: job.Verify), reporter, progress, cancellationToken).ConfigureAwait(false));
+                    await _updates.UpdateGameAsync(profile, install.InstallDir, new DownloadSettings(Verify: job.Verify, Build: job.Build), reporter, progress, cancellationToken).ConfigureAwait(false));
             case JobKind.Repair when install is not null:
                 return await WithVeniceUnleashedAsync(profile, true, NoteUntouched(job, install.InstallDir,
                     await _updates.RepairAsync(profile, install.InstallDir, reporter, progress, cancellationToken).ConfigureAwait(false)), reporter, cancellationToken).ConfigureAwait(false);

@@ -18,6 +18,8 @@ public sealed record UpdateCheck(GameProfile Profile, string Dir, string? Instal
 
     public bool BaseUpToDate { get; init; }
 
+    public bool Pinned { get; init; }
+
     public IReadOnlyList<string> DifferingFiles { get; init; } = Array.Empty<string>();
 }
 
@@ -25,13 +27,23 @@ public enum UpdateState { UpToDate, Available, NoBuild }
 
 public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, DownloadThrottle throttle, OfferDownloader downloader, GameSetup setup, GameFolderAccess access)
 {
-    public async Task<UpdateCheck> CheckUpdateAsync(GameProfile profile, string dir, CancellationToken cancellationToken = default)
+    public static string PinnedText(GameProfile profile) =>
+        $"{profile.DisplayName} stays at this build; updates leave it alone. The newest again: snow download {profile.Id} --build {BuildChoice.Live}";
+
+    public Task<UpdateCheck> CheckUpdateAsync(GameProfile profile, string dir, CancellationToken cancellationToken = default) =>
+        CheckUpdateAsync(profile, dir, InstalledBuild.Pinned(dir), cancellationToken);
+
+    private async Task<UpdateCheck> CheckUpdateAsync(GameProfile profile, string dir, string? build, CancellationToken cancellationToken)
     {
+        var pinned = build is not (null or BuildChoice.Live);
+        if (pinned && InstalledBuild.Read(dir) is { Unfinished: null } at && at.BuildId == build)
+            return new UpdateCheck(profile, dir, at.Version, at.Version, UpdateState.UpToDate, null) { Pinned = true };
         using var wineScope = wine.ForGame(profile.Id);
         using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);
         var content = new ContentService(sal);
-        var check = await CheckBaseAsync(content, profile, dir, cancellationToken).ConfigureAwait(false);
+        var check = await CheckBaseAsync(content, profile, dir, build, cancellationToken).ConfigureAwait(false);
         if (check.State == UpdateState.NoBuild) return check;
+        if (pinned) return check with { Pinned = true };
         var dlcs = await OutdatedDlcsAsync(sal, content, profile, dir, cancellationToken).ConfigureAwait(false);
         if (dlcs.Count == 0) return check;
         var names = string.Join(", ", dlcs.Select(d => d.Dlc.Name));
@@ -40,11 +52,12 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
             : check with { State = UpdateState.Available, Detail = $"DLC: {names}", Dlcs = dlcs, BaseUpToDate = true };
     }
 
-    private static async Task<UpdateCheck> CheckBaseAsync(ContentService content, GameProfile profile, string dir, CancellationToken cancellationToken)
+    private static async Task<UpdateCheck> CheckBaseAsync(ContentService content, GameProfile profile, string dir, string? build, CancellationToken cancellationToken)
     {
-        var live = await content.GetLiveBuildAsync(profile.OfferId!, cancellationToken).ConfigureAwait(false);
+        var live = await content.GetBuildAsync(profile.OfferId!, build, cancellationToken).ConfigureAwait(false);
         var installed = InstalledBuild.Read(dir);
-        if (live is null) return new UpdateCheck(profile, dir, installed.Version, null, UpdateState.NoBuild, "EA serves no build");
+        if (live is null) return new UpdateCheck(profile, dir, installed.Version, null, UpdateState.NoBuild,
+            build is null or BuildChoice.Live ? "EA serves no build" : $"EA no longer offers the build it stays at. The newest: snow download {profile.Id} --build {BuildChoice.Live}");
         if (installed.Unfinished is not null)
             return new UpdateCheck(profile, dir, installed.Version, live.GameVersion, UpdateState.Available, "the last update didn't finish");
         if (installed.BuildId is { } id)
@@ -100,11 +113,13 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
         IProgress<DownloadStats>? progress = null, CancellationToken cancellationToken = default)
     {
         using var wineScope = wine.ForGame(profile.Id);
-        var check = await CheckUpdateAsync(profile, dir, cancellationToken).ConfigureAwait(false);
+        settings = settings with { Build = settings.Build ?? InstalledBuild.Pinned(dir) };
+        var check = await CheckUpdateAsync(profile, dir, settings.Build, cancellationToken).ConfigureAwait(false);
         if (check.State == UpdateState.NoBuild) { reporter.Warn($"{profile.DisplayName}: {check.Detail}."); return false; }
         if (check.State == UpdateState.UpToDate && !settings.Verify)
         {
-            reporter.Info($"{profile.DisplayName} is up to date{(check.Live is { } v ? $" ({v})" : "")}.");
+            InstalledBuild.Pin(dir, settings.PinnedBuild);
+            reporter.Info(check.Pinned ? PinnedText(profile) : $"{profile.DisplayName} is up to date{(check.Live is { } v ? $" ({v})" : "")}.");
             return true;
         }
         if (Snow.Core.Battlelog.GameLauncher.IsAnyRunningUnder(dir)) { reporter.Warn($"{profile.DisplayName} is running; close it first."); return false; }
@@ -112,7 +127,11 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
 
         using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);
         var content = new ContentService(sal);
-        var live = (await content.GetLiveBuildAsync(profile.OfferId!, cancellationToken).ConfigureAwait(false))!;
+        if (await content.GetBuildAsync(profile.OfferId!, settings.Build, cancellationToken).ConfigureAwait(false) is not { } live)
+        {
+            reporter.Warn($"{profile.DisplayName}: EA no longer offers the build it stays at. The newest: snow download {profile.Id} --build {BuildChoice.Live}");
+            return false;
+        }
 
         if (!check.BaseUpToDate || settings.Verify)
         {
@@ -128,17 +147,18 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
             var sameBuildUnfinished = before.Unfinished is not null && (before.BuildId is null || before.BuildId == live.BuildId);
             var newBuild = baseUpdate && before.BuildId != live.BuildId;
             var previous = newBuild
-                ? await InstalledBuildEntriesAsync(content, profile, dir, cancellationToken).ConfigureAwait(false)
+                ? await InstalledBuildEntriesAsync(content, profile, dir, live.BuildId, cancellationToken).ConfigureAwait(false)
                 : null;
             if (newBuild || settings.Verify)
             {
                 var manifest = await ManifestOfAsync(location.Url, all, dir, cancellationToken).ConfigureAwait(false);
-                var older = previous ?? await OlderBuildsEntriesAsync(content, profile, cancellationToken).ConfigureAwait(false);
+                var older = previous ?? await OlderBuildsEntriesAsync(content, profile, !live.IsLive, cancellationToken).ConfigureAwait(false);
                 InstalledBuild.Begin(dir, Work.Update);
                 RemoveDropped(profile, dir, older, all, manifest, reporter);
                 DlcsInBase.RemoveOldBf3Packs(profile, dir, all.Select(e => e.Name), reporter);
             }
             else InstalledBuild.Begin(dir, Work.Update);
+            InstalledBuild.Pin(dir, settings.PinnedBuild);
             if (baseUpdate && !settings.Verify && !sameBuildUnfinished && previous is not null &&
                 ChangedBetweenBuilds(entries, previous, name => File.Exists(HostPath.Combine(dir, name))) is var changed)
             {
@@ -173,7 +193,7 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
         }
 
         UpdateWatch.Forget(profile.Id);
-        reporter.Info($"{profile.DisplayName} is up to date{(live.GameVersion is { } version ? $" ({version})" : "")}.");
+        reporter.Info(check.Pinned ? PinnedText(profile) : $"{profile.DisplayName} is up to date{(live.GameVersion is { } version ? $" ({version})" : "")}.");
         return true;
     }
 
@@ -194,7 +214,7 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
             foreach (var dlc in dlcs)
             {
                 reporter.Info($"Checking {dlc.Dlc.Name} ...");
-                if (await downloader.DownloadAsync(content, dlc.Dlc.OfferId, dlc.Dlc.Name, dlc.Dir, new DownloadSettings(Verify: true), reporter, progress, cancellationToken,
+                if (await downloader.DownloadAsync(content, dlc.Dlc.OfferId, dlc.Dlc.Name, dlc.Dir, new DownloadSettings(Verify: true, Build: InstalledBuild.Pinned(dir) is null ? null : InstalledBuild.ReadDlc(dir, dlc.Dlc.OfferId)), reporter, progress, cancellationToken,
                         build => InstalledBuild.RecordDlc(dir, dlc.Dlc.OfferId, build.BuildId)).ConfigureAwait(false) is null)
                     return false;
             }
@@ -275,10 +295,10 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
         using var wineScope = wine.ForGame(profile.Id);
         using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);
         var content = new ContentService(sal);
-        if (await content.GetLiveBuildAsync(profile.OfferId!, cancellationToken).ConfigureAwait(false) is not { } live) return null;
+        if (await content.GetBuildAsync(profile.OfferId!, InstalledBuild.Pinned(dir), cancellationToken).ConfigureAwait(false) is not { } live) return null;
         if (await content.GetDownloadUrlAsync(profile.OfferId!, live.BuildId, cancellationToken).ConfigureAwait(false) is not { } location) return null;
         var entries = await NeededEntriesAsync(location.Url, dir, profile, cancellationToken).ConfigureAwait(false);
-        return await InstalledBuildEntriesAsync(content, profile, dir, cancellationToken).ConfigureAwait(false) is { } previous &&
+        return await InstalledBuildEntriesAsync(content, profile, dir, live.BuildId, cancellationToken).ConfigureAwait(false) is { } previous &&
                ChangedBetweenBuilds(entries, previous, name => File.Exists(HostPath.Combine(dir, name))) is var changed
             ? new UpdateChanges(changed.Select(e => (e.Name.Replace('\\', '/'), e.CompressedSize)).OrderBy(f => f.Item1, StringComparer.OrdinalIgnoreCase).ToList(), entries.Count)
             : null;
@@ -289,12 +309,13 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
     public static IReadOnlyList<GameBuild> OlderBuilds(IEnumerable<GameBuild> builds) =>
         builds.Where(b => !b.IsLive && !string.IsNullOrEmpty(b.BuildLiveDate)).OrderByDescending(b => b.BuildLiveDate, StringComparer.Ordinal).Take(OlderBuildsRead).ToList();
 
-    private static async Task<List<Snow.Content.Download.ZipEntry>?> OlderBuildsEntriesAsync(ContentService content, GameProfile profile, CancellationToken cancellationToken)
+    private static async Task<List<Snow.Content.Download.ZipEntry>?> OlderBuildsEntriesAsync(ContentService content, GameProfile profile, bool withLive, CancellationToken cancellationToken)
     {
         List<Snow.Content.Download.ZipEntry>? found = null;
         try
         {
-            foreach (var build in OlderBuilds(await content.GetBuildsAsync(profile.OfferId!, cancellationToken).ConfigureAwait(false)))
+            var builds = await content.GetBuildsAsync(profile.OfferId!, cancellationToken).ConfigureAwait(false);
+            foreach (var build in OlderBuilds(builds).Concat(builds.Where(b => withLive && b.IsLive)))
             {
                 try
                 {
@@ -313,7 +334,7 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
             or Snow.Content.Library.SalGraphQlException;
 
     private static async Task<List<Snow.Content.Download.ZipEntry>?> InstalledBuildEntriesAsync(ContentService content, GameProfile profile, string dir,
-        CancellationToken cancellationToken)
+        string nextBuildId, CancellationToken cancellationToken)
     {
         try
         {
@@ -322,7 +343,7 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
             var builds = await content.GetBuildsAsync(profile.OfferId!, cancellationToken).ConfigureAwait(false);
             var old = installed.BuildId is { } id
                 ? builds.FirstOrDefault(b => b.BuildId == id)
-                : version is null ? null : builds.FirstOrDefault(b => !b.IsLive && string.Equals(b.GameVersion, version, StringComparison.OrdinalIgnoreCase));
+                : version is null ? null : builds.FirstOrDefault(b => b.BuildId != nextBuildId && string.Equals(b.GameVersion, version, StringComparison.OrdinalIgnoreCase));
             if (old is null) return null;
             var location = await content.GetDownloadUrlAsync(profile.OfferId!, old.BuildId, cancellationToken).ConfigureAwait(false);
             if (location is null) return null;

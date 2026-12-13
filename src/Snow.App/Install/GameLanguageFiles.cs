@@ -22,8 +22,8 @@ public sealed class GameLanguageFiles(SnowSession session, IWineEnvironment wine
         }
         using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);
         var content = new ContentService(sal);
-        var live = await content.GetLiveBuildAsync(profile.OfferId!, cancellationToken).ConfigureAwait(false);
-        var location = live is null ? null : await content.GetDownloadUrlAsync(profile.OfferId!, live.BuildId, cancellationToken).ConfigureAwait(false);
+        var build = await content.GetBuildAsync(profile.OfferId!, InstalledBuild.Pinned(dir), cancellationToken).ConfigureAwait(false);
+        var location = build is null ? null : await content.GetDownloadUrlAsync(profile.OfferId!, build.BuildId, cancellationToken).ConfigureAwait(false);
         if (location is null) { reporter.Warn($"{profile.DisplayName}: no download available."); return false; }
 
         var entries = (await new RemoteZipArchive(location.Url).ReadEntriesAsync(cancellationToken).ConfigureAwait(false))

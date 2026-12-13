@@ -43,8 +43,10 @@ public sealed class InstallService
         var content = new ContentService(sal);
         if (!settings.Partial)
         {
+            settings = settings with { Build = settings.Build ?? InstalledBuild.Pinned(dir) };
             settings.Ledger?.Record(dir, [InstalledBuild.RecordPath]);
             InstalledBuild.Begin(dir, _locator.Validate(profile, dir) is null ? Work.Install : Work.Update);
+            InstalledBuild.Pin(dir, settings.PinnedBuild);
         }
         if (settings.Languages is null && !settings.AllLanguages && !settings.Partial)
             settings = settings with { Languages = new[] { _settings.Load().WantedLanguage(profile.Id).Locale } };
@@ -53,11 +55,12 @@ public sealed class InstallService
             return false;
         if (settings.Partial) return true;
         InstalledBuild.Finish(dir);
+        if (settings.PinnedBuild is not null) reporter.Info(GameUpdates.PinnedText(profile));
         await DlcsInBase.ApplyAsync(sal, profile, dir, reporter, cancellationToken).ConfigureAwait(false);
 
         if (!await _setup.SetupAsync(profile, dir, reporter, cancellationToken).ConfigureAwait(false)) return false;
         if (settings.WithDlcs)
-            return await InstallDlcsAsync(profile, dir, null, settings with { Languages = null }, reporter, progress, cancellationToken).ConfigureAwait(false);
+            return await InstallDlcsAsync(profile, dir, null, settings with { Languages = null, Build = null }, reporter, progress, cancellationToken).ConfigureAwait(false);
         try
         {
             var missing = (await LibraryService.FindDlcsAsync(sal, profile, dir, cancellationToken).ConfigureAwait(false)).Count(d => !d.Installed);

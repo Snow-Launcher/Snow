@@ -45,6 +45,11 @@ public sealed class ContentService
         return builds.FirstOrDefault(b => b.IsLive) ?? (builds.Count > 0 ? builds[0] : null);
     }
 
+    public async Task<GameBuild?> GetBuildAsync(string offerId, string? buildId, CancellationToken cancellationToken) =>
+        buildId is null or BuildChoice.Live
+            ? await GetLiveBuildAsync(offerId, cancellationToken).ConfigureAwait(false)
+            : (await GetBuildsAsync(offerId, cancellationToken).ConfigureAwait(false)).FirstOrDefault(b => b.BuildId == buildId);
+
     public async Task<DownloadLocation?> GetDownloadUrlAsync(
         string offerId, string? buildId, CancellationToken cancellationToken)
     {

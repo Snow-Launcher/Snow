@@ -65,11 +65,11 @@ internal sealed class HostCommandRunner(GameResolver resolver, Func<LaunchServic
                 if (c.Server is null) { reporter.Warn("No server to join."); return 2; }
                 return await launch.JoinAsync(profile, c.Server, c.Password, c.Role, viaEaApp: false, verbose, reporter,
                     c.FriendPersonaId, cancellationToken).ConfigureAwait(false) ? 0 : 1;
-            case "queue" when c.Game is not null && Enum.TryParse<JobKind>(c.Job, ignoreCase: true, out var kind):
+            case "queue" or HostCommand.QueueBuild when c.Game is not null && Enum.TryParse<JobKind>(c.Job, ignoreCase: true, out var kind):
                 return await downloads.QueueAndFollowAsync(new DownloadJob
                 {
                     Kind = kind, Game = c.Game, Label = c.Game, Dir = c.Dir, Languages = c.Languages, AllLanguages = c.AllLanguages,
-                    Verify = c.Verify, Filter = c.Filter, WithDlcs = c.WithDlcs,
+                    Verify = c.Verify, Filter = c.Filter, WithDlcs = c.WithDlcs, Build = c.Build,
                 }, reporter, cancellationToken).ConfigureAwait(false);
             case "jobs":
                 var jobs = downloads.Jobs.Jobs;
