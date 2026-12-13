@@ -102,9 +102,14 @@ public sealed class DownloadJobs : IDisposable
 
     public DownloadJob? Find(string gameOrId)
     {
-        lock (_gate)
-            return _jobs.LastOrDefault(j => j.Id == gameOrId || string.Equals(j.Game, gameOrId, StringComparison.OrdinalIgnoreCase) ||
-                                            string.Equals(j.Label, gameOrId, StringComparison.OrdinalIgnoreCase));
+        lock (_gate) return Find(_jobs, gameOrId);
+    }
+
+    internal static DownloadJob? Find(IReadOnlyList<DownloadJob> jobs, string gameOrId)
+    {
+        var name = GameResolver.Loose(gameOrId);
+        return jobs.LastOrDefault(j => j.Id == gameOrId || string.Equals(j.Game, gameOrId, StringComparison.OrdinalIgnoreCase))
+            ?? (name.Length == 0 ? null : jobs.LastOrDefault(j => GameResolver.Loose(j.Label) == name || GameResolver.Loose(j.Game) == name));
     }
 
     public bool Pause(string id)

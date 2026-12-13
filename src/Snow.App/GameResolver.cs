@@ -57,7 +57,7 @@ public sealed class GameResolver
         return new OwnedGameMatch(hits.Count == 1 ? hits[0] : null, hits);
     }
 
-    private static string Loose(string? s) =>
+    internal static string Loose(string? s) =>
         (s ?? "").Replace("™", "").Replace("®", "").Replace(" ", "").Replace("-", "").ToLowerInvariant();
 
     private static bool IsExact(OtherStoreGame game, string query) =>

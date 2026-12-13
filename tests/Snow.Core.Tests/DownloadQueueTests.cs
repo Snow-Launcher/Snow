@@ -32,6 +32,22 @@ public class DownloadQueueTests
     public void Only_a_job_still_queued_is_started(JobState state, bool starts) =>
         Assert.Equal(starts, DownloadJobs.StillQueued([Job(JobKind.Install, state)], "a1"));
 
+    [Theory]
+    [InlineData("STAR WARS Battlefront II", "a1")]
+    [InlineData("star wars™ battlefront™ ii", "a1")]
+    [InlineData("star-wars-battlefront-2", "a1")]
+    [InlineData("a1", "a1")]
+    [InlineData("STAR WARS Battlefront", "b2")]
+    [InlineData("Battlefront", null)]
+    [InlineData("™", null)]
+    public void A_job_is_found_by_its_name_without_the_trademark_signs(string typed, string? id)
+    {
+        var two = Job(JobKind.Install, JobState.Failed) with { Game = "star-wars-battlefront-2", Label = "STAR WARS™ Battlefront™ II" };
+        var one = Job(JobKind.Install, JobState.Failed, "b2") with { Game = "star-wars-battlefront", Label = "Star Wars™ Battlefront™" };
+
+        Assert.Equal(id, DownloadJobs.Find([two, one], typed)?.Id);
+    }
+
     [Fact]
     public void A_job_cancelled_before_it_starts_is_not_started() =>
         Assert.False(DownloadJobs.StillQueued([Job(JobKind.Install, JobState.Queued, "b2")], "a1"));
