@@ -32,8 +32,8 @@ here: a .NET process that loads it passes it on to a 64-bit and to a 32-bit chil
 
 ## Consequences
 - Steam's Stop closes the game too, not only the helper (reported by the same player, 2026-12-13).
-- A player confirmed status and overlay for a Steam copy of BF3 (2026-12-13), started from Battlelog and from Snow.
-  BF4, Hardline and Steam's Play button aren't confirmed yet.
+- A player confirmed status and overlay for a Steam copy of BF3 (2026-12-13), started from Battlelog and from Snow,
+  and for BF4 started with Steam's Play button. Hardline isn't confirmed yet.
 
 ## Where
 - `src/Snow.Core/Platform/SteamGameHost.cs`, `src/Snow.Core/Platform/SteamPresence.cs` (`LoadOverlay`)

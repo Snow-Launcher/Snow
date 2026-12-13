@@ -74,6 +74,14 @@ the handler holds a `follow` command open with the running Snow; when the
 handler dies before the game does, Snow posts WM_CLOSE to the game's windows
 (the anti-cheat forbids terminating it), unless Snow itself is shutting down.
 
+## Amendment: Snow's app isn't started inside Steam's game
+
+When Snow isn't running, the link handler starts the app. As the handler's child, the app belonged to what Steam tracks as
+the game: Steam's Stop closed Snow too, and after quitting in the game Snow stayed in the tray as a part of it
+(reported by a player with BF4, 2026-12-13; with Snow already running, neither happened). So on Windows the app is
+started with the desktop's process as its parent and without Steam's variables, which would also have reached every
+game started from that app later. If that fails, it starts as before.
+
 ## Amendment: a link nothing can open is taken without asking
 
 Steam copies are handed to Steam by default (ADR 0100), and Steam opens
@@ -101,3 +109,4 @@ opens Battlelog signed in, as `snow launch` does, and doesn't start the exe. Sno
 - `src/Snow.App/Launch/DirectLauncher.cs` (`ClaimSteamLinks`)
 - `src/Snow.Cli/Commands/SnowSetupCommands.cs` (`StubEa`, `HandlerExe`)
 - `src/Snow.App/SystemFixes.cs` (`Link2EaMissing`)
+- `src/Snow.Core/Platform/IndependentProcess.cs`

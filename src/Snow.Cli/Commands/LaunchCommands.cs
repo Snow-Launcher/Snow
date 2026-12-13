@@ -171,7 +171,7 @@ internal sealed class LaunchCommands(GameResolver gameResolver, LaunchServiceFac
     private static async Task EnsureAppAsync(CancellationToken cancellationToken)
     {
         if (await HostControl.IsRunningAsync(cancellationToken) || AppNextToThis() is not { } app) return;
-        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(app, "--tray") { UseShellExecute = false })?.Dispose(); }
+        try { Snow.Core.Platform.IndependentProcess.Start(app, "--tray"); }
         catch (System.ComponentModel.Win32Exception ex)
         {
             Console.Error.WriteLine($"Couldn't start Snow's app ({ex.Message}); starting the game from here.");
