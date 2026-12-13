@@ -62,6 +62,8 @@ public sealed class GameLauncher
 
         if (!Wine.IsNeeded && OperatingSystem.IsWindows() && UsesEaAntiCheat(request.ExecutablePath))
         {
+            if (EaClientStandIn.KeepRunningFor(() => IsAnyRunningUnder(workingDir)) is { } standInProblem)
+                warnings.Add($"The EA app's stand-in couldn't be started ({standInProblem}); the game may say it's installed in the wrong language.");
             var environment = startInfo.Environment.Where(e => e.Value is not null).ToDictionary(e => e.Key, e => e.Value!);
             if (ShellGameLaunch.TryStart(startInfo.FileName, startInfo.Arguments, startInfo.WorkingDirectory, environment, out var problem))
                 return new GameLaunchResult(warnings);

@@ -43,6 +43,7 @@ Why Snow's code is the way it is. Each record holds one decision: its context, w
 - [0129: On Linux, games Heroic or Lutris installed are offered as copies; their prefixes are not used](0129-core-games-from-heroic-and-lutris.md)
 - [0141: Steam copies start from a helper process that Steam knows as the game](0141-core-steam-copies-start-from-a-helper-steam-knows.md)
 - [0142: A chosen older build is pinned in the game's build record](0142-core-a-chosen-build-is-pinned.md)
+- [0143: The EA client stand-in is started before an anti-cheat game](0143-core-ea-client-stand-in-runs-before-the-game.md)
 
 ## Activation
 

@@ -26,7 +26,7 @@ public sealed class EaClientRedirect : IDisposable
 
     public static string NoOpExe => Wine.IsNeeded
         ? @"C:\windows\system32\conhost.exe"
-        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "sdiagnhost.exe");
+        : EaClientStandIn.Program;
 
     private static readonly string[] StubExeNames = ["conhost.exe", "sdiagnhost.exe"];
 
