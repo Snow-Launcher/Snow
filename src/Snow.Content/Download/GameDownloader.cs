@@ -3,7 +3,10 @@ using System.Collections.Concurrent;
 namespace Snow.Content.Download;
 
 public sealed record DownloadStats(
-    int FilesDone, int FilesTotal, long BytesDone, long BytesTotal, string CurrentFile, bool Skipped);
+    int FilesDone, int FilesTotal, long BytesDone, long BytesTotal, string CurrentFile, bool Skipped)
+{
+    public long BytesReceived { get; init; }
+}
 
 public sealed record DownloadResult(
     int Downloaded, int Skipped, long BytesWritten, long BytesTotal, IReadOnlyList<(string File, string Error)> Failures)
@@ -41,6 +44,7 @@ public sealed class GameDownloader
 
         long bytesDone = 0;
         long downloadedBytes = 0;
+        long received = 0;
         var filesDone = 0;
         var skipped = 0;
         long lastReportTick = 0;
@@ -58,7 +62,10 @@ public sealed class GameDownloader
             {
                 Interlocked.Exchange(ref lastReportTick, now);
             }
-            progress?.Report(new DownloadStats(Volatile.Read(ref filesDone), files.Count, bytes, totalBytes, file, Skipped: false));
+            progress?.Report(new DownloadStats(Volatile.Read(ref filesDone), files.Count, bytes, totalBytes, file, Skipped: false)
+            {
+                BytesReceived = Interlocked.Read(ref received),
+            });
         }
 
         var options = new ParallelOptions
@@ -81,7 +88,10 @@ public sealed class GameDownloader
                 var bd = Interlocked.Add(ref bytesDone, entry.UncompressedSize);
                 Interlocked.Increment(ref filesDone);
                 Interlocked.Increment(ref skipped);
-                progress?.Report(new DownloadStats(Volatile.Read(ref filesDone), files.Count, bd, totalBytes, entry.Name, Skipped: true));
+                progress?.Report(new DownloadStats(Volatile.Read(ref filesDone), files.Count, bd, totalBytes, entry.Name, Skipped: true)
+                {
+                    BytesReceived = Interlocked.Read(ref received),
+                });
                 return;
             }
 
@@ -90,7 +100,7 @@ public sealed class GameDownloader
                 await _downloader.DownloadEntryAsync(
                     entry, destPath,
                     delta => MaybeReport(entry.Name, Interlocked.Add(ref bytesDone, delta), force: false),
-                    token).ConfigureAwait(false);
+                    token, n => Interlocked.Add(ref received, n)).ConfigureAwait(false);
                 Interlocked.Increment(ref filesDone);
                 Interlocked.Add(ref downloadedBytes, entry.UncompressedSize);
                 MaybeReport(entry.Name, Interlocked.Read(ref bytesDone), force: true);

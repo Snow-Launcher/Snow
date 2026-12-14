@@ -58,7 +58,7 @@ Why Snow's code is the way it is. Each record holds one decision: its context, w
 
 - [0035: Battlelog's server browser is read only with unfiltered requests, and its shuffled pages are merged by GUID](0035-content-battlelog-server-browser.md)
 - [0036: bflist.io is the source for live server details and the only list of Venice Unleashed servers](0036-content-bflist-server-api.md)
-- [0037: One token-bucket speed cap is shared by every download in the process, applied on the wire](0037-content-download-speed-cap.md)
+- [0037: One speed cap with a fair queue is shared by every download in the process, applied on the wire](0037-content-download-speed-cap.md)
 - [0038: Friends, player lookups and avatars use free-form SAL queries and EA's identity service](0038-content-friends-over-sal.md)
 - [0039: Downloads leave out unused languages using the game's installerdata.xml locale rules](0039-content-language-filtered-downloads.md)
 - [0040: Ownership comes from three SAL sources, and game metadata from EA's legacy catalog instead of hardcoded profiles](0040-content-ownership-and-catalog-sources.md)

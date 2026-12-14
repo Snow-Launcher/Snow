@@ -22,8 +22,8 @@ ranges. An empty entry has no data to fetch, and a range of 0..-1 is invalid.
   `DeflateStream` (or copies a stored entry), writes to disk and verifies the CRC-32 (IEEE 802.3, polynomial
   `0xEDB88320`). Empty entries are created without a request. A file that fails the CRC check is deleted before the
   error is raised: at full length it would otherwise pass the size check of a later resume.
-- Each read has a 60-second stall timeout that resets before every read, so a stalled connection fails and retries
-  instead of hanging. An entry is tried up to 5 times with backoff of 0.5 s, 1 s, 2 s, 4 s (capped at 8 s); progress
+- Each network read has a 60-second stall timeout that resets before every read (waiting for the speed cap does not
+  count), so a stalled connection fails and retries instead of hanging. An entry is tried up to 5 times with backoff of 0.5 s, 1 s, 2 s, 4 s (capped at 8 s); progress
   reported by a failed attempt is taken back with a negative report before the retry. `HttpRetry` treats an
   `OperationCanceledException` as transient only when the caller's token was not cancelled, i.e. when it came from the
   internal read timeout.

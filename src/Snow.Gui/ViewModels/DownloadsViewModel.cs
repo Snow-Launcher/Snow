@@ -10,6 +10,8 @@ public sealed class DownloadRowViewModel : ObservableObject
 {
     private Snow.App.DownloadJob _job;
     private double _speed;
+    private double _writeSpeed;
+    private long _lastReceived;
     private long _lastBytes;
     private DateTime _lastAt;
 
@@ -44,8 +46,8 @@ public sealed class DownloadRowViewModel : ObservableObject
     {
         get
         {
-            if (_speed <= 0 || _job.Stats is not { BytesTotal: > 0 } s) return "";
-            var left = TimeSpan.FromSeconds((s.BytesTotal - s.BytesDone) / _speed);
+            if (_writeSpeed <= 0 || _job.Stats is not { BytesTotal: > 0 } s) return "";
+            var left = TimeSpan.FromSeconds((s.BytesTotal - s.BytesDone) / _writeSpeed);
             return left.TotalMinutes < 1 ? "Less than a minute left"
                 : left.TotalHours < 1 ? $"About {Math.Ceiling(left.TotalMinutes):0} min left"
                 : $"About {left.TotalHours:0.#} h left";
@@ -78,18 +80,23 @@ public sealed class DownloadRowViewModel : ObservableObject
         var now = DateTime.UtcNow;
         if (job.Stats is { } s && job.State == JobState.Running)
         {
-            if (_lastAt != default && s.BytesDone > _lastBytes)
+            if (_lastAt != default)
             {
-                var instant = (s.BytesDone - _lastBytes) / Math.Max(0.05, (now - _lastAt).TotalSeconds);
-                _speed = _speed <= 0 ? instant : _speed * 0.8 + instant * 0.2;
+                var seconds = Math.Max(0.05, (now - _lastAt).TotalSeconds);
+                _speed = Smoothed(_speed, s.BytesReceived - _lastReceived, seconds);
+                _writeSpeed = Smoothed(_writeSpeed, s.BytesDone - _lastBytes, seconds);
             }
+            _lastReceived = s.BytesReceived;
             _lastBytes = s.BytesDone;
             _lastAt = now;
         }
-        else _speed = 0;
+        else _speed = _writeSpeed = 0;
         _job = job;
         OnPropertyChanged(string.Empty);
     }
+
+    private static double Smoothed(double speed, long bytes, double seconds) =>
+        bytes <= 0 ? speed : speed <= 0 ? bytes / seconds : speed * 0.8 + bytes / seconds * 0.2;
 }
 
 public sealed record SpeedOption(string Label, long BytesPerSecond, bool Chosen, Command Choose);

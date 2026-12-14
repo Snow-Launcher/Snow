@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.4
+
+- **The download speed limit holds steadily.** Before, only the average was right: with many small files, traffic kept jumping up to your full line speed, as if there were no limit.
+- **A low download speed limit no longer makes files start over.** At 2 MB/s, for example, a big file could get almost no data next to the others, restart every minute or so and finally fail.
+- **Downloads show the real download speed.** Before, Snow showed how fast the unpacked files grew, so the speed could look higher than your limit.
+
 ## 0.2.3
 
 - **Battlefield V and other games with EA's anti-cheat start again after EA's December update on Windows.** They could close with "The title is installed in a language that you are not entitled to play", whatever the language or account.
