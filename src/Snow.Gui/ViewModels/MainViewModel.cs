@@ -348,7 +348,6 @@ public sealed class MainViewModel : ObservableObject
     public bool IsOnlineMode => PresenceNow == PresenceMode.Online;
     public bool IsInvisibleMode => PresenceNow == PresenceMode.Invisible;
     public bool IsAwayMode => PresenceNow == PresenceMode.Away;
-    public bool IsOfflineMode => PresenceNow == PresenceMode.Off;
 
     public Command SetPresenceCommand { get; private set; } = null!;
     public Command OpenAccountsCommand { get; private set; } = null!;
@@ -420,7 +419,7 @@ public sealed class MainViewModel : ObservableObject
     private void StatusChanged()
     {
         UiTask.Run(RefreshServerAsync());
-        foreach (var n in new[] { nameof(IsPlaying), nameof(StatusColor), nameof(StatusText), nameof(IsOnlineMode), nameof(IsInvisibleMode), nameof(IsOfflineMode), nameof(IsAwayMode) })
+        foreach (var n in new[] { nameof(IsPlaying), nameof(StatusColor), nameof(StatusText), nameof(IsOnlineMode), nameof(IsInvisibleMode), nameof(IsAwayMode) })
             OnPropertyChanged(n);
     }
 

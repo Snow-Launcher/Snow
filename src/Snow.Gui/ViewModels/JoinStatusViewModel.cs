@@ -99,11 +99,10 @@ public sealed class JoinStatusViewModel : ObservableObject, IDisposable
     public string CancelText => _queue?.IsCurrent == true ? "Leave queue" : "Cancel";
     public bool CanClose => !CanCancel;
 
-    public string? ServerGuid { get => _serverGuid; private set { if (Set(ref _serverGuid, value)) OnPropertyChanged(nameof(CanOpenServer)); } }
+    public string? ServerGuid { get => _serverGuid; private set => Set(ref _serverGuid, value); }
 
     public string? Game => _game;
 
-    public bool CanOpenServer => _game is not null && ServerGuid is not null;
     private string? _serverGuid;
 
     public bool IsQueued => _queue?.IsCurrent == true && IsVisible;
@@ -301,7 +300,7 @@ public sealed class JoinStatusViewModel : ObservableObject, IDisposable
     {
         if (!IsVisible || _find is null) return;
         if (update.Server is { Length: > 0 } server) Server = server.Trim();
-        if (update.Game is { } game && game != _game) { _game = game; OnPropertyChanged(nameof(CanOpenServer)); UiTask.Run(LoadCoverAsync(game)); }
+        if (update.Game is { } game && game != _game) { _game = game; UiTask.Run(LoadCoverAsync(game)); }
         if (update.ServerGuid is { } serverGuid) ServerGuid = serverGuid;
         switch (update.Stage)
         {
