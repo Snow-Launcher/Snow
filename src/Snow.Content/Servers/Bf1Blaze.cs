@@ -25,6 +25,8 @@ public sealed record BlazePlayer(string Name, long PersonaId, int Team, int Rank
     public DateTimeOffset? JoinedAt { get; init; }
 
     public bool Premium { get; init; }
+
+    public bool Commander { get; init; }
 }
 
 public sealed class BlazeException : Exception
@@ -41,6 +43,7 @@ public sealed class Bf1Blaze : IDisposable
 {
     public const string ClientId = "GOS-BlazeServer-BFTUN-PC";
     private const string ServiceName = "battlefield-1-pc";
+    private const string ServerName = "Battlefield 1's server";
     public const long NoEntitlement = 0x003f0001;
     private const string RedirectorThumbprint = "28E13397752F29176C2797D3039A389A871602E8B0705E4E87B3B652ED86BCCE";
     private const string GosCertificateAuthority = "MIIFVTCCBD2gAwIBAgIJAK+NJsjYxWDQMA0GCSqGSIb3DQEBCwUAMIHMMScwJQYDVQQDEx5HT1MgMjAxNSBDZXJ0aWZpY2F0ZSBBdXRob3JpdHkxCzAJBgNVBAYTAlVTMRMwEQYDVQQIEwpDYWxpZm9ybmlhMRUwEwYDVQQHEwxSZWR3b29kIENpdHkxHjAcBgNVBAoTFUVsZWN0cm9uaWMgQXJ0cywgSW5jLjEdMBsGA1UECxMUR2xvYmFsIE9ubGluZSBTdHVkaW8xKTAnBgkqhkiG9w0BCQEWGkdPU0RpcnR5c29ja1N1cHBvcnRAZWEuY29tMB4XDTE5MTAwNTE2NDAzNloXDTMwMDEwMTE2NDAzNlowgcwxJzAlBgNVBAMTHkdPUyAyMDE1IENlcnRpZmljYXRlIEF1dGhvcml0eTELMAkGA1UEBhMCVVMxEzARBgNVBAgTCkNhbGlmb3JuaWExFTATBgNVBAcTDFJlZHdvb2QgQ2l0eTEeMBwGA1UEChMVRWxlY3Ryb25pYyBBcnRzLCBJbmMuMR0wGwYDVQQLExRHbG9iYWwgT25saW5lIFN0dWRpbzEpMCcGCSqGSIb3DQEJARYaR09TRGlydHlzb2NrU3VwcG9ydEBlYS5jb20wggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDMbVS29OSE5yB2AteXSHV+fvtDnD2hlkfBXQeLMHO/nf51lFUh0Ih0Zkyit/6fwDvwYKDbCDMrbvgCBbmHnaxl1QadBejRtvXefaWkfYrLmTG2hZuizjnijGWqB/wVMwcA0XIVEw2HD1yiXtDVv9kDMmKv9e9TNqg02raj7FxqwGf4vjefs8gt8DZKb2sG7reF8n9zbAGEg+TaRtAjmm3xd3wFgZBPakSDeDtxrRLASMhzifGYeHu0CEq66FlX4vwprL/1op1PLGTc15IZHMX625LAkEuo6fINlBqyX90zrv9mkJeyqKUb+m9BsoS6UjSXStPHsj/d28mxE4J36GrNAgMBAAGjggE2MIIBMjAdBgNVHQ4EFgQUIG5PT8/9501rZblXMe3TJTAXhkMwggEBBgNVHSMEgfkwgfaAFCBuT0/P/edNa2W5VzHt0yUwF4ZDoYHSpIHPMIHMMScwJQYDVQQDEx5HT1MgMjAxNSBDZXJ0aWZpY2F0ZSBBdXRob3JpdHkxCzAJBgNVBAYTAlVTMRMwEQYDVQQIEwpDYWxpZm9ybmlhMRUwEwYDVQQHEwxSZWR3b29kIENpdHkxHjAcBgNVBAoTFUVsZWN0cm9uaWMgQXJ0cywgSW5jLjEdMBsGA1UECxMUR2xvYmFsIE9ubGluZSBTdHVkaW8xKTAnBgkqhkiG9w0BCQEWGkdPU0RpcnR5c29ja1N1cHBvcnRAZWEuY29tggkAr40myNjFYNAwDAYDVR0TBAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAQEAPlq0C4darcuWmCaQsc7eJlXxF5rw/up+S+jquu6dH7KBMGcCQ62+67PT1SuH5f+ztL03Rxd1F3Qqt5NkQ+wkrw+whizH3QXGGHWfigPys1PhozW85flw66O/swjg9CPYFhw6azGiMZT3VjZOa5M9BS72Fq+GHaCFxrFdF7jyibT4DWHuti76/Qx9TZ/7ShkZhihBivGY8NbcZN5z604NSKgel04F0kzJpNlzoWZ4bPiV7Erf7KmEunzr1fWx2PKoBgiaPsz36TqkENRdwhkw9AJCn2aSnrA08J8h9ELfYrxuEq4gq2bxUXMw9RM3MjBVXlsyG0I+4scbXjp1Draz6g==";
@@ -68,7 +71,7 @@ public sealed class Bf1Blaze : IDisposable
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly ITimer _idle;
     private (string Host, int Port)? _instance;
-    private BlazeConnection? _connection;
+    private Fire2Connection? _connection;
     private DateTimeOffset _lastUse;
     private DateTimeOffset _refusedUntil;
     private volatile bool _disposed;
@@ -127,7 +130,7 @@ public sealed class Bf1Blaze : IDisposable
         finally { _gate.Release(); }
     }
 
-    private async Task<BlazeConnection> ConnectedAsync(CancellationToken token)
+    private async Task<Fire2Connection> ConnectedAsync(CancellationToken token)
     {
         if (_connection is { } open)
         {
@@ -146,8 +149,8 @@ public sealed class Bf1Blaze : IDisposable
         if (_time.GetUtcNow() < _refusedUntil) throw new BlazeException("Battlefield 1's server refused Snow a moment ago; trying again later.");
         var (host, port) = _instance ??= await LookUpAsync(token).ConfigureAwait(false);
         var code = await _authCode(token).ConfigureAwait(false) ?? throw new BlazeException("EA gave no sign-in code for Battlefield 1.");
-        BlazeConnection connection;
-        try { connection = await BlazeConnection.OpenAsync(host, port, token).ConfigureAwait(false); }
+        Fire2Connection connection;
+        try { connection = new Fire2Connection(await TlsBlazeStream.OpenAsync(host, port, IsBlazeServer, token).ConfigureAwait(false), ServerName); }
         catch (Exception ex) when (ex is SocketException or AuthenticationException or IOException)
         {
             _instance = null;
@@ -214,7 +217,7 @@ public sealed class Bf1Blaze : IDisposable
         return Array.Empty<BlazePlayer>();
     }
 
-    internal static IReadOnlyList<BlazePlayer> ReadRoster(List<object?> roster)
+    internal static IReadOnlyList<BlazePlayer> ReadRoster(List<object?> roster, bool teamless = false)
     {
         var players = new List<BlazePlayer>(roster.Count);
         foreach (var entry in roster.OfType<Dictionary<string, object?>>())
@@ -222,13 +225,14 @@ public sealed class Bf1Blaze : IDisposable
             if (entry.GetValueOrDefault("NAME") is not string name || name.Length == 0) continue;
             var state = entry.GetValueOrDefault("STAT") is long s && Enum.IsDefined(typeof(BlazePlayerState), (int)s) ? (BlazePlayerState)(int)s : BlazePlayerState.Reserved;
             var attributes = entry.GetValueOrDefault("PATT") as Dictionary<object, object?>;
-            var team = state is BlazePlayerState.Playing or BlazePlayerState.Migrating or BlazePlayerState.Leaving
+            var team = !teamless && state is BlazePlayerState.Playing or BlazePlayerState.Migrating or BlazePlayerState.Leaving
                 && entry.GetValueOrDefault("TIDX") is long t and >= 0 and < 2 ? (int)t + 1 : 0;
             players.Add(new BlazePlayer(name, entry.GetValueOrDefault("PID") as long? ?? 0, team,
                 Number(attributes, "rank") ?? 0, Number(attributes, "latency") is > 0 and < 9999 and var ms ? ms : null, state)
             {
                 JoinedAt = entry.GetValueOrDefault("TIME") is long micros && micros > 0 ? DateTimeOffset.FromUnixTimeMilliseconds(micros / 1000) : null,
                 Premium = attributes?.GetValueOrDefault("premium") is string premium && premium.Equals("true", StringComparison.OrdinalIgnoreCase),
+                Commander = entry.GetValueOrDefault("ROLE") is string role && role.Equals("commander", StringComparison.OrdinalIgnoreCase),
             });
         }
         return players;
@@ -250,7 +254,7 @@ public sealed class Bf1Blaze : IDisposable
             ? (host, port) : null;
     }
 
-    internal static bool IsBlazeServer(X509Certificate? certificate, X509Chain? presented, SslPolicyErrors errors)
+    internal static bool IsBlazeServer(object? sender, X509Certificate? certificate, X509Chain? presented, SslPolicyErrors errors)
     {
         if (certificate is null || (errors & (SslPolicyErrors.RemoteCertificateNotAvailable | SslPolicyErrors.RemoteCertificateNameMismatch)) != 0) return false;
         using var chain = new X509Chain();
@@ -266,12 +270,17 @@ public sealed class Bf1Blaze : IDisposable
     private static bool IsRedirector(X509Certificate? certificate) =>
         certificate is not null && string.Equals(Convert.ToHexString(SHA256.HashData(certificate.GetRawCertData())), RedirectorThumbprint, StringComparison.Ordinal);
 
-    private async Task<(string Host, int Port)> LookUpAsync(CancellationToken cancellationToken)
+    private Task<(string Host, int Port)> LookUpAsync(CancellationToken cancellationToken) =>
+        LookUpAsync(_redirector, ServiceName, "Battlefield 1", cancellationToken);
+
+    internal static HttpClient SharedRedirectorClient => SharedRedirector.Value;
+
+    internal static async Task<(string Host, int Port)> LookUpAsync(HttpClient redirector, string service, string game, CancellationToken cancellationToken)
     {
         try
         {
             var request = new XElement("serverinstancerequest",
-                new XElement("name", ServiceName),
+                new XElement("name", service),
                 new XElement("environment", "prod"),
                 new XElement("platform", "Windows"),
                 new XElement("connectionprofile", "standardSecure_v4"),
@@ -281,113 +290,14 @@ public sealed class Bf1Blaze : IDisposable
                 new XElement("clientlocale", 0x656e5553),
                 new XElement("clienttype", "CLIENT_TYPE_GAMEPLAY_USER"));
             using var content = new StringContent(request.ToString(SaveOptions.DisableFormatting), Encoding.UTF8, "application/xml");
-            using var response = await _redirector.PostAsync(Redirector, content, cancellationToken).ConfigureAwait(false);
+            using var response = await redirector.PostAsync(Redirector, content, cancellationToken).ConfigureAwait(false);
             response.EnsureSuccessStatusCode();
             var text = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-            return ReadInstance(text) ?? throw new BlazeException("EA's redirector named no Battlefield 1 server.");
+            return ReadInstance(text) ?? throw new BlazeException($"EA's redirector named no {game} server.");
         }
         catch (HttpRequestException ex)
         {
             throw new BlazeException($"EA's redirector didn't answer ({ex.Message})", ex);
         }
-    }
-}
-
-internal sealed class BlazeConnection : IAsyncDisposable
-{
-    private const int HeaderSize = 16;
-    private readonly TcpClient _tcp;
-    private readonly SslStream _ssl;
-    private int _message;
-
-    public bool Broken { get; private set; }
-
-    private BlazeConnection(TcpClient tcp, SslStream ssl)
-    {
-        _tcp = tcp;
-        _ssl = ssl;
-    }
-
-    public static async Task<BlazeConnection> OpenAsync(string host, int port, CancellationToken cancellationToken)
-    {
-        var tcp = new TcpClient();
-        try
-        {
-            await tcp.ConnectAsync(host, port, cancellationToken).ConfigureAwait(false);
-            var ssl = new SslStream(tcp.GetStream(), leaveInnerStreamOpen: false);
-            var options = new SslClientAuthenticationOptions
-            {
-                TargetHost = host,
-                EnabledSslProtocols = SslProtocols.Tls12,
-                RemoteCertificateValidationCallback = (_, certificate, chain, errors) => Bf1Blaze.IsBlazeServer(certificate, chain, errors),
-            };
-            if (!OperatingSystem.IsWindows()) options.CipherSuitesPolicy = Ciphers();
-            try { await ssl.AuthenticateAsClientAsync(options, cancellationToken).ConfigureAwait(false); }
-            catch
-            {
-                await ssl.DisposeAsync().ConfigureAwait(false);
-                throw;
-            }
-            return new BlazeConnection(tcp, ssl);
-        }
-        catch
-        {
-            tcp.Dispose();
-            throw;
-        }
-    }
-
-    [System.Runtime.Versioning.UnsupportedOSPlatform("windows")]
-    private static CipherSuitesPolicy Ciphers() => new([
-        TlsCipherSuite.TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,
-        TlsCipherSuite.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,
-        TlsCipherSuite.TLS_RSA_WITH_AES_256_GCM_SHA384,
-        TlsCipherSuite.TLS_RSA_WITH_AES_128_GCM_SHA256,
-    ]);
-
-    public async Task<Dictionary<string, object?>> CallAsync(ushort component, ushort command, byte[] body, CancellationToken cancellationToken)
-    {
-        var number = ++_message & 0xffffff;
-        var frame = new byte[HeaderSize + body.Length];
-        BinaryPrimitives.WriteUInt32BigEndian(frame, (uint)body.Length);
-        BinaryPrimitives.WriteUInt16BigEndian(frame.AsSpan(6), component);
-        BinaryPrimitives.WriteUInt16BigEndian(frame.AsSpan(8), command);
-        frame[10] = (byte)(number >> 16);
-        frame[11] = (byte)(number >> 8);
-        frame[12] = (byte)number;
-        body.CopyTo(frame, HeaderSize);
-        Broken = true;
-        await _ssl.WriteAsync(frame, cancellationToken).ConfigureAwait(false);
-        while (true)
-        {
-            var header = await ReadAsync(HeaderSize, cancellationToken).ConfigureAwait(false);
-            var length = (long)BinaryPrimitives.ReadUInt32BigEndian(header) + BinaryPrimitives.ReadUInt16BigEndian(header.AsSpan(4));
-            if (length > 16 * 1024 * 1024) throw new BlazeException("Battlefield 1's server sent an oversized reply.");
-            var payload = await ReadAsync((int)length, cancellationToken).ConfigureAwait(false);
-            var type = header[13] >> 5;
-            var reply = (header[10] << 16) | (header[11] << 8) | header[12];
-            if (type == 2 || reply != number) continue;
-            Broken = false;
-            Dictionary<string, object?> fields;
-            try { fields = Heat2Reader.Read(payload); }
-            catch (FormatException ex) { throw new BlazeException($"Battlefield 1's server sent a reply Snow can't read ({ex.Message})", ex); }
-            var error = fields.GetValueOrDefault("ERRC") as long? ?? 0;
-            if (type == 3 || error != 0)
-                throw new BlazeException($"Battlefield 1's server refused request {component}/{command} (error 0x{error:x8})", error);
-            return fields;
-        }
-    }
-
-    private async Task<byte[]> ReadAsync(int count, CancellationToken cancellationToken)
-    {
-        var buffer = new byte[count];
-        await _ssl.ReadExactlyAsync(buffer, cancellationToken).ConfigureAwait(false);
-        return buffer;
-    }
-
-    public async ValueTask DisposeAsync()
-    {
-        await _ssl.DisposeAsync().ConfigureAwait(false);
-        _tcp.Dispose();
     }
 }

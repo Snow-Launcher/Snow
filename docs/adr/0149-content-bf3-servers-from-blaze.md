@@ -15,14 +15,14 @@ and OpenSSL refuse. Both certificates are MD5-signed by EA's "OTG3 Certificate A
 (exponent 3) is in bf3.exe's DirtySDK certificate table.
 
 ## Decision
-- `Bf3Blaze` asks the redirector for the server, opens an `Ssl3Connection` (Snow's own SSLv3 RC4-MD5 client: key
+- `BlazeServerList.Bf3` asks the redirector for the server, opens an `Ssl3Connection` (Snow's own SSLv3 RC4-MD5 client: key
   derivation, record MACs and both Finished messages are checked), and speaks Fire1 framing (12-byte header) with Heat2.
 - Certificates are trusted only if they are valid now, match the host name and carry an OTG3 signature checked with
-  the OTG3 key Snow carries (`Otg3`). No system trust store is involved, so it works the same on Windows and Linux.
+  the OTG3 key Snow carries (`BlazeAuthority.Otg3`). No system trust store is involved, so it works the same on Windows and Linux.
 - Sign-in is `silentLogin` (1/0x32) with Battlelog's `encryptedToken` from `/bf3/launcher/token/1/{personaId}` and the
   persona id, as BF3 does when Battlelog starts it. A refused sign-in is not retried for 10 minutes.
 - The list is `getGameListSnapshot` (4/100, browser list `RSPGameBrowser`, game version `69`) followed by
-  `getFullGameData` (4/103) for all listed games, 100 per call. The answer is kept for 20 seconds, so a server's
+  `getFullGameData` (4/103) for all listed games, 50 per call. The answer is kept for 20 seconds, so a server's
   details reuse it. Each refresh signs in on a new connection and closes it.
 - Snow no longer reads Battlelog's server list for BF3. Every BF3 server is in Blaze, so the list is bflist.io plus
   Blaze, and the filter saved on battlelog.com (which only limits Battlelog's list) no longer hides servers. Snow never
@@ -47,8 +47,11 @@ and OpenSSL refuse. Both certificates are MD5-signed by EA's "OTG3 Certificate A
 - The BF3 list no longer carries Battlelog's list fields (tick rate, FairFight); a server's details
   still show them from its Battlelog page.
 
+BF4 and Hardline use the same list client; see ADR 0150.
+
 ## Where
-- `src/Snow.Content/Servers/Ssl3Connection.cs` (`Otg3`, `Ssl3Connection`, `Rc4`)
-- `src/Snow.Content/Servers/Bf3Blaze.cs` (`Bf3Blaze`, `Fire1Connection`)
+- `src/Snow.Content/Servers/Ssl3Connection.cs` (`Ssl3Connection`, `Rc4`)
+- `src/Snow.Content/Servers/BlazeAuthority.cs` (`BlazeAuthority.Otg3`)
+- `src/Snow.Content/Servers/BlazeServerList.cs` (`BlazeServerList`); `BlazeChannel.cs` (`Fire1Connection`)
 - `src/Snow.Core/Battlelog/BattlelogSession.cs` (`LoginTokenAsync`)
 - `src/Snow.App/ServerBrowser.cs` (`Merge`, `WithBlaze`, `WithBlazeStates`)

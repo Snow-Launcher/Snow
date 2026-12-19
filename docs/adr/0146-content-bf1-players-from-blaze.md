@@ -57,6 +57,6 @@ Checked live on 2026-12-19 with the active account, outside the game:
 - Not yet checked on Windows.
 
 ## Where
-- `src/Snow.Content/Servers/Bf1Blaze.cs` (`Bf1Blaze`, `BlazeConnection`), `src/Snow.Content/Servers/Heat2.cs`
+- `src/Snow.Content/Servers/Bf1Blaze.cs` (`Bf1Blaze`), `src/Snow.Content/Servers/BlazeChannel.cs` (`Fire2Connection`), `src/Snow.Content/Servers/Heat2.cs`
 - `src/Snow.App/ServerBrowser.cs` (`Bf1PlayersAsync`, `BlazePlayersAsync`, `BlazeCandidates`, `FromBlaze`, `Dispose`),
   `src/Snow.App/SnowSession.cs` (`GetAuthCodeForAsync`)

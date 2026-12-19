@@ -53,15 +53,22 @@ public sealed record GameServer(
         Commanders = bl.Commanders.Max > 0 ? bl.Commanders : null,
     };
 
-    public GameServer WithBlaze(Bf3BlazeServer? blaze, bool countPlayers) => blaze is null ? this : this with
+    public GameServer WithBlaze(BlazeServer? blaze, bool countPlayers) => blaze is null ? this : this with
     {
         Players = countPlayers ? blaze.Playing : Players,
         Queue = countPlayers ? blaze.Queued : Queue,
         MaxPlayers = countPlayers && blaze.MaxPlayers > 0 ? blaze.MaxPlayers : MaxPlayers,
         Password = Password || blaze.Password,
+        Ranked = Ranked ?? blaze.Ranked,
+        PunkBuster = PunkBuster ?? blaze.PunkBuster,
         GameId = blaze.GameId.ToString(CultureInfo.InvariantCulture),
         QueueSlots = QueueSlots ?? (blaze.QueueSlots > 0 ? blaze.QueueSlots : null),
+        SpectatorSlots = SpectatorSlots ?? (blaze.SpectatorSlots > 0 ? blaze.SpectatorSlots : null),
         Reserved = blaze.Reserved > 0 ? blaze.Reserved : null,
+        TickRate = TickRate ?? blaze.TickRate,
+        FairFight = FairFight ?? blaze.FairFight,
+        Preset = Preset ?? ServerBrowser.PresetName(blaze.Preset),
+        Commanders = Commanders ?? (blaze.CommanderSlots > 0 ? (blaze.Commanders, blaze.CommanderSlots) : null),
         Sources = Sources | ServerSource.Blaze,
     };
 
@@ -207,16 +214,16 @@ public sealed partial class ServerBrowser : IDisposable
     private string? _blazeAccount;
     private readonly HashSet<string> _blazeNotOwned = new(StringComparer.Ordinal);
     private string? _gatewayAccount;
-    private Bf3Blaze? _bf3Blaze;
-    private string? _bf3BlazeAccount;
+    private readonly Dictionary<string, BlazeServerList> _blazeLists = new(StringComparer.Ordinal);
+    private string? _blazeListsAccount;
 
     public void Dispose()
     {
         lock (_gatewayLock)
         {
-            _bf3Blaze?.Dispose();
-            _bf3Blaze = null;
-            _bf3BlazeAccount = null;
+            foreach (var list in _blazeLists.Values) list.Dispose();
+            _blazeLists.Clear();
+            _blazeListsAccount = null;
             _blaze?.Dispose();
             _blaze = null;
             _blazeAccount = null;
@@ -232,27 +239,36 @@ public sealed partial class ServerBrowser : IDisposable
         var problems = new List<string>();
         if (IsGatewayGame(game)) return new ServerListResult(await GatewayListAsync(game, problems, cancellationToken).ConfigureAwait(false), problems);
         var bflistTask = BflistAsync(game, problems, cancellationToken);
-        var battlelogTask = game is "vu" or "bf3" || !withBattlelog ? Task.FromResult<IReadOnlyList<BattlelogListedServer>>(Array.Empty<BattlelogListedServer>())
-            : BattlelogAsync(game, problems, cancellationToken);
-        var blazeTask = game == "bf3" && withBattlelog ? Bf3BlazeListAsync(problems, cancellationToken)
-            : Task.FromResult<IReadOnlyList<Bf3BlazeServer>>(Array.Empty<Bf3BlazeServer>());
-        await Task.WhenAll(bflistTask, battlelogTask, blazeTask).ConfigureAwait(false);
-        return new ServerListResult(Merge(game, bflistTask.Result, battlelogTask.Result, blazeTask.Result), problems);
+        var blazeTask = HasBlazeList(game) && withBattlelog ? BlazeListAsync(game, problems, cancellationToken)
+            : Task.FromResult<IReadOnlyList<BlazeServer>>(Array.Empty<BlazeServer>());
+        await Task.WhenAll(bflistTask, blazeTask).ConfigureAwait(false);
+        return new ServerListResult(Merge(game, bflistTask.Result, Array.Empty<BattlelogListedServer>(), blazeTask.Result), problems);
     }
 
-    private Bf3Blaze? Bf3BlazeClient()
+    public static bool HasBlazeList(string game) => game is "bf3" or "bf4" or "bfh";
+
+    private BlazeServerList? BlazeListClient(string game)
     {
         var account = _session.Store.GetActiveId();
         if (account is null) return null;
         lock (_gatewayLock)
         {
-            if (_bf3Blaze is null || _bf3BlazeAccount != account)
+            if (_blazeListsAccount != account)
             {
-                _bf3Blaze?.Dispose();
-                _bf3Blaze = new Bf3Blaze(Bf3SignInAsync);
-                _bf3BlazeAccount = account;
+                foreach (var list in _blazeLists.Values) list.Dispose();
+                _blazeLists.Clear();
+                _blazeListsAccount = account;
             }
-            return _bf3Blaze;
+            if (_blazeLists.TryGetValue(game, out var known)) return known;
+            BlazeServerList? created = game switch
+            {
+                "bf3" => BlazeServerList.Bf3(Bf3SignInAsync),
+                "bf4" => BlazeServerList.Bf4(token => _session.GetAuthCodeForAsync(account, BlazeServerList.Bf4ClientId, token)),
+                "bfh" => BlazeServerList.Bfh(token => _session.GetAuthCodeForAsync(account, BlazeServerList.BfhClientId, token)),
+                _ => null,
+            };
+            if (created is not null) _blazeLists[game] = created;
+            return created;
         }
     }
 
@@ -262,22 +278,27 @@ public sealed partial class ServerBrowser : IDisposable
         && await battlelog.LoginTokenAsync("bf3", cancellationToken).ConfigureAwait(false) is { } token
             ? new Bf3SignIn(token, persona) : null;
 
-    private async Task<IReadOnlyList<Bf3BlazeServer>> Bf3BlazeListAsync(List<string>? problems, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<BlazeServer>> BlazeListAsync(string game, List<string>? problems, CancellationToken cancellationToken)
     {
-        if (Bf3BlazeClient() is not { } blaze) return Array.Empty<Bf3BlazeServer>();
+        var title = GameName(game);
+        if (BlazeListClient(game) is not { } blaze)
+        {
+            if (problems is not null) lock (problems) problems.Add($"Not signed in: private servers and {title}'s own player counts are left out (snow login)");
+            return Array.Empty<BlazeServer>();
+        }
         try
         {
-            if (await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false) is null)
+            if (game == "bf3" && await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false) is null)
             {
-                if (problems is not null) lock (problems) problems.Add("Not signed in: private servers and Battlefield 3's own player counts are left out (snow login)");
-                return Array.Empty<Bf3BlazeServer>();
+                if (problems is not null) lock (problems) problems.Add($"Not signed in: private servers and {title}'s own player counts are left out (snow login)");
+                return Array.Empty<BlazeServer>();
             }
             return await blaze.ListAsync(cancellationToken).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is BlazeException or HttpRequestException || (ex is OperationCanceledException && !cancellationToken.IsCancellationRequested))
         {
-            if (problems is not null) lock (problems) problems.Add($"Battlefield 3's game server list didn't answer ({ex.Message})");
-            return Array.Empty<Bf3BlazeServer>();
+            if (problems is not null) lock (problems) problems.Add($"{title}'s game server list didn't answer ({ex.Message})");
+            return Array.Empty<BlazeServer>();
         }
     }
 
@@ -295,24 +316,6 @@ public sealed partial class ServerBrowser : IDisposable
         }
     }
 
-    private async Task<IReadOnlyList<BattlelogListedServer>> BattlelogAsync(string game, List<string> problems, CancellationToken cancellationToken)
-    {
-        try
-        {
-            if (await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false) is not { } battlelog)
-            {
-                lock (problems) problems.Add("Not signed in: Battlelog's list is left out (snow login)");
-                return Array.Empty<BattlelogListedServer>();
-            }
-            return await BattlelogServerList.ListAsync(battlelog, game, cancellationToken).ConfigureAwait(false);
-        }
-        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
-        {
-            lock (problems) problems.Add($"Battlelog didn't answer ({ex.Message})");
-            return Array.Empty<BattlelogListedServer>();
-        }
-    }
-
     public static bool IsGatewayGame(string game) => game is "bf1" or "bfv";
 
     public static string CantJoinYet(string game) =>
@@ -323,7 +326,14 @@ public sealed partial class ServerBrowser : IDisposable
     public static ServerIdKind KindOf(string id) =>
         id.Contains(':') ? ServerIdKind.Address : id.Length > 0 && id.All(char.IsAsciiDigit) ? ServerIdKind.GameId : ServerIdKind.Guid;
 
-    private static string GameName(string game) => game == "bfv" ? "Battlefield V" : "Battlefield 1";
+    private static string GameName(string game) => game switch
+    {
+        "bf3" => "Battlefield 3",
+        "bf4" => "Battlefield 4",
+        "bfh" => "Battlefield Hardline",
+        "bfv" => "Battlefield V",
+        _ => "Battlefield 1",
+    };
 
     private SpartaGateway? Gateway(string game)
     {
@@ -497,7 +507,7 @@ public sealed partial class ServerBrowser : IDisposable
     }
 
     public static IReadOnlyList<GameServer> Merge(string game, IReadOnlyList<BflistServer> bflist, IReadOnlyList<BattlelogListedServer> battlelog,
-        IReadOnlyList<Bf3BlazeServer>? blaze = null)
+        IReadOnlyList<BlazeServer>? blaze = null)
     {
         var inBlaze = (blaze ?? []).GroupBy(b => b.Guid, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
         var byGuid = battlelog.GroupBy(b => b.Guid, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
@@ -537,7 +547,6 @@ public sealed partial class ServerBrowser : IDisposable
             if (!seen.Add(b.Guid)) continue;
             result.Add(new GameServer(game, b.Guid, b.Name, "", 0, 0, b.MaxPlayers, 0, b.Map, Snow.Core.Game.MapNames.Of(game, b.Map), b.Mode, b.Password, null,
                 b.PunkBuster, b.Region, b.Country, ServerSource.None, Array.Empty<BflistPlayer>())
-                { Preset = PresetName(b.Preset) }
                 .WithBlaze(b, countPlayers: true));
         }
         return result;
@@ -733,8 +742,8 @@ public sealed partial class ServerBrowser : IDisposable
             catch (Exception ex) when (!cancellationToken.IsCancellationRequested) { Fallback.Report(reporter, "Reading the server's Battlelog page", ex); }
         }
 
-        if (server.Game == "bf3" && server.Guid is { } bf3Guid &&
-            (await Bf3BlazeListAsync(null, cancellationToken).ConfigureAwait(false)).FirstOrDefault(b => string.Equals(b.Guid, bf3Guid, StringComparison.OrdinalIgnoreCase)) is { } blaze)
+        if (HasBlazeList(server.Game) && server.Guid is { } blazeGuid &&
+            (await BlazeListAsync(server.Game, null, cancellationToken).ConfigureAwait(false)).FirstOrDefault(b => string.Equals(b.Guid, blazeGuid, StringComparison.OrdinalIgnoreCase)) is { } blaze)
         {
             var withStates = WithBlazeStates(players, blaze.Players);
             players.Clear();

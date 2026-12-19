@@ -1,68 +1,15 @@
 using System.Buffers.Binary;
 using System.Diagnostics.CodeAnalysis;
-using System.Formats.Asn1;
 using System.Net.Sockets;
-using System.Numerics;
 using System.Security.Authentication;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 
 namespace Snow.Content.Servers;
 
-[SuppressMessage("Security", "CA5351", Justification = "EA's OTG3 certificates are MD5-signed and SSLv3 needs MD5; see ADR 0149.")]
-[SuppressMessage("Security", "CA5350", Justification = "SSLv3's key derivation and Finished hash need SHA-1; see ADR 0149.")]
-internal static class Otg3
-{
-    private const string Modulus =
-        "knWhWwgCQLibQC/VnHHEUVhx2PAtk3/TDIscffkqBIbxkNExCsvY1BQSkDs1agZRSUzFde4KRimA8NU6Ubpdahk3M0NoJS3+35UmNnxDZPFWFw7xZ9VpVCD7OlWTXdSXvDrVj9JExZr/zQwx252UfKZmZvtLp174ZE4osaa4c5U=";
-
-    private static readonly BigInteger N = new(Convert.FromBase64String(Modulus), isUnsigned: true, isBigEndian: true);
-    private static readonly BigInteger E = 3;
-
-    private static readonly (string Oid, byte[] Prefix, Func<byte[], byte[]> Hash)[] Algorithms =
-    [
-        ("1.2.840.113549.1.1.4", Convert.FromHexString("3020300c06082a864886f70d020505000410"), MD5.HashData),
-        ("1.2.840.113549.1.1.5", Convert.FromHexString("3021300906052b0e03021a05000414"), SHA1.HashData),
-        ("1.2.840.113549.1.1.11", Convert.FromHexString("3031300d060960864801650304020105000420"), SHA256.HashData),
-    ];
-
-    public static bool Trusts(X509Certificate2 certificate, string host, DateTimeOffset now) =>
-        now >= certificate.NotBefore && now <= certificate.NotAfter && certificate.MatchesHostname(host, allowWildcards: true, allowCommonName: true)
-        && IsSignedByOtg3(certificate.RawData);
-
-    internal static bool IsSignedByOtg3(byte[] der)
-    {
-        try
-        {
-            var outer = new AsnReader(der, AsnEncodingRules.DER).ReadSequence();
-            var signed = outer.ReadEncodedValue().ToArray();
-            var oid = outer.ReadSequence().ReadObjectIdentifier();
-            var signature = outer.ReadBitString(out _);
-            if (Array.Find(Algorithms, a => a.Oid == oid) is not { Prefix: not null } algorithm) return false;
-            var size = (int)((N.GetBitLength() + 7) / 8);
-            if (signature.Length != size) return false;
-            var block = BigInteger.ModPow(new BigInteger(signature, isUnsigned: true, isBigEndian: true), E, N).ToByteArray(isUnsigned: true, isBigEndian: true);
-            var expected = new byte[size];
-            var digest = algorithm.Hash(signed);
-            var info = algorithm.Prefix.Length + digest.Length;
-            expected[1] = 1;
-            expected.AsSpan(2, size - info - 3).Fill(0xff);
-            algorithm.Prefix.CopyTo(expected, size - info);
-            digest.CopyTo(expected, size - digest.Length);
-            var padded = new byte[size];
-            block.CopyTo(padded, size - block.Length);
-            return CryptographicOperations.FixedTimeEquals(padded, expected);
-        }
-        catch (AsnContentException)
-        {
-            return false;
-        }
-    }
-}
-
 [SuppressMessage("Security", "CA5351", Justification = "BF3's Blaze server speaks only SSLv3 with RC4-MD5; see ADR 0149.")]
 [SuppressMessage("Security", "CA5350", Justification = "SSLv3's key derivation and Finished hash need SHA-1; see ADR 0149.")]
-internal sealed class Ssl3Connection : IAsyncDisposable
+internal sealed class Ssl3Connection : IBlazeStream
 {
     private const byte ChangeCipherSpec = 20;
     private const byte Alert = 21;

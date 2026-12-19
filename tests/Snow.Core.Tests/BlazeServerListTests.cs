@@ -11,7 +11,7 @@ using Xunit;
 
 namespace Snow.Core.Tests;
 
-public class Bf3BlazeTests
+public class BlazeServerListTests
 {
     private static byte[] Certificate(string name) => File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Blaze", name + ".der"));
 
@@ -22,9 +22,9 @@ public class Bf3BlazeTests
     {
         using var certificate = X509CertificateLoader.LoadCertificate(Certificate(file));
         var during = new DateTimeOffset(2027, 1, 1, 0, 0, 0, TimeSpan.Zero);
-        Assert.True(Otg3.Trusts(certificate, host, during));
-        Assert.False(Otg3.Trusts(certificate, "example.com", during));
-        Assert.False(Otg3.Trusts(certificate, host, new DateTimeOffset(2040, 1, 1, 0, 0, 0, TimeSpan.Zero)));
+        Assert.True(BlazeAuthority.Otg3.Trusts(certificate, host, during));
+        Assert.False(BlazeAuthority.Otg3.Trusts(certificate, "example.com", during));
+        Assert.False(BlazeAuthority.Otg3.Trusts(certificate, host, new DateTimeOffset(2040, 1, 1, 0, 0, 0, TimeSpan.Zero)));
     }
 
     [Fact]
@@ -32,11 +32,26 @@ public class Bf3BlazeTests
     {
         var der = Certificate("diceprodblapp-08");
         der[200] ^= 1;
-        Assert.False(Otg3.IsSignedByOtg3(der));
+        Assert.False(BlazeAuthority.Otg3.Signed(der));
         using var key = RSA.Create(2048);
         using var own = new CertificateRequest("CN=diceprodblapp-08.ea.com", key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1)
             .CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1));
-        Assert.False(Otg3.Trusts(own, "diceprodblapp-08.ea.com", DateTimeOffset.UtcNow));
+        Assert.False(BlazeAuthority.Otg3.Trusts(own, "diceprodblapp-08.ea.com", DateTimeOffset.UtcNow));
+    }
+
+    [Theory]
+    [InlineData("gos-diceprodblapp-06", "diceprodblapp-06.ea.com")]
+    [InlineData("gos-diceprodblapp-08", "diceprodblapp-08.ea.com")]
+    public void Gos2013_TrustsBf4AndHardlineCertificates_AndOtg3DoesNot(string file, string host)
+    {
+        using var certificate = X509CertificateLoader.LoadCertificate(Certificate(file));
+        var during = new DateTimeOffset(2027, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        Assert.True(BlazeAuthority.Gos2013.Trusts(certificate, host, during));
+        Assert.False(BlazeAuthority.Gos2013.Trusts(certificate, "diceprodblapp-09.ea.com", during));
+        Assert.False(BlazeAuthority.Otg3.Trusts(certificate, host, during));
+        var tampered = Certificate(file);
+        tampered[200] ^= 1;
+        Assert.False(BlazeAuthority.Gos2013.Signed(tampered));
     }
 
     [Fact]
@@ -83,6 +98,81 @@ public class Bf3BlazeTests
     }
 
     [Fact]
+    public void Fire2_FramesAndReadsHeaders()
+    {
+        var frame = Fire2Connection.Frame(0x23, 10, 0x010203, [9]);
+        Assert.Equal("0000000100000023000a01020300000009", Convert.ToHexStringLower(frame));
+        var header = Fire2Connection.Header.Read(Convert.FromHexString("00010000000200040067000005400000"));
+        Assert.Equal((0x10002L, (ushort)4, (ushort)103, 5, 2), (header.Length, header.Component, header.Command, header.Number, header.Kind));
+    }
+
+    [Fact]
+    public async Task Fire1_KeepsNotificationsThatArriveBeforeTheReply_AndThrowsOnAnError()
+    {
+        var notification = new Heat2Writer().Int("DONE", 1).ToArray();
+        var reply = new Heat2Writer().Int("NGD", 2).ToArray();
+        var stream = new ScriptedStream(Fire1(4, 201, 0, 0x2000, 0, notification), Fire1(4, 100, 0, 0x1000, 1, reply), Fire1(1, 10, 0x4003, 0x3000, 2, []));
+        var connection = new Fire1Connection(stream, "Battlefield 4's server");
+        Assert.Equal(2L, (await connection.CallAsync(4, 100, [], CancellationToken.None))["NGD"]);
+        var (component, command, body) = await connection.NextNotificationAsync(CancellationToken.None);
+        Assert.Equal(((ushort)4, (ushort)201, 1L), (component, command, body["DONE"]));
+        var refused = await Assert.ThrowsAsync<BlazeException>(() => connection.CallAsync(1, 10, [], CancellationToken.None));
+        Assert.Equal(0x4003, refused.ErrorCode);
+        Assert.Contains("Battlefield 4's server", refused.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Fire2_KeepsNotificationsThatArriveBeforeTheReply_AndReadsTheErrorField()
+    {
+        var notification = new Heat2Writer().Int("DONE", 1).ToArray();
+        var reply = new Heat2Writer().Int("NGD", 2).ToArray();
+        var refusal = new Heat2Writer().Int("ERRC", 0xd0001).ToArray();
+        var stream = new ScriptedStream(Fire2(4, 201, 0, 2, notification), Fire2(4, 100, 1, 1, reply), Fire2(0x23, 10, 2, 3, refusal));
+        var connection = new Fire2Connection(stream, "Battlefield Hardline's server");
+        Assert.Equal(2L, (await connection.CallAsync(4, 100, [], CancellationToken.None))["NGD"]);
+        Assert.Equal((ushort)201, (await connection.NextNotificationAsync(CancellationToken.None)).Command);
+        Assert.Equal(0xd0001, (await Assert.ThrowsAsync<BlazeException>(() => connection.CallAsync(0x23, 10, [], CancellationToken.None))).ErrorCode);
+        Assert.Equal("00000000000000040064000001000000", Convert.ToHexStringLower(stream.Written[0][..16]));
+    }
+
+    private static byte[] Fire1(ushort component, ushort command, ushort error, ushort type, ushort number, byte[] body)
+    {
+        var header = new byte[12];
+        BinaryPrimitives.WriteUInt16BigEndian(header, (ushort)body.Length);
+        BinaryPrimitives.WriteUInt16BigEndian(header.AsSpan(2), component);
+        BinaryPrimitives.WriteUInt16BigEndian(header.AsSpan(4), command);
+        BinaryPrimitives.WriteUInt16BigEndian(header.AsSpan(6), error);
+        BinaryPrimitives.WriteUInt16BigEndian(header.AsSpan(8), type);
+        BinaryPrimitives.WriteUInt16BigEndian(header.AsSpan(10), number);
+        return [.. header, .. body];
+    }
+
+    private static byte[] Fire2(ushort component, ushort command, int number, int kind, byte[] body)
+    {
+        var frame = Fire2Connection.Frame(component, command, number, body);
+        frame[13] = (byte)(kind << 5);
+        return frame;
+    }
+
+    private sealed class ScriptedStream(params byte[][] replies) : IBlazeStream
+    {
+        private readonly Queue<byte> _incoming = new(replies.SelectMany(r => r));
+
+        public List<byte[]> Written { get; } = [];
+
+        public Task WriteAsync(ReadOnlyMemory<byte> data, CancellationToken cancellationToken)
+        {
+            Written.Add(data.ToArray());
+            return Task.CompletedTask;
+        }
+
+        public Task<byte[]> ReadExactlyAsync(int count, CancellationToken cancellationToken) =>
+            _incoming.Count < count ? throw new EndOfStreamException() : Task.FromResult(Enumerable.Range(0, count).Select(_ => _incoming.Dequeue()).ToArray());
+
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
+
+    [Fact]
     public void Heat2_SkipsTheMarkerBeforeAStruct_AndWritesNestedStructs()
     {
         var inner = new Heat2Writer().String("CFID", "BlazeSDK").ToArray();
@@ -100,8 +190,8 @@ public class Bf3BlazeTests
         {
             ["ADDR"] = new Dictionary<string, object?> { ["VALU"] = new Dictionary<string, object?> { ["HOST"] = "diceprodblapp-08.ea.com", ["IP"] = 1L, ["PORT"] = 10245L } },
         };
-        Assert.Equal(("diceprodblapp-08.ea.com", 10245), Bf3Blaze.ReadInstance(reply));
-        Assert.Null(Bf3Blaze.ReadInstance(new Dictionary<string, object?>()));
+        Assert.Equal(("diceprodblapp-08.ea.com", 10245), BlazeServerList.ReadInstance(reply));
+        Assert.Null(BlazeServerList.ReadInstance(new Dictionary<string, object?>()));
     }
 
     [Fact]
@@ -116,7 +206,7 @@ public class Bf3BlazeTests
                 new Dictionary<string, object?> { ["GAM"] = new Dictionary<string, object?> { ["GID"] = 9L } },
             },
         };
-        Assert.Equal(new[] { 7L, 9L }, Bf3Blaze.ReadGameIds(update));
+        Assert.Equal(new[] { 7L, 9L }, BlazeServerList.ReadGameIds(update));
     }
 
     internal static Dictionary<string, object?> FullGameData() => new()
@@ -142,15 +232,15 @@ public class Bf3BlazeTests
         },
     };
 
-    private static Dictionary<string, object?> Player(string name, long id, long state) => new()
+    private static Dictionary<string, object?> Player(string name, long id, long state, long team = 65535) => new()
     {
-        ["NAME"] = name, ["PID"] = id, ["STAT"] = state, ["TIDX"] = 65535L, ["PATT"] = new Dictionary<object, object?> { ["premium"] = "true" },
+        ["NAME"] = name, ["PID"] = id, ["STAT"] = state, ["TIDX"] = team, ["PATT"] = new Dictionary<object, object?> { ["premium"] = "true" },
     };
 
     [Fact]
     public void ReadServers_TakesAttributesAndCountsPlayersByState()
     {
-        var server = Assert.Single(Bf3Blaze.ReadServers(FullGameData()));
+        var server = Assert.Single(BlazeServerList.ReadServers(FullGameData()));
         Assert.Equal((4222486L, "8d35dd65-7123-4500-aa70-d91e074754f1", "Private Metro", 32), (server.GameId, server.Guid, server.Name, server.MaxPlayers));
         Assert.Equal(("MP_Subway", "ConquestLarge", true, (bool?)true, "EU", "DE", "HARDCORE", 10),
             (server.Map, server.Mode, server.Password, server.PunkBuster, server.Region, server.Country, server.Preset, server.QueueSlots));
@@ -158,10 +248,78 @@ public class Bf3BlazeTests
         Assert.All(server.Players, p => Assert.Equal(0, p.Team));
     }
 
+    private static Dictionary<string, object?> Bf4GameData() => new()
+    {
+        ["LGAM"] = new List<object?>
+        {
+            new Dictionary<string, object?>
+            {
+                ["GAME"] = new Dictionary<string, object?>
+                {
+                    ["GID"] = 18014398529846631L, ["PGID"] = "28773ABE-E620-4D36-9512-C6F4B128F0AD", ["GNAM"] = "Locker 24/7", ["CAP"] = new List<object?> { 66L, 0L, 3L, 1L },
+                    ["QCAP"] = 20L, ["TIDS"] = new List<object?> { 65534L },
+                    ["RNFO"] = new Dictionary<string, object?>
+                    {
+                        ["CRIT"] = new Dictionary<object, object?>
+                        {
+                            ["commander"] = new Dictionary<string, object?> { ["RCAP"] = 2L },
+                            ["soldier"] = new Dictionary<string, object?> { ["RCAP"] = 64L },
+                        },
+                    },
+                    ["ATTR"] = new Dictionary<object, object?>
+                    {
+                        ["level"] = "MP_Prison", ["mode"] = "ConquestLarge", ["secret"] = "", ["punkbuster"] = "NO", ["fairfight"] = "YES", ["servertype"] = "RANKED",
+                        ["tickRate"] = "60", ["preset"] = "NORMAL", ["region"] = "NAm", ["country"] = "US",
+                    },
+                },
+                ["PROS"] = new List<object?>
+                {
+                    Player("Ann", 1, 4, 0), Player("Ben", 2, 4, 0), With(Player("Cid", 3, 4, 0), "ROLE", "commander"), Player("Dee", 4, 0, 0),
+                },
+            },
+        },
+    };
+
+    private static Dictionary<string, object?> With(Dictionary<string, object?> entry, string key, object value)
+    {
+        entry[key] = value;
+        return entry;
+    }
+
+    [Fact]
+    public void ReadServers_TakesBf4sRolesSlotsAndRules_WithoutInventingTeams()
+    {
+        var server = Assert.Single(BlazeServerList.ReadServers(Bf4GameData()));
+        Assert.Equal(("28773abe-e620-4d36-9512-c6f4b128f0ad", 64, 2, 4, 20), (server.Guid, server.MaxPlayers, server.CommanderSlots, server.SpectatorSlots, server.QueueSlots));
+        Assert.Equal((2, 1, 1), (server.Playing, server.Commanders, server.Reserved));
+        Assert.Equal(((bool?)true, (bool?)true, (bool?)false, (int?)60, false), (server.Ranked, server.FairFight, server.PunkBuster, server.TickRate, server.Password));
+        Assert.All(server.Players, p => Assert.Equal(0, p.Team));
+        Assert.True(server.Players.Single(p => p.Name == "Cid").Commander);
+    }
+
+    [Fact]
+    public void ReadServers_UsesTheFirstCapacity_WhenAGameHasNoRoles()
+    {
+        var data = Bf4GameData();
+        var game = (Dictionary<string, object?>)((Dictionary<string, object?>)((List<object?>)data["LGAM"]!)[0]!)["GAME"]!;
+        game.Remove("RNFO");
+        ((Dictionary<object, object?>)game["ATTR"]!)["servertype"] = "PRIVATE";
+        var server = Assert.Single(BlazeServerList.ReadServers(data));
+        Assert.Equal((66, 0, (bool?)null), (server.MaxPlayers, server.CommanderSlots, server.Ranked));
+    }
+
+    [Fact]
+    public void Merge_GivesBf4ServersFromBlaze_TheirCommandersAndRules()
+    {
+        var s = Assert.Single(ServerBrowser.Merge("bf4", [], [], BlazeServerList.ReadServers(Bf4GameData())));
+        Assert.Equal((2, 64, ((int, int)?)(1, 2), (int?)4, (int?)20), (s.Players, s.MaxPlayers, s.Commanders, s.SpectatorSlots, s.QueueSlots));
+        Assert.Equal(((int?)60, (bool?)true, (bool?)true, "Normal"), (s.TickRate, s.FairFight, s.Ranked, s.Preset));
+    }
+
     [Fact]
     public void Merge_AddsPrivateServersFromBlaze_AndCountsOnlyConnectedPlayers()
     {
-        var blaze = Bf3Blaze.ReadServers(FullGameData());
+        var blaze = BlazeServerList.ReadServers(FullGameData());
         var s = Assert.Single(ServerBrowser.Merge("bf3", [], [], blaze));
         Assert.Equal(("8d35dd65-7123-4500-aa70-d91e074754f1", ServerIdKind.Guid, "4222486"), (s.Id, s.IdKind, s.GameId));
         Assert.Equal((2, 32, 1, (int?)2, true), (s.Players, s.MaxPlayers, s.Queue, s.Reserved, s.Password));
@@ -173,7 +331,7 @@ public class Bf3BlazeTests
     [Fact]
     public void Merge_KeepsBflistsCount_ButReplacesBattlelogsSeededCount()
     {
-        var blaze = Bf3Blaze.ReadServers(FullGameData());
+        var blaze = BlazeServerList.ReadServers(FullGameData());
         var guid = blaze[0].Guid;
         var fromBflist = Assert.Single(ServerBrowser.Merge("bf3",
             [new BflistServer(guid, "1.2.3.4", 25200, "Metro", 3, 32, "MP_Subway", "Operation Metro", "ConquestLarge", false, true, true, "EU", "DE", [])], [], blaze));
@@ -187,7 +345,7 @@ public class Bf3BlazeTests
     [Fact]
     public void WithBlazeStates_AddsWaitingPlayers_AndLabelsBattlelogsRoster()
     {
-        var blaze = Bf3Blaze.ReadServers(FullGameData())[0].Players;
+        var blaze = BlazeServerList.ReadServers(FullGameData())[0].Players;
         var teamed = new[] { new ServerPlayer("Ann", 1, null, 10, 1, 0, 30) { PersonaId = "1" }, new ServerPlayer("Ben", 2, null, 5, 0, 1, 40) { PersonaId = "2" } };
         var withTeams = ServerBrowser.WithBlazeStates(teamed, blaze);
         Assert.Equal(new[] { "Ann", "Ben", "Cid", "Dee", "Eve", "Fay" }, withTeams.Select(p => p.Name));
