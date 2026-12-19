@@ -1,5 +1,6 @@
 using Snow.Core.Game;
 using Snow.Core.Platform;
+using static Snow.Core.Tests.TestProfiles;
 
 namespace Snow.Core.Tests;
 
@@ -8,11 +9,6 @@ public class GamesLayoutTests
     private const string Home = "/home/me";
 
     private static GamesLayout Layout(params string[] existing) => new(Home, existing.ToHashSet().Contains);
-
-    private static readonly GameProfile Bf4 = new(
-        Id: "bf4", DisplayName: "Battlefield 4", ExecutableName: "bf4.exe",
-        RegistryKey: @"SOFTWARE\EA Games\Battlefield 4", RegistryKeyFallback: @"SOFTWARE\EA Games\Battlefield 4",
-        RegistryValue: "Install Dir", ContentId: "76889", PipeName: "", ProcessName: "bf4");
 
     [LinuxOnlyFact]
     public void A_new_setup_puts_games_in_Games_Snow_and_each_runners_prefix_under_Prefixes()

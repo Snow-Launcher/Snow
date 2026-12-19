@@ -1,17 +1,12 @@
 using Snow.App;
 using Snow.Core.Game;
+using static Snow.Core.Tests.TestProfiles;
 
 namespace Snow.Core.Tests;
 
 public class GameFilesTests
 {
     private const string UninstallKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall";
-
-    private static readonly GameProfile Bf3 = new(
-        Id: "bf3", DisplayName: "Battlefield 3", ExecutableName: "bf3.exe",
-        RegistryKey: @"SOFTWARE\EA Games\Battlefield 3", RegistryKeyFallback: @"SOFTWARE\EA Games\Battlefield 3",
-        RegistryValue: "Install Dir", ContentId: "71067", PipeName: "venice_snowroller",
-        ProcessName: "bf3");
 
     private static readonly FakeWine Wine = new() { IsNeeded = true };
 
