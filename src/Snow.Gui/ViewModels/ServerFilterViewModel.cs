@@ -77,7 +77,18 @@ public sealed class MapGroup(string name, int? pack, Action<MapGroup, bool> choo
     private Command? _all;
     private Command? _none;
 
-    public string Summary { get => _summary; set => Set(ref _summary, value); }
+    public string Summary { get => _summary; set { if (Set(ref _summary, value)) OnPropertyChanged(nameof(IsOpen)); } }
+
+    private bool? _open;
+
+    public bool IsOpen => _open ?? Summary != "All";
+
+    public Command ToggleCommand => _toggle ??= new Command(() =>
+    {
+        _open = !IsOpen;
+        OnPropertyChanged(nameof(IsOpen));
+    });
+    private Command? _toggle;
     public string? Note { get => _note; set { if (Set(ref _note, value)) OnPropertyChanged(nameof(HasNote)); } }
     public bool HasNote => Note is not null;
 }
@@ -109,7 +120,7 @@ public sealed class ServerFilterViewModel : ObservableObject, IDisposable
         Password = new FilterChoice("Password", "Any", "Hide", false, "Only", v => Change(f => f with { Password = v }));
         PunkBuster = new FilterChoice("PunkBuster", "Any", "On", true, "Off", v => Change(f => f with { PunkBuster = v }));
         FairFight = new FilterChoice("FairFight", "Any", "On", true, "Off", v => Change(f => f with { FairFight = v }));
-        SettingChoices = [Ranked, Password, PunkBuster, FairFight];
+        SettingChoices = [Ranked, PunkBuster, FairFight];
         MinPlayerChips = Singles([(0, "Any"), (1, "1+"), (8, "8+"), (16, "16+"), (32, "32+")], v => f => f with { MinPlayers = v });
         MinFreeChips = Singles([(0, "Any"), (1, "1+"), (2, "2+"), (4, "4+"), (8, "8+")], v => f => f with { MinFree = v });
         PingChips = Singles([(0, "Any"), (50, "50 ms"), (100, "100 ms"), (150, "150 ms")],
@@ -121,7 +132,7 @@ public sealed class ServerFilterViewModel : ObservableObject, IDisposable
             Chip(nameof(ServerSize.UpTo48), "48", _ => Toggle(_filter.Sizes, ServerSize.UpTo48, l => f => f with { Sizes = l })),
             Chip(nameof(ServerSize.Over48), "64 or more", _ => Toggle(_filter.Sizes, ServerSize.Over48, l => f => f with { Sizes = l })),
         ];
-        ResetCommand = new Command(() => Change(_ => new ServerListFilter()));
+        ResetCommand = new Command(() => Change(f => new ServerListFilter { Sort = f.Sort }));
     }
 
     public event Action? Changed;
@@ -133,6 +144,7 @@ public sealed class ServerFilterViewModel : ObservableObject, IDisposable
     public ObservableCollection<FilterChip> ModeChips { get; } = new();
     public ObservableCollection<MapGroup> MapGroups { get; } = new();
     public IReadOnlyList<FilterChip> MinPlayerChips { get; }
+    public ObservableCollection<FilterChip> SortChips { get; } = new();
     public IReadOnlyList<FilterChip> MinFreeChips { get; }
     public IReadOnlyList<FilterChip> SizeChips { get; }
     public ObservableCollection<FilterChip> RegionChips { get; } = new();
@@ -149,6 +161,9 @@ public sealed class ServerFilterViewModel : ObservableObject, IDisposable
     public bool HasModes => ModeChips.Count > 0;
     public bool HasMaps => MapGroups.Count > 0;
     public bool HasRegions => RegionChips.Count > 0;
+    public bool HasPing => _game is not ("bf1" or "bfv");
+    public bool HasRegionsAndPing => HasRegions && HasPing;
+    public bool HasLocation => HasRegions || HasPing;
     public bool HasTickRates => TickRateChips.Count > 0;
     public bool HasPresets => PresetChips.Count > 0;
 
@@ -194,6 +209,11 @@ public sealed class ServerFilterViewModel : ObservableObject, IDisposable
         RegionChips.Clear();
         TickRateChips.Clear();
         PresetChips.Clear();
+        SortChips.Clear();
+        foreach (var n in new[] { nameof(HasPing), nameof(HasRegionsAndPing), nameof(HasLocation) }) OnPropertyChanged(n);
+        var sorts = new List<(int, string)> { ((int)ServerSort.Players, "Players"), ((int)ServerSort.Name, "Name"), ((int)ServerSort.Map, "Map") };
+        if (game is not ("bf1" or "bfv")) sorts.Add(((int)ServerSort.Ping, "Ping"));
+        foreach (var chip in Singles(sorts, v => f => f with { Sort = (ServerSort)v })) SortChips.Add(chip);
         Sync();
         if (_filter.OwnedMapsOnly) CheckOwnedPacks();
         Changed?.Invoke();
@@ -275,6 +295,7 @@ public sealed class ServerFilterViewModel : ObservableObject, IDisposable
         PunkBuster.Show(_filter.PunkBuster);
         FairFight.Show(_filter.FairFight);
         foreach (var chip in MinPlayerChips) chip.IsOn = chip.Key == $"{_filter.MinPlayers}";
+        foreach (var chip in SortChips) chip.IsOn = chip.Key == $"{(int)_filter.Sort}";
         foreach (var chip in MinFreeChips) chip.IsOn = chip.Key == $"{_filter.MinFree}";
         foreach (var chip in PingChips) chip.IsOn = chip.Key == $"{_filter.MaxPing ?? 0}";
         foreach (var chip in SizeChips) chip.IsOn = _filter.Sizes.Any(s => s.ToString() == chip.Key);
@@ -303,7 +324,7 @@ public sealed class ServerFilterViewModel : ObservableObject, IDisposable
         FairFight.Applies = battlelog || _filter.FairFight is not null || _servers.Any(s => s.FairFight is not null);
 
         SyncMaps(game);
-        foreach (var n in new[] { nameof(HasModes), nameof(HasRegions), nameof(HasTickRates), nameof(HasPresets), nameof(HasMaps) })
+        foreach (var n in new[] { nameof(HasModes), nameof(HasRegions), nameof(HasRegionsAndPing), nameof(HasLocation), nameof(HasTickRates), nameof(HasPresets), nameof(HasMaps) })
             OnPropertyChanged(n);
     }
 

@@ -23,6 +23,7 @@ public sealed record ServerListFilter
     public IReadOnlyList<int> TickRates { get; init; } = [];
     public IReadOnlyList<string> Presets { get; init; } = [];
     public bool FriendsOnly { get; init; }
+    public ServerSort Sort { get; init; }
 
     public int Count => new[]
     {
@@ -37,7 +38,7 @@ public sealed record ServerListFilter
         MinPlayers == other.MinPlayers && MinFree == other.MinFree && HideEmpty == other.HideEmpty && HideFull == other.HideFull &&
         Sizes.SequenceEqual(other.Sizes) && Regions.SequenceEqual(other.Regions) && MaxPing == other.MaxPing && Ranked == other.Ranked &&
         Password == other.Password && PunkBuster == other.PunkBuster && FairFight == other.FairFight &&
-        TickRates.SequenceEqual(other.TickRates) && Presets.SequenceEqual(other.Presets) && FriendsOnly == other.FriendsOnly;
+        TickRates.SequenceEqual(other.TickRates) && Presets.SequenceEqual(other.Presets) && FriendsOnly == other.FriendsOnly && Sort == other.Sort;
 
     public override int GetHashCode() => HashCode.Combine(Count, MinPlayers, MinFree, MaxPing, Ranked, Password, PunkBuster, FairFight);
 

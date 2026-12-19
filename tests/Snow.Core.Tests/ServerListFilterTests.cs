@@ -158,12 +158,19 @@ public class ServerListFilterTests
         File.WriteAllText(store.FilePath, """{ "serverFilter": { "hideEmpty": true, "mode": "Rush" } }""");
         Assert.Equal("Rush", store.Load().ServerFilterForAllGames?.Mode);
 
-        var filter = new ServerListFilter { Modes = ["Rush"], Sizes = [ServerSize.UpTo16], TickRates = [60], Ranked = false };
+        var filter = new ServerListFilter { Modes = ["Rush"], Sizes = [ServerSize.UpTo16], TickRates = [60], Ranked = false, Sort = ServerSort.Ping };
         store.Save(store.Load() with { ServerFilterForAllGames = null, ServerFilters = new() { ["bf4"] = filter } });
 
         var read = store.Load();
         Assert.Null(read.ServerFilterForAllGames);
         Assert.Equal(filter, read.ServerFilters["bf4"]);
+    }
+
+    [Fact]
+    public void SortingIsNotCountedAsAFilter()
+    {
+        Assert.Equal(0, new ServerListFilter { Sort = ServerSort.Name }.Count);
+        Assert.NotEqual(new ServerListFilter(), new ServerListFilter { Sort = ServerSort.Name });
     }
 
     [Fact]

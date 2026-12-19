@@ -140,7 +140,7 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
 
     public bool CanSearchPlayers => Game?.Id is not ("bf1" or "bfv");
 
-    public string SearchHint => SearchPlayers ? "Find a player on a server" : "Find a server, map or mode";
+    public string SearchHint => SearchPlayers ? "Player name" : "Server, map or mode";
 
     public string EmptyText => Search.Trim().Length > 0 && SearchPlayers ? "No server lists a player with that name." : "No servers here.";
 
@@ -355,7 +355,7 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
     {
         var text = Search.Trim();
         Servers.Clear();
-        foreach (var s in _all)
+        foreach (var s in ServerBrowser.Sort(_all, i => i.Server, Filters.Filter.Sort))
         {
             s.MatchedPlayer = null;
             var inChip = Chip switch

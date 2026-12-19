@@ -187,15 +187,17 @@ public sealed partial class ServerBrowser : IDisposable
         (filter.PunkBuster is not { } pb || s.PunkBuster == pb) &&
         (!filter.FriendsOnly || s.Friends.Count > 0));
 
-    public static IEnumerable<GameServer> Sort(IEnumerable<GameServer> servers, ServerSort sort)
+    public static IEnumerable<GameServer> Sort(IEnumerable<GameServer> servers, ServerSort sort) => Sort(servers, s => s, sort);
+
+    public static IEnumerable<T> Sort<T>(IEnumerable<T> items, Func<T, GameServer> server, ServerSort sort)
     {
-        var friendsFirst = servers.OrderByDescending(s => s.Friends.Count > 0);
+        var friendsFirst = items.OrderByDescending(i => server(i).Friends.Count > 0);
         return sort switch
         {
-            ServerSort.Name => friendsFirst.ThenBy(s => s.Name.Trim(), StringComparer.OrdinalIgnoreCase),
-            ServerSort.Map => friendsFirst.ThenBy(s => s.MapLabel ?? s.Map ?? "~", StringComparer.OrdinalIgnoreCase).ThenByDescending(s => s.Players),
-            ServerSort.Ping => friendsFirst.ThenBy(s => s.Ping ?? int.MaxValue).ThenByDescending(s => s.Players),
-            _ => friendsFirst.ThenByDescending(s => s.Players).ThenByDescending(s => s.Queue).ThenBy(s => s.Name, StringComparer.OrdinalIgnoreCase),
+            ServerSort.Name => friendsFirst.ThenBy(i => server(i).Name.Trim(), StringComparer.OrdinalIgnoreCase),
+            ServerSort.Map => friendsFirst.ThenBy(i => server(i).MapLabel ?? server(i).Map ?? "~", StringComparer.OrdinalIgnoreCase).ThenByDescending(i => server(i).Players),
+            ServerSort.Ping => friendsFirst.ThenBy(i => server(i).Ping ?? int.MaxValue).ThenByDescending(i => server(i).Players),
+            _ => friendsFirst.ThenByDescending(i => server(i).Players).ThenByDescending(i => server(i).Queue).ThenBy(i => server(i).Name, StringComparer.OrdinalIgnoreCase),
         };
     }
 

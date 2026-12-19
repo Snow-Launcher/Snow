@@ -72,6 +72,15 @@
     <Style Selector="Button.playerrow:pointerover TextBlock.pname">
       <Setter Property="Foreground" Value="{DynamicResource Accent}" />
     </Style>
+    <Style Selector="Button.packhead">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.packhead:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
     <Style Selector="Border.player.friend">
       <Setter Property="Background" Value="#263B8FF5" />
     </Style>
@@ -471,6 +480,14 @@
             <ContentControl.ContentTemplate>
               <DataTemplate x:DataType="vm:ServerFilterViewModel">
                 <StackPanel>
+                  <TextBlock Classes="group" Text="Sort by" />
+                  <Border Classes="fcard">
+                    <StackPanel Classes="frow">
+                      <TextBlock Classes="hint" Text="Servers with friends on them stay on top." Margin="0,0,0,10" />
+                      <ItemsControl ItemsSource="{Binding SortChips}" ItemsPanel="{StaticResource ChipWrap}" ItemTemplate="{StaticResource FilterChipTemplate}" />
+                    </StackPanel>
+                  </Border>
+
                   <StackPanel IsVisible="{Binding HasModes}">
                     <TextBlock Classes="group" Text="Modes" />
                     <Border Classes="fcard">
@@ -498,17 +515,23 @@
                               <StackPanel>
                                 <Border Classes="sep" />
                                 <Grid Classes="row" ColumnDefinitions="*,Auto">
-                                  <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <TextBlock Classes="name" Text="{Binding Name}" VerticalAlignment="Center" />
-                                    <TextBlock Classes="muted" FontSize="12" Text="{Binding Summary}" VerticalAlignment="Center" />
-                                    <TextBlock Foreground="{DynamicResource Warn}" FontSize="12" Text="{Binding Note}" IsVisible="{Binding HasNote}" VerticalAlignment="Center" />
-                                  </StackPanel>
+                                  <Button Classes="packhead" Command="{Binding ToggleCommand}" HorizontalAlignment="Left" ToolTip.Tip="Show or hide this pack's maps">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                      <Panel Width="12">
+                                        <c:Icon Data="{StaticResource IconChevronRight}" Size="12" Foreground="{DynamicResource Text3}" IsVisible="{Binding !IsOpen}" VerticalAlignment="Center" />
+                                        <c:Icon Data="{StaticResource IconChevronDown}" Size="12" Foreground="{DynamicResource Text3}" IsVisible="{Binding IsOpen}" VerticalAlignment="Center" />
+                                      </Panel>
+                                      <TextBlock Classes="name" Text="{Binding Name}" VerticalAlignment="Center" />
+                                      <TextBlock Classes="muted" FontSize="12" Text="{Binding Summary}" VerticalAlignment="Center" />
+                                      <TextBlock Foreground="{DynamicResource Warn}" FontSize="12" Text="{Binding Note}" IsVisible="{Binding HasNote}" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                  </Button>
                                   <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                                     <Button Classes="link" Content="All" Command="{Binding AllCommand}" />
                                     <Button Classes="link" Content="None" Command="{Binding NoneCommand}" />
                                   </StackPanel>
                                 </Grid>
-                                <ItemsControl ItemsSource="{Binding Maps}" Margin="20,-6,20,12">
+                                <ItemsControl ItemsSource="{Binding Maps}" Margin="20,-6,20,12" IsVisible="{Binding IsOpen}">
                                   <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
                                   </ItemsControl.ItemsPanel>
@@ -559,16 +582,16 @@
                     </StackPanel>
                   </Border>
 
-                  <TextBlock Classes="group" Text="Location" />
-                  <Border Classes="fcard">
+                  <TextBlock Classes="group" Text="Location" IsVisible="{Binding HasLocation}" />
+                  <Border Classes="fcard" IsVisible="{Binding HasLocation}">
                     <StackPanel>
                       <StackPanel Classes="frow" IsVisible="{Binding HasRegions}">
                         <TextBlock Classes="name" Text="Regions" />
                         <TextBlock Classes="hint" Text="Pick none to see every region." Margin="0,2,0,10" />
                         <ItemsControl ItemsSource="{Binding RegionChips}" ItemsPanel="{StaticResource ChipWrap}" ItemTemplate="{StaticResource FilterChipTemplate}" />
                       </StackPanel>
-                      <Border Classes="sep" IsVisible="{Binding HasRegions}" />
-                      <StackPanel Classes="frow">
+                      <Border Classes="sep" IsVisible="{Binding HasRegionsAndPing}" />
+                      <StackPanel Classes="frow" IsVisible="{Binding HasPing}">
                         <TextBlock Classes="name" Text="Highest ping" />
                         <TextBlock Classes="hint" Text="Servers whose ping isn't measured yet still show." Margin="0,2,0,10" />
                         <ItemsControl ItemsSource="{Binding PingChips}" ItemsPanel="{StaticResource ChipWrap}" ItemTemplate="{StaticResource FilterChipTemplate}" />
