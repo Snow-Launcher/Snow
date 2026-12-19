@@ -87,7 +87,7 @@ public sealed class SettingsViewModel : ObservableObject
         CommandLineCommand = new Command(() => { if (CommandLineWindow.Open() is { } problem) _reporter.Warn(problem); });
         Languages.Add(new Choice(null, $"Same as the system ({LanguageName(Snow.Core.Game.GameLanguage.SystemLocale())})"));
         foreach (var l in Locales) Languages.Add(new Choice(l, LanguageName(l)));
-        foreach (var (id, name) in new[] { ("bf3", "Battlefield 3"), ("bf4", "Battlefield 4"), ("bfh", "Battlefield Hardline"), ("vu", "Venice Unleashed") })
+        foreach (var (id, name) in new[] { ("bf3", "Battlefield 3"), ("bf4", "Battlefield 4"), ("bfh", "Battlefield Hardline"), ("bf1", "Battlefield 1"), ("bfv", "Battlefield V"), ("vu", "Venice Unleashed") })
             ServerGames.Add(new ServerGameOption(id, name, id == "vu" && !Snow.Core.Game.VeniceUnleashed.IsInstalled ? "Not installed · free with Battlefield 3" : null,
                 ServerGameOn, SetServerGame));
     }

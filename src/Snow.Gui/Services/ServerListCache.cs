@@ -11,6 +11,8 @@ public sealed class ServerListCache(ServerBrowser browser, GuiReporter reporter)
     private readonly object _gate = new();
     private readonly Dictionary<string, int?> _pingByIp = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, Task<ServerDetails>> _details = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, DateTime> _detailsAt = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly TimeSpan LiveDetailsFor = TimeSpan.FromSeconds(30);
 
     public IReadOnlyCollection<string> FriendNames { get; set; } = Array.Empty<string>();
 
@@ -134,12 +136,18 @@ public sealed class ServerListCache(ServerBrowser browser, GuiReporter reporter)
         var key = $"{server.Game}/{server.Guid}";
         lock (_gate)
         {
-            if (_details.TryGetValue(key, out var kept) && !kept.IsFaulted) return kept;
+            if (_details.TryGetValue(key, out var kept) && !kept.IsFaulted && Keep(server, kept, _detailsAt.GetValueOrDefault(key))) return kept;
             var task = Task.Run(() => browser.GetDetailsAsync(server, known, reporter.Background));
             _details[key] = task;
+            _detailsAt[key] = DateTime.UtcNow;
             return task;
         }
     }
+
+    internal static bool Keep(GameServer server, Task<ServerDetails> details, DateTime at) =>
+        !ServerBrowser.IsGatewayGame(server.Game)
+        || !details.IsCompleted
+        || (details.IsCompletedSuccessfully && (details.Result.Players.Count > 0 || server.Game == "bfv") && DateTime.UtcNow - at < LiveDetailsFor);
 
     public Task<IReadOnlyDictionary<string, ServerPlayer>> GetRosterAsync(GameServer server)
     {

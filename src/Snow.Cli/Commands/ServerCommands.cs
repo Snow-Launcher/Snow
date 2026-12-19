@@ -24,6 +24,13 @@ internal sealed class ServerCommands(LaunchServiceFactory launchFactory, ServerB
                 var server = await FindServerAsync(browser, words.Skip(1).ToList(), cts.Token);
                 if (server is null) return 1;
                 if (first == "show") { PrintServerDetails(await browser.GetDetailsAsync(server, ServerBookmarks.LastList(), ConsoleReporter.Instance, cts.Token)); return 0; }
+                if (ServerBrowser.IsGatewayGame(server.Game))
+                {
+                    Console.Error.WriteLine(server.Game == "bfv"
+                        ? "Snow can't join Battlefield V servers yet. Join from the server browser in Battlefield V."
+                        : "Snow can't join Battlefield 1 servers yet. Join from the server browser in Battlefield 4's launcher.");
+                    return 1;
+                }
                 var password = CliSupport.ValueAfter(args, "--password") ?? CliSupport.ValueAfter(args, "--pw");
                 if (server.Password && password is null)
                 {
@@ -69,7 +76,7 @@ internal sealed class ServerCommands(LaunchServiceFactory launchFactory, ServerB
         if (first is null || !ServerBrowser.Games.Contains(first))
         {
             Console.Error.WriteLine("""
-                Usage: snow servers <bf3|bf4|bfh|vu> [text] [--mode m] [--map m] [--region eu|nam|..] [--free n]
+                Usage: snow servers <bf3|bf4|bfh|bf1|bfv|vu> [text] [--mode m] [--map m] [--region eu|nam|..] [--free n]
                                     [--empty] [--no-password] [--ranked] [--pb] [--friends] [--sort players|name|map|ping] [--all]
                        snow servers show <number|guid>        snow servers join <number|guid> [--password p] [--spectate]
                        snow servers fav [add|remove <number|guid>]    snow servers recent
@@ -107,7 +114,7 @@ internal sealed class ServerCommands(LaunchServiceFactory launchFactory, ServerB
         };
         var sort = Enum.TryParse<ServerSort>(CliSupport.ValueAfter(args, "--sort") ?? "players", ignoreCase: true, out var parsedSort) ? parsedSort : ServerSort.Players;
 
-        Console.Error.Write($"Fetching {game.ToUpperInvariant()} servers (bflist.io{(game == "vu" ? "" : " + Battlelog")})...");
+        Console.Error.Write($"Fetching {game.ToUpperInvariant()} servers ({game switch { "bf1" or "bfv" => "EA's Battlefield service", "vu" => "bflist.io", _ => "bflist.io + Battlelog" }})...");
         var result = await browser.ListAsync(game, cts.Token);
         var servers = result.Servers;
         if (args.Contains("--friends") || args.Contains("--friends-only"))
@@ -141,7 +148,7 @@ internal sealed class ServerCommands(LaunchServiceFactory launchFactory, ServerB
         if (words.Count == 1 && int.TryParse(words[0], out var number))
         {
             if (ServerBookmarks.FromLastList(number) is { } listed) return listed;
-            Console.Error.WriteLine($"There's no server {number} in the last list. List them first: snow servers <bf3|bf4|bfh|vu>");
+            Console.Error.WriteLine($"There's no server {number} in the last list. List them first: snow servers <bf3|bf4|bfh|bf1|bfv|vu>");
             return null;
         }
         var game = words.Count > 1 && ServerBrowser.Games.Contains(words[0].ToLowerInvariant()) ? words[0].ToLowerInvariant() : null;
@@ -151,7 +158,7 @@ internal sealed class ServerCommands(LaunchServiceFactory launchFactory, ServerB
         var bookmarked = ServerBookmarks.Favorites.Concat(ServerBookmarks.Recent)
             .FirstOrDefault(r => string.Equals(r.Guid, guid, StringComparison.OrdinalIgnoreCase) && (game is null || r.Game == game));
         game ??= bookmarked?.Game;
-        if (game is null) { Console.Error.WriteLine($"Which game is {guid} on? snow servers show <bf3|bf4|bfh|vu> {guid}"); return null; }
+        if (game is null) { Console.Error.WriteLine($"Which game is {guid} on? snow servers show <bf3|bf4|bfh|bf1|bfv|vu> {guid}"); return null; }
         var all = await browser.ListAsync(game, cancellationToken);
         return all.Servers.FirstOrDefault(s => string.Equals(s.Guid, guid, StringComparison.OrdinalIgnoreCase))
                ?? new GameServer(game, guid, bookmarked?.Name ?? guid, "", 0, 0, 0, 0, null, null, null, false, null, null, null, null,
@@ -205,14 +212,17 @@ internal sealed class ServerCommands(LaunchServiceFactory launchFactory, ServerB
                 Console.WriteLine($"  {line}");
         if (d.Rotation.Count > 0)
             Console.WriteLine($"  Rotation: {string.Join(" → ", d.Rotation.Take(12).Select(r => r.Mode is null ? r.Map : $"{r.Map} ({r.Mode})"))}{(d.Rotation.Count > 12 ? " …" : "")}");
-        if (d.Players.Count == 0) { Console.WriteLine("  No players listed."); return; }
+        if (d.PlayersProblem is { } problem) Console.WriteLine($"  {problem}");
+        if (d.Players.Count == 0) { if (d.PlayersProblem is null) Console.WriteLine("  No players listed."); return; }
         foreach (var team in d.Players.GroupBy(p => p.Team).OrderBy(g => g.Key))
         {
             Console.WriteLine(team.Key == 0
                 ? (d.Players.Any(p => p.Team > 0) ? $"  Joining or spectating ({team.Count()}):" : $"  Players ({team.Count()}):")
                 : $"  Team {team.Key} ({team.Count()}):");
-            foreach (var p in team.OrderByDescending(p => p.Score))
-                Console.WriteLine(team.Key == 0 && p.Score == 0
+            foreach (var p in team.OrderByDescending(p => p.Score).ThenByDescending(p => p.Rank))
+                Console.WriteLine(s.Game == "bf1"
+                    ? $"    {p.Name,-22} {(p.ClanTag is { Length: > 0 } tag ? $"[{tag}]" : ""),-8} rank {p.Rank,-4} {(p.Ping is { } bf1Ms ? $"{bf1Ms}ms" : "")}"
+                    : team.Key == 0 && p.Score == 0
                     ? $"    {p.Name}"
                     : $"    {p.Name,-22} {p.Squad ?? "",-8} {p.Score,6}  {p.Kills,3}/{p.Deaths,-3} {(p.Ping is { } ms ? $"{ms}ms" : "")}");
         }

@@ -1,13 +1,15 @@
+using System.Globalization;
 using System.Net.NetworkInformation;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Snow.Content.Servers;
+using Snow.Core.Auth;
 using Snow.Core.Battlelog;
 
 namespace Snow.App;
 
 [Flags]
-public enum ServerSource { None = 0, Bflist = 1, Battlelog = 2 }
+public enum ServerSource { None = 0, Bflist = 1, Battlelog = 2, Gateway = 4 }
 
 public sealed record GameServer(
     string Game, string Guid, string Name, string Ip, int Port, int Players, int MaxPlayers, int Queue,
@@ -30,6 +32,8 @@ public sealed record GameServer(
     public int? TicketsOf(int team) => team >= 1 && team <= Tickets.Count ? Tickets[team - 1] : null;
 
     public IReadOnlyList<string> Friends { get; init; } = Array.Empty<string>();
+
+    public string? GameId { get; init; }
 
     public string? ModeLabel => ServerBrowser.Label(Mode);
 
@@ -73,6 +77,10 @@ public sealed record ServerPlayer(string Name, int Team, string? Squad, int Scor
 
     public string? ClanTag { get; init; }
 
+    public DateTimeOffset? JoinedAt { get; init; }
+
+    public bool Premium { get; init; }
+
     public string? AccountName { get; init; }
 
     public string? GravatarMd5 { get; init; }
@@ -84,6 +92,8 @@ public sealed record ServerDetails(GameServer Server, string? Description, strin
     public ServerRules? Rules { get; init; }
 
     public IReadOnlyList<RotationEntry> RotationEntries { get; init; } = Array.Empty<RotationEntry>();
+
+    public string? PlayersProblem { get; init; }
 }
 
 public sealed record RotationEntry(string MapCode, string Map, string? Mode, bool Current, bool Next);
@@ -92,7 +102,7 @@ public sealed record ServerRules(string? Preset, int? TickRate, bool FairFight, 
 
 public sealed record ServerRule(string Label, string Value);
 
-public sealed partial class ServerBrowser
+public sealed partial class ServerBrowser : IDisposable
 {
     public static IReadOnlyList<int?> WholeTickets(IReadOnlyList<BflistTeam>? teams) =>
         teams is null ? Array.Empty<int?>() : teams.Select(t => t.Tickets is { } v && v >= 0 ? (int?)(int)Math.Floor(v) : null).ToList();
@@ -109,7 +119,27 @@ public sealed partial class ServerBrowser
         _locator = locator;
     }
 
-    public static readonly string[] Games = { "bf3", "bf4", "bfh", "vu" };
+    public static readonly string[] Games = { "bf3", "bf4", "bfh", "bf1", "bfv", "vu" };
+
+    public static bool HasBattlelogPage(string game) => game is "bf3" or "bf4" or "bfh";
+
+    private readonly object _gatewayLock = new();
+    private readonly Dictionary<string, SpartaGateway> _gateways = new(StringComparer.Ordinal);
+    private Bf1Blaze? _blaze;
+    private string? _blazeAccount;
+    private readonly HashSet<string> _blazeNotOwned = new(StringComparer.Ordinal);
+    private string? _gatewayAccount;
+
+    public void Dispose()
+    {
+        lock (_gatewayLock)
+        {
+            _blaze?.Dispose();
+            _blaze = null;
+            _blazeAccount = null;
+            _gateways.Clear();
+        }
+    }
 
     public Task<ServerListResult> ListAsync(string game, CancellationToken cancellationToken = default) =>
         ListAsync(game, withBattlelog: true, cancellationToken);
@@ -117,6 +147,7 @@ public sealed partial class ServerBrowser
     public async Task<ServerListResult> ListAsync(string game, bool withBattlelog, CancellationToken cancellationToken = default)
     {
         var problems = new List<string>();
+        if (IsGatewayGame(game)) return new ServerListResult(await GatewayListAsync(game, problems, cancellationToken).ConfigureAwait(false), problems);
         var bflistTask = BflistAsync(game, problems, cancellationToken);
         var battlelogTask = game == "vu" || !withBattlelog ? Task.FromResult<IReadOnlyList<BattlelogListedServer>>(Array.Empty<BattlelogListedServer>())
             : BattlelogAsync(game, problems, cancellationToken);
@@ -154,6 +185,166 @@ public sealed partial class ServerBrowser
             lock (problems) problems.Add($"Battlelog didn't answer ({ex.Message})");
             return Array.Empty<BattlelogListedServer>();
         }
+    }
+
+    public static bool IsGatewayGame(string game) => game is "bf1" or "bfv";
+
+    private static string GameName(string game) => game == "bfv" ? "Battlefield V" : "Battlefield 1";
+
+    private SpartaGateway? Gateway(string game)
+    {
+        var account = _session.Store.GetActiveId();
+        if (account is null) return null;
+        lock (_gatewayLock)
+        {
+            if (_gatewayAccount != account)
+            {
+                _gateways.Clear();
+                _gatewayAccount = account;
+            }
+            if (!_gateways.TryGetValue(game, out var gateway))
+            {
+                gateway = new SpartaGateway(game == "bfv" ? SpartaGame.Bfv : SpartaGame.Bf1, token => _session.GetAuthCodeAsync(SpartaGateway.ClientId, token));
+                _gateways[game] = gateway;
+            }
+            return gateway;
+        }
+    }
+
+    private async Task<IReadOnlyList<GameServer>> GatewayListAsync(string game, List<string> problems, CancellationToken cancellationToken)
+    {
+        if (Gateway(game) is not { } gateway)
+        {
+            problems.Add($"Not signed in: {GameName(game)}'s servers need an EA account (snow login)");
+            return Array.Empty<GameServer>();
+        }
+        try
+        {
+            return (await gateway.ListPopulatedAsync(cancellationToken).ConfigureAwait(false)).Select(s => FromGateway(game, s)).ToList();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or JsonException or SpartaGatewayException || (ex is TaskCanceledException && !cancellationToken.IsCancellationRequested))
+        {
+            problems.Add($"EA's Battlefield service didn't answer ({ex.Message})");
+            return Array.Empty<GameServer>();
+        }
+    }
+
+    internal static GameServer FromGateway(string game, SpartaServer s) =>
+        new GameServer(game, s.Guid, s.Name, "", 0, s.Players, s.MaxPlayers, s.Queue, s.Map, s.MapLabel, s.Mode, s.Password, s.Ranked, null,
+            s.Region, s.Country, ServerSource.Gateway, Array.Empty<BflistPlayer>())
+        {
+            GameId = s.GameId,
+            SpectatorSlots = s.SpectatorSlots > 0 ? s.SpectatorSlots : null,
+            QueueSlots = s.QueueSlots > 0 ? s.QueueSlots : null,
+            TickRate = s.TickRate,
+            Preset = s.Official ? "Official" : s.Preset,
+        };
+
+    private async Task<ServerDetails> GatewayDetailsAsync(GameServer server, IReporter? reporter, CancellationToken cancellationToken)
+    {
+        var gameId = server.GameId;
+        SpartaServerDetails? details = null;
+        var gateway = Gateway(server.Game);
+        if (gateway is not null && gameId is null)
+        {
+            try
+            {
+                gameId = (await gateway.ListPopulatedAsync(cancellationToken).ConfigureAwait(false))
+                    .FirstOrDefault(s => string.Equals(s.Guid, server.Guid, StringComparison.OrdinalIgnoreCase))?.GameId;
+            }
+            catch (Exception ex) when (!cancellationToken.IsCancellationRequested) { Fallback.Report(reporter, "Finding the server at EA", ex); }
+        }
+        var playersTask = server.Game == "bf1"
+            ? Bf1PlayersAsync(gameId, reporter, cancellationToken)
+            : Task.FromResult<(IReadOnlyList<ServerPlayer>, string?)>((Array.Empty<ServerPlayer>(), "Snow can't list Battlefield V's players yet; EA shows them only inside the game."));
+        if (gateway is not null && gameId is not null)
+        {
+            try { details = await gateway.GetDetailsAsync(gameId, cancellationToken).ConfigureAwait(false); }
+            catch (Exception ex) when (!cancellationToken.IsCancellationRequested) { Fallback.Report(reporter, "Reading the server's details from EA", ex); }
+        }
+        var (players, problem) = await playersTask.ConfigureAwait(false);
+        return GatewayDetails(server, details, players) with { PlayersProblem = problem };
+    }
+
+    private async Task<(IReadOnlyList<ServerPlayer> Players, string? Problem)> Bf1PlayersAsync(string? gameId, IReporter? reporter, CancellationToken cancellationToken)
+    {
+        if (gameId is null || !long.TryParse(gameId, NumberStyles.None, CultureInfo.InvariantCulture, out var id))
+            return (Array.Empty<ServerPlayer>(), "EA didn't say which game this server runs, so its players can't be looked up.");
+        try
+        {
+            return await BlazePlayersAsync(id, cancellationToken).ConfigureAwait(false) is { } players
+                ? (FromBlaze(players), null)
+                : (Array.Empty<ServerPlayer>(), "EA lists the players only to accounts that own Battlefield 1, and none of your saved accounts does.");
+        }
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            reporter?.Info($"Battlefield 1 players: EA's server didn't answer ({ex.Message}).");
+            if (ex is not (BlazeException or IOException or System.Net.Sockets.SocketException or System.Security.Authentication.AuthenticationException
+                or HttpRequestException or TaskCanceledException or OperationCanceledException or InvalidOperationException))
+                Fallback.Report(reporter, "Reading the players from Battlefield 1's server", ex);
+            return (Array.Empty<ServerPlayer>(), $"Couldn't get the players from EA ({ex.Message.TrimEnd('.')}). Open the server again in a moment to retry.");
+        }
+    }
+
+    private async Task<IReadOnlyList<BlazePlayer>?> BlazePlayersAsync(long gameId, CancellationToken cancellationToken)
+    {
+        var accounts = await _session.Store.ListAsync(cancellationToken).ConfigureAwait(false);
+        List<string> candidates;
+        lock (_gatewayLock) candidates = BlazeCandidates(_blazeAccount, _session.Store.GetActiveId(), accounts, _blazeNotOwned).ToList();
+        foreach (var account in candidates)
+        {
+            Bf1Blaze blaze;
+            lock (_gatewayLock)
+            {
+                if (_blaze is null || _blazeAccount != account)
+                {
+                    _blaze?.Dispose();
+                    _blaze = new Bf1Blaze(token => _session.GetAuthCodeForAsync(account, Bf1Blaze.ClientId, token));
+                    _blazeAccount = account;
+                }
+                blaze = _blaze;
+            }
+            try
+            {
+                return await blaze.PlayersAsync(gameId, cancellationToken).ConfigureAwait(false);
+            }
+            catch (BlazeException ex) when (ex.ErrorCode == Bf1Blaze.NoEntitlement)
+            {
+                lock (_gatewayLock) _blazeNotOwned.Add(account);
+            }
+        }
+        return null;
+    }
+
+    internal static IEnumerable<string> BlazeCandidates(string? connected, string? active, IEnumerable<AccountSummary> accounts, IReadOnlySet<string> notOwned)
+    {
+        var usable = accounts.Where(a => (a.TokenValid || a.Renewable) && a.ReadError is null && !notOwned.Contains(a.Id)).Select(a => a.Id).ToList();
+        return new[] { connected, active }.OfType<string>().Where(usable.Contains).Concat(usable).Distinct(StringComparer.Ordinal);
+    }
+
+    internal static IReadOnlyList<ServerPlayer> FromBlaze(IReadOnlyList<BlazePlayer> players) =>
+        players.Select(p => new ServerPlayer(p.Name, p.Team, null, 0, 0, 0, p.Ping, p.Rank)
+        {
+            PersonaId = p.PersonaId > 0 ? p.PersonaId.ToString(CultureInfo.InvariantCulture) : null,
+            JoinedAt = p.JoinedAt,
+            Premium = p.Premium,
+        }).ToList();
+
+    internal static ServerDetails GatewayDetails(GameServer server, SpartaServerDetails? details, IReadOnlyList<ServerPlayer> players)
+    {
+        if (details is null) return new ServerDetails(server, null, null, Array.Empty<(string, string?)>(), players);
+        var live = FromGateway(server.Game, details.Server) with { Friends = server.Friends };
+        var current = details.Rotation.ToList().FindIndex(r => string.Equals(r.Map, live.MapLabel, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(r.Mode, live.Mode, StringComparison.OrdinalIgnoreCase));
+        var next = current >= 0 && details.Rotation.Count > 1 ? (current + 1) % details.Rotation.Count : -1;
+        var entries = details.Rotation.Select((r, i) => new RotationEntry(r.Map, r.Map, r.Mode, i == current, i == next && i != current)).ToList();
+        var rules = new ServerRules(live.Preset, live.TickRate, details.FairFight,
+            details.Settings.Select(s => new ServerRule(SpartaGateway.Pretty(s.Name) ?? s.Name, SpartaGateway.Pretty(s.Value) ?? s.Value)).ToList());
+        return new ServerDetails(live, details.Server.Description, null, details.Rotation.Select(r => (r.Map, r.Mode)).ToList(), players)
+        {
+            Rules = rules,
+            RotationEntries = entries,
+        };
     }
 
     public static IReadOnlyList<GameServer> Merge(string game, IReadOnlyList<BflistServer> bflist, IReadOnlyList<BattlelogListedServer> battlelog)
@@ -227,6 +418,7 @@ public sealed partial class ServerBrowser
         using var gate = new SemaphoreSlim(24);
         var tasks = servers.Select(async s =>
         {
+            if (s.Ip.Length == 0) return s;
             await gate.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
             {
@@ -327,6 +519,7 @@ public sealed partial class ServerBrowser
     public async Task<ServerDetails> GetDetailsAsync(GameServer server, IReadOnlyList<GameServer>? known, IReporter? reporter,
         CancellationToken cancellationToken = default)
     {
+        if (IsGatewayGame(server.Game)) return await GatewayDetailsAsync(server, reporter, cancellationToken).ConfigureAwait(false);
         string? description = null, message = null;
         ServerRules? rules = null;
         int currentIndex = -1, nextIndex = -1;

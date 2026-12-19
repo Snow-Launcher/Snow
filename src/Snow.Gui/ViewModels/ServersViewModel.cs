@@ -99,8 +99,24 @@ public sealed record PlayerRow(int Place, string Name, string Squad, int Score, 
 
     public bool Unteamed { get; init; }
 
+    public bool HasScores { get; init; } = true;
+
+    public int Rank { get; init; }
+    public bool Premium { get; init; }
+    public TimeSpan? OnServer { get; init; }
+    public string OnServerText => OnServer is { } t ? Duration(t) : "–";
+    public string RankText => Rank > 0 ? $"{Rank}" : "–";
+
+    private static string Duration(TimeSpan t) =>
+        t.TotalMinutes < 1 ? "<1m" : t.TotalHours < 1 ? $"{(int)t.TotalMinutes}m" : $"{(int)t.TotalHours}h {t.Minutes:00}m";
+
     public string Summary => Unteamed
         ? string.Join(" · ", new[] { MineText ?? "", ClanText, AccountText.Length > 0 ? $"EA name {AccountText}" : "", "No team yet" }.Where(x => x.Length > 0))
+        : !HasScores ? string.Join(" · ", new[]
+        {
+            MineText, ClanText.Length > 0 ? ClanText : null, Rank > 0 ? $"Rank {Rank}" : null, Premium ? "Premium" : null,
+            OnServer is { } t ? $"on the server for {Duration(t)}" : null, Ping is { Length: > 0 } and not "–" ? $"{Ping} ms" : null,
+        }.Where(x => x is not null))
         : string.Join(" · ", new[]
         {
             MineText, SquadText == "–" ? "No squad" : $"Squad {SquadText}", $"{Score:N0} points", $"{Kills}/{Deaths}", Ping is { Length: > 0 } and not "–" ? $"{Ping} ms" : null,
@@ -126,6 +142,8 @@ public sealed class RotationTileViewModel(RotationEntry entry) : ObservableObjec
 
 public sealed record TeamView(string Name, IReadOnlyList<PlayerRow> Players, int? Tickets)
 {
+    public bool HasScores => Players.Count == 0 || Players[0].HasScores;
+
     public bool Won { get; init; }
 
     public string Count => $"{Players.Count} players";
@@ -138,7 +156,7 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
 {
     private static readonly Dictionary<string, string> Names = new()
     {
-        ["bf3"] = "Battlefield 3", ["bf4"] = "Battlefield 4", ["bfh"] = "Hardline", ["vu"] = "Venice Unleashed",
+        ["bf3"] = "Battlefield 3", ["bf4"] = "Battlefield 4", ["bfh"] = "Hardline", ["bf1"] = "Battlefield 1", ["bfv"] = "Battlefield V", ["vu"] = "Venice Unleashed",
     };
 
     private readonly ServerListCache _cache;
@@ -208,7 +226,7 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
     {
         Set(ref _libraryError, libraryError, nameof(NoGamesText));
         var wanted = _settings.Load().ServerGames ?? ServerBrowser.Games.ToList();
-        var games = ServerBrowser.Games.Where(g => wanted.Contains(g) && (g == "vu" ? owned.Contains("bf3") : owned.Contains(g))).ToList();
+        var games = ServerBrowser.Games.Where(g => wanted.Contains(g) && Owns(owned, g)).ToList();
         if (Games.Select(g => g.Id).SequenceEqual(games)) return;
         Games.Clear();
         foreach (var g in games) Games.Add(new ServerGameChoice(g, Names[g], c => Game = c));
@@ -216,6 +234,14 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(IsEmpty));
         if (Game is null || !games.Contains(Game.Id)) Game = Games.FirstOrDefault();
     }
+
+    private static bool Owns(IReadOnlyCollection<string> owned, string game) => game switch
+    {
+        "vu" => owned.Contains("bf3"),
+        "bf1" => owned.Contains("bf1") || owned.Contains("battlefield-1"),
+        "bfv" => owned.Contains("bfv") || owned.Contains("battlefield-5"),
+        _ => owned.Contains(game),
+    };
 
     public bool HasGames => Games.Count > 0;
 
@@ -289,7 +315,13 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
 
     public bool SelectedIsCurrent => Selected?.IsCurrent == true;
 
-    public string? JoinTip => SelectedIsCurrent ? "You're already on this server." : null;
+    public string? JoinTip => SelectedIsCurrent ? "You're already on this server."
+        : !SelectedJoinable ? (Selected?.Server.Game == "bfv"
+            ? "Snow can't join Battlefield V servers yet. Join from the server browser in Battlefield V."
+            : "Snow can't join Battlefield 1 servers yet. Join from the server browser in Battlefield 4's launcher.")
+        : null;
+
+    private bool SelectedJoinable => Selected?.Server.Game is not { } game || !ServerBrowser.IsGatewayGame(game);
 
     public void ShowServer(string game, string guid)
     {
@@ -563,7 +595,7 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
             BuildRotation();
             MarkCurrent();
             foreach (var n in new[] { nameof(Teams), nameof(Tags), nameof(Description), nameof(HasDescription), nameof(Message), nameof(HasMessage),
-                         nameof(Rotation), nameof(HasRotation), nameof(Rules), nameof(HasRules), nameof(FriendsHere), nameof(HasFriendsHere), nameof(HasPlayers), nameof(UnteamedPlayers), nameof(HasUnteamedPlayers), nameof(UnteamedTitle), nameof(UnteamedNote), nameof(UnteamedCount) })
+                         nameof(Rotation), nameof(HasRotation), nameof(Rules), nameof(HasRules), nameof(FriendsHere), nameof(HasFriendsHere), nameof(HasPlayers), nameof(PlayersProblem), nameof(HasPlayersProblem), nameof(UnteamedPlayers), nameof(HasUnteamedPlayers), nameof(UnteamedTitle), nameof(UnteamedNote), nameof(UnteamedCount) })
                 OnPropertyChanged(n);
         }
     }
@@ -576,12 +608,15 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
             if (Details is not { } d || Selected is not { } sel) return Array.Empty<TeamView>();
             var friends = sel.Server.Friends.ToHashSet(StringComparer.OrdinalIgnoreCase);
             return d.Players.Where(p => p.Team > 0).GroupBy(p => p.Team).OrderBy(g => g.Key)
-                .Select(g => new TeamView($"Team {g.Key}", g.OrderByDescending(p => p.Score)
+                .Select(g => new TeamView($"Team {g.Key}", g.OrderByDescending(p => p.Score).ThenByDescending(p => p.Rank)
                     .Select((p, i) => Row(sel.Server, p, i + 1, friends)).ToList(), d.Server.TicketsOf(g.Key))).ToList();
         }
     }
 
     public bool HasPlayers => Teams.Count > 0;
+
+    public string? PlayersProblem => Details?.PlayersProblem;
+    public bool HasPlayersProblem => PlayersProblem is not null && !IsLoadingDetails;
 
     public IReadOnlyList<string> Tags
     {
@@ -640,6 +675,7 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
     public bool HasBattlelog => Selected?.Server.Game is "bf3" or "bf4" or "bfh";
 
     public string JoinText => Selected?.Server is not { } s ? "Join"
+        : !SelectedJoinable ? (s.Game == "bfv" ? "Join in Battlefield V" : "Join in BF4's launcher")
         : JoiningSelected && _join.IsQueued ? _join.Position is { } p ? $"Leave queue · position {p}" : "Leave queue"
         : JoiningSelected ? "Joining ..."
         : s.Players < s.MaxPlayers ? "Join"
@@ -651,9 +687,9 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
     private bool JoiningSelected => _join.IsJoining && Selected?.Server is { } s && string.Equals(_join.ServerGuid, s.Guid, StringComparison.OrdinalIgnoreCase);
 
     public bool QueueIsFull => Selected?.Server is { QueueSlots: { } size } s && s.Players >= s.MaxPlayers && s.Queue >= size;
-    public bool CanJoin => JoiningSelected ? _join.IsQueued : !QueueIsFull && !SelectedIsCurrent;
+    public bool CanJoin => JoiningSelected ? _join.IsQueued : SelectedJoinable && !QueueIsFull && !SelectedIsCurrent;
 
-    public bool CanSpectate => Selected?.Server is { } s && (s.SpectatorSlots is > 0 || s.PlayerList.Any(p => p.Type == 1));
+    public bool CanSpectate => SelectedJoinable && Selected?.Server is { } s && (s.SpectatorSlots is > 0 || s.PlayerList.Any(p => p.Type == 1));
 
     public Command JoinCommand { get; }
     public Command SpectateCommand { get; }
@@ -677,7 +713,9 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
 
     private async Task LoadDetailsAsync(ServerItemViewModel item, bool playersShown, bool quiet = false)
     {
-        LoadingText = quiet || !HasBattlelogPage(item.Server) ? null
+        LoadingText = quiet ? null
+            : ServerBrowser.IsGatewayGame(item.Server.Game) ? "Loading the description and rules from EA ..."
+            : !HasBattlelogPage(item.Server) ? null
             : playersShown ? "Loading the description and rules from Battlelog ..."
             : "Loading the description, rules and players from Battlelog ...";
         try
@@ -711,7 +749,7 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
 
     private string? _loadingText;
 
-    public string? LoadingText { get => _loadingText; private set { if (Set(ref _loadingText, value)) OnPropertyChanged(nameof(IsLoadingDetails)); } }
+    public string? LoadingText { get => _loadingText; private set { if (Set(ref _loadingText, value)) { OnPropertyChanged(nameof(IsLoadingDetails)); OnPropertyChanged(nameof(HasPlayersProblem)); } } }
     public bool IsLoadingDetails => LoadingText is not null;
 
     public IReadOnlyList<PlayerRow> UnteamedPlayers
@@ -748,6 +786,11 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
             IsYou = IsYou(p),
             IsYourAccount = !IsYou(p) && IsYourOtherAccount(p),
             RankIcon = ServerListCache.HasPlayersInList(server) ? _ranks.Get(server.Game, p.Rank) : null,
+            HasScores = !ServerBrowser.IsGatewayGame(server.Game),
+            Joinable = !ServerBrowser.IsGatewayGame(server.Game),
+            Rank = p.Rank,
+            Premium = p.Premium,
+            OnServer = p.JoinedAt is { } joined && DateTimeOffset.UtcNow - joined is { } on && on >= TimeSpan.Zero ? on : null,
         };
 
     private readonly SnowSession _session;
@@ -822,7 +865,7 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
 
     public string UnteamedTitle => OnlyBattlelog ? "Players" : "Joining or spectating";
     public string UnteamedNote => OnlyBattlelog ? "Battlelog lists this server's players without teams or scores." : "Not on a team yet.";
-    private bool OnlyBattlelog => Selected?.Server is { } s && !ServerListCache.HasPlayersInList(s);
+    private bool OnlyBattlelog => Selected?.Server is { } s && !ServerListCache.HasPlayersInList(s) && !ServerBrowser.IsGatewayGame(s.Game);
 
     private async Task JoinAsync(bool spectate)
     {

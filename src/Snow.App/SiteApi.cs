@@ -78,7 +78,7 @@ public sealed class SiteApi(SnowSession session, ServerBrowser browser, ISetting
                         : (200, live.ToJsonString());
 
                 default:
-                    return (400, Serialize(new { error = "Ask /snow/status, /snow/servers?game=bf3|bf4|bfh|vu, /snow/server?game=&guid= or /snow/scoreboard?guid=&gameId=." }));
+                    return (400, Serialize(new { error = "Ask /snow/status, /snow/servers?game=bf3|bf4|bfh|bf1|bfv|vu, /snow/server?game=&guid= or /snow/scoreboard?guid=&gameId=." }));
             }
         }
         catch (Exception ex) when (ex is HttpRequestException or JsonException or TaskCanceledException or InvalidOperationException or FormatException)

@@ -64,9 +64,11 @@
                 <Grid ColumnDefinitions="26,*,66,62,54,40" Margin="12,8">
                   <TextBlock Text="#" Classes="head" />
                   <TextBlock Grid.Column="1" Text="Player" Classes="head" />
-                  <TextBlock Grid.Column="2" Text="Squad" Classes="head" />
-                  <TextBlock Grid.Column="3" Text="Score" Classes="head" HorizontalAlignment="Right" />
-                  <TextBlock Grid.Column="4" Text="K/D" Classes="head" HorizontalAlignment="Right" />
+                  <TextBlock Grid.Column="2" Text="Squad" Classes="head" IsVisible="{Binding HasScores}" />
+                  <TextBlock Grid.Column="3" Text="Score" Classes="head" HorizontalAlignment="Right" IsVisible="{Binding HasScores}" />
+                  <TextBlock Grid.Column="4" Text="K/D" Classes="head" HorizontalAlignment="Right" IsVisible="{Binding HasScores}" />
+                  <TextBlock Grid.Column="2" Text="Rank" Classes="head" IsVisible="{Binding !HasScores}" />
+                  <TextBlock Grid.Column="3" Text="On server" Classes="head" HorizontalAlignment="Right" IsVisible="{Binding !HasScores}" />
                   <TextBlock Grid.Column="5" Text="Ping" Classes="head" HorizontalAlignment="Right" IsVisible="{Binding $parent[v:TeamsList].ShowPing}" />
                 </Grid>
                 <ItemsControl ItemsSource="{Binding Players}">
@@ -86,9 +88,14 @@
                                            ToolTip.Tip="Left before the round ended" />
                               </StackPanel>
                             </Grid>
-                            <TextBlock Grid.Column="2" Text="{Binding SquadText}" Foreground="{DynamicResource Text2}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Grid.Column="3" Text="{Binding Score}" FontWeight="Medium" HorizontalAlignment="Right" VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="4" Text="{Binding Kd}" Foreground="{DynamicResource Text2}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="2" Text="{Binding SquadText}" Foreground="{DynamicResource Text2}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" IsVisible="{Binding HasScores}" />
+                            <TextBlock Grid.Column="3" Text="{Binding Score}" FontWeight="Medium" HorizontalAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding HasScores}" />
+                            <TextBlock Grid.Column="4" Text="{Binding Kd}" Foreground="{DynamicResource Text2}" HorizontalAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding HasScores}" />
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" IsVisible="{Binding !HasScores}">
+                              <TextBlock Text="{Binding RankText}" FontWeight="Medium" VerticalAlignment="Center" />
+                              <TextBlock Text="★" FontSize="11" Foreground="{DynamicResource Warn}" VerticalAlignment="Center" IsVisible="{Binding Premium}" ToolTip.Tip="Premium" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="3" Text="{Binding OnServerText}" Foreground="{DynamicResource Text2}" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding !HasScores}" ToolTip.Tip="Time on the server" />
                             <TextBlock Grid.Column="5" Text="{Binding Ping}" Classes="muted" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding $parent[v:TeamsList].ShowPing}" />
                           </Grid>
                           <Button.Flyout>

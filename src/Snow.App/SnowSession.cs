@@ -22,6 +22,16 @@ public sealed class SnowSession
     public async Task<string?> GetAccessTokenAsync(CancellationToken cancellationToken = default) =>
         Store.GetActiveId() is { } id ? await GetAccessTokenForAsync(id, cancellationToken).ConfigureAwait(false) : null;
 
+    public async Task<string?> GetAuthCodeAsync(string clientId, CancellationToken cancellationToken = default) =>
+        Store.GetActiveId() is { } id ? await GetAuthCodeForAsync(id, clientId, cancellationToken).ConfigureAwait(false) : null;
+
+    public async Task<string?> GetAuthCodeForAsync(string accountId, string clientId, CancellationToken cancellationToken = default)
+    {
+        if (await GetAccessTokenForAsync(accountId, cancellationToken).ConfigureAwait(false) is not { } token) return null;
+        var pcSign = await Task.Run(PcSignProvider.Create, cancellationToken).ConfigureAwait(false);
+        return await NucleusAuthCode.ExchangeAsync(Options.AuthorizeEndpoint, clientId, token, pcSign, cancellationToken).ConfigureAwait(false);
+    }
+
     public async Task<string?> GetAccessTokenForAsync(string accountId, CancellationToken cancellationToken = default)
     {
         var account = await Store.LoadAsync(accountId, cancellationToken).ConfigureAwait(false);
