@@ -17,18 +17,11 @@
       <Setter Property="Margin" Value="20,14" />
       <Setter Property="ColumnSpacing" Value="16" />
     </Style>
-    <Style Selector="Border.sep">
-      <Setter Property="Height" Value="1" />
-      <Setter Property="Background" Value="{DynamicResource Line}" />
-    </Style>
     <Style Selector="TextBlock.group">
       <Setter Property="FontSize" Value="13" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Foreground" Value="{DynamicResource Text2}" />
       <Setter Property="Margin" Value="2,0,0,10" />
-    </Style>
-    <Style Selector="TextBlock.name">
-      <Setter Property="FontWeight" Value="Medium" />
     </Style>
     <Style Selector="TextBlock.hint">
       <Setter Property="Foreground" Value="{DynamicResource Text3}" />

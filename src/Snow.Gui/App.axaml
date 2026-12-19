@@ -4,7 +4,7 @@
              RequestedThemeVariant="Default">
   <Application.Styles>
     <FluentTheme />
-    <StyleInclude Source="avares://snow-app/Theme/PlayerRows.axaml" />
+    <StyleInclude Source="avares://snow-app/Theme/SharedStyles.axaml" />
     <Style Selector="FlyoutPresenter, MenuFlyoutPresenter">
       <Setter Property="Cursor" Value="Arrow" />
     </Style>
