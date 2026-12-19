@@ -48,6 +48,6 @@ BF3 and Hardline only opens Battlelog. Venice Unleashed runs on BF3's files but 
 ## Where
 - `src/Snow.Core/Battlelog/JoinService.cs` (`UnlockedAt`, `ShortenCoopCommand`), `src/Snow.App/Host/BattlelogLauncher.cs`
 - `src/Snow.App/Launch/BattlelogJoiner.cs` (`PlaySoloAsync`), `src/Snow.App/Host/HostCommandRunner.cs`, `src/Snow.Cli/Commands/LaunchCommands.cs`
-- `src/Snow.Gui/ViewModels/CoopDialogViewModel.cs`, `src/Snow.Gui/Views/MainWindow.axaml` (`CoopPanel`), `src/Snow.Gui/ViewModels/JoinStatusViewModel.cs` (`RunCoopAsync`), `src/Snow.Core/Game/GameStatus.cs`
+- `src/Snow.Gui/ViewModels/CoopDialogViewModel.cs`, `src/Snow.Gui/Views/MainWindow.axaml` (`CoopPanel`), `src/Snow.Gui/ViewModels/JoinStatusViewModel.Coop.cs` (`RunCoopAsync`), `src/Snow.Core/Game/GameStatus.cs`
 - `src/Snow.Gui/ViewModels/GameViewModel.cs` (`BuildPlayOptions`), `src/Snow.Gui/Services/AppHost.cs` (`PlayCampaignAsync`)
 - `src/Snow.App/DownloadJobs.cs` (`WithVeniceUnleashedAsync`), `src/Snow.App/InstallService.cs` (`AddVeniceUnleashedAsync`)
