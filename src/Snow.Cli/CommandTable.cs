@@ -335,7 +335,7 @@ internal static class CommandTable
             Section = "Servers",
             Usage =
             [
-                new("servers <bf3|bf4|bfh|bf1|bfv|vu> [text] [filters]", "Server browser (bflist.io + Battlelog; BF1 and BFV from EA), numbered"),
+                new("servers <bf3|bf4|bfh|bf1|bfv|vu> [text] [filters]", "Server browser (bflist.io + Battlelog, plus EA's game server for BF3; BF1 and BFV from EA), numbered"),
                 new("servers show <number>", "A server's details, players and map rotation"),
                 new("servers join <number> [--password p]", "Join one from the last list (--spectate: as spectator)"),
                 new("servers fav [add|remove <number>]", "Your favourite servers"),

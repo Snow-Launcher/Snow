@@ -152,7 +152,7 @@ public sealed record TeamView(string Name, IReadOnlyList<PlayerRow> Players, int
 
     public bool Won { get; init; }
 
-    public string Count => $"{Players.Count} players";
+    public string Count => Players.Count == 1 ? "1 player" : $"{Players.Count} players";
 
     public string TicketsText => Tickets is { } t ? (t == 1 ? "1 ticket" : $"{t} tickets") : "";
     public bool HasTickets => Tickets is not null;
@@ -642,6 +642,7 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
             if ((rules?.TickRate ?? s.TickRate) is { } hz) tags.Add($"{hz} Hz");
             if (rules?.FairFight ?? s.FairFight == true) tags.Add("FairFight");
             if (s.Commanders is { } cmd) tags.Add($"Commanders {cmd.Current}/{cmd.Max}");
+            if (s.Reserved is { } reserved) tags.Add(reserved == 1 ? "1 slot reserved" : $"{reserved} slots reserved");
             if (s.Players >= s.MaxPlayers)
                 tags.Insert(0, s.QueueSlots is { } size ? $"Full · {s.Queue}/{size} in queue" : s.Queue > 0 ? $"Full · {s.Queue} in queue" : "Full");
             return tags;
@@ -770,7 +771,7 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
         }
     }
 
-    public string UnteamedCount => $"{UnteamedPlayers.Count} players";
+    public string UnteamedCount => UnteamedPlayers.Count == 1 ? "1 player" : $"{UnteamedPlayers.Count} players";
 
     private PlayerRow Row(GameServer server, ServerPlayer player, int place, HashSet<string> friends) => RowOf(server, WithRoster(server, player), place, friends);
 
@@ -872,11 +873,19 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
     public bool HasUnteamedPlayers => UnteamedPlayers.Count > 0;
 
     public string UnteamedTitle => TeamsUnknown ? "Players" : "Not on a team";
-    public string UnteamedNote => TeamsUnknown ? "Battlelog lists this server's players without teams or scores." : StateCounts(UnteamedPlayers.Select(p => p.State));
-    private bool TeamsUnknown => UnteamedPlayers is { Count: > 0 } rows && rows.All(p => p.State == PlayerState.TeamUnknown);
+    public string UnteamedNote => string.Join(" · ", new[] { TeamsUnknown ? "Teams and scores aren't known for this server" : "", StateCounts(UnteamedPlayers.Select(p => p.State)) }
+        .Where(part => part.Length > 0));
+    private bool TeamsUnknown => UnteamedPlayers.Any(p => p.State == PlayerState.TeamUnknown);
 
     internal static string StateCounts(IEnumerable<PlayerState> states) => string.Join(" · ", states.GroupBy(s => s).OrderBy(g => g.Key)
-        .Where(g => PlayerRow.StateLabel(g.Key).Length > 0).Select(g => $"{g.Count()} {PlayerRow.StateLabel(g.Key).ToLowerInvariant()}"));
+        .Where(g => PlayerRow.StateLabel(g.Key).Length > 0).Select(g => CountOf(g.Key, g.Count())));
+
+    private static string CountOf(PlayerState state, int count) => (state, count) switch
+    {
+        (PlayerState.Reserved, not 1) => $"{count} slots reserved",
+        (PlayerState.Commander, not 1) => $"{count} commanders",
+        _ => $"{count} {PlayerRow.StateLabel(state).ToLowerInvariant()}",
+    };
 
     private async Task JoinAsync(bool spectate)
     {

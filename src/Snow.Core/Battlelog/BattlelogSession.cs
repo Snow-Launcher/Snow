@@ -165,6 +165,21 @@ public sealed class BattlelogSession : IDisposable
 
     public Task<string> GetXhrAsync(string path, CancellationToken cancellationToken) => GetJsonAsync(path, false, cancellationToken);
 
+    public async Task<string?> LoginTokenAsync(string section, CancellationToken cancellationToken) =>
+        ReadLoginToken(await GetAjaxAsync($"/{section}/launcher/token/1/{PersonaId}", cancellationToken).ConfigureAwait(false));
+
+    internal static string? ReadLoginToken(string answer)
+    {
+        var json = Regex.Replace(answer.Trim(), @"^[\w$.]*\(\s*|\s*\)\s*;?$", "");
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            return doc.RootElement.TryGetProperty("data", out var data) && data.ValueKind == JsonValueKind.Object
+                   && data.TryGetProperty("encryptedToken", out var token) && token.GetString() is { Length: > 0 } value ? value : null;
+        }
+        catch (JsonException) { return null; }
+    }
+
     private async Task<string> GetJsonAsync(string path, bool navigation, CancellationToken cancellationToken)
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, Host + path);

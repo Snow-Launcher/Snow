@@ -9,7 +9,7 @@ using Snow.Core.Battlelog;
 namespace Snow.App;
 
 [Flags]
-public enum ServerSource { None = 0, Bflist = 1, Battlelog = 2, Gateway = 4 }
+public enum ServerSource { None = 0, Bflist = 1, Battlelog = 2, Gateway = 4, Blaze = 8 }
 
 public enum ServerIdKind { Guid, GameId, Address }
 
@@ -23,6 +23,8 @@ public sealed record GameServer(
     public int? SpectatorSlots { get; init; }
 
     public int? QueueSlots { get; init; }
+
+    public int? Reserved { get; init; }
 
     public int? TickRate { get; init; }
     public bool? FairFight { get; init; }
@@ -49,6 +51,18 @@ public sealed record GameServer(
         FairFight = bl.FairFight,
         Preset = ServerBrowser.PresetName(bl.Preset),
         Commanders = bl.Commanders.Max > 0 ? bl.Commanders : null,
+    };
+
+    public GameServer WithBlaze(Bf3BlazeServer? blaze, bool countPlayers) => blaze is null ? this : this with
+    {
+        Players = countPlayers ? blaze.Playing : Players,
+        Queue = countPlayers ? blaze.Queued : Queue,
+        MaxPlayers = countPlayers && blaze.MaxPlayers > 0 ? blaze.MaxPlayers : MaxPlayers,
+        Password = Password || blaze.Password,
+        GameId = blaze.GameId.ToString(CultureInfo.InvariantCulture),
+        QueueSlots = QueueSlots ?? (blaze.QueueSlots > 0 ? blaze.QueueSlots : null),
+        Reserved = blaze.Reserved > 0 ? blaze.Reserved : null,
+        Sources = Sources | ServerSource.Blaze,
     };
 
     public string DisplayName => ServerBrowser.Tidy(Name);
@@ -193,11 +207,16 @@ public sealed partial class ServerBrowser : IDisposable
     private string? _blazeAccount;
     private readonly HashSet<string> _blazeNotOwned = new(StringComparer.Ordinal);
     private string? _gatewayAccount;
+    private Bf3Blaze? _bf3Blaze;
+    private string? _bf3BlazeAccount;
 
     public void Dispose()
     {
         lock (_gatewayLock)
         {
+            _bf3Blaze?.Dispose();
+            _bf3Blaze = null;
+            _bf3BlazeAccount = null;
             _blaze?.Dispose();
             _blaze = null;
             _blazeAccount = null;
@@ -215,8 +234,46 @@ public sealed partial class ServerBrowser : IDisposable
         var bflistTask = BflistAsync(game, problems, cancellationToken);
         var battlelogTask = game == "vu" || !withBattlelog ? Task.FromResult<IReadOnlyList<BattlelogListedServer>>(Array.Empty<BattlelogListedServer>())
             : BattlelogAsync(game, problems, cancellationToken);
-        await Task.WhenAll(bflistTask, battlelogTask).ConfigureAwait(false);
-        return new ServerListResult(Merge(game, bflistTask.Result, battlelogTask.Result), problems);
+        var blazeTask = game == "bf3" && withBattlelog ? Bf3BlazeListAsync(problems, cancellationToken)
+            : Task.FromResult<IReadOnlyList<Bf3BlazeServer>>(Array.Empty<Bf3BlazeServer>());
+        await Task.WhenAll(bflistTask, battlelogTask, blazeTask).ConfigureAwait(false);
+        return new ServerListResult(Merge(game, bflistTask.Result, battlelogTask.Result, blazeTask.Result), problems);
+    }
+
+    private Bf3Blaze? Bf3BlazeClient()
+    {
+        var account = _session.Store.GetActiveId();
+        if (account is null) return null;
+        lock (_gatewayLock)
+        {
+            if (_bf3Blaze is null || _bf3BlazeAccount != account)
+            {
+                _bf3Blaze?.Dispose();
+                _bf3Blaze = new Bf3Blaze(Bf3SignInAsync);
+                _bf3BlazeAccount = account;
+            }
+            return _bf3Blaze;
+        }
+    }
+
+    private async Task<Bf3SignIn?> Bf3SignInAsync(CancellationToken cancellationToken) =>
+        await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false) is { } battlelog
+        && long.TryParse(battlelog.PersonaId, NumberStyles.None, CultureInfo.InvariantCulture, out var persona)
+        && await battlelog.LoginTokenAsync("bf3", cancellationToken).ConfigureAwait(false) is { } token
+            ? new Bf3SignIn(token, persona) : null;
+
+    private async Task<IReadOnlyList<Bf3BlazeServer>> Bf3BlazeListAsync(List<string>? problems, CancellationToken cancellationToken)
+    {
+        if (Bf3BlazeClient() is not { } blaze) return Array.Empty<Bf3BlazeServer>();
+        try
+        {
+            return await blaze.ListAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is BlazeException or HttpRequestException || (ex is OperationCanceledException && !cancellationToken.IsCancellationRequested))
+        {
+            if (problems is not null) lock (problems) problems.Add($"Battlefield 3's game server list didn't answer ({ex.Message})");
+            return Array.Empty<Bf3BlazeServer>();
+        }
     }
 
     private static async Task<IReadOnlyList<BflistServer>> BflistAsync(string game, List<string> problems, CancellationToken cancellationToken)
@@ -395,6 +452,19 @@ public sealed partial class ServerBrowser : IDisposable
         return new[] { connected, active }.OfType<string>().Where(usable.Contains).Concat(usable).Distinct(StringComparer.Ordinal);
     }
 
+    internal static IReadOnlyList<ServerPlayer> WithBlazeStates(IReadOnlyList<ServerPlayer> players, IReadOnlyList<BlazePlayer> blaze)
+    {
+        if (blaze.Count == 0) return players;
+        var fromBlaze = FromBlaze(blaze).Select(p => p is { State: PlayerState.Playing, Team: 0 } ? p with { State = PlayerState.TeamUnknown } : p).ToList();
+        if (players.Count == 0) return fromBlaze;
+        var byBlaze = new PlayerIndex(fromBlaze);
+        var result = players.Select(p => p.State == PlayerState.TeamUnknown && byBlaze.Find(p) is { State: not PlayerState.TeamUnknown } b
+            ? p with { State = b.State, JoinedAt = p.JoinedAt ?? b.JoinedAt } : p).ToList();
+        var listed = new PlayerIndex(players);
+        result.AddRange(fromBlaze.Where(b => b.State is PlayerState.Joining or PlayerState.Reserved or PlayerState.Queued && listed.Find(b) is null));
+        return result;
+    }
+
     internal static IReadOnlyList<ServerPlayer> FromBlaze(IReadOnlyList<BlazePlayer> players) =>
         players.Select(p => new ServerPlayer(p.Name, p.Team, null, 0, 0, 0, p.Ping, p.Rank)
         {
@@ -421,8 +491,10 @@ public sealed partial class ServerBrowser : IDisposable
         };
     }
 
-    public static IReadOnlyList<GameServer> Merge(string game, IReadOnlyList<BflistServer> bflist, IReadOnlyList<BattlelogListedServer> battlelog)
+    public static IReadOnlyList<GameServer> Merge(string game, IReadOnlyList<BflistServer> bflist, IReadOnlyList<BattlelogListedServer> battlelog,
+        IReadOnlyList<Bf3BlazeServer>? blaze = null)
     {
+        var inBlaze = (blaze ?? []).GroupBy(b => b.Guid, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
         var byGuid = battlelog.GroupBy(b => b.Guid, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
         var modeNames = new Dictionary<string, string>();
         var mapLabels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -444,7 +516,7 @@ public sealed partial class ServerBrowser : IDisposable
                 b.Region ?? (bl is null ? null : BattlelogServerList.RegionName(bl.RegionCode)), b.Country ?? bl?.Country,
                 bl is null ? ServerSource.Bflist : ServerSource.Bflist | ServerSource.Battlelog, b.Players)
                 { IdKind = b.Guid.Length > 0 ? ServerIdKind.Guid : ServerIdKind.Address, SpectatorSlots = bl?.SpectatorSlots, QueueSlots = bl is { QueueSlots: > 0 } q ? q.QueueSlots : null, Tickets = WholeTickets(b.Teams) }
-                .WithBattlelog(bl));
+                .WithBattlelog(bl).WithBlaze(inBlaze.GetValueOrDefault(key), countPlayers: false));
         }
         foreach (var bl in battlelog)
         {
@@ -453,7 +525,15 @@ public sealed partial class ServerBrowser : IDisposable
                 bl.Map, (bl.Map is null ? null : mapLabels.GetValueOrDefault(bl.Map)) ?? Snow.Core.Game.MapNames.Of(game, bl.Map), ModeOf(game, bl.ModeCode, modeNames),
                 bl.Password, bl.Ranked, bl.PunkBuster, BattlelogServerList.RegionName(bl.RegionCode), bl.Country, ServerSource.Battlelog,
                 Array.Empty<BflistPlayer>()) { SpectatorSlots = bl.SpectatorSlots, QueueSlots = bl.QueueSlots > 0 ? bl.QueueSlots : null }
-                .WithBattlelog(bl));
+                .WithBattlelog(bl).WithBlaze(inBlaze.GetValueOrDefault(bl.Guid), countPlayers: true));
+        }
+        foreach (var b in blaze ?? [])
+        {
+            if (!seen.Add(b.Guid)) continue;
+            result.Add(new GameServer(game, b.Guid, b.Name, "", 0, 0, b.MaxPlayers, 0, b.Map, Snow.Core.Game.MapNames.Of(game, b.Map), b.Mode, b.Password, null,
+                b.PunkBuster, b.Region, b.Country, ServerSource.None, Array.Empty<BflistPlayer>())
+                { Preset = PresetName(b.Preset) }
+                .WithBlaze(b, countPlayers: true));
         }
         return result;
     }
@@ -648,6 +728,15 @@ public sealed partial class ServerBrowser : IDisposable
             catch (Exception ex) when (!cancellationToken.IsCancellationRequested) { Fallback.Report(reporter, "Reading the server's Battlelog page", ex); }
         }
 
+        if (server.Game == "bf3" && server.Guid is { } bf3Guid &&
+            (await Bf3BlazeListAsync(null, cancellationToken).ConfigureAwait(false)).FirstOrDefault(b => string.Equals(b.Guid, bf3Guid, StringComparison.OrdinalIgnoreCase)) is { } blaze)
+        {
+            var withStates = WithBlazeStates(players, blaze.Players);
+            players.Clear();
+            players.AddRange(withStates);
+            server = server.WithBlaze(blaze, countPlayers: !server.Sources.HasFlag(ServerSource.Bflist) && players.All(p => p.Team == 0));
+        }
+
         var mapLabels = (known ?? Array.Empty<GameServer>()).Append(server)
             .Where(s => s.Map is not null && s.MapLabel is not null).GroupBy(s => s.Map!, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g => g.Key, g => g.First().MapLabel!, StringComparer.OrdinalIgnoreCase);
@@ -741,6 +830,11 @@ public sealed partial class ServerBrowser : IDisposable
     internal static string? PresetName(int preset) => preset switch
     {
         1 => "Normal", 2 => "Hardcore", 4 => "Infantry only", 8 => "Custom", 16 => "Classic", _ => null,
+    };
+
+    internal static string? PresetName(string? preset) => preset?.ToUpperInvariant() switch
+    {
+        "NORMAL" => "Normal", "HARDCORE" or "HCNOMAP" => "Hardcore", "INFANTRY" => "Infantry only", "CUSTOM" => "Custom", "CLASSIC" => "Classic", _ => null,
     };
 
     internal static ServerRules? ReadRules(string json)

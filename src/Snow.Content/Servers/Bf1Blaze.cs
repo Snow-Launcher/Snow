@@ -209,25 +209,29 @@ public sealed class Bf1Blaze : IDisposable
         foreach (var game in games.OfType<Dictionary<string, object?>>())
         {
             if (game.GetValueOrDefault("GAME") is Dictionary<string, object?> info && info.GetValueOrDefault("GID") is long id && id != gameId) continue;
-            if (game.GetValueOrDefault("PROS") is not List<object?> roster) return Array.Empty<BlazePlayer>();
-            var players = new List<BlazePlayer>(roster.Count);
-            foreach (var entry in roster.OfType<Dictionary<string, object?>>())
-            {
-                if (entry.GetValueOrDefault("NAME") is not string name || name.Length == 0) continue;
-                var state = entry.GetValueOrDefault("STAT") is long s && Enum.IsDefined(typeof(BlazePlayerState), (int)s) ? (BlazePlayerState)(int)s : BlazePlayerState.Reserved;
-                var attributes = entry.GetValueOrDefault("PATT") as Dictionary<object, object?>;
-                var team = state is BlazePlayerState.Playing or BlazePlayerState.Migrating or BlazePlayerState.Leaving
-                    && entry.GetValueOrDefault("TIDX") is long t and >= 0 and < 2 ? (int)t + 1 : 0;
-                players.Add(new BlazePlayer(name, entry.GetValueOrDefault("PID") as long? ?? 0, team,
-                    Number(attributes, "rank") ?? 0, Number(attributes, "latency") is > 0 and < 9999 and var ms ? ms : null, state)
-                {
-                    JoinedAt = entry.GetValueOrDefault("TIME") is long micros && micros > 0 ? DateTimeOffset.FromUnixTimeMilliseconds(micros / 1000) : null,
-                    Premium = attributes?.GetValueOrDefault("premium") is string premium && premium.Equals("true", StringComparison.OrdinalIgnoreCase),
-                });
-            }
-            return players;
+            return game.GetValueOrDefault("PROS") is List<object?> roster ? ReadRoster(roster) : Array.Empty<BlazePlayer>();
         }
         return Array.Empty<BlazePlayer>();
+    }
+
+    internal static IReadOnlyList<BlazePlayer> ReadRoster(List<object?> roster)
+    {
+        var players = new List<BlazePlayer>(roster.Count);
+        foreach (var entry in roster.OfType<Dictionary<string, object?>>())
+        {
+            if (entry.GetValueOrDefault("NAME") is not string name || name.Length == 0) continue;
+            var state = entry.GetValueOrDefault("STAT") is long s && Enum.IsDefined(typeof(BlazePlayerState), (int)s) ? (BlazePlayerState)(int)s : BlazePlayerState.Reserved;
+            var attributes = entry.GetValueOrDefault("PATT") as Dictionary<object, object?>;
+            var team = state is BlazePlayerState.Playing or BlazePlayerState.Migrating or BlazePlayerState.Leaving
+                && entry.GetValueOrDefault("TIDX") is long t and >= 0 and < 2 ? (int)t + 1 : 0;
+            players.Add(new BlazePlayer(name, entry.GetValueOrDefault("PID") as long? ?? 0, team,
+                Number(attributes, "rank") ?? 0, Number(attributes, "latency") is > 0 and < 9999 and var ms ? ms : null, state)
+            {
+                JoinedAt = entry.GetValueOrDefault("TIME") is long micros && micros > 0 ? DateTimeOffset.FromUnixTimeMilliseconds(micros / 1000) : null,
+                Premium = attributes?.GetValueOrDefault("premium") is string premium && premium.Equals("true", StringComparison.OrdinalIgnoreCase),
+            });
+        }
+        return players;
     }
 
     private static int? Number(Dictionary<object, object?>? attributes, string key) =>

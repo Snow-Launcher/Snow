@@ -61,6 +61,7 @@ Why Snow's code is the way it is. Each record holds one decision: its context, w
 - [0145: Battlefield 1 servers come from EA's Battlefield service, the one the Battlefield launcher uses](0145-content-bf1-servers-from-eas-battlefield-service.md)
 - [0146: Battlefield 1 players come from BF1's Blaze server](0146-content-bf1-players-from-blaze.md)
 - [0147: Battlefield V servers come from EA's Battlefield service on its own host](0147-content-bfv-servers-from-eas-battlefield-service.md)
+- [0149: Battlefield 3 servers also come from BF3's Blaze server, over SSLv3](0149-content-bf3-servers-from-blaze.md)
 - [0037: One speed cap with a fair queue is shared by every download in the process, applied on the wire](0037-content-download-speed-cap.md)
 - [0038: Friends, player lookups and avatars use free-form SAL queries and EA's identity service](0038-content-friends-over-sal.md)
 - [0039: Downloads leave out unused languages using the game's installerdata.xml locale rules](0039-content-language-filtered-downloads.md)

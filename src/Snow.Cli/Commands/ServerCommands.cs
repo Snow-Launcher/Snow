@@ -117,7 +117,7 @@ internal sealed class ServerCommands(LaunchServiceFactory launchFactory, ServerB
         };
         var sort = Enum.TryParse<ServerSort>(CliSupport.ValueAfter(args, "--sort") ?? "players", ignoreCase: true, out var parsedSort) ? parsedSort : ServerSort.Players;
 
-        Console.Error.Write($"Fetching {game.ToUpperInvariant()} servers ({game switch { "bf1" or "bfv" => "EA's Battlefield service", "vu" => "bflist.io", _ => "bflist.io + Battlelog" }})...");
+        Console.Error.Write($"Fetching {game.ToUpperInvariant()} servers ({game switch { "bf1" or "bfv" => "EA's Battlefield service", "vu" => "bflist.io", "bf3" => "bflist.io + Battlelog + EA's game server", _ => "bflist.io + Battlelog" }})...");
         var result = await browser.ListAsync(game, cts.Token);
         var servers = result.Servers;
         if (args.Contains("--friends") || args.Contains("--friends-only"))
@@ -206,9 +206,10 @@ internal sealed class ServerCommands(LaunchServiceFactory launchFactory, ServerB
         var s = d.Server;
         Console.WriteLine(s.DisplayName);
         Console.WriteLine($"  {s.Game.ToUpperInvariant()} · {s.MapLabel ?? s.Map ?? "?"} · {s.ModeLabel ?? "?"} · {s.Players}/{s.MaxPlayers}" +
-                          (s.Queue > 0 ? $" (+{s.Queue} queued)" : "") + (s.Password ? " · password" : "") +
+                          (s.Queue > 0 ? $" (+{s.Queue} queued)" : "") + (s.Reserved is { } reserved ? $" · {reserved} slots reserved" : "") + (s.Password ? " · password" : "") +
                           (s.Ranked == true ? " · ranked" : "") + (s.PunkBuster == true ? " · PunkBuster" : ""));
         if (s.Ip.Length > 0) Console.WriteLine($"  {s.Address} · {s.Region ?? "?"}{(s.Country is null ? "" : " / " + s.Country)} · {s.Id}");
+        else if (s.Sources.HasFlag(ServerSource.Blaze)) Console.WriteLine($"  Address not public · {s.Region ?? "?"}{(s.Country is null ? "" : " / " + s.Country)} · {s.Id}");
         if (d.Message is { } message) Console.WriteLine($"  \"{message}\"");
         if (d.Description is { } description)
             foreach (var line in description.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(6))

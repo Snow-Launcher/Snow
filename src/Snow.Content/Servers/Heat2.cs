@@ -40,6 +40,14 @@ internal sealed class Heat2Writer
         return this;
     }
 
+    public Heat2Writer Struct(string tag, Heat2Writer members)
+    {
+        Tag(tag, 3);
+        _bytes.AddRange(members._bytes);
+        _bytes.Add(0);
+        return this;
+    }
+
     public byte[] ToArray() => _bytes.ToArray();
 
     internal static byte[] EncodeTag(string tag)
@@ -101,6 +109,7 @@ internal static class Heat2Reader
     private static Dictionary<string, object?> Struct(ReadOnlySpan<byte> data, ref int position, bool top)
     {
         var fields = new Dictionary<string, object?>(StringComparer.Ordinal);
+        if (!top && position < data.Length && data[position] == 2) position++;
         while (position < data.Length)
         {
             if (data[position] == 0)
