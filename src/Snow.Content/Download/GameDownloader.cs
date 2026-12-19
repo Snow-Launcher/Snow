@@ -19,7 +19,6 @@ public sealed record DownloadResult(
 public sealed class GameDownloader
 {
     private readonly ZipDownloader _downloader;
-    private readonly HttpClient? _http;
 
     public int Concurrency { get; init; } = 16;
 
@@ -27,11 +26,8 @@ public sealed class GameDownloader
 
     public bool VerifyExisting { get; init; }
 
-    public GameDownloader(string url, HttpClient? http = null, DownloadThrottle? throttle = null)
-    {
-        _http = http;
+    public GameDownloader(string url, HttpClient? http = null, DownloadThrottle? throttle = null) =>
         _downloader = new ZipDownloader(url, http, throttle);
-    }
 
     public async Task<DownloadResult> DownloadAsync(
         IReadOnlyList<ZipEntry> entries, string targetDir, IProgress<DownloadStats>? progress,

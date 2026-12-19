@@ -5,13 +5,8 @@ namespace Snow.Content.Library;
 public sealed class EntitlementService
 {
     private readonly SalGraphQlClient _sal;
-    private readonly string _locale;
 
-    public EntitlementService(SalGraphQlClient sal, string locale = "en_US")
-    {
-        _sal = sal;
-        _locale = locale;
-    }
+    public EntitlementService(SalGraphQlClient sal) => _sal = sal;
 
     public Task<IReadOnlyList<OwnedGame>> GetOwnedGamesAsync(CancellationToken cancellationToken) =>
         GetOwnedAsync("DIGITAL_FULL_GAME", cancellationToken);

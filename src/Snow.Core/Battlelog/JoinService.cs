@@ -236,7 +236,7 @@ public sealed class JoinService
 
     private string? _queueServerGuid;
 
-    private async Task<int?> QueueCountAsync(string gameId, CancellationToken cancellationToken)
+    private async Task<int?> QueueCountAsync(CancellationToken cancellationToken)
     {
         if (_queueServerGuid is null) return null;
         try
@@ -285,7 +285,7 @@ public sealed class JoinService
                     case "POSITION":
                         lastHeard = DateTime.UtcNow;
                         var position = root.ValueKind == JsonValueKind.Object && root.TryGetProperty("data", out var d) ? Str(d, "queuePosition") : null;
-                        if (round++ % 2 == 0) waiting = await QueueCountAsync(gameId, cancellationToken) ?? waiting;
+                        if (round++ % 2 == 0) waiting = await QueueCountAsync(cancellationToken) ?? waiting;
                         var message = position is null ? "Waiting in the server queue ..."
                             : waiting is { } all && int.TryParse(position, out var place) && all >= place ? $"In the server queue: position {position} of {all}."
                             : $"In the server queue: position {position}.";

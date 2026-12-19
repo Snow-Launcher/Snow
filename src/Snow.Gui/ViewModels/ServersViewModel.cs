@@ -168,7 +168,6 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
 
     private readonly ServerListCache _cache;
     private readonly ServerBrowser _browser;
-    private readonly GuiReporter _reporter;
     private readonly AppUi _ui;
     private readonly JoinStatusViewModel _join;
     private readonly AppHost _host;
@@ -184,7 +183,7 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
     private ServerDetails? _details;
     private CancellationTokenSource? _loading;
 
-    public ServersViewModel(ServerListCache cache, ServerBrowser browser, GuiReporter reporter, AppUi ui,
+    public ServersViewModel(ServerListCache cache, ServerBrowser browser, AppUi ui,
         MapArtStore mapArt, JoinStatusViewModel join, AppHost host, GameResolver resolver, ISettingsStore settings,
         SnowSession session, MapDlcCheck mapCheck, RankIconStore ranks, ServerPasswords passwords, PlayerBlocking blocking, PlayerRequests requests)
     {
@@ -208,7 +207,6 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
         _ui = ui;
         _cache = cache;
         _browser = browser;
-        _reporter = reporter;
         _host = host;
         host.Changed += () => Avalonia.Threading.Dispatcher.UIThread.Post(MarkCurrent);
         _resolver = resolver;

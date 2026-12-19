@@ -1,6 +1,6 @@
 namespace Snow.Cli;
 
-internal sealed class FriendsCommands(SnowSession session, FriendsHub friendsHub, FriendLocator friendLocator, GameResolver gameResolver, LaunchServiceFactory launchFactory)
+internal sealed class FriendsCommands(FriendsHub friendsHub, FriendLocator friendLocator, GameResolver gameResolver, LaunchServiceFactory launchFactory)
 {
     internal async Task<int> PlayerAsync(string[] args)
     {
@@ -94,13 +94,13 @@ internal sealed class FriendsCommands(SnowSession session, FriendsHub friendsHub
 
                 case "online":
                 case "watch":
-                    return await FriendsPresenceAsync(hub, session, action == "watch",
+                    return await FriendsPresenceAsync(hub, action == "watch",
                         int.TryParse(CliSupport.ValueAfter(args, "--wait"), out var w) ? w : 5, args.Contains("--json"),
                         args.Contains("--include-me"), CliSupport.ValueAfter(args, "--playing"));
 
                 case "join":
                     if (target is null) { Console.Error.WriteLine("Usage: snow friends join <name> [--password <p>] [--server-only] [--spectate]"); return 2; }
-                    return await JoinFriendAsync(hub, session, target, password,
+                    return await JoinFriendAsync(hub, target, password,
                         squad: !args.Contains("--server-only"), spectate: args.Contains("--spectate"));
 
                 case "search":
@@ -171,7 +171,7 @@ internal sealed class FriendsCommands(SnowSession session, FriendsHub friendsHub
         catch (SalGraphQlException ex) { Console.Error.WriteLine(ex.Message); return 1; }
     }
 
-    private async Task<int> JoinFriendAsync(FriendsHub hub, SnowSession snowSession, string name, string? password, bool squad, bool spectate)
+    private async Task<int> JoinFriendAsync(FriendsHub hub, string name, string? password, bool squad, bool spectate)
     {
         PresenceSession presence;
         try { presence = await hub.OpenPresenceAsync(); }
@@ -223,7 +223,7 @@ internal sealed class FriendsCommands(SnowSession session, FriendsHub friendsHub
             ConsoleReporter.Instance, command.FriendPersonaId, cts.Token) ? 0 : 1;
     }
 
-    private async Task<int> FriendsPresenceAsync(FriendsHub hub, SnowSession snowSession, bool watch, int waitSeconds, bool json, bool includeMe, string? playing)
+    private async Task<int> FriendsPresenceAsync(FriendsHub hub, bool watch, int waitSeconds, bool json, bool includeMe, string? playing)
     {
         PresenceSession session;
         try { session = await hub.OpenPresenceAsync(includeMe, playing); }

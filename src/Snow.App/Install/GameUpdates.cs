@@ -80,7 +80,7 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
 
         var location = await content.GetDownloadUrlAsync(profile.OfferId!, live.BuildId, cancellationToken).ConfigureAwait(false);
         if (location is null) return new UpdateCheck(profile, dir, installed.Version, live.GameVersion, UpdateState.NoBuild, "no download URL");
-        var entries = await NeededEntriesAsync(location.Url, dir, profile, cancellationToken).ConfigureAwait(false);
+        var entries = await NeededEntriesAsync(location.Url, dir, cancellationToken).ConfigureAwait(false);
         var differingFiles = entries.Where(e => !SameSize(dir, e)).Select(e => e.Name).ToList();
         var differing = differingFiles.Count;
         if (differing == 0) InstalledBuild.Record(dir, live.BuildId, live.GameVersion);
@@ -260,7 +260,7 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
         if (removed > 0) reporter.Info($"{profile.DisplayName}: removed {removed} file(s) the current build no longer has.");
     }
 
-    private static async Task<List<Snow.Content.Download.ZipEntry>> NeededEntriesAsync(string url, string dir, GameProfile profile, CancellationToken cancellationToken) =>
+    private static async Task<List<Snow.Content.Download.ZipEntry>> NeededEntriesAsync(string url, string dir, CancellationToken cancellationToken) =>
         Needed(await EntriesAsync(url, cancellationToken).ConfigureAwait(false), dir);
 
     private static async Task<List<Snow.Content.Download.ZipEntry>> EntriesAsync(string url, CancellationToken cancellationToken) =>
@@ -299,7 +299,7 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
         var content = new ContentService(sal);
         if (await content.GetBuildAsync(profile.OfferId!, InstalledBuild.Pinned(dir), cancellationToken).ConfigureAwait(false) is not { } live) return null;
         if (await content.GetDownloadUrlAsync(profile.OfferId!, live.BuildId, cancellationToken).ConfigureAwait(false) is not { } location) return null;
-        var entries = await NeededEntriesAsync(location.Url, dir, profile, cancellationToken).ConfigureAwait(false);
+        var entries = await NeededEntriesAsync(location.Url, dir, cancellationToken).ConfigureAwait(false);
         return await InstalledBuildEntriesAsync(content, profile, dir, live.BuildId, cancellationToken).ConfigureAwait(false) is { } previous &&
                ChangedBetweenBuilds(entries, previous, name => File.Exists(HostPath.Combine(dir, name))) is var changed
             ? new UpdateChanges(changed.Select(e => (e.Name.Replace('\\', '/'), e.CompressedSize)).OrderBy(f => f.Item1, StringComparer.OrdinalIgnoreCase).ToList(), entries.Count)

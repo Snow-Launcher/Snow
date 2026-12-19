@@ -22,7 +22,7 @@ public sealed class MainViewModel : ObservableObject
     private GameViewModel? _game;
     private DialogViewModel? _dialog;
 
-    public MainViewModel(SnowSession session, LibraryViewModel library, DownloadsViewModel downloads, SettingsViewModel settings, ServersViewModel servers, FriendsViewModel friends, NotificationsViewModel notifications, GamePages gamePages, AppHost host, GuiReporter reporter, AppUi ui,
+    public MainViewModel(SnowSession session, LibraryViewModel library, DownloadsViewModel downloads, SettingsViewModel settings, ServersViewModel servers, FriendsViewModel friends, NotificationsViewModel notifications, GamePages gamePages, AppHost host, AppUi ui,
         FriendsHub friendsHub, AvatarStore avatarStore, JoinStatusViewModel join, ISettingsStore settingsStore, ServerListCache serverList, AppNavigation navigation, GameOwners owners, ReportsViewModel reports, PlayerViewModel player, EaPlayMembership eaPlay, LogsViewModel logs, ToastFeed toasts, ChatViewModel chat)
     {
         Chat = chat;
