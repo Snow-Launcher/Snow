@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace Snow.Content.Social.Presence;
 
 internal sealed record PresenceSessionCreated(string SessionId, byte[] Token);

@@ -1,5 +1,4 @@
 using Snow.App;
-using Xunit;
 
 namespace Snow.Core.Tests;
 

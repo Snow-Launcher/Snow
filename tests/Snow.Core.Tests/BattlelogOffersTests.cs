@@ -2,7 +2,6 @@ using System.Text.Json;
 using Snow.App;
 using Snow.Core.Game;
 using Snow.LocalServer.Battlelog;
-using Xunit;
 
 namespace Snow.Core.Tests;
 

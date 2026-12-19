@@ -2,7 +2,6 @@ using Snow.Activation;
 using Snow.Content.Social.Presence;
 using Snow.Core.Battlelog;
 using Snow.Core.Game;
-using Snow.Core.Platform;
 
 namespace Snow.App;
 

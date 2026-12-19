@@ -2,7 +2,6 @@ using System.Xml.Linq;
 using Snow.Content.Install;
 using Snow.Core.Game;
 using Snow.Core.Platform;
-using Xunit;
 
 namespace Snow.Core.Tests;
 

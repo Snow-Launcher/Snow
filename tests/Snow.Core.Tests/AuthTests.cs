@@ -1,5 +1,4 @@
 using Snow.Core.Auth;
-using Xunit;
 
 namespace Snow.Core.Tests;
 

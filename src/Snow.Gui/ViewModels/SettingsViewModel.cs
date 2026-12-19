@@ -1,7 +1,5 @@
 using System.Collections.ObjectModel;
-using System.Diagnostics;
 using Avalonia;
-using Avalonia.Styling;
 using Snow.App;
 using Snow.Core.Auth;
 using Snow.Gui.Services;

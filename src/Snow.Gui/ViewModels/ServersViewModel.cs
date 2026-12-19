@@ -1,8 +1,6 @@
 using System.Collections.ObjectModel;
-using System.Diagnostics;
 using System.Net.NetworkInformation;
 using Snow.App;
-using Snow.Core.Game;
 using Snow.Gui.Services;
 
 namespace Snow.Gui.ViewModels;

@@ -1,5 +1,4 @@
 using Snow.Core.Battlelog;
-using Snow.Gui.Services;
 
 namespace Snow.Gui.ViewModels;
 

@@ -1,6 +1,5 @@
 using Snow.Content.Library;
 using Snow.Core.Game;
-using Xunit;
 
 namespace Snow.Core.Tests;
 

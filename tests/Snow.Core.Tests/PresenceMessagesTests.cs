@@ -1,5 +1,4 @@
 using Snow.Content.Social.Presence;
-using Xunit;
 
 namespace Snow.Core.Tests;
 

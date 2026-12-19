@@ -3,7 +3,6 @@ using System.Text;
 using Snow.Core.Auth;
 using Snow.Core.Battlelog;
 using Snow.LocalServer.Lsx;
-using Xunit;
 
 namespace Snow.Core.Tests;
 

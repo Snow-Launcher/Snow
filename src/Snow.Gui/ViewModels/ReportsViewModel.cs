@@ -1,6 +1,5 @@
 using System.Collections.Concurrent;
 using System.Collections.ObjectModel;
-using System.Globalization;
 using Avalonia.Media.Imaging;
 using Snow.App;
 using Snow.Core.Battlelog;

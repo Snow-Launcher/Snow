@@ -1,8 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json;
 using Snow.Activation;
-using Snow.LocalServer.Battlelog;
 using Snow.LocalServer.Lsx;
 
 namespace Snow.Core.Tests;

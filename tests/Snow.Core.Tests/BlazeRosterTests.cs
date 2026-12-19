@@ -2,7 +2,6 @@ using System.Text;
 using Snow.App;
 using Snow.Content.Servers;
 using Snow.Core.Auth;
-using Xunit;
 
 namespace Snow.Core.Tests;
 

@@ -1,5 +1,4 @@
 using Snow.LocalServer.Battlelog;
-using Xunit;
 
 namespace Snow.Core.Tests;
 

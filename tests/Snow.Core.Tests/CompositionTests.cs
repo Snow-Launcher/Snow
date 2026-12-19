@@ -1,7 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Snow.App;
 using Snow.Content.Download;
-using Xunit;
 
 namespace Snow.Core.Tests;
 

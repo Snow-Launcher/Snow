@@ -2,7 +2,6 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Snow.Core.Auth;
-using Xunit;
 
 namespace Snow.Core.Tests;
 

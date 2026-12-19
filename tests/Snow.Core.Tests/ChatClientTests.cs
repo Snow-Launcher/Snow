@@ -4,7 +4,6 @@ using System.Net;
 using System.Net.Sockets;
 using Snow.Content.Social.Chat;
 using Snow.Content.Social.Presence;
-using Xunit;
 
 namespace Snow.Core.Tests;
 

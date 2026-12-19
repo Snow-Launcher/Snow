@@ -7,7 +7,6 @@ using System.Security.Cryptography.X509Certificates;
 using Snow.App;
 using Snow.Content.Servers;
 using Snow.Core.Battlelog;
-using Xunit;
 
 namespace Snow.Core.Tests;
 

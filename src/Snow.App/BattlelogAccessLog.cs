@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.Json;
 using Snow.Core.Battlelog;
 using Snow.Core.IO;

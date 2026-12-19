@@ -1,6 +1,5 @@
 using Snow.App;
 using Snow.Content.Install;
-using Xunit;
 
 namespace Snow.Core.Tests;
 

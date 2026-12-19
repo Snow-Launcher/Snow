@@ -1,7 +1,6 @@
 using System.Buffers.Binary;
 using System.Net;
 using Snow.Content.Social.Presence;
-using Xunit;
 
 namespace Snow.Core.Tests;
 

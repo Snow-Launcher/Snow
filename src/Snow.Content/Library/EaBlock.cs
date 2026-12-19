@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace Snow.Content.Library;
 
 public static class EaBlock

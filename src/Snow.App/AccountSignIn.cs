@@ -1,4 +1,3 @@
-using Snow.Activation;
 using Snow.Core.Auth;
 using Snow.Core.Battlelog;
 

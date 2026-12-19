@@ -1,6 +1,5 @@
 using System.Text.Json;
 using Snow.Core.Battlelog;
-using Xunit;
 
 namespace Snow.Core.Tests;
 

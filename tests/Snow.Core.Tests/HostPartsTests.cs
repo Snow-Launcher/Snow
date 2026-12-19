@@ -2,7 +2,6 @@ using Snow.App;
 using Snow.Content.Social.Presence;
 using Snow.Core.Game;
 using Snow.LocalServer.Lsx;
-using Xunit;
 
 namespace Snow.Core.Tests;
 

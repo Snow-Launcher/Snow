@@ -1,7 +1,6 @@
 using Snow.App;
 using Snow.Content.Social.Presence;
 using Snow.Core.Platform;
-using Xunit;
 
 namespace Snow.Core.Tests;
 

@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace Snow.Core.Platform;
 
 public static class PrefixReset
