@@ -77,7 +77,7 @@ public sealed class SalGraphQlClient : IDisposable
 
         JsonDocument doc;
         try { doc = JsonDocument.Parse(json); }
-        catch (System.Text.Json.JsonException)
+        catch (JsonException)
         {
             if (IsBlockPage(json))
             {

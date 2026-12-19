@@ -43,9 +43,9 @@ public sealed class AppHost : IAsyncDisposable
 
     public event Action? Changed;
 
-    public event Action<Snow.App.DownloadJob>? DownloadChanged;
+    public event Action<DownloadJob>? DownloadChanged;
 
-    public event Action<Snow.App.DownloadJob>? DownloadRemoved;
+    public event Action<DownloadJob>? DownloadRemoved;
 
     public event Action<AppNotification>? NotificationAdded;
 
@@ -55,7 +55,7 @@ public sealed class AppHost : IAsyncDisposable
 
     public event Action<IReadOnlyList<UpdateNotice>>? UpdatesFound;
 
-    public IReadOnlyList<Snow.App.DownloadJob> Jobs => Host?.Downloads.Jobs ?? Array.Empty<Snow.App.DownloadJob>();
+    public IReadOnlyList<DownloadJob> Jobs => Host?.Downloads.Jobs ?? Array.Empty<DownloadJob>();
 
     private readonly SemaphoreSlim _starting = new(1, 1);
 
@@ -151,9 +151,9 @@ public sealed class AppHost : IAsyncDisposable
 
     public IReadOnlyList<PlaySession> Sessions => Host?.Sessions ?? [];
 
-    public Snow.Core.Game.GameStatus? GameStatus(string gameId) => Host?.GameStatus(gameId);
+    public GameStatus? GameStatus(string gameId) => Host?.GameStatus(gameId);
 
-    public Snow.Core.Game.GameStatus? GameError(string gameId) => Host?.GameError(gameId);
+    public GameStatus? GameError(string gameId) => Host?.GameError(gameId);
 
     public async Task<bool> LaunchAsync(GameProfile profile, string? launchProfile)
     {
@@ -214,7 +214,7 @@ public sealed class AppHost : IAsyncDisposable
             say, cancellationToken);
     }
 
-    public async Task<bool> QueueForAsync(GameProfile? profile, Snow.App.DownloadJob job)
+    public async Task<bool> QueueForAsync(GameProfile? profile, DownloadJob job)
     {
         if (!await _owners.EnsureAsync(profile, job.Game)) return false;
         if (job.Kind == JobKind.Install && profile is not null)
@@ -225,7 +225,7 @@ public sealed class AppHost : IAsyncDisposable
         return Queue(job);
     }
 
-    public bool Queue(Snow.App.DownloadJob job)
+    public bool Queue(DownloadJob job)
     {
         if (Host is not { } host) return false;
         var queued = host.Downloads.Enqueue(job);

@@ -229,7 +229,7 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
         return true;
     }
 
-    private async Task<InstallerManifest?> ManifestOfAsync(string url, IReadOnlyList<Snow.Content.Download.ZipEntry> build, string dir, CancellationToken cancellationToken)
+    private async Task<InstallerManifest?> ManifestOfAsync(string url, IReadOnlyList<ZipEntry> build, string dir, CancellationToken cancellationToken)
     {
         if (build.FirstOrDefault(e => e.Name.Replace('\\', '/').Equals(InstallerManifest.RelativePath, StringComparison.OrdinalIgnoreCase)) is not { } entry)
             return InstallerManifest.Load(dir);
@@ -247,8 +247,8 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
         }
     }
 
-    private static void RemoveDropped(GameProfile profile, string dir, IReadOnlyList<Snow.Content.Download.ZipEntry>? previous,
-        IReadOnlyList<Snow.Content.Download.ZipEntry> next, InstallerManifest? manifest, IReporter reporter)
+    private static void RemoveDropped(GameProfile profile, string dir, IReadOnlyList<ZipEntry>? previous,
+        IReadOnlyList<ZipEntry> next, InstallerManifest? manifest, IReporter reporter)
     {
         if (previous is null && manifest is not { DeleteWhenPatching.Count: > 0 })
         {
@@ -260,13 +260,13 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
         if (removed > 0) reporter.Info($"{profile.DisplayName}: removed {removed} file(s) the current build no longer has.");
     }
 
-    private static async Task<List<Snow.Content.Download.ZipEntry>> NeededEntriesAsync(string url, string dir, CancellationToken cancellationToken) =>
+    private static async Task<List<ZipEntry>> NeededEntriesAsync(string url, string dir, CancellationToken cancellationToken) =>
         Needed(await EntriesAsync(url, cancellationToken).ConfigureAwait(false), dir);
 
-    private static async Task<List<Snow.Content.Download.ZipEntry>> EntriesAsync(string url, CancellationToken cancellationToken) =>
+    private static async Task<List<ZipEntry>> EntriesAsync(string url, CancellationToken cancellationToken) =>
         (await new RemoteZipArchive(url).ReadEntriesAsync(cancellationToken).ConfigureAwait(false)).Where(e => !e.IsDirectory).ToList();
 
-    private static List<Snow.Content.Download.ZipEntry> Needed(List<Snow.Content.Download.ZipEntry> all, string dir)
+    private static List<ZipEntry> Needed(List<ZipEntry> all, string dir)
     {
         var entries = all;
         if (LocaleFilter.Load(Path.Combine(dir, LocaleFilter.InstallerDataPath)) is { CanFilter: true } filter)
@@ -279,7 +279,7 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
         return entries;
     }
 
-    private static List<string> LanguagesOnDisk(LocaleFilter filter, IReadOnlyList<Snow.Content.Download.ZipEntry> entries, string dir)
+    private static List<string> LanguagesOnDisk(LocaleFilter filter, IReadOnlyList<ZipEntry> entries, string dir)
     {
         var locales = filter.Locales.ToList();
         var found = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -311,9 +311,9 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
     public static IReadOnlyList<GameBuild> OlderBuilds(IEnumerable<GameBuild> builds) =>
         builds.Where(b => !b.IsLive && !string.IsNullOrEmpty(b.BuildLiveDate)).OrderByDescending(b => b.BuildLiveDate, StringComparer.Ordinal).Take(OlderBuildsRead).ToList();
 
-    private static async Task<List<Snow.Content.Download.ZipEntry>?> OlderBuildsEntriesAsync(ContentService content, GameProfile profile, bool withLive, CancellationToken cancellationToken)
+    private static async Task<List<ZipEntry>?> OlderBuildsEntriesAsync(ContentService content, GameProfile profile, bool withLive, CancellationToken cancellationToken)
     {
-        List<Snow.Content.Download.ZipEntry>? found = null;
+        List<ZipEntry>? found = null;
         try
         {
             var builds = await content.GetBuildsAsync(profile.OfferId!, cancellationToken).ConfigureAwait(false);
@@ -333,9 +333,9 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
 
     private static bool Unreadable(Exception ex) =>
         ex is HttpRequestException or TaskCanceledException or InvalidOperationException or IOException or System.Text.Json.JsonException
-            or Snow.Content.Library.SalGraphQlException;
+            or SalGraphQlException;
 
-    private static async Task<List<Snow.Content.Download.ZipEntry>?> InstalledBuildEntriesAsync(ContentService content, GameProfile profile, string dir,
+    private static async Task<List<ZipEntry>?> InstalledBuildEntriesAsync(ContentService content, GameProfile profile, string dir,
         string nextBuildId, CancellationToken cancellationToken)
     {
         try
@@ -358,15 +358,15 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
         }
     }
 
-    public static List<Snow.Content.Download.ZipEntry> ChangedBetweenBuilds(IEnumerable<Snow.Content.Download.ZipEntry> next,
-        IEnumerable<Snow.Content.Download.ZipEntry> previous, Func<string, bool> existsLocally)
+    public static List<ZipEntry> ChangedBetweenBuilds(IEnumerable<ZipEntry> next,
+        IEnumerable<ZipEntry> previous, Func<string, bool> existsLocally)
     {
         var before = new Dictionary<string, uint>(StringComparer.OrdinalIgnoreCase);
         foreach (var entry in previous) before[entry.Name.Replace('\\', '/')] = entry.Crc32;
         return next.Where(e => !before.TryGetValue(e.Name.Replace('\\', '/'), out var crc) || crc != e.Crc32 || !existsLocally(e.Name)).ToList();
     }
 
-    private static bool SameSize(string dir, Snow.Content.Download.ZipEntry entry)
+    private static bool SameSize(string dir, ZipEntry entry)
     {
         var file = new FileInfo(HostPath.Combine(dir, entry.Name));
         return file.Exists && file.Length == entry.UncompressedSize;

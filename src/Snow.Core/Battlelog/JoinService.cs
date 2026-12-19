@@ -339,7 +339,7 @@ public sealed class JoinService
         }
         foreach (var candidate in new[] { text, Regex.Replace(text, @"^[\w$.]*\(\s*|\s*\)\s*;?$", "") })
         {
-            try { return JsonDocument.Parse(candidate).RootElement; } catch (System.Text.Json.JsonException) { }
+            try { return JsonDocument.Parse(candidate).RootElement; } catch (JsonException) { }
         }
         throw new InvalidOperationException("Battlelog returned an unexpected (non-JSON) response.");
     }
@@ -376,7 +376,7 @@ public sealed class JoinService
     private static string? TryMessage(string body)
     {
         try { return Str(JsonDocument.Parse(body).RootElement, "message"); }
-        catch (System.Text.Json.JsonException) { return null; }
+        catch (JsonException) { return null; }
     }
 
     private static string Esc(string v) =>

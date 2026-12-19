@@ -126,14 +126,14 @@ public sealed partial class GameViewModel : ObservableObject
 
     public bool ShowPlayIcon => IsInstalled && !IsPlaying && !UpdateUnfinished && !NeedsSetup;
 
-    public Snow.App.DownloadJob? BlockingJob => Profile is { } p ? DownloadJobs.BlockingLaunch(_host.Jobs, p.Id, Install?.InstallDir) : null;
+    public DownloadJob? BlockingJob => Profile is { } p ? DownloadJobs.BlockingLaunch(_host.Jobs, p.Id, Install?.InstallDir) : null;
 
     public string? PlayBlockedTip => EaPlayEnded ? EaPlayAccess.EndedReason
         : BlockingJob is { State: JobState.Failed } failed ? (failed.Message is { Length: > 0 } why ? $"It failed: {why}" : "It failed.") + " Click to try again."
         : BlockingJob is { } job ? DownloadJobs.BlockedText(job, Name)
         : NeedsSetup ? "Its license, registry entry and PunkBuster are in another Wine prefix. Setting it up here takes a few minutes and may show installer windows." : null;
 
-    private static string BlockedLabel(Snow.App.DownloadJob job) => job.State switch
+    private static string BlockedLabel(DownloadJob job) => job.State switch
     {
         JobState.Failed => job.Kind switch { JobKind.Install => "Retry install", JobKind.Update => "Retry update", JobKind.Setup => "Retry setup", _ => "Retry repair" },
         JobState.Paused => "Paused",
@@ -485,7 +485,7 @@ public sealed partial class GameViewModel : ObservableObject
     private async Task QueueJobAsync(JobKind kind)
     {
         var game = Profile?.Id ?? _tile.Slug;
-        if (!await _host.QueueForAsync(Profile, new Snow.App.DownloadJob { Kind = kind, Game = game, Label = Name }) && _host.Host is null)
+        if (!await _host.QueueForAsync(Profile, new DownloadJob { Kind = kind, Game = game, Label = Name }) && _host.Host is null)
             _reporter.Warn("Downloads run in the Snow started in a terminal (snow serve). Use: snow download " + game);
     }
 

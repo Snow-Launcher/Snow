@@ -8,14 +8,14 @@ namespace Snow.Gui.ViewModels;
 
 public sealed class DownloadRowViewModel : ObservableObject
 {
-    private Snow.App.DownloadJob _job;
+    private DownloadJob _job;
     private double _speed;
     private double _writeSpeed;
     private long _lastReceived;
     private long _lastBytes;
     private DateTime _lastAt;
 
-    public DownloadRowViewModel(Snow.App.DownloadJob job, Bitmap? cover, Command pause, Command resume, Command cancel)
+    public DownloadRowViewModel(DownloadJob job, Bitmap? cover, Command pause, Command resume, Command cancel)
     {
         _job = job;
         Cover = cover;
@@ -25,7 +25,7 @@ public sealed class DownloadRowViewModel : ObservableObject
     }
 
     public string Id => _job.Id;
-    public Snow.App.DownloadJob Job => _job;
+    public DownloadJob Job => _job;
     public Bitmap? Cover { get; }
     public string Name => _job.Label;
     public string Kind => _job.Kind == JobKind.Dlc ? "DLC" : _job.Kind.ToString();
@@ -75,7 +75,7 @@ public sealed class DownloadRowViewModel : ObservableObject
     public Command ResumeCommand { get; }
     public Command CancelCommand { get; }
 
-    public void Update(Snow.App.DownloadJob job)
+    public void Update(DownloadJob job)
     {
         var now = DateTime.UtcNow;
         if (job.Stats is { } s && job.State == JobState.Running)
@@ -182,7 +182,7 @@ public sealed class DownloadsViewModel : ObservableObject
         }
     }
 
-    public void Show(IReadOnlyList<Snow.App.DownloadJob> jobs)
+    public void Show(IReadOnlyList<DownloadJob> jobs)
     {
         var open = jobs.Where(j => j.State is JobState.Running or JobState.Queued or JobState.Paused).ToList();
         var running = open.FirstOrDefault(j => j.State == JobState.Running);
@@ -195,7 +195,7 @@ public sealed class DownloadsViewModel : ObservableObject
         Changed();
     }
 
-    private void OnJobRemoved(Snow.App.DownloadJob job)
+    private void OnJobRemoved(DownloadJob job)
     {
         if (job.State != JobState.Done) RemoveFinished(job.Id);
         Reload();
@@ -206,7 +206,7 @@ public sealed class DownloadsViewModel : ObservableObject
         if (Finished.FirstOrDefault(f => f.Id == id) is { } row) Finished.Remove(row);
     }
 
-    private void OnJobChanged(Snow.App.DownloadJob job)
+    private void OnJobChanged(DownloadJob job)
     {
         if (Active is { } active && active.Id == job.Id && job.State == JobState.Running)
         {
@@ -219,7 +219,7 @@ public sealed class DownloadsViewModel : ObservableObject
         Reload();
     }
 
-    private void AddFinished(Snow.App.DownloadJob job)
+    private void AddFinished(DownloadJob job)
     {
         if (Finished.FirstOrDefault(f => f.Id == job.Id) is not { } row)
         {
@@ -231,7 +231,7 @@ public sealed class DownloadsViewModel : ObservableObject
         row.Update(job);
     }
 
-    private DownloadRowViewModel Row(Snow.App.DownloadJob job, DownloadRowViewModel? existing)
+    private DownloadRowViewModel Row(DownloadJob job, DownloadRowViewModel? existing)
     {
         if (existing is not null && existing.Id == job.Id) { existing.Update(job); return existing; }
         var row = new DownloadRowViewModel(job, Cover(job.Game),
@@ -242,7 +242,7 @@ public sealed class DownloadsViewModel : ObservableObject
         return row;
     }
 
-    private async Task CancelAsync(Snow.App.DownloadJob job)
+    private async Task CancelAsync(DownloadJob job)
     {
         var what = job.Kind switch { JobKind.Install => "install", JobKind.Update => "update", JobKind.Repair => "repair", JobKind.Setup => "setup", _ => "download" };
         var text = Snow.App.DownloadJobs.CancelDeletesFiles(job)

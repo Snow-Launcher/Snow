@@ -32,7 +32,7 @@ public partial class ServersView : UserControl
             list.Width = new GridLength(Math.Max(list.MinWidth, room));
     }
 
-    private void OnSplitterDragged(object? sender, Avalonia.Input.VectorEventArgs e)
+    private void OnSplitterDragged(object? sender, VectorEventArgs e)
     {
         if (ListColumn is not { } column) return;
         Settings.Update(s => s with { ServerListWidth = column.ActualWidth });
@@ -43,9 +43,9 @@ public partial class ServersView : UserControl
         if (sender is Control { DataContext: ServerItemViewModel item } && DataContext is ServersViewModel servers) servers.ShowDetailsOf(item);
     }
 
-    private void OnPlayerContextRequested(object? sender, Avalonia.Input.ContextRequestedEventArgs e) => PlayerRowMenu.ShowFor(sender, e);
+    private void OnPlayerContextRequested(object? sender, ContextRequestedEventArgs e) => PlayerRowMenu.ShowFor(sender, e);
 
-    private void OnPlayerRowLoaded(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => PlayerRowMenu.ShowIfSearched(sender);
+    private void OnPlayerRowLoaded(object? sender, RoutedEventArgs e) => PlayerRowMenu.ShowIfSearched(sender);
 
-    private void OnPlayerRowEntered(object? sender, Avalonia.Input.PointerEventArgs e) => PlayerRowMenu.LoadAvatarOnHover(sender);
+    private void OnPlayerRowEntered(object? sender, PointerEventArgs e) => PlayerRowMenu.LoadAvatarOnHover(sender);
 }

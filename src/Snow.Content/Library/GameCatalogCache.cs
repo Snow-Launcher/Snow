@@ -71,6 +71,6 @@ public static class GameCatalogCache
             var path = PathFor(key);
             return File.Exists(path) ? Complete(JsonSerializer.Deserialize<GameCatalogEntry>(File.ReadAllText(path))) : null;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException) { return null; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { return null; }
     }
 }

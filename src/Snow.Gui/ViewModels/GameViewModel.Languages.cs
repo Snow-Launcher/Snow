@@ -42,7 +42,7 @@ public sealed partial class GameViewModel
         if (Profile is not { } p) return;
         if (await _ui.AskAsync($"Download {language.Label}?", $"{Name} has {language.Label} voice and text files that aren't on this PC yet. Snow downloads them, then the game runs in it.",
                 new DialogChoice("Cancel"), new DialogChoice("Download", Primary: true)) != "Download") return;
-        if (!_host.Queue(new Snow.App.DownloadJob { Kind = JobKind.Language, Game = p.Id, Label = $"{Name}: {language.Label}", Filter = language.Locale })) return;
+        if (!_host.Queue(new DownloadJob { Kind = JobKind.Language, Game = p.Id, Label = $"{Name}: {language.Label}", Filter = language.Locale })) return;
         _wantedLanguage = language.Locale;
         ReplaceLanguage(language with { Downloading = true });
     }
@@ -54,10 +54,10 @@ public sealed partial class GameViewModel
         OnPropertyChanged(nameof(Language));
     }
 
-    private bool IsOurLanguageJob(Snow.App.DownloadJob job) =>
+    private bool IsOurLanguageJob(DownloadJob job) =>
         job.Kind == JobKind.Language && Profile is { } p && string.Equals(job.Game, p.Id, StringComparison.OrdinalIgnoreCase);
 
-    private void LanguageJobEnded(Snow.App.DownloadJob job)
+    private void LanguageJobEnded(DownloadJob job)
     {
         if (Install is not { } install || job.Filter is not { } locale) return;
         var on = GameLanguage.Installed(install.InstallDir).Contains(locale, StringComparer.OrdinalIgnoreCase);

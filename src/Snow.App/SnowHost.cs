@@ -100,9 +100,9 @@ public sealed class SnowHost : IAsyncDisposable
 
     public IReadOnlyList<PlaySession> Sessions => _play.Sessions;
 
-    public Snow.Core.Game.GameStatus? GameStatus(string gameId) => _status.Latest(gameId);
+    public GameStatus? GameStatus(string gameId) => _status.Latest(gameId);
 
-    public Snow.Core.Game.GameStatus? GameError(string gameId) => _status.LastError(gameId);
+    public GameStatus? GameError(string gameId) => _status.LastError(gameId);
 
     public event Action? PlayChanged;
 

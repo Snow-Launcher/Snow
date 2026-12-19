@@ -17,10 +17,10 @@ internal sealed class WineCommands(AccountStore store, GameResolver gameResolver
             var game = await gameResolver.ResolveAsync(args[1], ConsoleReporter.Instance);
             var id = game?.Id ?? args[1].ToLowerInvariant();
             var name = game?.DisplayName ?? args[1];
-            var saved = Snow.Core.Platform.WineConfig.LoadSaved() ?? new Snow.Core.Platform.WineConfig();
-            var games = new Dictionary<string, Snow.Core.Platform.WineGameOverride>(saved.Games ?? new(), StringComparer.OrdinalIgnoreCase);
-            id = Snow.Core.Platform.WineConfig.GameKey(games.Keys, id) ?? id;
-            var current = games.GetValueOrDefault(id) ?? new Snow.Core.Platform.WineGameOverride();
+            var saved = WineConfig.LoadSaved() ?? new WineConfig();
+            var games = new Dictionary<string, WineGameOverride>(saved.Games ?? new(), StringComparer.OrdinalIgnoreCase);
+            id = WineConfig.GameKey(games.Keys, id) ?? id;
+            var current = games.GetValueOrDefault(id) ?? new WineGameOverride();
             if (args[2] == "reset")
             {
                 games.Remove(id);
@@ -35,7 +35,7 @@ internal sealed class WineCommands(AccountStore store, GameResolver gameResolver
                 switch (args[3])
                 {
                     case "runner":
-                        if (!Snow.Core.Platform.WineConfig.TryParseRunner(value, out var r)) { Console.Error.WriteLine("Runner must be wine, proton or umu."); return 2; }
+                        if (!WineConfig.TryParseRunner(value, out var r)) { Console.Error.WriteLine("Runner must be wine, proton or umu."); return 2; }
                         current = current with { Runner = r };
                         break;
                     case "prefix": current = current with { Prefix = value }; break;
@@ -46,7 +46,7 @@ internal sealed class WineCommands(AccountStore store, GameResolver gameResolver
                 games[id] = current;
                 (saved with { Games = games }).Save();
             }
-            var effective = Snow.Core.Platform.WineConfig.Load().ForGame(id);
+            var effective = WineConfig.Load().ForGame(id);
             Console.WriteLine($"{name}{(games.ContainsKey(id) ? " (its own setup)" : " (the general setup)")}:");
             Console.WriteLine($"  runner  = {effective.Runner.ToString().ToLowerInvariant()}");
             Console.WriteLine($"  prefix  = {effective.Prefix}{(File.Exists(Path.Combine(effective.Prefix, "system.reg")) ? "" : "  (doesn't exist yet: created on first download/launch)")}");
@@ -56,12 +56,12 @@ internal sealed class WineCommands(AccountStore store, GameResolver gameResolver
 
         if (args.Length >= 4 && args[1] == "set")
         {
-            var saved = Snow.Core.Platform.WineConfig.LoadSaved() ?? new Snow.Core.Platform.WineConfig();
+            var saved = WineConfig.LoadSaved() ?? new WineConfig();
             var value = args[3];
             switch (args[2])
             {
                 case "runner":
-                    if (!Snow.Core.Platform.WineConfig.TryParseRunner(value, out var runner))
+                    if (!WineConfig.TryParseRunner(value, out var runner))
                     { Console.Error.WriteLine("Runner must be wine, proton or umu."); return 2; }
                     saved = saved with { Runner = runner };
                     break;
@@ -71,7 +71,7 @@ internal sealed class WineCommands(AccountStore store, GameResolver gameResolver
                 default: Console.Error.WriteLine("Usage: snow wine set <runner|prefix|proton|wine> <value>"); return 2;
             }
             saved.Save();
-            Console.WriteLine($"Saved to {Snow.Core.Platform.WineConfig.FilePath}.");
+            Console.WriteLine($"Saved to {WineConfig.FilePath}.");
         }
         else if (args.Length >= 3 && args[1] == "run")
         {
@@ -90,7 +90,7 @@ internal sealed class WineCommands(AccountStore store, GameResolver gameResolver
             return 2;
         }
 
-        var config = Snow.Core.Platform.WineConfig.Load();
+        var config = WineConfig.Load();
         var prefixOk = File.Exists(Path.Combine(config.Prefix, "system.reg"));
         Console.WriteLine($"runner  = {config.Runner.ToString().ToLowerInvariant()}");
         Console.WriteLine($"prefix  = {config.Prefix}{(prefixOk ? "" : "  (created automatically on first download/launch)")}");
@@ -160,7 +160,7 @@ internal sealed class WineCommands(AccountStore store, GameResolver gameResolver
                 Report(true, installed.Count == 0 ? "no installed games found"
                     : $"{installed.Count} installed game(s): {string.Join(", ", installed.Select(g => g.Profile.DisplayName.Replace("™", "", StringComparison.Ordinal).Replace("®", "", StringComparison.Ordinal)).Order(StringComparer.CurrentCulture))}");
             }
-            catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or IOException or Snow.Content.Library.SalGraphQlException or TaskCanceledException)
+            catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or IOException or SalGraphQlException or TaskCanceledException)
             {
                 Report(false, $"couldn't list your installed games: {ex.Message}");
             }
@@ -171,12 +171,12 @@ internal sealed class WineCommands(AccountStore store, GameResolver gameResolver
             CheckWine(null);
             Report(HasLib(false, "libvulkan_*.so"), "64-bit Vulkan driver", "sudo apt install mesa-vulkan-drivers");
             Report(HasLib(true, "libvulkan_*.so"), "32-bit Vulkan driver (for 32-bit games like BF3)", "sudo apt install mesa-vulkan-drivers:i386");
-            var general = Snow.Core.Platform.Wine.Config;
+            var general = Wine.Config;
             foreach (var gameId in (general.Games ?? new()).Keys.Order(StringComparer.Ordinal))
             {
                 var own = general.ForGame(gameId);
                 if (own.Runner == general.Runner && own.Prefix == general.Prefix) continue;
-                using (Snow.Core.Platform.Wine.ForGame(gameId)) CheckWine(gameId);
+                using (Wine.ForGame(gameId)) CheckWine(gameId);
             }
         }
 
@@ -185,23 +185,23 @@ internal sealed class WineCommands(AccountStore store, GameResolver gameResolver
 
         void CheckWine(string? gameId)
         {
-            var config = Snow.Core.Platform.Wine.Config;
+            var config = Wine.Config;
             var runnerName = config.Runner.ToString().ToLowerInvariant();
             Console.WriteLine(gameId is null ? $"Wine ({runnerName}, prefix {config.Prefix}):" : $"Wine for {gameId} ({runnerName}, prefix {config.Prefix}):");
             var version = RunQuiet(config.Runner switch
             {
-                Snow.Core.Platform.WineRunner.Proton => Path.Combine(config.Proton ?? "", "files", "bin", "wine"),
-                Snow.Core.Platform.WineRunner.Umu => Snow.Core.Platform.Umu.Executable ?? "umu-run",
+                WineRunner.Proton => Path.Combine(config.Proton ?? "", "files", "bin", "wine"),
+                WineRunner.Umu => Umu.Executable ?? "umu-run",
                 _ => string.IsNullOrWhiteSpace(config.Wine) ? "wine" : config.Wine,
             }, "--version");
             Report(version is not null, version is null ? $"{runnerName} not found" : $"runner: {version}",
                 config.Runner switch
                 {
-                    Snow.Core.Platform.WineRunner.Proton => "snow wine set proton <Proton folder>",
-                    Snow.Core.Platform.WineRunner.Umu => "snow setup <game>   (installs umu-launcher)",
+                    WineRunner.Proton => "snow wine set proton <Proton folder>",
+                    WineRunner.Umu => "snow setup <game>   (installs umu-launcher)",
                     _ => "snow wine set runner umu   (brings its own Proton), or install Wine from https://www.winehq.org/download",
                 });
-            if (config.Runner == Snow.Core.Platform.WineRunner.Wine && Snow.Core.Platform.WineVersion.OlderNote(Snow.Core.Platform.WineVersion.Parse(version)) is { } older)
+            if (config.Runner == WineRunner.Wine && WineVersion.OlderNote(WineVersion.Parse(version)) is { } older)
             {
                 Console.WriteLine($"  [warn] {older}");
                 Console.WriteLine("         fix: snow wine set runner umu, or a newer Wine from https://www.winehq.org/download");
@@ -212,16 +212,16 @@ internal sealed class WineCommands(AccountStore store, GameResolver gameResolver
                 return;
             }
             Report(true, "prefix created");
-            if (config.Runner == Snow.Core.Platform.WineRunner.Umu && Snow.Core.Platform.PrefixProcesses.Inspect(config.Prefix, null) is { Leftovers.Count: > 0 } use)
+            if (config.Runner == WineRunner.Umu && PrefixProcesses.Inspect(config.Prefix, null) is { Leftovers.Count: > 0 } use)
                 Report(false, $"{use.Leftovers.Count} Wine process(es) left over from an earlier run (process {string.Join(", ", use.Leftovers.Take(5))}); a game started now waits for them",
                     "start the game from Snow's app and choose \"Stop them and start\"");
             if (wine.Is64BitPrefix)
             {
-                var echo = Snow.Core.Platform.Wine.RunTool(@"C:\windows\syswow64\cmd.exe", CliArrays.Echo32BitCheck);
+                var echo = Wine.RunTool(@"C:\windows\syswow64\cmd.exe", CliArrays.Echo32BitCheck);
                 Report(echo.Output.Contains("snow-32bit-ok", StringComparison.Ordinal), "runs 32-bit programs",
                     "sudo apt install wine32:i386   (or your distro's 32-bit Wine package)");
             }
-            if (config.Runner == Snow.Core.Platform.WineRunner.Wine)
+            if (config.Runner == WineRunner.Wine)
             {
                 var dxvkVersion = dxvk.InstalledVersion();
                 var dxvkOk = !dxvk.IsNeeded;
@@ -293,14 +293,14 @@ internal sealed class WineCommands(AccountStore store, GameResolver gameResolver
         return wine.Prefix;
     }
 
-    internal static IEnumerable<string> RunnerLines(Snow.Core.Platform.WineRunner runner, string? proton, string? wine)
+    internal static IEnumerable<string> RunnerLines(WineRunner runner, string? proton, string? wine)
     {
         switch (runner)
         {
-            case Snow.Core.Platform.WineRunner.Umu:
-                yield return $"proton  = {proton ?? $"{Snow.Core.Platform.Umu.GeProton} (default: newest, fetched by umu)"}";
+            case WineRunner.Umu:
+                yield return $"proton  = {proton ?? $"{Umu.GeProton} (default: newest, fetched by umu)"}";
                 break;
-            case Snow.Core.Platform.WineRunner.Proton:
+            case WineRunner.Proton:
                 yield return $"proton  = {proton ?? "(not set)"}";
                 break;
             default:

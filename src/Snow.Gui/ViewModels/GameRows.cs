@@ -48,7 +48,7 @@ public sealed class ServerRowViewModel(ServerRef server, bool favorite, Command 
 
 public sealed class DlcRow(DlcStatus status, string name, Command install, Command uninstall) : ObservableObject
 {
-    private Snow.App.DownloadJob? _job;
+    private DownloadJob? _job;
     private Avalonia.Media.Imaging.Bitmap? _picture;
 
     public DlcStatus Status => status;
@@ -65,7 +65,7 @@ public sealed class DlcRow(DlcStatus status, string name, Command install, Comma
     public Command Install => install;
     public Command Uninstall => uninstall;
 
-    public Snow.App.DownloadJob? Job
+    public DownloadJob? Job
     {
         get => _job;
         set

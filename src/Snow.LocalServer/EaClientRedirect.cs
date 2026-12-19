@@ -134,7 +134,7 @@ public sealed class EaClientRedirect : IDisposable
             var saved = JsonSerializer.Deserialize<Dictionary<string, string?>>(File.ReadAllText(BackupFile));
             return saved is null ? null : RestorableEntries(saved, NoOpExe);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException) { return null; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { return null; }
     }
 
     private static readonly string[] BackedUpIds =

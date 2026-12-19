@@ -29,7 +29,7 @@ public sealed partial class GameViewModel
                 var name = DlcName(d.Dlc.Name, Name);
                 DlcRow? row = null;
                 row = new DlcRow(d, name,
-                    new Command(() => _host.Queue(new Snow.App.DownloadJob { Kind = JobKind.Dlc, Game = p.Id, Label = $"{Name}: {name}", Filter = d.Dlc.Name })),
+                    new Command(() => _host.Queue(new DownloadJob { Kind = JobKind.Dlc, Game = p.Id, Label = $"{Name}: {name}", Filter = d.Dlc.Name })),
                     new Command(() => UiTask.Run(UninstallDlcAsync(row!))));
                 Dlcs.Add(row);
                 UiTask.Run(LoadDlcPictureAsync(row));
@@ -76,16 +76,16 @@ public sealed partial class GameViewModel
         OnPropertyChanged(nameof(HasMissingDlcs));
     }
 
-    private bool IsOurDlcJob(Snow.App.DownloadJob job) =>
+    private bool IsOurDlcJob(DownloadJob job) =>
         job.Kind == JobKind.Dlc && Profile is { } p && string.Equals(job.Game, p.Id, StringComparison.OrdinalIgnoreCase);
 
-    private void OnDownloadChanged(Snow.App.DownloadJob job)
+    private void OnDownloadChanged(DownloadJob job)
     {
         if (IsOurDlcJob(job)) ApplyQueue();
         Avalonia.Threading.Dispatcher.UIThread.Post(PlayStateChanged);
     }
 
-    private void OnDownloadRemoved(Snow.App.DownloadJob job)
+    private void OnDownloadRemoved(DownloadJob job)
     {
         if (IsOurLanguageJob(job)) Avalonia.Threading.Dispatcher.UIThread.Post(() => LanguageJobEnded(job));
         if (IsOurDlcJob(job)) RecheckDlcs();

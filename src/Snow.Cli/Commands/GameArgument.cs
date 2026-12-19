@@ -19,7 +19,7 @@ internal sealed class GameArgument(GameResolver gameResolver, LibraryService lib
             Console.Error.WriteLine($"Snow found none of your games in {dir}. Name the game before the folder, for example: bf4 \"{dir}\"");
         }
         catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or IOException or TaskCanceledException
-                                       or Snow.Content.Library.SalGraphQlException or NotSignedInException)
+                                       or SalGraphQlException or NotSignedInException)
         {
             Console.Error.WriteLine($"Snow couldn't look up which game is in {dir} ({ex.Message}). Name the game before the folder.");
         }

@@ -100,7 +100,7 @@ public sealed record WineConfig
                 ? JsonSerializer.Deserialize<WineConfig>(File.ReadAllText(path), Json)
                 : null;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException) { return null; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { return null; }
     }
 
     public void Save() => Save(FilePath);

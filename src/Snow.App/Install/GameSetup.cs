@@ -61,7 +61,7 @@ public sealed class GameSetup(IWineEnvironment wine, PrefixSetup prefix, Dxvk dx
             if (Snow.Core.Platform.Wine.IsNeeded)
             {
                 Snow.Core.Platform.Wine.EnsureResProtocol();
-                GameUninstall.ForgetGameExplorerEntries(new Snow.Core.Platform.WineMachineRegistry(), Snow.Core.Platform.Wine.ToWindowsPath(dir));
+                GameUninstall.ForgetGameExplorerEntries(new WineMachineRegistry(), Snow.Core.Platform.Wine.ToWindowsPath(dir));
             }
             var code = await RunTouchupStepAsync(
                 () => GameTouchup.RunAsync(dir, locale, cancellationToken, onStep: step => reporter.Info("  " + step)), reporter, cancellationToken).ConfigureAwait(false);

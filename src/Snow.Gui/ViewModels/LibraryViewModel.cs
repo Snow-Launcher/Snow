@@ -240,17 +240,17 @@ public sealed partial class LibraryViewModel : ObservableObject
         var accounts = (await _accounts.ListAsync(CancellationToken.None).ConfigureAwait(false)).OrderBy(a => a.IsActive ? 0 : 1).ToList();
         var libraries = await Task.WhenAll(accounts.Select(async a =>
         {
-            if (a.IsActive) return (Account: a, Library: (Snow.App.Library?)await _library.GetAsync(otherStores: true).ConfigureAwait(false));
+            if (a.IsActive) return (Account: a, Library: (Library?)await _library.GetAsync(otherStores: true).ConfigureAwait(false));
             try { return (Account: a, Library: await _library.GetForAccountAsync(a.Id).ConfigureAwait(false)); }
             catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException or InvalidOperationException or JsonException
                                            or SalGraphQlException) { return (Account: a, Library: null); }
         })).ConfigureAwait(false);
         if (libraries.Length == 0) throw new NotSignedInException();
 
-        var owned = new Dictionary<string, Snow.Content.Library.OwnedGame>(StringComparer.OrdinalIgnoreCase);
+        var owned = new Dictionary<string, OwnedGame>(StringComparer.OrdinalIgnoreCase);
         var bought = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
         var eaPlayUntil = new Dictionary<string, DateTimeOffset?>(StringComparer.OrdinalIgnoreCase);
-        var others = new List<Snow.Content.Library.OtherStoreGame>();
+        var others = new List<OtherStoreGame>();
         var ownersBySlug = new Dictionary<string, List<GameOwner>>(StringComparer.OrdinalIgnoreCase);
         void Own(string slug, Snow.Core.Auth.AccountSummary a)
         {
@@ -291,7 +291,7 @@ public sealed partial class LibraryViewModel : ObservableObject
             var owners = ownersBySlug[slug].OrderBy(o => buyers?.Contains(o.AccountId) == true ? 0 : 1).ToList();
             tiles.Add(Tile(game.Name, slug, profiles.GetValueOrDefault(slug), owners, buyers is null, eaPlayUntil.GetValueOrDefault(slug)));
         }
-        var extra = new List<(Snow.Content.Library.OtherStoreGame Game, List<GameOwner> Owners)>();
+        var extra = new List<(OtherStoreGame Game, List<GameOwner> Owners)>();
         foreach (var other in others)
         {
             var owners = ownersBySlug["other:" + other.Slug];
@@ -417,7 +417,7 @@ public sealed partial class LibraryViewModel : ObservableObject
         if (tile.Profile is not { } profile) { _reporter.Warn($"Snow doesn't know how to start {tile.Name} yet."); return; }
         if (!tile.IsInstalled)
         {
-            if (!await _host.QueueForAsync(profile, new Snow.App.DownloadJob { Kind = JobKind.Install, Game = profile.Id, Label = tile.Name })
+            if (!await _host.QueueForAsync(profile, new DownloadJob { Kind = JobKind.Install, Game = profile.Id, Label = tile.Name })
                 && _host.Host is null)
                 _reporter.Warn("Downloads run in the Snow started in a terminal (snow serve).");
             return;

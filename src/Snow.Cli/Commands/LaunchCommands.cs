@@ -245,7 +245,7 @@ internal sealed class LaunchCommands(GameResolver gameResolver, LaunchServiceFac
             return (await libraryService.InstalledGamesAsync()).FirstOrDefault(g => SteamCopy.AppId(g.InstallDir) == steamAppId);
         }
         catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException or IOException or TaskCanceledException
-                                       or Snow.Content.Library.SalGraphQlException or NotSignedInException)
+                                       or SalGraphQlException or NotSignedInException)
         {
             Console.Error.WriteLine($"Snow couldn't look through your library: {ex.Message}");
             return null;

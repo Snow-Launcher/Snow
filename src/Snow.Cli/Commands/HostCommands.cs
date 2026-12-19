@@ -87,7 +87,7 @@ internal sealed class HostCommands(SnowSession session, SnowHostFactory hostFact
         Console.WriteLine($"Watching {profile.DisplayName}. Logging to {logPath}");
         Console.WriteLine("(waiting for the game; press Ctrl+C to stop)");
 
-        var watcher = new Snow.Core.Game.GameWatcher(profile);
+        var watcher = new GameWatcher(profile);
         watcher.Event += e =>
         {
             var line = $"{e.At:HH:mm:ss}  {e.Kind,-7}  {e.Detail}";

@@ -89,6 +89,6 @@ public sealed class LaunchService
 
 internal static class LaunchRequestProfile
 {
-    public static Snow.Core.Battlelog.GameLaunchRequest WithProfile(this Snow.Core.Battlelog.GameLaunchRequest request, LaunchProfile? profile) =>
+    public static GameLaunchRequest WithProfile(this GameLaunchRequest request, LaunchProfile? profile) =>
         profile is null ? request : request with { ExtraArgs = profile.Args, ExtraEnvironment = profile.Variables };
 }
