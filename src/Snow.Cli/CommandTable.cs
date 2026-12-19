@@ -338,7 +338,7 @@ internal static class CommandTable
                 new("servers <bf3|bf4|bfh|bf1|bfv|vu> [text] [filters]", "Server browser (bflist.io, plus EA's game servers for BF3, BF4 and Hardline; BF1 and BFV from EA), numbered"),
                 new("servers show <number>", "A server's details, players and map rotation"),
                 new("servers join <number> [--password p]", "Join one from the last list (--spectate: as spectator)"),
-                new("servers fav [add|remove <number>]", "Your favourite servers"),
+                new("servers fav [add|remove <number>]", "Your favorite servers"),
                 new("servers recent", "Servers you played on through Snow"),
                 new("servers <game> --player <name>", "Which server a player is on"),
             ],

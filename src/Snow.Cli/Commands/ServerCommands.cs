@@ -86,12 +86,12 @@ internal sealed class ServerCommands(LaunchServiceFactory launchFactory, ServerB
                 ? ServerBookmarks.AddFavorite(server.Game, server.Id, server.DisplayName)
                 : ServerBookmarks.RemoveFavorite(server.Game, server.Id);
             Console.WriteLine(action == "add"
-                ? (changed ? $"Added {server.DisplayName} to your favourites." : $"{server.DisplayName} is already a favourite.")
-                : (changed ? $"Removed {server.DisplayName} from your favourites." : $"{server.DisplayName} wasn't a favourite."));
+                ? (changed ? $"Added {server.DisplayName} to your favorites." : $"{server.DisplayName} is already a favorite.")
+                : (changed ? $"Removed {server.DisplayName} from your favorites." : $"{server.DisplayName} wasn't a favorite."));
             return 0;
         }
         if (action != "list") { Console.Error.WriteLine("Usage: snow servers fav [list | add <number|id> | remove <number|id>]"); return 2; }
-        return await ShowBookmarksAsync(serverBrowser, "favourites", ServerBookmarks.Favorites, cancellationToken);
+        return await ShowBookmarksAsync(serverBrowser, "favorites", ServerBookmarks.Favorites, cancellationToken);
     }
 
     private static async Task<int> FindPlayerAsync(string game, string player, CancellationToken cancellationToken)
@@ -179,7 +179,7 @@ internal sealed class ServerCommands(LaunchServiceFactory launchFactory, ServerB
     {
         if (refs.Count == 0)
         {
-            Console.WriteLine(what == "favourites" ? "No favourites yet: snow servers fav add <number>" : "No servers played through Snow yet.");
+            Console.WriteLine(what == "favorites" ? "No favorites yet: snow servers fav add <number>" : "No servers played through Snow yet.");
             return 0;
         }
         var live = new Dictionary<string, GameServer>(StringComparer.OrdinalIgnoreCase);
