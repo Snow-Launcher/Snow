@@ -61,36 +61,20 @@ internal sealed class FriendsCommands(FriendsHub friendsHub, FriendLocator frien
             return 1;
         }
 
+        static int ReportAmong(FriendActionResult r, string among)
+        {
+            if (r.Ok || r.Player is not null || r.Candidates.Count == 0) return Report(r);
+            Console.Error.WriteLine(r.Message);
+            Console.Error.WriteLine($"{among}: {string.Join(", ", r.Candidates.Select(p => p.DisplayName))}");
+            return 1;
+        }
+
         try
         {
             switch (action)
             {
                 case "list":
-                {
-                    var all = await hub.GetAsync();
-                    if (args.Contains("--json"))
-                    {
-                        Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(all, CliJson.Indented));
-                        return 0;
-                    }
-                    if (all.Incoming.Count > 0)
-                    {
-                        Console.WriteLine($"Friend requests for you ({all.Incoming.Count}):  snow friends accept|decline <name>");
-                        foreach (var r in all.Incoming) Console.WriteLine($"  {r.Player.DisplayName}");
-                        Console.WriteLine();
-                    }
-                    if (all.Outgoing.Count > 0)
-                    {
-                        Console.WriteLine($"Requests you sent ({all.Outgoing.Count}):");
-                        foreach (var r in all.Outgoing) Console.WriteLine($"  {r.Player.DisplayName}");
-                        Console.WriteLine();
-                    }
-                    Console.WriteLine($"Friends ({all.Friends.Count}):");
-                    foreach (var f in all.Friends.OrderBy(f => f.DisplayName, StringComparer.OrdinalIgnoreCase)) Console.WriteLine($"  {f.DisplayName}");
-                    if (all.Blocked.Count > 0) Console.WriteLine($"\nBlocked: {string.Join(", ", all.Blocked.Select(b => b.DisplayName))}");
-                    Console.WriteLine("\nWho's online: snow friends online");
-                    return 0;
-                }
+                    return await ListAsync(hub, args.Contains("--json"));
 
                 case "online":
                 case "watch":
@@ -104,24 +88,8 @@ internal sealed class FriendsCommands(FriendsHub friendsHub, FriendLocator frien
                         squad: !args.Contains("--server-only"), spectate: args.Contains("--spectate"));
 
                 case "search":
-                {
                     if (target is null) { Console.Error.WriteLine("Usage: snow friends search <name>"); return 2; }
-                    IReadOnlyList<Snow.Content.Social.EaPlayer> found;
-                    try { found = await hub.SearchAsync(target); }
-                    catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
-                    {
-                        Console.Error.WriteLine(ex.Message);
-                        return 1;
-                    }
-                    if (found.Count == 0)
-                    {
-                        Console.WriteLine($"No EA player matches '{target}'. Use their full EA ID (EA's search finds no partial names right now).");
-                        return 1;
-                    }
-                    foreach (var p in found)
-                        Console.WriteLine($"  {p.DisplayName,-40} id={p.Pd}{(p.Relationship is "FRIEND" ? "  (friend)" : "")}");
-                    return 0;
-                }
+                    return await SearchAsync(hub, target);
 
                 case "add":
                     if (target is null) { Console.Error.WriteLine("Usage: snow friends add <name|id>"); return 2; }
@@ -134,17 +102,8 @@ internal sealed class FriendsCommands(FriendsHub friendsHub, FriendLocator frien
                     return Report(await hub.BlockAsync(target));
 
                 case "unblock":
-                {
                     if (target is null) { Console.Error.WriteLine("Usage: snow friends unblock <name|id>"); return 2; }
-                    var unblocked = await hub.UnblockAsync(target);
-                    if (!unblocked.Ok && unblocked.Player is null && unblocked.Candidates.Count > 0)
-                    {
-                        Console.Error.WriteLine(unblocked.Message);
-                        Console.Error.WriteLine($"Blocked: {string.Join(", ", unblocked.Candidates.Select(p => p.DisplayName))}");
-                        return 1;
-                    }
-                    return Report(unblocked);
-                }
+                    return ReportAmong(await hub.UnblockAsync(target), "Blocked");
 
                 case "accept":
                 case "decline":
@@ -152,14 +111,7 @@ internal sealed class FriendsCommands(FriendsHub friendsHub, FriendLocator frien
                 {
                     if (target is null) { Console.Error.WriteLine($"Usage: snow friends {action} <name|id>"); return 2; }
                     var answer = action switch { "accept" => RequestAnswer.Accept, "decline" => RequestAnswer.Decline, _ => RequestAnswer.Cancel };
-                    var result = await hub.AnswerAsync(answer, target);
-                    if (!result.Ok && result.Player is null && result.Candidates.Count > 0)
-                    {
-                        Console.Error.WriteLine(result.Message);
-                        Console.Error.WriteLine($"Pending: {string.Join(", ", result.Candidates.Select(p => p.DisplayName))}");
-                        return 1;
-                    }
-                    return Report(result);
+                    return ReportAmong(await hub.AnswerAsync(answer, target), "Pending");
                 }
 
                 default:
@@ -169,6 +121,52 @@ internal sealed class FriendsCommands(FriendsHub friendsHub, FriendLocator frien
         }
         catch (NotSignedInException ex) { Console.Error.WriteLine(ex.Message); return 1; }
         catch (SalGraphQlException ex) { Console.Error.WriteLine(ex.Message); return 1; }
+    }
+
+    private static async Task<int> ListAsync(FriendsHub hub, bool json)
+    {
+        var all = await hub.GetAsync();
+        if (json)
+        {
+            Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(all, CliJson.Indented));
+            return 0;
+        }
+        if (all.Incoming.Count > 0)
+        {
+            Console.WriteLine($"Friend requests for you ({all.Incoming.Count}):  snow friends accept|decline <name>");
+            foreach (var r in all.Incoming) Console.WriteLine($"  {r.Player.DisplayName}");
+            Console.WriteLine();
+        }
+        if (all.Outgoing.Count > 0)
+        {
+            Console.WriteLine($"Requests you sent ({all.Outgoing.Count}):");
+            foreach (var r in all.Outgoing) Console.WriteLine($"  {r.Player.DisplayName}");
+            Console.WriteLine();
+        }
+        Console.WriteLine($"Friends ({all.Friends.Count}):");
+        foreach (var f in all.Friends.OrderBy(f => f.DisplayName, StringComparer.OrdinalIgnoreCase)) Console.WriteLine($"  {f.DisplayName}");
+        if (all.Blocked.Count > 0) Console.WriteLine($"\nBlocked: {string.Join(", ", all.Blocked.Select(b => b.DisplayName))}");
+        Console.WriteLine("\nWho's online: snow friends online");
+        return 0;
+    }
+
+    private static async Task<int> SearchAsync(FriendsHub hub, string target)
+    {
+        IReadOnlyList<Snow.Content.Social.EaPlayer> found;
+        try { found = await hub.SearchAsync(target); }
+        catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
+        {
+            Console.Error.WriteLine(ex.Message);
+            return 1;
+        }
+        if (found.Count == 0)
+        {
+            Console.WriteLine($"No EA player matches '{target}'. Use their full EA ID (EA's search finds no partial names right now).");
+            return 1;
+        }
+        foreach (var p in found)
+            Console.WriteLine($"  {p.DisplayName,-40} id={p.Pd}{(p.Relationship is "FRIEND" ? "  (friend)" : "")}");
+        return 0;
     }
 
     private async Task<int> JoinFriendAsync(FriendsHub hub, string name, string? password, bool squad, bool spectate)
