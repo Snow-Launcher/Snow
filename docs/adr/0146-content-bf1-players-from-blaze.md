@@ -59,5 +59,5 @@ Checked live on 2026-12-19 with the active account, outside the game:
 ## Where
 - `src/Snow.Content/Servers/BlazeRoster.cs` (`BlazeRoster`, `BlazeRosterGame`), `src/Snow.Content/Servers/BlazeChannel.cs` (`Fire2Connection`), `src/Snow.Content/Servers/Heat2.cs`
 - `src/Snow.Content/Servers/BlazeRedirector.cs` (`LookUpAsync`, the XML redirector), `BlazeModels.cs` (`BlazePlayer`, `BlazeException`)
-- `src/Snow.App/ServerBrowser.cs` (`Bf1PlayersAsync`, `BlazePlayersAsync`, `BlazeCandidates`, `FromBlaze`, `Dispose`),
+- `src/Snow.App/ServerBrowser.Gateway.cs` (`RosterPlayersAsync`, `BlazePlayersAsync`, `BlazeCandidates`, `FromBlaze`), `ServerBrowser.cs` (`Dispose`),
   `src/Snow.App/SnowSession.cs` (`GetAuthCodeForAsync`)

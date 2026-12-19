@@ -33,5 +33,5 @@ Checked live on 2026-12-19 with the active account (which owns Battlefield V), o
 
 ## Where
 - `src/Snow.Content/Servers/SpartaGateway.cs` (`SpartaGame`, `ReadServer`)
-- `src/Snow.App/ServerBrowser.cs` (`IsGatewayGame`, `Gateway`, `GatewayListAsync`, `GatewayDetailsAsync`)
+- `src/Snow.App/ServerBrowser.cs` (`IsGatewayGame`), `src/Snow.App/ServerBrowser.Gateway.cs` (`Gateway`, `GatewayListAsync`, `GatewayDetailsAsync`)
 - `src/Snow.Gui/ViewModels/ServersViewModel.cs`, `src/Snow.Cli/Commands/ServerCommands.cs`

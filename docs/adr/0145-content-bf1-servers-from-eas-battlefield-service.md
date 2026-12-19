@@ -47,5 +47,5 @@ name, rank, latency and platoon, but no score, kills or squad.
 
 ## Where
 - `src/Snow.Content/Servers/SpartaGateway.cs`
-- `src/Snow.App/ServerBrowser.cs` (`GatewayListAsync`, `FromGateway`, `GatewayDetailsAsync`), `src/Snow.App/SnowSession.cs` (`GetAuthCodeAsync`)
+- `src/Snow.App/ServerBrowser.Gateway.cs` (`GatewayListAsync`, `FromGateway`, `GatewayDetailsAsync`), `src/Snow.App/SnowSession.cs` (`GetAuthCodeAsync`)
 - `src/Snow.Gui/ViewModels/ServersViewModel.cs` (`Owns`, `SelectedJoinable`), `src/Snow.Cli/Commands/ServerCommands.cs`

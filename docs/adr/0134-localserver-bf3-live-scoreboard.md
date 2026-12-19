@@ -60,6 +60,6 @@ bflist doesn't track. The others filter UDP queries or have no address in Battle
 
 ## Where
 - `src/Snow.Content/Servers/Bf3ServerQuery.cs`, `src/Snow.Content/Servers/KeeperClient.cs`, `src/Snow.Content/Servers/SquadNames.cs`
-- `src/Snow.App/ServerBrowser.cs` (`GetDetailsAsync`, `ReadLive`, `ReadGameId`)
+- `src/Snow.App/ServerBrowser.cs` (`GetDetailsAsync`), `src/Snow.App/ServerBrowser.BattlelogPage.cs` (`ReadLive`, `ReadGameId`)
 - `src/Snow.App/SiteApi.cs` (`/snow/scoreboard`, `BattlelogOrigin`)
 - `website/battlelog/snow-bf3-scoreboard.user.js`

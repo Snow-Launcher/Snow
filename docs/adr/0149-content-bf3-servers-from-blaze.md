@@ -54,4 +54,4 @@ BF4 and Hardline use the same list client; see ADR 0150.
 - `src/Snow.Content/Servers/BlazeAuthority.cs` (`BlazeAuthority.Otg3`)
 - `src/Snow.Content/Servers/BlazeServerList.cs` (`BlazeServerList`); `BlazeChannel.cs` (`Fire1Connection`)
 - `src/Snow.Core/Battlelog/BattlelogSession.cs` (`LoginTokenAsync`)
-- `src/Snow.App/ServerBrowser.cs` (`Merge`, `WithBlaze`, `WithBlazeStates`)
+- `src/Snow.App/ServerBrowser.cs` (`Merge`), `src/Snow.App/ServerModels.cs` (`GameServer.WithBlaze`), `src/Snow.App/ServerBrowser.Gateway.cs` (`WithBlazeStates`)

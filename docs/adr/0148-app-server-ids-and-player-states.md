@@ -33,5 +33,5 @@ desktop app, the CLI and the site API each guessed which. Battlelog's roster was
 - Friends on a server are still matched by name: Snow's and Battlelog's presence give names, not persona ids.
 
 ## Where
-- `src/Snow.App/ServerBrowser.cs` (`GameServer`, `ServerIdKind`, `ServerPlayer`, `PlayerState`, `PlayerIndex`)
+- `src/Snow.App/ServerModels.cs` (`GameServer`, `ServerIdKind`, `ServerPlayer`, `PlayerState`, `PlayerIndex`)
 - `src/Snow.App/ServerBookmarks.cs`, `src/Snow.Gui/ViewModels/ServersViewModel.cs`, `src/Snow.Cli/Commands/ServerCommands.cs`
