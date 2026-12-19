@@ -26,9 +26,7 @@ internal sealed class ServerCommands(LaunchServiceFactory launchFactory, ServerB
                 if (first == "show") { PrintServerDetails(await browser.GetDetailsAsync(server, ServerBookmarks.LastList(), ConsoleReporter.Instance, cts.Token)); return 0; }
                 if (ServerBrowser.IsGatewayGame(server.Game))
                 {
-                    Console.Error.WriteLine(server.Game == "bfv"
-                        ? "Snow can't join Battlefield V servers yet. Join from the server browser in Battlefield V."
-                        : "Snow can't join Battlefield 1 servers yet. Join from the server browser in Battlefield 4's launcher.");
+                    Console.Error.WriteLine(ServerBrowser.CantJoinYet(server.Game));
                     return 1;
                 }
                 if (server.Guid is not { } guid)

@@ -58,7 +58,7 @@ Why Snow's code is the way it is. Each record holds one decision: its context, w
 
 - [0035: Battlelog's server browser is read only with unfiltered requests, and its shuffled pages are merged by GUID](0035-content-battlelog-server-browser.md)
 - [0036: bflist.io is the source for live server details and the only list of Venice Unleashed servers](0036-content-bflist-server-api.md)
-- [0145: Battlefield 1 servers come from EA's Battlefield service, the one BF4's launcher uses](0145-content-bf1-servers-from-eas-battlefield-service.md)
+- [0145: Battlefield 1 servers come from EA's Battlefield service, the one the Battlefield launcher uses](0145-content-bf1-servers-from-eas-battlefield-service.md)
 - [0146: Battlefield 1 players come from BF1's Blaze server](0146-content-bf1-players-from-blaze.md)
 - [0147: Battlefield V servers come from EA's Battlefield service on its own host](0147-content-bfv-servers-from-eas-battlefield-service.md)
 - [0037: One speed cap with a fair queue is shared by every download in the process, applied on the wire](0037-content-download-speed-cap.md)

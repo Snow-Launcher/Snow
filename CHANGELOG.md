@@ -4,8 +4,8 @@
 
 - **The download speed limit holds steadily.** Before, only the average was right: with many small files, traffic kept jumping up to your full line speed, as if there were no limit.
 - **A low download speed limit no longer makes files start over.** At 2 MB/s, for example, a big file could get almost no data next to the others, restart every minute or so and finally fail.
-- **Battlefield 1 servers in the server browser.** If you own Battlefield 1, the Servers page lists its servers with players, queue, map and mode, and shows each server's description, map rotation, rules and players with rank, ping, Premium and time on the server. Joining them from Snow isn't possible yet; join from the server browser in Battlefield 4's launcher.
-- **Battlefield V servers in the server browser.** If you own Battlefield V, the Servers page lists its servers with players, queue, map and mode, and shows each server's description, map rotation and rules. Player names aren't shown yet. Join from the server browser in Battlefield V.
+- **Battlefield 1 servers in the server browser.** If you own Battlefield 1, the Servers page lists its servers with players, queue, map and mode, and shows each server's description, map rotation, rules and players with rank, ping, Premium and time on the server. Joining them from Snow isn't possible yet; join from the Battlefield launcher.
+- **Battlefield V servers in the server browser.** If you own Battlefield V, the Servers page lists its servers with players, queue, map and mode, and shows each server's description, map rotation and rules. Player names aren't shown yet. Joining them from Snow isn't possible yet; join from the Battlefield launcher.
 - **Downloads show the real download speed.** Before, Snow showed how fast the unpacked files grew, so the speed could look higher than your limit.
 
 ## 0.2.3

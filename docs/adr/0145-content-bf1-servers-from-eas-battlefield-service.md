@@ -1,4 +1,4 @@
-# Battlefield 1 servers come from EA's Battlefield service, the one BF4's launcher uses
+# Battlefield 1 servers come from EA's Battlefield service, the one the Battlefield launcher uses
 
 Status: Accepted
 
@@ -37,13 +37,13 @@ name, rank, latency and platoon, but no score, kills or squad.
   show the preset "Official". Selecting one loads the description, rotation and rules from `getServerDetails` and,
   at the same time, the players from BF1's Blaze server (ADR 0146). Players are shown by team with ping, ordered by
   rank; those loading in are "joining". If either part fails, the other is still shown.
-- Joining BF1 servers is off, in the app and the CLI, with a note to join from BF4's launcher: Snow doesn't answer
+- Joining BF1 servers is off, in the app and the CLI, with a note to join from the Battlefield launcher: Snow doesn't answer
   `StartGame` yet, and its contents haven't been seen (BF1 wasn't installed).
 
 ## Consequences
 - The list needs a signed-in EA account and EA's service; there is no fallback source for BF1.
 - BF1 players have no score, kills or squad, and there is no ping to the server and no friends-on-server marker for BF1.
-- The list and details use only calls the BF4 launcher makes for the same account; the players don't (ADR 0146).
+- The list and details use only calls the Battlefield launcher makes for the same account; the players don't (ADR 0146).
 
 ## Where
 - `src/Snow.Content/Servers/SpartaGateway.cs`

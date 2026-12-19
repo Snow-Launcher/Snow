@@ -324,8 +324,7 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
     public string? JoinTip => SelectedIsCurrent ? "You're already on this server."
         : !SelectedJoinable ? Selected?.Server.Game switch
         {
-            "bfv" => "Snow can't join Battlefield V servers yet. Join from the server browser in Battlefield V.",
-            "bf1" => "Snow can't join Battlefield 1 servers yet. Join from the server browser in Battlefield 4's launcher.",
+            "bf1" or "bfv" => ServerBrowser.CantJoinYet(Selected.Server.Game),
             _ => "Snow can't join this server: neither bflist.io nor Battlelog gave its server id.",
         }
         : null;
@@ -684,7 +683,7 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
     public bool HasBattlelog => Selected?.Server is { } s && HasBattlelogPage(s);
 
     public string JoinText => Selected?.Server is not { } s ? "Join"
-        : !SelectedJoinable ? s.Game switch { "bfv" => "Join in Battlefield V", "bf1" => "Join in BF4's launcher", _ => "Can't join" }
+        : !SelectedJoinable ? ServerBrowser.IsGatewayGame(s.Game) ? "Join in the Battlefield launcher" : "Can't join"
         : JoiningSelected && _join.IsQueued ? _join.Position is { } p ? $"Leave queue · position {p}" : "Leave queue"
         : JoiningSelected ? "Joining ..."
         : s.Players < s.MaxPlayers ? "Join"
