@@ -34,4 +34,4 @@ desktop app, the CLI and the site API each guessed which. Battlelog's roster was
 
 ## Where
 - `src/Snow.App/ServerModels.cs` (`GameServer`, `ServerIdKind`, `ServerPlayer`, `PlayerState`, `PlayerIndex`)
-- `src/Snow.App/ServerBookmarks.cs`, `src/Snow.Gui/ViewModels/ServersViewModel.cs`, `src/Snow.Cli/Commands/ServerCommands.cs`
+- `src/Snow.App/ServerBookmarks.cs`, `src/Snow.Gui/ViewModels/ServersViewModel.cs`, `src/Snow.Gui/ViewModels/ServersViewModel.Join.cs`, `src/Snow.Cli/Commands/ServerCommands.cs`

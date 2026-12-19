@@ -36,6 +36,6 @@ have moved to another server between the click and the join.
 - `src/Snow.Gui/ViewModels/JoinStatusViewModel.cs` (`JoinStatusViewModel`)
 - `src/Snow.Gui/Services/JoinReporter.cs` (`JoinReporter`)
 - `src/Snow.Gui/Services/ServerPasswords.cs` (`ServerPasswords.AskAsync`)
-- `src/Snow.Gui/ViewModels/ServersViewModel.cs` (`JoinPlayerAsync`)
+- `src/Snow.Gui/ViewModels/ServersViewModel.Join.cs` (`JoinPlayerAsync`)
 - `src/Snow.Gui/ViewModels/FriendsViewModel.cs` (friend join)
 - `src/Snow.Gui/ViewModels/MainViewModel.cs` (status during joins)

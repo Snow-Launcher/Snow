@@ -42,5 +42,5 @@ scoreboards are rebuilt often and can list hundreds of players.
 - `src/Snow.Gui/Services/AvatarStore.cs` (`AvatarStore`), `src/Snow.Gui/Services/ImageCache.cs` (`ImageCache`)
 - `src/Snow.Gui/ViewModels/AvatarView.cs` (`AvatarView`)
 - `src/Snow.Gui/Controls/Avatar.cs` (`Avatar`)
-- `src/Snow.Gui/ViewModels/FriendsViewModel.cs`, `src/Snow.Gui/ViewModels/ServersViewModel.cs` (avatar lookups)
+- `src/Snow.Gui/ViewModels/FriendsViewModel.cs`, `src/Snow.Gui/ViewModels/ServersViewModel.Details.cs` (avatar lookups)
 - `src/Snow.Gui/Views/ServersView.axaml.cs` (`OnPlayerRowEntered`)
