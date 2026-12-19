@@ -146,15 +146,5 @@ public sealed class ZipDownloader
     }
 
     private Task<byte[]> GetRangeAsync(long from, long to, CancellationToken cancellationToken) =>
-        HttpRetry.RunAsync(async token =>
-        {
-            using var request = new HttpRequestMessage(HttpMethod.Get, _url);
-            request.Headers.Range = new RangeHeaderValue(from, to);
-            using var response = await Http.SendAsync(request, token).ConfigureAwait(false);
-            if (response.StatusCode != HttpStatusCode.PartialContent)
-            {
-                throw new IOException($"Expected 206 Partial Content, got {(int)response.StatusCode}.");
-            }
-            return await response.Content.ReadAsByteArrayAsync(token).ConfigureAwait(false);
-        }, cancellationToken);
+        RemoteZipArchive.GetRangeAsync(Http, _url, from, to, cancellationToken);
 }

@@ -9,6 +9,17 @@ public partial class PlayerRowMenu : UserControl
 {
     public PlayerRowMenu() => InitializeComponent();
 
+    public static void LoadAvatarOnHover(object? sender)
+    {
+        if (sender is Control { DataContext: ViewModels.PlayerRow row } control) ViewModels.UiTask.Run(LoadAvatarSoonAsync(control, row));
+    }
+
+    private static async Task LoadAvatarSoonAsync(Control control, ViewModels.PlayerRow row)
+    {
+        await Task.Delay(250);
+        if (control.IsPointerOver) row.Avatar?.Load();
+    }
+
     public static void ShowFor(object? sender, ContextRequestedEventArgs e)
     {
         if (sender is not Button { Flyout: { } menu } row) return;

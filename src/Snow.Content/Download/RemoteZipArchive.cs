@@ -170,11 +170,14 @@ public sealed class RemoteZipArchive
         }, cancellationToken);
 
     private Task<byte[]> GetRangeAsync(long from, long to, CancellationToken cancellationToken) =>
+        GetRangeAsync(_http, _url, from, to, cancellationToken);
+
+    internal static Task<byte[]> GetRangeAsync(HttpClient http, string url, long from, long to, CancellationToken cancellationToken) =>
         HttpRetry.RunAsync(async token =>
         {
-            using var request = new HttpRequestMessage(HttpMethod.Get, _url);
+            using var request = new HttpRequestMessage(HttpMethod.Get, url);
             request.Headers.Range = new RangeHeaderValue(from, to);
-            using var response = await _http.SendAsync(request, token).ConfigureAwait(false);
+            using var response = await http.SendAsync(request, token).ConfigureAwait(false);
             if (response.StatusCode != HttpStatusCode.PartialContent)
             {
                 throw new IOException($"Expected 206 Partial Content, got {(int)response.StatusCode}.");

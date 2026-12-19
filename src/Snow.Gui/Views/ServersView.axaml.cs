@@ -45,15 +45,5 @@ public partial class ServersView : UserControl
 
     private void OnPlayerContextRequested(object? sender, Avalonia.Input.ContextRequestedEventArgs e) => PlayerRowMenu.ShowFor(sender, e);
 
-    private void OnPlayerRowEntered(object? sender, Avalonia.Input.PointerEventArgs e)
-    {
-        if (sender is not Control { DataContext: ViewModels.PlayerRow row } control) return;
-        UiTask.Run(LoadAvatarSoonAsync(control, row));
-    }
-
-    private static async Task LoadAvatarSoonAsync(Control control, ViewModels.PlayerRow row)
-    {
-        await Task.Delay(250);
-        if (control.IsPointerOver) row.Avatar?.Load();
-    }
+    private void OnPlayerRowEntered(object? sender, Avalonia.Input.PointerEventArgs e) => PlayerRowMenu.LoadAvatarOnHover(sender);
 }
