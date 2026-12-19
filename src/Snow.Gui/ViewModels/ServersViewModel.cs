@@ -122,7 +122,21 @@ public sealed partial class ServersViewModel : ObservableObject, IDisposable
 
     public ObservableCollection<ServerItemViewModel> Servers { get; } = new();
 
-    public string Search { get => _search; set { if (Set(ref _search, value)) Refilter(); } }
+    public string Search
+    {
+        get => _search;
+        set
+        {
+            if (!Set(ref _search, value)) return;
+            Refilter();
+            OpenTheOnlyMatch();
+        }
+    }
+
+    private void OpenTheOnlyMatch()
+    {
+        if (SearchPlayers && Search.Trim().Length > 0 && Servers.Count == 1 && !ReferenceEquals(Selected, Servers[0])) ShowDetailsOf(Servers[0]);
+    }
 
     private bool IsSearchedPlayer(string name) =>
         SearchPlayers && Search.Trim() is { Length: > 0 } text && name.Contains(text, StringComparison.OrdinalIgnoreCase);
@@ -138,6 +152,7 @@ public sealed partial class ServersViewModel : ObservableObject, IDisposable
             OnPropertyChanged(nameof(SearchServers));
             OnPropertyChanged(nameof(SearchHint));
             Refilter();
+            OpenTheOnlyMatch();
         }
     }
 
