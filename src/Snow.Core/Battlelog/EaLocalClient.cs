@@ -1,4 +1,5 @@
 using System.Text.Json;
+using static Snow.Core.Battlelog.BattlelogJson;
 
 namespace Snow.Core.Battlelog;
 
@@ -112,13 +113,6 @@ public sealed class EaLocalClient : IDisposable
         req.Headers.Add("Origin", Origin);
         return req;
     }
-
-    private static string? Str(JsonElement e, string name) =>
-        e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var v)
-            ? v.ValueKind == JsonValueKind.String ? v.GetString()
-            : v.ValueKind is JsonValueKind.Number or JsonValueKind.True or JsonValueKind.False ? v.ToString()
-            : null
-            : null;
 
     public void Dispose() => _http.Dispose();
 }

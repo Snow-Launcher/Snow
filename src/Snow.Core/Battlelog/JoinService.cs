@@ -2,6 +2,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using static Snow.Core.Battlelog.BattlelogJson;
 
 namespace Snow.Core.Battlelog;
 
@@ -380,13 +381,6 @@ public sealed class JoinService
 
     private static string Esc(string v) =>
         v.Replace("&", "&amp;").Replace("\"", "&quot;").Replace("<", "&lt;");
-
-    private static string? Str(JsonElement e, string name) =>
-        e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var v)
-            ? v.ValueKind == JsonValueKind.String ? v.GetString()
-            : v.ValueKind is JsonValueKind.Number or JsonValueKind.True or JsonValueKind.False ? v.ToString()
-            : null
-            : null;
 
     private static bool IsTruthy(JsonElement e, string name)
     {
