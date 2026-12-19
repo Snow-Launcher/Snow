@@ -185,8 +185,8 @@ internal sealed class SettingsCommands(GameResolver gameResolver, CloudSaves clo
             Console.WriteLine($"appearance    {settings.Appearance.ToString().ToLowerInvariant(),-9}The app's look: system, light or dark");
             Console.WriteLine($"startAtLogin  {(settings.StartAtLogin ? "on" : "off")}      Start Snow in the tray when you log in (the app)");
             Console.WriteLine($"discord       {(settings.Discord ? "on" : "off")}      Show your game on Discord (server, map, players, Join button)");
-            Console.WriteLine($"downloadLimit {Snow.Content.Download.DownloadLimit.Describe(settings.DownloadLimit),-9}Download speed cap (e.g. 5M, 500K, off)");
-            Console.WriteLine($"downloadLimitPlaying {Snow.Content.Download.DownloadLimit.Describe(settings.DownloadLimitPlaying)}  The cap while a game runs (off: the one above)");
+            Console.WriteLine($"downloadLimit {DownloadLimit.Describe(settings.DownloadLimit),-9}Download speed cap (e.g. 5M, 500K, off)");
+            Console.WriteLine($"downloadLimitPlaying {DownloadLimit.Describe(settings.DownloadLimitPlaying)}  The cap while a game runs (off: the one above)");
             Console.WriteLine($"updateCheck   {(settings.UpdateCheck ? "on" : "off")}      Check daily for game updates while Snow runs");
             Console.WriteLine($"autoUpdate    {(settings.AutoUpdate ? "on" : "off")}     Install what the check finds (games not running)");
             Console.WriteLine($"steamLaunch   {(settings.SteamLaunch ? "on" : "off")}     Start Steam copies through Steam (per game: on the game's page)");
@@ -194,7 +194,7 @@ internal sealed class SettingsCommands(GameResolver gameResolver, CloudSaves clo
             Console.WriteLine($"siteOrigin    {settings.SiteOrigin ?? "default"}   The website allowed to ask Snow for server lists");
             Console.WriteLine($"gamesDir      {settings.GamesDir ?? "default"}   Where new games go (default: {(!Snow.Core.Platform.Wine.IsNeeded ? "Program Files\\EA Games" : Snow.Core.Platform.GamesLayout.Current.GamesDir ?? "Program Files\\EA Games in the Wine prefix")})");
             Console.WriteLine($"eaPlayInLibrary {(settings.EaPlayInLibrary ? "on" : "off")}    Show EA Play games you haven't added yet in the app's library");
-            Console.WriteLine($"language      {settings.Language ?? "system",-9}Games' language (system: {Snow.Core.Game.GameLanguage.SystemLocale()}); per game: snow languages");
+            Console.WriteLine($"language      {settings.Language ?? "system",-9}Games' language (system: {GameLanguage.SystemLocale()}); per game: snow languages");
             Console.WriteLine($"Change one: snow settings <name> <value>   ({settingsStore.FilePath})");
             return 0;
         }
@@ -210,8 +210,8 @@ internal sealed class SettingsCommands(GameResolver gameResolver, CloudSaves clo
             "updatecheck" when OnOff(value) is { } b => s => s with { UpdateCheck = b },
             "discord" when OnOff(value) is { } b => s => s with { Discord = b },
             "eaplayinlibrary" when OnOff(value) is { } b => s => s with { EaPlayInLibrary = b },
-            "downloadlimit" when Snow.Content.Download.DownloadLimit.Parse(value) is { } limit => s => s with { DownloadLimit = limit },
-            "downloadlimitplaying" when Snow.Content.Download.DownloadLimit.Parse(value) is { } limit => s => s with { DownloadLimitPlaying = limit },
+            "downloadlimit" when DownloadLimit.Parse(value) is { } limit => s => s with { DownloadLimit = limit },
+            "downloadlimitplaying" when DownloadLimit.Parse(value) is { } limit => s => s with { DownloadLimitPlaying = limit },
             "autoupdate" when OnOff(value) is { } b => s => s with { AutoUpdate = b },
             "steamlaunch" when OnOff(value) is { } b => s => s with { SteamLaunch = b },
             "selfupdate" when OnOff(value) is { } b => s => s with { SelfUpdate = b },
@@ -221,7 +221,7 @@ internal sealed class SettingsCommands(GameResolver gameResolver, CloudSaves clo
             "gamesdir" => s => s with { GamesDir = Path.GetFullPath(Environment.ExpandEnvironmentVariables(value.StartsWith("~/", StringComparison.Ordinal)
                 ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), value[2..]) : value)) },
             "language" when value.ToLowerInvariant() is "system" or "default" => s => s with { Language = null },
-            "language" when Snow.Core.Game.GameLanguage.Normalize(value) is { } locale => s => s with { Language = locale },
+            "language" when GameLanguage.Normalize(value) is { } locale => s => s with { Language = locale },
             _ => null,
         };
         if (change is null) { Console.Error.WriteLine($"Can't set {args[1]} to '{value}'. See: snow settings"); return 2; }

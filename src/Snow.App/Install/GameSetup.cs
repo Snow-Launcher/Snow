@@ -58,10 +58,10 @@ public sealed class GameSetup(IWineEnvironment wine, PrefixSetup prefix, Dxvk dx
         reporter.Info(OperatingSystem.IsWindows() ? "Running touchup (a UAC prompt will appear) ..." : "Running touchup in the Wine prefix ...");
         try
         {
-            if (Snow.Core.Platform.Wine.IsNeeded)
+            if (Wine.IsNeeded)
             {
-                Snow.Core.Platform.Wine.EnsureResProtocol();
-                GameUninstall.ForgetGameExplorerEntries(new WineMachineRegistry(), Snow.Core.Platform.Wine.ToWindowsPath(dir));
+                Wine.EnsureResProtocol();
+                GameUninstall.ForgetGameExplorerEntries(new WineMachineRegistry(), Wine.ToWindowsPath(dir));
             }
             var code = await RunTouchupStepAsync(
                 () => GameTouchup.RunAsync(dir, locale, cancellationToken, onStep: step => reporter.Info("  " + step)), reporter, cancellationToken).ConfigureAwait(false);

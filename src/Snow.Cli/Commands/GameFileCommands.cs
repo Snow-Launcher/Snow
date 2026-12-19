@@ -202,7 +202,7 @@ internal sealed class GameFileCommands(GameArgument gameArgument, SnowSession se
         }
 
         var languageList = (CliSupport.ValueAfter(args, "--languages") ?? CliSupport.ValueAfter(args, "--language"))?
-            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(Snow.Core.Game.GameLanguage.Normalize).ToList();
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(GameLanguage.Normalize).ToList();
         if (languageList is not null && languageList.Any(l => l is null)) { Console.Error.WriteLine("Languages look like en_US, de_DE."); return 2; }
         var settings = new DownloadSettings(jobs, resume, verify, CliSupport.ValueAfter(args, "--only")?.Replace('\\', '/'), max,
             languageList?.OfType<string>().ToList(), args.Contains("--all-languages"), WithDlcs: args.Contains("--with-dlc"));
@@ -282,7 +282,7 @@ internal sealed class GameFileCommands(GameArgument gameArgument, SnowSession se
         var token = args.Length > 1 && !args[1].StartsWith('-') ? args[1] : null;
         string? dir;
         string? gameId = null;
-        if (token is not null && Snow.Core.Game.KnownGames.ByAlias(token) is not null)
+        if (token is not null && KnownGames.ByAlias(token) is not null)
         {
             var prof = await gameResolver.ResolveAsync(token, ConsoleReporter.Instance);
             gameId = prof?.Id;
@@ -368,29 +368,29 @@ internal sealed class GameFileCommands(GameArgument gameArgument, SnowSession se
                 Console.WriteLine($"Freed {DiskSpace.Human(GameLanguageFiles.PruneLanguages(install.InstallDir, keep))}; {profile.DisplayName} keeps {keep[0]}.");
                 return 0;
             }
-            if (Snow.Core.Game.GameLanguage.Normalize(args[2]) is not { } locale) { Console.Error.WriteLine($"'{args[2]}' isn't a language (like en_US, de_DE)."); return 2; }
-            var available = install is null ? Array.Empty<string>() : Snow.Core.Game.GameLanguage.Available(install.InstallDir);
+            if (GameLanguage.Normalize(args[2]) is not { } locale) { Console.Error.WriteLine($"'{args[2]}' isn't a language (like en_US, de_DE)."); return 2; }
+            var available = install is null ? Array.Empty<string>() : GameLanguage.Available(install.InstallDir);
             if (available.Count > 0 && !available.Contains(locale, StringComparer.OrdinalIgnoreCase))
             {
                 Console.Error.WriteLine($"{profile.DisplayName} has no {locale}. It has: {string.Join(", ", available)}");
                 return 1;
             }
-            if (install is not null && !Snow.Core.Game.GameLanguage.Installed(install.InstallDir).Contains(locale, StringComparer.OrdinalIgnoreCase))
+            if (install is not null && !GameLanguage.Installed(install.InstallDir).Contains(locale, StringComparer.OrdinalIgnoreCase))
             {
                 using var progress = new ConsoleDownloadProgress();
                 if (!await languageFiles.AddLanguageAsync(profile, install.InstallDir, locale, new DownloadSettings(), ConsoleReporter.Instance, progress))
                     return 1;
             }
             settingsStore.Update(s => s with { GameLanguages = new Dictionary<string, string>(s.GameLanguages, StringComparer.OrdinalIgnoreCase) { [profile.Id] = locale } });
-            if (install is not null && !string.Equals(Snow.Core.Game.GameLanguage.Current(profile), locale, StringComparison.OrdinalIgnoreCase) &&
-                !Snow.Core.Game.GameLanguage.Set(profile, locale))
+            if (install is not null && !string.Equals(GameLanguage.Current(profile), locale, StringComparison.OrdinalIgnoreCase) &&
+                !GameLanguage.Set(profile, locale))
                 Console.Error.WriteLine($"Couldn't set {locale} in {profile.DisplayName}'s registry; Snow still starts it in {locale}.");
             Console.WriteLine($"{profile.DisplayName}: {locale} (from its next start).");
             return 0;
         }
 
         var profiles = (await libraryService.InstalledGamesAsync()).Select(g => g.Profile).ToList();
-        var (defaultLocale, defaultSource) = settings.Language is { } chosen ? (chosen, "your default") : (Snow.Core.Game.GameLanguage.SystemLocale(), "the system's");
+        var (defaultLocale, defaultSource) = settings.Language is { } chosen ? (chosen, "your default") : (GameLanguage.SystemLocale(), "the system's");
         Console.WriteLine($"Default (for games not set up yet): {defaultLocale} ({defaultSource}). Change it: snow settings language <locale|system>");
         var shown = 0;
         foreach (var profile in profiles.OrderBy(p => p.DisplayName, StringComparer.OrdinalIgnoreCase))
@@ -398,8 +398,8 @@ internal sealed class GameFileCommands(GameArgument gameArgument, SnowSession se
             if (locator.Locate(profile, null) is not { } install) continue;
             var (wanted, source) = settings.LanguageSource(profile);
             var locale = settings.LanguageFor(profile, install.InstallDir);
-            var available = Snow.Core.Game.GameLanguage.Available(install.InstallDir);
-            var onDisk = Snow.Core.Game.GameLanguage.Installed(install.InstallDir);
+            var available = GameLanguage.Available(install.InstallDir);
+            var onDisk = GameLanguage.Installed(install.InstallDir);
             var note = locale.Equals(wanted, StringComparison.OrdinalIgnoreCase) ? source
                 : available.Contains(wanted, StringComparer.OrdinalIgnoreCase) ? $"{wanted} not downloaded" : $"has no {wanted}";
             var languages = available.Count == 0 ? "" : onDisk.Count >= available.Count ? $"   (all {available.Count} languages on disk)" : $"   ({onDisk.Count} of {available.Count} languages on disk)";

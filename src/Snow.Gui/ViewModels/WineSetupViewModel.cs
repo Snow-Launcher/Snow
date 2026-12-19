@@ -99,13 +99,13 @@ public sealed class WineSetupViewModel : ObservableObject
     public string RunnerHint => RunnerHintFor(Runner);
 
     private Version? SystemWineVersion => Runner == WineRunner.Wine && !OperatingSystem.IsWindows()
-        ? Snow.Core.Platform.WineVersion.Of(string.IsNullOrWhiteSpace(Shown.Wine) ? "wine" : Shown.Wine)
+        ? WineVersion.Of(string.IsNullOrWhiteSpace(Shown.Wine) ? "wine" : Shown.Wine)
         : null;
 
     public string? WineVersionText => Runner != WineRunner.Wine ? null
         : SystemWineVersion is { } version ? $"Uses Wine {version}." : "Wine wasn't found: install it, or choose umu.";
 
-    public string? WineVersionWarning => Snow.Core.Platform.WineVersion.OlderNote(SystemWineVersion);
+    public string? WineVersionWarning => WineVersion.OlderNote(SystemWineVersion);
 
     public static string RunnerHintFor(WineRunner runner) => runner switch
     {
@@ -257,7 +257,7 @@ public sealed class WineSetupViewModel : ObservableObject
 
     private void Saved()
     {
-        Snow.Core.Platform.Wine.Reload();
+        Wine.Reload();
         UiTask.Run(AppHost.SettingsChangedAsync());
         Refresh();
     }

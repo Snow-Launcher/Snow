@@ -22,7 +22,7 @@ public sealed class PrefixSetup(IWineEnvironment wine)
             ? $"Creating the prefix at {wine.Prefix} (one-time; umu first downloads GE-Proton and the Steam runtime, ~1 GB) ..."
             : $"Creating the Wine prefix at {wine.Prefix} (one-time, ~30 s) ...");
         if (await Task.Run(wine.EnsurePrefix, cancellationToken).ConfigureAwait(false)) return true;
-        reporter.Warn(Snow.Core.Platform.Wine.PrefixProblem is { } problem
+        reporter.Warn(Wine.PrefixProblem is { } problem
             ? $"Could not create the Wine prefix: {problem}"
             : "Could not create the Wine prefix. Try again; if it keeps failing, snow doctor in a terminal shows why.");
         return false;

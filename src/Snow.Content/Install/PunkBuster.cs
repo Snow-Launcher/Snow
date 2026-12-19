@@ -124,7 +124,7 @@ public sealed class PunkBuster(IWineEnvironment wine)
         var startInfo = wine.IsNeeded
             ? wine.StartInfo(exe, arguments, workingDirectory)
             : new ProcessStartInfo(exe, arguments) { WorkingDirectory = workingDirectory, UseShellExecute = true, Verb = "runas" };
-        using var process = (wine.IsNeeded ? Snow.Core.Platform.Wine.StartQuietly(startInfo) : Process.Start(startInfo))
+        using var process = (wine.IsNeeded ? Wine.StartQuietly(startInfo) : Process.Start(startInfo))
             ?? throw new InvalidOperationException($"Couldn't start {Path.GetFileName(exe)}.");
         return await WaitOrStopAsync(process, within, () => StopInPrefix(Path.GetFileName(exe)), cancellationToken).ConfigureAwait(false);
     }

@@ -139,7 +139,7 @@ public sealed class GameUninstall(IWineEnvironment wine, IMachineRegistry regist
             ? wine.StartInfo(hostExe, arguments, Path.GetDirectoryName(hostExe)!)
             : new ProcessStartInfo(hostExe, arguments) { UseShellExecute = true, Verb = "runas", WorkingDirectory = Path.GetDirectoryName(hostExe)! };
         Process? process;
-        try { process = wine.IsNeeded ? Snow.Core.Platform.Wine.StartQuietly(start) : Process.Start(start); }
+        try { process = wine.IsNeeded ? Wine.StartQuietly(start) : Process.Start(start); }
         catch (System.ComponentModel.Win32Exception ex) { return new UninstallerOutcome(null, $"It couldn't be started ({ex.Message}); removing the game directly."); }
         if (process is null) return new UninstallerOutcome(null, "It couldn't be started; removing the game directly.");
         using (process)

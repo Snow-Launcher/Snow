@@ -96,7 +96,7 @@ internal sealed class BattlelogLauncher(BattlelogLaunchContext context)
 
     private async Task<bool> LaunchAsync(string offerId, string cmdParams)
     {
-        cmdParams = Snow.Core.Battlelog.JoinService.ShortenCoopCommand(cmdParams);
+        cmdParams = JoinService.ShortenCoopCommand(cmdParams);
         var reporter = context.Reporter;
         if (context.Verbose) reporter.Warn($"[serve] launch POST offer={offerId} cmd={RedactCmd(cmdParams)}");
         if (string.IsNullOrWhiteSpace(offerId) || !Games.TryGetValue(GameResolver.NormalizeOffer(offerId), out var profile))

@@ -221,7 +221,7 @@ public sealed class InstallDialogViewModel : ObservableObject
         if (_wine is not null && (_runner, ChosenPrefix, _proton) != _start
             && _wine.SetGame(_gameId, _runner, ChosenPrefix, _proton))
         {
-            Snow.Core.Platform.Wine.Reload();
+            Wine.Reload();
             UiTask.Run(AppHost.SettingsChangedAsync());
         }
         _answer.TrySetResult(true);

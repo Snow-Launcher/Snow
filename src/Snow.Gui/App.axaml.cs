@@ -87,7 +87,7 @@ public partial class App : Application
             TaskScheduler.UnobservedTaskException += (_, e) =>
             {
                 Console.Error.WriteLine($"Snow: unobserved task failure: {e.Exception}");
-                Snow.App.ErrorLog.Write("unobserved task failure", e.Exception);
+                ErrorLog.Write("unobserved task failure", e.Exception);
                 e.SetObserved();
             };
             var session = Services.GetRequiredService<SnowSession>();
@@ -124,20 +124,20 @@ public partial class App : Application
     private async Task StartAsync(MainViewModel main, SnowLinkHandler links)
     {
         await main.LoadAsync();
-        if (Snow.App.AppInstall.Needed(Environment.ProcessPath))
-            await Task.Run(() => Snow.App.AppInstall.InstallAsync(Environment.ProcessPath!, Services.GetRequiredService<GuiReporter>()));
-        else Snow.App.AppInstall.EnsureOnPath(Services.GetRequiredService<GuiReporter>());
-        Snow.App.Autostart.ApplyDefault(Services.GetRequiredService<ISettingsStore>(), AppPath);
+        if (AppInstall.Needed(Environment.ProcessPath))
+            await Task.Run(() => AppInstall.InstallAsync(Environment.ProcessPath!, Services.GetRequiredService<GuiReporter>()));
+        else AppInstall.EnsureOnPath(Services.GetRequiredService<GuiReporter>());
+        Autostart.ApplyDefault(Services.GetRequiredService<ISettingsStore>(), AppPath);
         if (Program.StartLink is { } startLink) await OpenLinkAsync(links, startLink);
         if (Services.GetRequiredService<ISettingsStore>().Load().Discord) UiTask.Run(Task.Run(RegisterDiscordJoinsAsync));
     }
 
-    public static string? AppPath => File.Exists(Snow.App.SelfUpdate.InstalledAppPath) ? Snow.App.SelfUpdate.InstalledAppPath : Environment.ProcessPath;
+    public static string? AppPath => File.Exists(SelfUpdate.InstalledAppPath) ? SelfUpdate.InstalledAppPath : Environment.ProcessPath;
 
     private static async Task RegisterDiscordJoinsAsync()
     {
         if (AppPath is not { } app) return;
-        try { await Snow.App.DiscordJoins.RegisterAsync(app); }
+        try { await DiscordJoins.RegisterAsync(app); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or HttpRequestException or System.Security.SecurityException or System.Text.Json.JsonException) { }
     }
 
@@ -257,7 +257,7 @@ public partial class App : Application
     {
         if (Current is not App { _quitting: false }) return;
         try { Task.Run(() => Services.GetRequiredService<AppHost>().DisposeAsync().AsTask()).Wait(TimeSpan.FromSeconds(3)); }
-        catch (AggregateException ex) { Snow.App.ErrorLog.Write("stopping at system shutdown failed", ex); }
+        catch (AggregateException ex) { ErrorLog.Write("stopping at system shutdown failed", ex); }
     }
 
     private async Task QuitAsync()

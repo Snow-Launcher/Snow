@@ -72,8 +72,8 @@ public sealed partial class GameViewModel : ObservableObject
             var offered = GameLanguage.Available(install.InstallDir);
             var downloading = host.Jobs.Where(j => IsOurLanguageJob(j) && j.State is JobState.Queued or JobState.Running or JobState.Paused)
                 .Select(j => j.Filter).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            foreach (var locale in (offered.Count > 0 ? offered : installed).OrderBy(Snow.Core.Game.GameLanguage.DisplayName, StringComparer.OrdinalIgnoreCase))
-                Languages.Add(new LanguageOption(locale, Snow.Core.Game.GameLanguage.DisplayName(locale), installed.Contains(locale, StringComparer.OrdinalIgnoreCase), downloading.Contains(locale)));
+            foreach (var locale in (offered.Count > 0 ? offered : installed).OrderBy(GameLanguage.DisplayName, StringComparer.OrdinalIgnoreCase))
+                Languages.Add(new LanguageOption(locale, GameLanguage.DisplayName(locale), installed.Contains(locale, StringComparer.OrdinalIgnoreCase), downloading.Contains(locale)));
             var current = s.LanguageFor(p, install.InstallDir);
             _language = Languages.FirstOrDefault(l => string.Equals(l.Locale, current, StringComparison.OrdinalIgnoreCase));
             _cloudSaves = !s.CloudSavesOff.Contains(p.Id, StringComparer.OrdinalIgnoreCase);

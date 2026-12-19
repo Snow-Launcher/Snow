@@ -85,7 +85,7 @@ internal sealed class AccountCommands(AccountStore store, AccountSignIn signIn, 
             return 1;
         }
 
-        using var battlelog = await Snow.Core.Battlelog.BattlelogSession.CreateAsync(
+        using var battlelog = await BattlelogSession.CreateAsync(
             accessToken, CancellationToken.None);
         Console.WriteLine($"Battlelog session established.");
         Console.WriteLine($"  Soldier: {battlelog.PersonaName ?? "(unknown)"}");

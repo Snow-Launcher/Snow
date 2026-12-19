@@ -30,7 +30,7 @@ public sealed partial class MainViewModel : ObservableObject
         Toasts = toasts;
         navigation.PageRequested += page => { CloseGame(); CurrentPage = page; };
         owners.Switch = settings.SwitchForStartAsync;
-        owners.DownloadsActive = () => host.Jobs.Any(j => j.State is Snow.App.JobState.Running or Snow.App.JobState.Queued);
+        owners.DownloadsActive = () => host.Jobs.Any(j => j.State is JobState.Running or JobState.Queued);
         _settingsStore = settingsStore;
         _friendsOpen = settingsStore.Load().FriendsPanel;
         _serverList = serverList;

@@ -245,9 +245,9 @@ public sealed class DownloadsViewModel : ObservableObject
     private async Task CancelAsync(DownloadJob job)
     {
         var what = job.Kind switch { JobKind.Install => "install", JobKind.Update => "update", JobKind.Repair => "repair", JobKind.Setup => "setup", _ => "download" };
-        var text = Snow.App.DownloadJobs.CancelDeletesFiles(job)
-            ? await Task.Run(() => Snow.App.DownloadJobs.DownloadedBytes(job)) is var bytes && bytes > 0
-                ? $"It stops, and the {Snow.App.DiskSpace.Human(bytes)} downloaded so far are deleted. To get it later, start it again from the beginning. Pause keeps them instead."
+        var text = DownloadJobs.CancelDeletesFiles(job)
+            ? await Task.Run(() => DownloadJobs.DownloadedBytes(job)) is var bytes && bytes > 0
+                ? $"It stops, and the {DiskSpace.Human(bytes)} downloaded so far are deleted. To get it later, start it again from the beginning. Pause keeps them instead."
                 : "It stops and leaves Downloads. Nothing has been downloaded yet."
             : $"It stops and leaves Downloads. The game keeps its files as they are; run the {what} again to finish it.";
         if (await _ui.AskAsync($"Cancel the {what} of {job.Label}?", text,
@@ -257,7 +257,7 @@ public sealed class DownloadsViewModel : ObservableObject
 
     private void Clear()
     {
-        var blocking = _host.Host?.Downloads.Jobs.Where(Snow.App.DownloadJobs.Blocks).Select(j => j.Id).ToHashSet() ?? new HashSet<string>();
+        var blocking = _host.Host?.Downloads.Jobs.Where(DownloadJobs.Blocks).Select(j => j.Id).ToHashSet() ?? new HashSet<string>();
         _host.Host?.Downloads.DismissFailed();
         foreach (var row in Finished.Where(r => !blocking.Contains(r.Id)).ToList()) Finished.Remove(row);
         Changed();

@@ -211,7 +211,7 @@ public sealed class SnowHost : IAsyncDisposable
     private void OnSettingsChanged()
     {
         _settings = _settingsStore.Load();
-        Snow.Core.Platform.Wine.Reload();
+        Wine.Reload();
         ApplyDownloadLimit();
     }
 

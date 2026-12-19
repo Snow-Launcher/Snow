@@ -133,7 +133,7 @@ internal sealed class WineCommands(AccountStore store, GameResolver gameResolver
             Report(Snow.LocalServer.EaClientRedirect.IsApplied, Snow.LocalServer.EaClientRedirect.IsApplied
                     ? "games talk to Snow, not the EA app" : "games would open the EA app (it undoes Snow's redirect whenever it runs)",
                 "snow stub-ea on   (asks for admin rights once)");
-            Report(Snow.Core.Battlelog.Link2EaScheme.IsTaken, Snow.Core.Battlelog.Link2EaScheme.IsTaken
+            Report(Link2EaScheme.IsTaken, Link2EaScheme.IsTaken
                     ? "Steam's Play and EA links (steam2ea://, link2ea://) open Snow" : "Steam's Play and EA links open the EA app",
                 "snow stub-ea on");
             var port = Snow.LocalServer.Lsx.LsxServer.DefaultPort;
@@ -146,7 +146,7 @@ internal sealed class WineCommands(AccountStore store, GameResolver gameResolver
                     _ => $"port {port} is free for Snow",
                 },
                 "close the EA app (tray icon -> Exit), then start Snow");
-            var blockedUntil = Snow.Content.Library.EaBlock.Until;
+            var blockedUntil = EaBlock.Until;
             Report(blockedUntil is null, blockedUntil is { } until
                     ? $"EA's network is blocking Snow until {until.ToLocalTime():HH:mm} (too many requests); games still start from saved data"
                     : "EA's network isn't blocking Snow",

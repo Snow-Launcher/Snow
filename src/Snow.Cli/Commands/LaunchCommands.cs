@@ -5,7 +5,7 @@ internal sealed class LaunchCommands(GameResolver gameResolver, LaunchServiceFac
 {
     private static string? CoopMissionId(string pick)
     {
-        var missions = Snow.Core.Battlelog.JoinService.CoopMissions;
+        var missions = JoinService.CoopMissions;
         if (int.TryParse(pick, NumberStyles.None, CultureInfo.InvariantCulture, out var number) && number >= 1 && number <= missions.Count)
             return missions[number - 1].Id;
         foreach (var (id, name) in missions)
