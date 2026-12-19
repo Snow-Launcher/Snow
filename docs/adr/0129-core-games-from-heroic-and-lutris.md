@@ -1,8 +1,6 @@
-# 0129 — On Linux, games Heroic or Lutris installed are offered as copies; their prefixes are not used
+# On Linux, games Heroic or Lutris installed are offered as copies; their prefixes are not used
 
-## Status
-
-Accepted.
+Status: Accepted
 
 ## Context
 

@@ -1,8 +1,6 @@
-# 0126 — The CLI leaves out ™ and ® where the Windows console can't print them
+# The CLI leaves out ™ and ® where the Windows console can't print them
 
-## Status
-
-Accepted.
+Status: Accepted
 
 ## Context
 

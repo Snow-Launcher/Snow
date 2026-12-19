@@ -1,8 +1,6 @@
-# 0107 — Battle reports show your stats, a headshot estimate and averages
+# Battle reports show your stats, a headshot estimate and averages
 
-## Status
-
-Accepted.
+Status: Accepted
 
 ## Context
 

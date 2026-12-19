@@ -1,8 +1,6 @@
-# 0106 — Snow archives battle reports on disk
+# Snow archives battle reports on disk
 
-## Status
-
-Accepted.
+Status: Accepted
 
 ## Context
 

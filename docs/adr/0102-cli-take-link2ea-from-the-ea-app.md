@@ -1,8 +1,6 @@
-# 0102 — Snow takes the link2ea:// and steam2ea:// handlers
+# Snow takes the link2ea:// and steam2ea:// handlers
 
-## Status
-
-Accepted.
+Status: Accepted
 
 ## Context
 

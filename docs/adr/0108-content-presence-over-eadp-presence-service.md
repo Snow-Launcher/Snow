@@ -1,8 +1,6 @@
-# 0108 — Presence goes over EA's gRPC presence service, not RTM
+# Presence goes over EA's gRPC presence service, not RTM
 
-## Status
-
-Accepted. Supersedes 0043.
+Status: Accepted (supersedes 0043)
 
 ## Context
 

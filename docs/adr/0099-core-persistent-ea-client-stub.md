@@ -1,8 +1,6 @@
-# 0099 — The EA client stub is persistent, applied at install
+# The EA client stub is persistent, applied at install
 
-## Status
-
-Accepted.
+Status: Accepted
 
 ## Context
 

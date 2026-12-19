@@ -1,8 +1,6 @@
-# 0100 — Launch Steam copies through Steam, by a setting
+# Launch Steam copies through Steam, by a setting
 
-## Status
-
-Accepted.
+Status: Accepted
 
 ## Context
 

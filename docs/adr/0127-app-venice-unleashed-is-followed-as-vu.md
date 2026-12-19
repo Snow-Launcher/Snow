@@ -1,8 +1,6 @@
-# 0127 — Venice Unleashed is followed as VU, never as BF3, and its server comes from bflist.io
+# Venice Unleashed is followed as VU, never as BF3, and its server comes from bflist.io
 
-## Status
-
-Accepted.
+Status: Accepted
 
 ## Context
 

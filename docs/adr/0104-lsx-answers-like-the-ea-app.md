@@ -1,8 +1,6 @@
-# 0104 — LSX answers the way the current EA app does
+# LSX answers the way the current EA app does
 
-## Status
-
-Accepted.
+Status: Accepted
 
 ## Context
 

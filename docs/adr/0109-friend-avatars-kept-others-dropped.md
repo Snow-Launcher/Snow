@@ -1,8 +1,6 @@
-# 0109 — Friends' avatars are kept and refreshed; others are dropped after a week
+# Friends' avatars are kept and refreshed; others are dropped after a week
 
-## Status
-
-Accepted.
+Status: Accepted
 
 ## Context
 

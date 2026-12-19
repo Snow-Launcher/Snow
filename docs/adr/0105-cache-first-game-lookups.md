@@ -1,8 +1,6 @@
-# 0105 — Game lookups use the cache first; update checks run once a day
+# Game lookups use the cache first; update checks run once a day
 
-## Status
-
-Accepted.
+Status: Accepted
 
 ## Context
 

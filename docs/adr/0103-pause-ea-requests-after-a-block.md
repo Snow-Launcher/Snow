@@ -1,8 +1,6 @@
-# 0103 — Snow pauses EA requests after EA's network blocks it
+# Snow pauses EA requests after EA's network blocks it
 
-## Status
-
-Accepted.
+Status: Accepted
 
 ## Context
 
