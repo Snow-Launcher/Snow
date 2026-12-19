@@ -11,7 +11,6 @@ internal sealed class ServerCommands(LaunchServiceFactory launchFactory, ServerB
             if (valued.Contains(args[i])) { i++; continue; }
             if (!args[i].StartsWith("--", StringComparison.Ordinal)) words.Add(args[i]);
         }
-        var browser = serverBrowser;
         var first = words.FirstOrDefault()?.ToLowerInvariant();
         using var cts = new CancellationTokenSource();
         using var stopSignals = CliSupport.StopOnSignals(cts);
@@ -20,60 +19,14 @@ internal sealed class ServerCommands(LaunchServiceFactory launchFactory, ServerB
         {
             case "show":
             case "join":
-            {
-                var server = await FindServerAsync(browser, words.Skip(1).ToList(), cts.Token);
-                if (server is null) return 1;
-                if (first == "show") { PrintServerDetails(await browser.GetDetailsAsync(server, ServerBookmarks.LastList(), ConsoleReporter.Instance, cts.Token)); return 0; }
-                if (ServerBrowser.IsGatewayGame(server.Game))
-                {
-                    Console.Error.WriteLine(ServerBrowser.CantJoinYet(server.Game));
-                    return 1;
-                }
-                if (server.Guid is not { } guid)
-                {
-                    Console.Error.WriteLine($"Snow can't join {server.DisplayName}: neither bflist.io nor Battlelog gave its server id.");
-                    return 1;
-                }
-                var password = CliSupport.ValueAfter(args, "--password") ?? CliSupport.ValueAfter(args, "--pw");
-                if (server.Password && password is null)
-                {
-                    Console.Error.WriteLine($"{server.DisplayName} needs a password: snow servers join {words[1]} --password <p>");
-                    return 1;
-                }
-                var spectate = args.Contains("--spectate");
-                Console.WriteLine($"Joining {server.DisplayName} ({server.Game.ToUpperInvariant()}, {server.Players}/{server.MaxPlayers})");
-                ServerBookmarks.AddRecent(server.Game, server.Id, server.DisplayName);
-                if (server.Game != "vu")
-                    return await launch.JoinAsync(server.Game, guid, password, spectate ? "spectator" : "soldier");
-                if (await HostControl.TryRunAsync(new HostCommand("join-vu", Server: guid, Password: password, Spectate: spectate),
-                        ConsoleReporter.Instance, cts.Token) is { } hosted) return hosted;
-                return await launchFactory.Create().JoinVuAsync(guid, password, spectate, ConsoleReporter.Instance, cts.Token) ? 0 : 1;
-            }
-
+                return await ShowOrJoinAsync(first == "join", words, args, cts.Token);
             case "fav":
             case "favs":
             case "favorites":
             case "favourites":
-            {
-                var action = words.Count > 1 ? words[1].ToLowerInvariant() : "list";
-                if (action is "add" or "remove" && words.Count > 2)
-                {
-                    var server = await FindServerAsync(browser, words.Skip(2).ToList(), cts.Token);
-                    if (server is null) return 1;
-                    var changed = action == "add"
-                        ? ServerBookmarks.AddFavorite(server.Game, server.Id, server.DisplayName)
-                        : ServerBookmarks.RemoveFavorite(server.Game, server.Id);
-                    Console.WriteLine(action == "add"
-                        ? (changed ? $"Added {server.DisplayName} to your favourites." : $"{server.DisplayName} is already a favourite.")
-                        : (changed ? $"Removed {server.DisplayName} from your favourites." : $"{server.DisplayName} wasn't a favourite."));
-                    return 0;
-                }
-                if (action != "list") { Console.Error.WriteLine("Usage: snow servers fav [list | add <number|id> | remove <number|id>]"); return 2; }
-                return await ShowBookmarksAsync(browser, "favourites", ServerBookmarks.Favorites, cts.Token);
-            }
-
+                return await FavoritesAsync(words, cts.Token);
             case "recent":
-                return await ShowBookmarksAsync(browser, "recently played", ServerBookmarks.Recent, cts.Token);
+                return await ShowBookmarksAsync(serverBrowser, "recently played", ServerBookmarks.Recent, cts.Token);
         }
 
         if (first is null || !ServerBrowser.Games.Contains(first))
@@ -87,21 +40,75 @@ internal sealed class ServerCommands(LaunchServiceFactory launchFactory, ServerB
                 """);
             return 2;
         }
-        var game = first;
+        if (CliSupport.ValueAfter(args, "--player") is { } player) return await FindPlayerAsync(first, player, cts.Token);
+        return await ListAsync(first, words, args, cts.Token);
+    }
 
-        if (CliSupport.ValueAfter(args, "--player") is { } player)
+    private async Task<int> ShowOrJoinAsync(bool join, List<string> words, string[] args, CancellationToken cancellationToken)
+    {
+        var server = await FindServerAsync(serverBrowser, words.Skip(1).ToList(), cancellationToken);
+        if (server is null) return 1;
+        if (!join) { PrintServerDetails(await serverBrowser.GetDetailsAsync(server, ServerBookmarks.LastList(), ConsoleReporter.Instance, cancellationToken)); return 0; }
+        if (ServerBrowser.IsGatewayGame(server.Game))
         {
-            var bflist = new Snow.Content.Servers.BflistClient();
-            Snow.Content.Servers.BflistServer? on;
-            try { on = await bflist.FindPlayerServerAsync(FriendLocator.ToBfGame(game), player, cts.Token); }
-            catch (HttpRequestException ex) { Console.Error.WriteLine($"bflist.io: {ex.Message}"); return 1; }
-            if (on is null) { Console.WriteLine($"bflist doesn't see {player} on a {game} server right now."); return 1; }
-            var found = ServerBrowser.Merge(game, new[] { on })[0];
-            ServerBookmarks.RememberList(new[] { found });
-            PrintServerRow(1, found);
+            Console.Error.WriteLine(ServerBrowser.CantJoinYet(server.Game));
+            return 1;
+        }
+        if (server.Guid is not { } guid)
+        {
+            Console.Error.WriteLine($"Snow can't join {server.DisplayName}: neither bflist.io nor Battlelog gave its server id.");
+            return 1;
+        }
+        var password = CliSupport.ValueAfter(args, "--password") ?? CliSupport.ValueAfter(args, "--pw");
+        if (server.Password && password is null)
+        {
+            Console.Error.WriteLine($"{server.DisplayName} needs a password: snow servers join {words[1]} --password <p>");
+            return 1;
+        }
+        var spectate = args.Contains("--spectate");
+        Console.WriteLine($"Joining {server.DisplayName} ({server.Game.ToUpperInvariant()}, {server.Players}/{server.MaxPlayers})");
+        ServerBookmarks.AddRecent(server.Game, server.Id, server.DisplayName);
+        if (server.Game != "vu")
+            return await launch.JoinAsync(server.Game, guid, password, spectate ? "spectator" : "soldier");
+        if (await HostControl.TryRunAsync(new HostCommand("join-vu", Server: guid, Password: password, Spectate: spectate),
+                ConsoleReporter.Instance, cancellationToken) is { } hosted) return hosted;
+        return await launchFactory.Create().JoinVuAsync(guid, password, spectate, ConsoleReporter.Instance, cancellationToken) ? 0 : 1;
+    }
+
+    private async Task<int> FavoritesAsync(List<string> words, CancellationToken cancellationToken)
+    {
+        var action = words.Count > 1 ? words[1].ToLowerInvariant() : "list";
+        if (action is "add" or "remove" && words.Count > 2)
+        {
+            var server = await FindServerAsync(serverBrowser, words.Skip(2).ToList(), cancellationToken);
+            if (server is null) return 1;
+            var changed = action == "add"
+                ? ServerBookmarks.AddFavorite(server.Game, server.Id, server.DisplayName)
+                : ServerBookmarks.RemoveFavorite(server.Game, server.Id);
+            Console.WriteLine(action == "add"
+                ? (changed ? $"Added {server.DisplayName} to your favourites." : $"{server.DisplayName} is already a favourite.")
+                : (changed ? $"Removed {server.DisplayName} from your favourites." : $"{server.DisplayName} wasn't a favourite."));
             return 0;
         }
+        if (action != "list") { Console.Error.WriteLine("Usage: snow servers fav [list | add <number|id> | remove <number|id>]"); return 2; }
+        return await ShowBookmarksAsync(serverBrowser, "favourites", ServerBookmarks.Favorites, cancellationToken);
+    }
 
+    private static async Task<int> FindPlayerAsync(string game, string player, CancellationToken cancellationToken)
+    {
+        var bflist = new Snow.Content.Servers.BflistClient();
+        Snow.Content.Servers.BflistServer? on;
+        try { on = await bflist.FindPlayerServerAsync(FriendLocator.ToBfGame(game), player, cancellationToken); }
+        catch (HttpRequestException ex) { Console.Error.WriteLine($"bflist.io: {ex.Message}"); return 1; }
+        if (on is null) { Console.WriteLine($"bflist doesn't see {player} on a {game} server right now."); return 1; }
+        var found = ServerBrowser.Merge(game, new[] { on })[0];
+        ServerBookmarks.RememberList(new[] { found });
+        PrintServerRow(1, found);
+        return 0;
+    }
+
+    private async Task<int> ListAsync(string game, List<string> words, string[] args, CancellationToken cancellationToken)
+    {
         var filter = new ServerFilter
         {
             Text = words.Count > 1 ? string.Join(' ', words.Skip(1)) : null,
@@ -118,12 +125,12 @@ internal sealed class ServerCommands(LaunchServiceFactory launchFactory, ServerB
         var sort = Enum.TryParse<ServerSort>(CliSupport.ValueAfter(args, "--sort") ?? "players", ignoreCase: true, out var parsedSort) ? parsedSort : ServerSort.Players;
 
         Console.Error.Write($"Fetching {game.ToUpperInvariant()} servers ({game switch { "bf1" or "bfv" => "EA's Battlefield service", "vu" => "bflist.io", _ => "bflist.io + EA's game server" }})...");
-        var result = await browser.ListAsync(game, cts.Token);
+        var result = await serverBrowser.ListAsync(game, cancellationToken);
         var servers = result.Servers;
         if (args.Contains("--friends") || args.Contains("--friends-only"))
         {
             Console.Error.Write(" friends...");
-            servers = await browser.AddFriendsAsync(servers, ConsoleReporter.Instance, cts.Token);
+            servers = await serverBrowser.AddFriendsAsync(servers, ConsoleReporter.Instance, cancellationToken);
         }
         Console.Error.WriteLine();
         foreach (var problem in result.Problems) Console.Error.WriteLine($"  ({problem})");
@@ -131,7 +138,7 @@ internal sealed class ServerCommands(LaunchServiceFactory launchFactory, ServerB
         var matching = ServerBrowser.Apply(servers, filter).ToList();
         var limit = args.Contains("--all") ? int.MaxValue : 40;
         var toPing = sort == ServerSort.Ping ? matching : ServerBrowser.Sort(matching, sort).Take(limit).ToList();
-        var pinged = (await ServerBrowser.PingAsync(toPing, cts.Token)).ToDictionary(s => s.Id);
+        var pinged = (await ServerBrowser.PingAsync(toPing, cancellationToken)).ToDictionary(s => s.Id);
         matching = matching.Select(s => pinged.GetValueOrDefault(s.Id) ?? s).ToList();
         var shown = ServerBrowser.Sort(matching, sort).Take(limit).ToList();
 
