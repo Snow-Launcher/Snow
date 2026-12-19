@@ -31,7 +31,7 @@ public static class DiscordBridge
             {
                 if (_running is { HasExited: false }) return true;
                 if (!DiscordIpc.SocketPaths().Any(File.Exists)) return false;
-                if (Extract() is not { } exe) return false;
+                if (EmbeddedHelpers.Extract("snow-discord-bridge.exe") is not { } exe) return false;
                 StopStale();
                 var port = Listen(reporter);
                 var start = Wine.StartInfo(exe, $"{port} {_key}", Path.GetDirectoryName(exe)!);
@@ -136,22 +136,5 @@ public static class DiscordBridge
                 Console.Error.WriteLine($"[discord {DateTime.Now:HH:mm:ss}] {direction}: {(text.Length > 1500 ? text[..1500] + "…" : text)}");
             }
         }
-    }
-
-    private static string? Extract()
-    {
-        using var embedded = typeof(DiscordBridge).Assembly.GetManifestResourceStream("Snow.App.snow-discord-bridge.exe");
-        if (embedded is null) return null;
-        var file = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create),
-            "Snow", "bin", "snow-discord-bridge.exe");
-        using var copy = new MemoryStream();
-        embedded.CopyTo(copy);
-        var bytes = copy.ToArray();
-        if (!File.Exists(file) || !File.ReadAllBytes(file).AsSpan().SequenceEqual(bytes))
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-            File.WriteAllBytes(file, bytes);
-        }
-        return file;
     }
 }

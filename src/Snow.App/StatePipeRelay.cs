@@ -10,7 +10,6 @@ namespace Snow.App;
 
 public sealed class StatePipeRelay(WineConfig wine, IReporter reporter) : IStatePipeRelay
 {
-    private const string ResourceName = "Snow.App.snow-state-pipe-relay.exe";
 
     public static StatePipeRelay? For(string gameId, IReporter reporter)
     {
@@ -20,7 +19,7 @@ public sealed class StatePipeRelay(WineConfig wine, IReporter reporter) : IState
 
     public async Task<Stream?> ConnectAsync(string pipeName, CancellationToken cancellationToken)
     {
-        if (Extract() is not { } exe) return null;
+        if (EmbeddedHelpers.Extract("snow-state-pipe-relay.exe") is not { } exe) return null;
         var key = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
         var listener = new TcpListener(IPAddress.Loopback, 0);
         listener.Start();
@@ -104,22 +103,5 @@ public sealed class StatePipeRelay(WineConfig wine, IReporter reporter) : IState
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) { return false; }
         return CryptographicOperations.FixedTimeEquals(line.ToArray(), Encoding.ASCII.GetBytes(key));
-    }
-
-    private static string? Extract()
-    {
-        using var embedded = typeof(StatePipeRelay).Assembly.GetManifestResourceStream(ResourceName);
-        if (embedded is null) return null;
-        var file = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create),
-            "Snow", "bin", "snow-state-pipe-relay.exe");
-        using var copy = new MemoryStream();
-        embedded.CopyTo(copy);
-        var bytes = copy.ToArray();
-        if (!File.Exists(file) || !File.ReadAllBytes(file).AsSpan().SequenceEqual(bytes))
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-            File.WriteAllBytes(file, bytes);
-        }
-        return file;
     }
 }

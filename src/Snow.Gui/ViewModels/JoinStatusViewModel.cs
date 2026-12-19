@@ -256,14 +256,7 @@ public sealed class JoinStatusViewModel : ObservableObject, IDisposable
                 else if (status?.IsMatchmaking == true && !_partner!.IsCurrent && !_load!.IsCurrent) Advance(_partner);
                 await Task.Delay(500, token);
             }
-            Advance(_play!);
-            _play!.State = StepState.Done;
-            Heading = "In game";
-            Changed();
-            _hide?.Stop();
-            _hide = new DispatcherTimer { Interval = DoneShown };
-            _hide.Tick += (_, _) => Close();
-            _hide.Start();
+            ShowInGame();
         }
         catch (OperationCanceledException) { }
         finally
@@ -417,14 +410,7 @@ public sealed class JoinStatusViewModel : ObservableObject, IDisposable
                 else await Task.WhenAny(onServer, Task.Delay(500, token));
                 token.ThrowIfCancellationRequested();
             }
-            Advance(_play!);
-            _play!.State = StepState.Done;
-            Heading = "In game";
-            Changed();
-            _hide?.Stop();
-            _hide = new DispatcherTimer { Interval = DoneShown };
-            _hide.Tick += (_, _) => Close();
-            _hide.Start();
+            ShowInGame();
         }
         catch (OperationCanceledException) { }
         finally
@@ -495,5 +481,17 @@ public sealed class JoinStatusViewModel : ObservableObject, IDisposable
     {
         foreach (var n in new[] { nameof(IsFailed), nameof(IsDone), nameof(CanCancel), nameof(CancelText), nameof(CanClose), nameof(IsQueued), nameof(Position), nameof(IsJoining), nameof(CurrentStep) })
             OnPropertyChanged(n);
+    }
+
+    private void ShowInGame()
+    {
+        Advance(_play!);
+        _play!.State = StepState.Done;
+        Heading = "In game";
+        Changed();
+        _hide?.Stop();
+        _hide = new DispatcherTimer { Interval = DoneShown };
+        _hide.Tick += (_, _) => Close();
+        _hide.Start();
     }
 }
