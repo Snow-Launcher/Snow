@@ -84,6 +84,6 @@ Facts about Battlelog's page:
 - Battlelog sees DLC you don't own or haven't installed as such.
 
 ## Where
-- `src/Snow.LocalServer/Battlelog/BattlelogServer.cs` (`BattlelogServer`, `Handle`, `PingServers`, `IsBattlelogOrigin`), `BattlelogOffer.cs`
+- `src/Snow.LocalServer/Battlelog/BattlelogServer.cs` (`BattlelogServer`, `Handle`, `PingServersAsync`, `IsBattlelogOrigin`), `BattlelogOffer.cs`
 - `src/Snow.App/Host/BattlelogOffers.cs`
 - `src/Snow.App/GameResolver.cs` (`BuildBattlelogMapAsync`, `BattlelogCandidates`)

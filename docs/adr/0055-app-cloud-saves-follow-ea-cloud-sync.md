@@ -42,7 +42,7 @@ the game start, so the user may play on older files.
 
 ## Where
 - `src/Snow.App/CloudSaves.cs` (`CloudSaves`)
-- `src/Snow.App/CloudSave/CloudSyncClient.cs` (`CloudSyncClient`, `CloudSaveLock`)
+- `src/Snow.App/CloudSave/CloudSyncClient.cs` (`CloudSyncClient`, `CloudSyncLock`)
 - `src/Snow.App/CloudSave/CloudSaveComparer.cs`, `src/Snow.App/CloudSave/CloudSaveStore.cs`, `src/Snow.App/CloudSave/SaveRoots.cs`
 - `src/Snow.App/SaveConflictDialog.cs` (`SaveConflictDialog`)
 - `src/Snow.App/SnowHost.cs` (game-ended handler)

@@ -33,7 +33,7 @@ name is a 16-hex-digit placeholder.
 Games run without the EA app. Snow and the EA app cannot run LSX at the same time.
 
 ## Where
-- `src/Snow.App/LsxHost.cs` (`LsxHost`, `EaClientStub`)
+- `src/Snow.App/LsxHost.cs` (`LsxHost`, `EaStub`)
 - `src/Snow.App/LsxAccountFactory.cs` (`LsxAccountFactory`, `KnownIdentity`, `Connectivity`)
 - `src/Snow.App/Host/LsxPresenceBridge.cs`, `src/Snow.App/Host/EaClientStubs.cs`
 - `src/Snow.App/Launch/DirectLauncher.cs`, `src/Snow.App/Launch/BattlelogJoiner.cs`, `src/Snow.App/SnowHost.cs`

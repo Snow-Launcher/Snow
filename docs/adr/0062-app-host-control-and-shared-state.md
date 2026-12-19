@@ -49,5 +49,5 @@ Everything a user does from the terminal while the host runs shows up in the hos
 - `src/Snow.App/HostControl.cs` (`HostControl`), `src/Snow.App/Host/HostCommandRunner.cs`, `src/Snow.App/Host/HostDownloads.cs`
 - `src/Snow.App/SnowSession.cs` (`SnowSession`)
 - `src/Snow.App/SnowSettings.cs` (`SettingsStore`)
-- `src/Snow.App/AtomicFile.cs` (`AtomicFile`), used by `src/Snow.App/CloudSave/CloudSaveStore.cs`,
+- `src/Snow.Core/IO/AtomicFile.cs` (`AtomicFile`), used by `src/Snow.App/CloudSave/CloudSaveStore.cs`,
   `src/Snow.App/KnownFriends.cs`, `src/Snow.App/ServerBookmarks.cs` and `src/Snow.App/BattleReportArchive.cs`

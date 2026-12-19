@@ -21,4 +21,4 @@ private address such as 127.0.0.1; it needs `Access-Control-Allow-Private-Networ
 - The data exposed is read-only and limited to allowed origins.
 
 ## Where
-- `src/Snow.LocalServer/Battlelog/BattlelogServer.cs` (`SiteApi`, `IsSiteOrigin`, `HandleSite`)
+- `src/Snow.LocalServer/Battlelog/BattlelogServer.cs` (`SiteApi`, `IsSiteOrigin`, `HandleSiteAsync`)

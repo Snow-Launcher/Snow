@@ -45,4 +45,4 @@ every game. Steam tracks a non-Steam game while the process it started runs, and
 
 ## Where
 - `src/Snow.App/GameShortcuts.cs`, `src/Snow.App/GameNames.cs`, `src/Snow.Core/Platform/BinaryVdf.cs`, `src/Snow.Core/Platform/SteamShortcuts.cs`
-- `src/Snow.Cli/Commands/LaunchCommands.cs` (`--follow`), `src/Snow.Gui/ViewModels/GameViewModel.cs` (`ToggleDesktopShortcutAsync`, `ToggleSteamShortcutAsync`)
+- `src/Snow.Cli/Commands/LaunchCommands.cs` (`--follow`), `src/Snow.Gui/ViewModels/GameViewModel.cs` (`ToggleShortcutAsync`, `ToggleSteamShortcutAsync`)

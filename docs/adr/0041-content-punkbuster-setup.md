@@ -52,4 +52,4 @@ the same across games. The tools write to Program Files and install services.
 ## Where
 - `src/Snow.Content/Install/PunkBuster.cs` (`BundledServiceInstaller`, `ClientInstalled`, `InstallServicesAsync`,
   `EnsurePbSetupAsync`, `ExtractPbSetup`, `UpdateAsync`, `AddGame`, `RunAsync`)
-- `src/Snow.Cli/Commands/WineCommands.cs` (`PunkBusterCommandAsync`, `SetUpPunkBusterAsync`)
+- `src/Snow.Cli/Commands/WineCommands.cs` (`PunkBusterCommandAsync`)
