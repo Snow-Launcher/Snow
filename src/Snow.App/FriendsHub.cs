@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using Snow.Content.Library;
 using Snow.Content.Social;
 using Snow.Content.Social.Presence;
 
