@@ -36,4 +36,18 @@ public class FriendLocatorTests
 
         Assert.Equal(("bf4", "6bf4e283-2ba7-45e6-8b8f-56f1c7aa09e7", "783086198", "snow"), (found.Game, found.Server, found.PersonaId, found.Source));
     }
+
+    [Fact]
+    public void GravatarsComeFromTheComcenterFriends_InEitherShape()
+    {
+        var md5 = new string('a', 32);
+        var friends = $"[{{\"username\":\"Tom\",\"gravatarMd5\":\"{md5}\"}},{{\"username\":\"Ann\",\"gravatarMd5\":\"short\"}}]";
+        var withContext = "for(;;);{\"data\":{\"context\":{\"friendscomcenter\":" + friends + "}}}";
+        var flat = "{\"data\":{\"friendscomcenter\":" + friends + "}}";
+
+        Assert.Equal(new Dictionary<string, string> { ["tom"] = md5 }, FriendLocator.ReadGravatars(withContext));
+        Assert.Equal(new Dictionary<string, string> { ["tom"] = md5 }, FriendLocator.ReadGravatars(flat));
+        Assert.Empty(FriendLocator.ReadGravatars("""{"data":{"friendscomcenter":null}}"""));
+        Assert.Empty(FriendLocator.ReadGravatars("""{"error":"x"}"""));
+    }
 }

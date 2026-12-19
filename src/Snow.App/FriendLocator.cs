@@ -108,10 +108,7 @@ public sealed class FriendLocator
     {
         var map = new Dictionary<string, string>();
         using var doc = JsonDocument.Parse(raw[Math.Max(0, raw.IndexOf('{'))..]);
-        if (!doc.RootElement.TryGetProperty("data", out var data)) return map;
-        var context = data.TryGetProperty("context", out var c) ? c : data;
-        if (!context.TryGetProperty("friendscomcenter", out var friends) || friends.ValueKind != JsonValueKind.Array) return map;
-        foreach (var f in friends.EnumerateArray())
+        foreach (var f in ComcenterFriends(doc))
             if (Str(f, "username") is { } name && Str(f, "gravatarMd5") is { Length: 32 } md5)
                 map[name.ToLowerInvariant()] = md5;
         return map;
@@ -122,10 +119,7 @@ public sealed class FriendLocator
         var map = new Dictionary<string, BattlelogPlaying>();
         var raw = await battlelog.GetAjaxAsync($"/{section}/comcenter/initComcenter/", cancellationToken).ConfigureAwait(false);
         using var doc = JsonDocument.Parse(raw);
-        if (!doc.RootElement.TryGetProperty("data", out var data)) return map;
-        var context = data.TryGetProperty("context", out var c) ? c : data;
-        if (!context.TryGetProperty("friendscomcenter", out var friends) || friends.ValueKind != JsonValueKind.Array) return map;
-        foreach (var f in friends.EnumerateArray())
+        foreach (var f in ComcenterFriends(doc))
         {
             if (Str(f, "username") is not { } name || !f.TryGetProperty("presence", out var presence)) continue;
             if (!presence.TryGetProperty("playingMp", out var mp) || mp.ValueKind != JsonValueKind.Object) continue;
@@ -133,6 +127,14 @@ public sealed class FriendLocator
                 map[name.ToLowerInvariant()] = new BattlelogPlaying(guid, Str(mp, "serverName"), Str(mp, "personaId"));
         }
         return map;
+    }
+
+    private static IEnumerable<JsonElement> ComcenterFriends(JsonDocument doc)
+    {
+        if (!doc.RootElement.TryGetProperty("data", out var data)) yield break;
+        var context = data.TryGetProperty("context", out var c) ? c : data;
+        if (!context.TryGetProperty("friendscomcenter", out var friends) || friends.ValueKind != JsonValueKind.Array) yield break;
+        foreach (var friend in friends.EnumerateArray()) yield return friend;
     }
 
     private static string? Str(JsonElement e, string name) =>
