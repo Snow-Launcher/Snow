@@ -248,29 +248,6 @@ public sealed class HardwareInfo
         return values;
     }
 
-    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
-    private static List<string> WmiAll(string wmiClass, string property, List<HardwareFallback> fallbacks)
-    {
-        var values = new List<string>();
-        try
-        {
-            using var searcher = new ManagementObjectSearcher($"SELECT {property} FROM {wmiClass}");
-            using var results = searcher.Get();
-            foreach (var o in results)
-            {
-                var v = o[property]?.ToString();
-                if (!string.IsNullOrEmpty(v)) values.Add(v);
-            }
-            if (values.Count == 0)
-                fallbacks.Add(new HardwareFallback(HardwareField.Gpu, $"WMI {wmiClass} listed no {property}"));
-        }
-        catch (Exception ex) when (ex is ManagementException or COMException or UnauthorizedAccessException)
-        {
-            fallbacks.Add(new HardwareFallback(HardwareField.Gpu, $"WMI {wmiClass} failed: {ex.Message}"));
-        }
-        return values;
-    }
-
     private static string TrimPnp(string id)
     {
         var cut = id.LastIndexOf('\\');

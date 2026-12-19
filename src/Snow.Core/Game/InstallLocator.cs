@@ -59,8 +59,6 @@ public sealed class InstallLocator(IWineEnvironment wine, IMachineRegistry regis
     private static bool HasRegistryKey(GameProfile profile) =>
         !string.IsNullOrEmpty(profile.RegistryValue) && (!string.IsNullOrEmpty(profile.RegistryKey) || !string.IsNullOrEmpty(profile.RegistryKeyFallback));
 
-    public static string FolderFor(GameProfile profile) => FolderName(profile);
-
     public string DefaultDirectory(GameProfile profile, string? gamesRoot)
     {
         if (!string.IsNullOrWhiteSpace(gamesRoot)) return Path.Combine(gamesRoot, FolderName(profile));

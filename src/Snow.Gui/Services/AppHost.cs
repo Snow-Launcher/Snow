@@ -214,8 +214,6 @@ public sealed class AppHost : IAsyncDisposable
             say, cancellationToken);
     }
 
-    public string? CurrentServer => Host?.Server?.ServerName;
-
     public async Task<bool> QueueForAsync(GameProfile? profile, Snow.App.DownloadJob job)
     {
         if (!await _owners.EnsureAsync(profile, job.Game)) return false;

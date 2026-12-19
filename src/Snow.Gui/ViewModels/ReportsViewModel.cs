@@ -49,7 +49,6 @@ public sealed class ReportRowViewModel : ObservableObject
     public string GameLabel => GameName(Report.Report.Game);
     public string Server => Report.Report.Server;
     public string Subtitle => Join(GameLabel, Report.ModeLabel, Server);
-    public string ShortSubtitle => Join(TimeText, Report.ModeLabel);
     public string DetailSubtitle => Join(Report.ModeLabel, Server);
     public string Soldier => Report.AccountName;
     public string Initial => Soldier.Length > 0 ? Soldier[..1].ToUpperInvariant() : "?";

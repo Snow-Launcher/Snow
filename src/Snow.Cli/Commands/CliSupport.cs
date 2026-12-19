@@ -14,8 +14,6 @@ internal static class CliSupport
         return (rest[0], rest[1]);
     }
 
-    internal static bool IsVu(string[] args) => args.Length > 1 && args[1].Equals("vu", StringComparison.OrdinalIgnoreCase);
-
     internal static async Task<int?> QueueInHostAsync(HostCommand command, ConsoleDownloadProgress progress)
     {
         using var cts = new CancellationTokenSource();

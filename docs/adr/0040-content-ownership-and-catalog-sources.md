@@ -45,7 +45,7 @@ The one piece of game metadata EA does not publish is the Battlelog state codena
 - `src/Snow.Content/Library/EntitlementService.cs`
 - `src/Snow.Content/Library/SdkEntitlementsService.cs` (`GetAsync`)
 - `src/Snow.Content/Library/OtherStoreGames.cs`
-- `src/Snow.Content/Library/GameCatalog.cs`, `GameCatalogCache.cs`, `Models.cs` (`LegacyOffer`)
+- `src/Snow.Content/Library/GameCatalog.cs`, `GameCatalogCache.cs`
 - `src/Snow.Content/Library/ContentService.cs`
 - `src/Snow.Content/Library/GameArtService.cs`
 - `src/Snow.Cli/Commands/LibraryCommands.cs` (`CatalogAsync`, `EntitlementsAsync`)

@@ -127,9 +127,6 @@ public sealed class BattleReportService(SnowSession session)
 
     private readonly HashSet<string> _playerTried = new(StringComparer.Ordinal);
 
-    public async Task<BattleReportStats?> StatsAsync(AccountBattleReport report, CancellationToken cancellationToken = default) =>
-        (await DetailsAsync(report, cancellationToken).ConfigureAwait(false)).Me;
-
     public async Task<BattleReportDetails> DetailsAsync(AccountBattleReport report, CancellationToken cancellationToken = default)
     {
         var archived = BattleReportArchive.Get(report);

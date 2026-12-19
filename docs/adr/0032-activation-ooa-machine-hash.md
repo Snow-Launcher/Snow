@@ -58,7 +58,7 @@ Battlefield 3 is version 0. Facts the code must reproduce:
 
 ## Consequences
 - Any difference in one field (hostname case, date format, GPU id form) yields a different hash and a
-  license the game rejects. `MachineHashSweep` (`Dump`, `HostnameAndDateVariants`, `GpuVariants`, `All`)
+  license the game rejects. `MachineHashSweep` (`HostnameAndDateVariants`, `GpuVariants`, `All`)
   compares against a known-good `MachineHash` when a new machine or game disagrees; a match there is a
   finding to encode in `BuildHashString`, not something production applies.
 - New OOA versions need a new row in `BuildHashString`.

@@ -126,8 +126,6 @@ public sealed class SnowHost : IAsyncDisposable
 
     public DownloadJobs Downloads => _downloads.Jobs;
 
-    public static string DescribeJob(DownloadJob j) => HostDownloads.Describe(j);
-
     public event Action<IReadOnlyList<UpdateNotice>>? UpdatesFound
     {
         add => _updates.UpdatesFound += value;

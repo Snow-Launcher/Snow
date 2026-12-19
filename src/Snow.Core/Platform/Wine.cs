@@ -312,9 +312,6 @@ public static class Wine
     public static bool RegKeyExists(string machineKey) =>
         RunTool("reg", new[] { "query", @"HKLM\" + machineKey, "/reg:64" }).Succeeded;
 
-    public static bool RegDelete(string machineKey, string name) =>
-        RunTool("reg", new[] { "delete", @"HKLM\" + machineKey, "/v", name, "/f", "/reg:64" }).Succeeded;
-
     public static string ToWindowsPath(string hostPath)
     {
         var full = Path.GetFullPath(hostPath);

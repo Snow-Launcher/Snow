@@ -1,30 +1,9 @@
-using System.Text;
-
 namespace Snow.Activation;
 
 public readonly record struct HashCandidate(string Recipe, string Hash);
 
 public sealed class MachineHashSweep(HardwareInfo hardware)
 {
-    public string Dump(uint version)
-    {
-        static string Visible(string s) => s.Replace("\0", "\\0", StringComparison.Ordinal);
-        var sb = new StringBuilder();
-        sb.AppendLine(CultureInfo.InvariantCulture, $"  board        : '{hardware.BoardManufacturer}' / '{hardware.BoardSerial}'");
-        sb.AppendLine(CultureInfo.InvariantCulture, $"  bios         : '{hardware.BiosManufacturer}' / '{hardware.BiosSerial}'");
-        sb.AppendLine(CultureInfo.InvariantCulture, $"  os           : date='{hardware.OsInstallDate}' sn='{hardware.OsSerial}'");
-        sb.AppendLine(CultureInfo.InvariantCulture, $"  volumeSerial : {hardware.VolumeSerial}");
-        sb.AppendLine(CultureInfo.InvariantCulture, $"  gpuPnpId     : {hardware.GpuPnpId ?? HardwareInfo.UnknownValue}");
-        sb.AppendLine(CultureInfo.InvariantCulture, $"  cpuManufact. : '{hardware.CpuManufacturer}'");
-        sb.AppendLine(CultureInfo.InvariantCulture, $"  cpuBrand     : '{Visible(hardware.CpuBrand)}' (len {hardware.CpuBrand.Length})");
-        sb.AppendLine(CultureInfo.InvariantCulture, $"  cpu eax/ecx/edx : {hardware.CpuEax:x8} / {hardware.CpuEcx:x8} / {hardware.CpuEdx:x8}");
-        sb.AppendLine(CultureInfo.InvariantCulture, $"  hostname     : '{hardware.Hostname}'");
-        foreach (var fallback in hardware.Fallbacks)
-            sb.AppendLine(CultureInfo.InvariantCulture, $"  unknown      : {fallback.Field} ({fallback.Reason})");
-        sb.AppendLine(CultureInfo.InvariantCulture, $"  hashString(v{version}): {Visible(hardware.BuildHashString(version))}");
-        return sb.ToString();
-    }
-
     public IEnumerable<HashCandidate> HostnameAndDateVariants(uint version)
     {
         var baseline = hardware.DefaultInputs(version);

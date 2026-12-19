@@ -67,10 +67,6 @@ public sealed class DiscordIpc : IDisposable
     public async Task SubscribeAsync(string evt, CancellationToken cancellationToken = default) =>
         await CommandAsync("SUBSCRIBE", null, evt, $"Discord refused {evt}", cancellationToken).ConfigureAwait(false);
 
-    public async Task AcceptJoinRequestAsync(string userId, CancellationToken cancellationToken = default) =>
-        await CommandAsync("SEND_ACTIVITY_JOIN_INVITE", new JsonObject { ["user_id"] = userId }, null, "Discord refused the join request",
-            cancellationToken).ConfigureAwait(false);
-
     private async Task CommandAsync(string cmd, JsonObject? args, string? evt, string refused, CancellationToken cancellationToken)
     {
         if (IsClosed) throw new IOException("Discord closed the connection");

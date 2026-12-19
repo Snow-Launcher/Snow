@@ -122,9 +122,6 @@ public sealed class CloudSaves
         }
     }
 
-    public async Task<bool> HasCloudSavesAsync(GameProfile profile, CancellationToken cancellationToken = default) =>
-        await ConfigAsync(profile, cancellationToken).ConfigureAwait(false) is not null;
-
     public async Task<IReadOnlyList<CloudSaveEntry>?> StatusAsync(GameProfile profile, CancellationToken cancellationToken = default)
     {
         using var wineScope = _wine.ForGame(profile.Id);

@@ -9,9 +9,6 @@ public sealed record LauncherLookup(string? ExePath, string? Problem)
 
 public static class DipManifest
 {
-    public static string? FindLauncherExe(string installDir, string? executePathOverride = null) =>
-        FindLauncher(installDir, executePathOverride).ExePath;
-
     public static LauncherLookup FindLauncher(string installDir, string? executePathOverride = null, bool? is64BitOs = null)
     {
         InstallerManifest.TryLoad(installDir, out var manifest, out var problem);

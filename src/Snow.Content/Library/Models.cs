@@ -26,23 +26,3 @@ public sealed record GameBuild(string BuildId, string? DownloadType, string? Gam
 
 public sealed record DownloadLocation(string Url, string? SyncUrl);
 
-public sealed record LegacyOffer(
-    string OfferId,
-    string? ContentId,
-    string? PrimaryMasterTitleId,
-    string? DisplayName,
-    string? DisplayType,
-    string? ExecutePathOverride,
-    string? InstallationDirectory,
-    string? InstallCheckOverride,
-    string? DipManifestRelativePath,
-    string? SoftwarePlatform,
-    bool IsDownloadable,
-    IReadOnlyList<LegacyDownload> Downloads);
-
-public sealed record LegacyDownload(
-    string? DownloadType,
-    string? Version,
-    string? GameVersion,
-    string? BuildReleaseVersion,
-    string? BuildLiveDate);
