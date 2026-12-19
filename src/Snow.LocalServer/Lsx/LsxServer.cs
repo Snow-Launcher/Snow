@@ -48,6 +48,30 @@ public sealed class LsxServer : IDisposable
 
     public event Action<Exception>? AcceptLoopFailed;
 
+    public event Action<string, string>? UnknownRequest;
+
+    private readonly HashSet<string> _unknownSeen = new(StringComparer.Ordinal);
+
+    private void ReportUnknown(string name, XElement inner, string contentId)
+    {
+        lock (_unknownSeen) if (!_unknownSeen.Add($"{contentId}/{name}")) return;
+        UnknownRequest?.Invoke(contentId, Shorten(Redacted(inner).ToString(SaveOptions.DisableFormatting), 1500));
+    }
+
+    internal static XElement Redacted(XElement element)
+    {
+        var copy = new XElement(element);
+        foreach (var attribute in copy.DescendantsAndSelf().Attributes())
+            if (SecretName(attribute.Name.LocalName)) attribute.Value = "(hidden)";
+        foreach (var e in copy.DescendantsAndSelf().Where(e => !e.HasElements && SecretName(e.Name.LocalName)))
+            e.Value = "(hidden)";
+        return copy;
+    }
+
+    private static readonly string[] SecretParts = ["token", "code", "password", "ticket", "key", "secret"];
+
+    private static bool SecretName(string name) => SecretParts.Any(s => name.Contains(s, StringComparison.OrdinalIgnoreCase));
+
     private static readonly TimeSpan FirstAcceptBackoff = TimeSpan.FromMilliseconds(50);
     private static readonly TimeSpan MaxAcceptBackoff = TimeSpan.FromSeconds(2);
 
@@ -243,7 +267,9 @@ public sealed class LsxServer : IDisposable
             case "GetSettings": return LsxResponses.Settings(id, Language(contentId));
             case "QueryContent": return LsxResponses.NoContent(id);
 
-            default: return string.Empty;
+            default:
+                ReportUnknown(name, inner, contentId);
+                return string.Empty;
         }
     }
 

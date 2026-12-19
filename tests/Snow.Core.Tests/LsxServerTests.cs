@@ -110,5 +110,16 @@ public sealed class LsxServerTests : IDisposable
         return Encoding.UTF8.GetString(bytes.ToArray());
     }
 
+    [Fact]
+    public void UnknownRequests_HideSecrets()
+    {
+        var request = XElement.Parse("""<StartGame GameId="1" AuthCode="abc" CommandLine="-gameId 5"><Token>xyz</Token></StartGame>""");
+        var shown = LsxServer.Redacted(request).ToString(SaveOptions.DisableFormatting);
+        Assert.DoesNotContain("abc", shown, StringComparison.Ordinal);
+        Assert.DoesNotContain("xyz", shown, StringComparison.Ordinal);
+        Assert.Contains("-gameId 5", shown, StringComparison.Ordinal);
+        Assert.Contains("abc", request.ToString(), StringComparison.Ordinal);
+    }
+
     private static Task Write(NetworkStream stream, string text) => stream.WriteAsync(Encoding.UTF8.GetBytes(text + "\0")).AsTask();
 }

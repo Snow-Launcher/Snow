@@ -50,7 +50,7 @@ Titles differ in what they ask:
 
 - `GetAllGameInfo` and `GetGameInfo` `LANGUAGES`, `INSTALLED_VERSION`, `AVAILABLE_VERSION` and `DISPLAY_NAME` come from the installed game (version from `__Installer`, languages the install offers, Snow's display name). Canned values made FIFA/FC report "update required" and Titanfall 2 run in English only.
 - `FULLGAME_PURCHASED` and `FULLGAME_RELEASED` answer `true` (NFS Heat asks), and `GetSetting LANGUAGE` answers the game's language.
-- `GetVoipStatus` answers not available, `AreChunksInstalled` answers installed with the asked chunks, and `SelectStore`, `QueryAchievements`, `GrantAchievement` and `ShowIGOWindow` answer `ErrorSuccess Code="0"` (ME3 and Jedi: Fallen Order wait for an answer). Other unknown requests stay unanswered and logged, so games that work today see no change.
+- `GetVoipStatus` answers not available, `AreChunksInstalled` answers installed with the asked chunks, and `SelectStore`, `QueryAchievements`, `GrantAchievement` and `ShowIGOWindow` answer `ErrorSuccess Code="0"` (ME3 and Jedi: Fallen Order wait for an answer). Other unknown requests stay unanswered, so games that work today see no change. Each one goes into Snow's log the first time a game sends it (`LsxServer.UnknownRequest`, once per game and request name), not only with `--verbose`, with the values of attributes and elements whose names contain token, code, password, ticket, key or secret hidden. A join from BF4's launcher to a BF1 server sends `StartGame`, which went unseen before (2026-12-19).
 - Answers built from the game use the request's `recipient` as their `sender`, as the EA app does. The fixed answers keep the `sender` Origin used.
 
 ## Consequences

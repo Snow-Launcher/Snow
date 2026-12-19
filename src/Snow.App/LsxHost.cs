@@ -30,6 +30,8 @@ public sealed class LsxHost : IDisposable
             if (_server is null)
             {
                 _server = new LsxServer(_account, _verbose);
+                _server.UnknownRequest += (contentId, request) =>
+                    _reporter.Info($"[lsx] A game ({contentId}) asked for something Snow doesn't answer yet: {request}");
                 _server.AcceptLoopFailed += ex => _reporter.Warn($"LSX stopped answering games ({ex.GetType().Name}: {ex.Message}). Starting a game again restarts it.");
             }
             if (_server.IsListening) return true;
