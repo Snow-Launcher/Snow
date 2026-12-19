@@ -4,13 +4,6 @@ namespace Snow.Core.Tests;
 
 public class WineTests
 {
-    private static string NewTempDir()
-    {
-        var dir = Path.Combine(Path.GetTempPath(), "snow-wine-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(dir);
-        return dir;
-    }
-
     private const string SystemReg = """
         WINE REGISTRY Version 2
         ;; All keys relative to REGISTRY\\Machine
@@ -32,7 +25,7 @@ public class WineTests
     [Fact]
     public void Registry_reads_32bit_install_dir_via_wow6432node()
     {
-        var dir = NewTempDir();
+        var dir = TempDirs.Create("snow-wine-");
         try
         {
             var reg = Path.Combine(dir, "system.reg");
@@ -101,7 +94,7 @@ public class WineTests
     [LinuxOnlyFact]
     public void HostPath_matches_windows_relative_path_ignoring_case()
     {
-        var dir = NewTempDir();
+        var dir = TempDirs.Create("snow-wine-");
         try
         {
             Directory.CreateDirectory(Path.Combine(dir, "Game", "Bin"));
@@ -142,7 +135,7 @@ public class WineTests
     [Fact]
     public void A_prefix_without_the_res_protocol_is_recognised()
     {
-        var dir = NewTempDir();
+        var dir = TempDirs.Create("snow-wine-");
         try
         {
             var reg = Path.Combine(dir, "system.reg");

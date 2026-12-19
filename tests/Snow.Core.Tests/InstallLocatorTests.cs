@@ -8,17 +8,10 @@ public class InstallLocatorTests
 {
     private static readonly InstallLocator Locator = new(new FakeWine(), new FakeRegistry());
 
-    private static string NewTempDir()
-    {
-        var dir = Path.Combine(Path.GetTempPath(), "bf3-install-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(dir);
-        return dir;
-    }
-
     [Fact]
     public void Validate_returns_install_when_executable_present()
     {
-        var dir = NewTempDir();
+        var dir = TempDirs.Create("bf3-install-");
         try
         {
             File.WriteAllText(Path.Combine(dir, Bf3.ExecutableName), "");
@@ -38,7 +31,7 @@ public class InstallLocatorTests
     [Fact]
     public void Validate_skips_a_download_that_did_not_finish()
     {
-        var dir = NewTempDir();
+        var dir = TempDirs.Create("bf3-install-");
         try
         {
             File.WriteAllText(Path.Combine(dir, Bf3.ExecutableName), "");
@@ -57,7 +50,7 @@ public class InstallLocatorTests
     [Fact]
     public void An_update_that_did_not_finish_keeps_the_game_but_marks_it()
     {
-        var dir = NewTempDir();
+        var dir = TempDirs.Create("bf3-install-");
         try
         {
             File.WriteAllText(Path.Combine(dir, Bf3.ExecutableName), "");
@@ -82,7 +75,7 @@ public class InstallLocatorTests
     [Fact]
     public void Recording_the_new_build_ends_the_unfinished_work()
     {
-        var dir = NewTempDir();
+        var dir = TempDirs.Create("bf3-install-");
         try
         {
             InstalledBuild.Begin(dir, Work.Install);
@@ -112,7 +105,7 @@ public class InstallLocatorTests
             RegistryKey = @"SOFTWARE\EA Games\Battlefield 2042", RegistryKeyFallback = @"SOFTWARE\EA Games\Battlefield 2042",
             InstallFolder = "Snow Test " + Guid.NewGuid().ToString("N"),
         };
-        var dir = NewTempDir();
+        var dir = TempDirs.Create("bf3-install-");
         try
         {
             Directory.CreateDirectory(Path.Combine(dir, "__Installer"));
@@ -134,7 +127,7 @@ public class InstallLocatorTests
     [Fact]
     public void Validate_returns_null_when_executable_missing()
     {
-        var dir = NewTempDir();
+        var dir = TempDirs.Create("bf3-install-");
         try
         {
             Assert.Null(Locator.Validate(Bf3, dir));
@@ -154,7 +147,7 @@ public class InstallLocatorTests
     [Fact]
     public void Locate_uses_configured_directory_first()
     {
-        var dir = NewTempDir();
+        var dir = TempDirs.Create("bf3-install-");
         try
         {
             File.WriteAllText(Path.Combine(dir, Bf3.ExecutableName), "");
@@ -170,7 +163,7 @@ public class InstallLocatorTests
     [Fact]
     public void Locate_follows_the_registry_in_the_games_own_view_of_the_path()
     {
-        var dir = NewTempDir();
+        var dir = TempDirs.Create("bf3-install-");
         try
         {
             File.WriteAllText(Path.Combine(dir, Bf3.ExecutableName), "");
@@ -208,7 +201,7 @@ public class InstallLocatorTests
     [Fact]
     public void Validate_skips_a_game_without_an_executable_name()
     {
-        var dir = NewTempDir();
+        var dir = TempDirs.Create("bf3-install-");
         try
         {
             var unknown = Bf3 with { ExecutableName = null! };

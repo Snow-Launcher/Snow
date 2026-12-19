@@ -6,17 +6,10 @@ namespace Snow.Core.Tests;
 
 public class RunnerSwitchTests
 {
-    private static string NewTempDir()
-    {
-        var dir = Path.Combine(Path.GetTempPath(), "snow-runner-" + Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(dir);
-        return dir;
-    }
-
     [LinuxOnlyFact]
     public void A_proton_prefix_not_named_pfx_gets_a_pfx_link_to_itself()
     {
-        var dir = NewTempDir();
+        var dir = TempDirs.Create("snow-runner-");
         try
         {
             var prefix = Path.Combine(dir, "bf4");
@@ -32,7 +25,7 @@ public class RunnerSwitchTests
     [LinuxOnlyFact]
     public void A_pfx_prefix_or_an_existing_pfx_folder_is_left_alone()
     {
-        var dir = NewTempDir();
+        var dir = TempDirs.Create("snow-runner-");
         try
         {
             var proton = Path.Combine(dir, "Snow-Proton", "pfx");
@@ -71,7 +64,7 @@ public class RunnerSwitchTests
     [LinuxOnlyFact]
     public void A_game_left_in_the_old_prefix_is_still_found_after_switching_runner()
     {
-        var dir = NewTempDir();
+        var dir = TempDirs.Create("snow-runner-");
         try
         {
             var oldPrefix = Path.Combine(dir, "ea");
