@@ -41,16 +41,6 @@
     <Style Selector="TextBlock.joinhead.failed">
       <Setter Property="Foreground" Value="{StaticResource Danger}" />
     </Style>
-    <Style Selector="TextBlock.step">
-      <Setter Property="Foreground" Value="{DynamicResource Text2}" />
-    </Style>
-    <Style Selector="TextBlock.step.current">
-      <Setter Property="Foreground" Value="{DynamicResource Text}" />
-      <Setter Property="FontWeight" Value="SemiBold" />
-    </Style>
-    <Style Selector="TextBlock.step.pending">
-      <Setter Property="Foreground" Value="{DynamicResource Text3}" />
-    </Style>
     <Style Selector="Arc.spin">
       <Setter Property="RenderTransform"><RotateTransform /></Setter>
       <Style.Animations>

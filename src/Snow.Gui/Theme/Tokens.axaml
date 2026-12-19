@@ -113,7 +113,6 @@
   <SolidColorBrush x:Key="OnArt" Color="#FFFFFF" />
   <SolidColorBrush x:Key="OnArt2" Color="#B6BCC6" />
   <SolidColorBrush x:Key="WarnOnArt" Color="#E5A84B" />
-  <SolidColorBrush x:Key="CloseHover" Color="#E5484D" />
   <SolidColorBrush x:Key="Danger" Color="#E5484D" />
   <LinearGradientBrush x:Key="CoverFade" StartPoint="0%,0%" EndPoint="0%,100%">
     <GradientStop Offset="0" Color="#000A0C0F" />
