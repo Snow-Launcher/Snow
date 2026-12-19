@@ -11,7 +11,8 @@ Snow isn't made by or affiliated with Electronic Arts. EA and its games and serv
 - **Battlefield 3, 4 and Hardline:** Battlelog's Play and Join buttons start the game through Snow. Play in Snow
   starts BF3's and Hardline's campaign; BF4 opens its own launcher, with Campaign in Snow's Play menu.
 - **Server browser:** every BF3, BF4, Hardline and Venice Unleashed server, password-protected ones too, with a live
-  scoreboard. Join starts the game.
+  scoreboard. Join starts the game. Battlefield 1 and V servers are listed with their players; join those from the
+  Battlefield launcher.
 - **Friends:** who's online and where they play; chat with them, or join their server or squad in one click.
   Your status shows on Battlelog as well (online, away, or offline when you'd rather not be seen).
 - **Downloads:** only your language, resumable, in a queue, with updates, repairs, DLCs, moving games and a speed cap.
