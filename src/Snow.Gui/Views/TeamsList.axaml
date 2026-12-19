@@ -67,7 +67,7 @@
                   <TextBlock Grid.Column="2" Text="Squad" Classes="head" IsVisible="{Binding HasScores}" />
                   <TextBlock Grid.Column="3" Text="Score" Classes="head" HorizontalAlignment="Right" IsVisible="{Binding HasScores}" />
                   <TextBlock Grid.Column="4" Text="K/D" Classes="head" HorizontalAlignment="Right" IsVisible="{Binding HasScores}" />
-                  <TextBlock Grid.Column="2" Text="Rank" Classes="head" IsVisible="{Binding !HasScores}" />
+                  <TextBlock Grid.Column="2" Text="Rank" Classes="head" IsVisible="{Binding ShowsRank}" />
                   <TextBlock Grid.Column="3" Text="On server" Classes="head" HorizontalAlignment="Right" IsVisible="{Binding !HasScores}" />
                   <TextBlock Grid.Column="5" Text="Ping" Classes="head" HorizontalAlignment="Right" IsVisible="{Binding $parent[v:TeamsList].ShowPing}" />
                 </Grid>
@@ -91,7 +91,7 @@
                             <TextBlock Grid.Column="2" Text="{Binding SquadText}" Foreground="{DynamicResource Text2}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" IsVisible="{Binding HasScores}" />
                             <TextBlock Grid.Column="3" Text="{Binding Score}" FontWeight="Medium" HorizontalAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding HasScores}" />
                             <TextBlock Grid.Column="4" Text="{Binding Kd}" Foreground="{DynamicResource Text2}" HorizontalAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding HasScores}" />
-                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" IsVisible="{Binding !HasScores}">
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" IsVisible="{Binding ShowsRank}">
                               <TextBlock Text="{Binding RankText}" FontWeight="Medium" VerticalAlignment="Center" />
                               <TextBlock Text="★" FontSize="11" Foreground="{DynamicResource Warn}" VerticalAlignment="Center" IsVisible="{Binding Premium}" ToolTip.Tip="Premium" />
                             </StackPanel>

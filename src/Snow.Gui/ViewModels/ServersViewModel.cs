@@ -106,6 +106,8 @@ public sealed record PlayerRow(int Place, string Name, string Squad, int Score, 
     internal static string StateLabel(PlayerState state) => state is PlayerState.Playing or PlayerState.TeamUnknown ? "" : ServerPlayer.Label(state);
 
     public bool HasScores { get; init; } = true;
+    public bool HasRanks { get; init; } = true;
+    public bool ShowsRank => !HasScores && HasRanks;
 
     public int Rank { get; init; }
     public bool Premium { get; init; }
@@ -149,6 +151,7 @@ public sealed class RotationTileViewModel(RotationEntry entry) : ObservableObjec
 public sealed record TeamView(string Name, IReadOnlyList<PlayerRow> Players, int? Tickets)
 {
     public bool HasScores => Players.Count == 0 || Players[0].HasScores;
+    public bool ShowsRank => !HasScores && (Players.Count == 0 || Players[0].HasRanks);
 
     public bool Won { get; init; }
 
@@ -795,6 +798,7 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
             IsYourAccount = !IsYou(p) && IsYourOtherAccount(p),
             RankIcon = ServerListCache.HasPlayersInList(server) ? _ranks.Get(server.Game, p.Rank) : null,
             HasScores = !ServerBrowser.IsGatewayGame(server.Game),
+            HasRanks = server.Game != "bfv",
             Joinable = ServerBrowser.CanJoin(server),
             Rank = p.Rank,
             Premium = p.Premium,
