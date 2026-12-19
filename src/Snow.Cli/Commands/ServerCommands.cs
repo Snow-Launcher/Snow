@@ -117,7 +117,7 @@ internal sealed class ServerCommands(LaunchServiceFactory launchFactory, ServerB
         };
         var sort = Enum.TryParse<ServerSort>(CliSupport.ValueAfter(args, "--sort") ?? "players", ignoreCase: true, out var parsedSort) ? parsedSort : ServerSort.Players;
 
-        Console.Error.Write($"Fetching {game.ToUpperInvariant()} servers ({game switch { "bf1" or "bfv" => "EA's Battlefield service", "vu" => "bflist.io", "bf3" => "bflist.io + Battlelog + EA's game server", _ => "bflist.io + Battlelog" }})...");
+        Console.Error.Write($"Fetching {game.ToUpperInvariant()} servers ({game switch { "bf1" or "bfv" => "EA's Battlefield service", "vu" => "bflist.io", "bf3" => "bflist.io + EA's game server", _ => "bflist.io + Battlelog" }})...");
         var result = await browser.ListAsync(game, cts.Token);
         var servers = result.Servers;
         if (args.Contains("--friends") || args.Contains("--friends-only"))

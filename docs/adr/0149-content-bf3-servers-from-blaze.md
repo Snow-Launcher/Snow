@@ -24,9 +24,13 @@ and OpenSSL refuse. Both certificates are MD5-signed by EA's "OTG3 Certificate A
 - The list is `getGameListSnapshot` (4/100, browser list `RSPGameBrowser`, game version `69`) followed by
   `getFullGameData` (4/103) for all listed games, 100 per call. The answer is kept for 20 seconds, so a server's
   details reuse it. Each refresh signs in on a new connection and closes it.
-- A Blaze game's `PGID` is its Battlelog GUID; Blaze servers merge with bflist.io and Battlelog by it.
-  - bflist.io's player count is kept (it comes from the game server itself). A server only on Battlelog or only in
-    Blaze counts the players Blaze shows as connected; joining, reserved and queued players are not counted.
+- Snow no longer reads Battlelog's server list for BF3. Every BF3 server is in Blaze, so the list is bflist.io plus
+  Blaze, and the filter saved on battlelog.com (which only limits Battlelog's list) no longer hides servers. Snow never
+  reads, changes or resets that filter. A server's Battlelog page, players and rules are not filtered and are still
+  read by GUID for its details.
+- A Blaze game's `PGID` is its Battlelog GUID; Blaze servers merge with bflist.io by it.
+  - bflist.io's player count is kept (it comes from the game server itself). A server only in Blaze counts the
+    players Blaze shows as connected; joining, reserved and queued players are not counted.
   - Servers only in Blaze are added without an address. Snow offers to join them through Battlelog by their GUID,
     like any other BF3 server; a join to one has not been tried yet.
   - `GameServer.Reserved` holds the reserved slots; the app shows them as a tag, the CLI on the details line.
@@ -38,8 +42,10 @@ and OpenSSL refuse. Both certificates are MD5-signed by EA's "OTG3 Certificate A
 - SSLv3 and RC4 are broken ciphers. What crosses them is the BF3 sign-in token and public server data, the same as
   BF3 itself sends. Snow never uses this client for anything else.
 - If EA renews the certificates with another authority, or BF3's game version changes, the BF3 Blaze list stops
-  and Snow falls back to bflist.io and Battlelog with a note in the list's problems.
+  and Snow falls back to bflist.io alone with a note in the list's problems.
 - Private servers show no ping, because Blaze gives no address.
+- The BF3 list no longer carries Battlelog's list fields (tick rate, FairFight); a server's details
+  still show them from its Battlelog page.
 
 ## Where
 - `src/Snow.Content/Servers/Ssl3Connection.cs` (`Otg3`, `Ssl3Connection`, `Rc4`)

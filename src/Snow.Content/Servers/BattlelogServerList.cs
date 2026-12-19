@@ -25,19 +25,8 @@ public static class BattlelogServerList
     private const int PageSize = 60;
     private const int MaxPages = 10;
 
-    public static async Task<IReadOnlyList<BattlelogListedServer>> ListAsync(BattlelogSession battlelog, string game, CancellationToken cancellationToken)
-    {
-        var found = new Dictionary<string, BattlelogListedServer>(StringComparer.OrdinalIgnoreCase);
-        if (game == "bf3")
-        {
-            foreach (var s in Parse(await battlelog.GetAjaxAsync("/bf3/servers/pc/", cancellationToken).ConfigureAwait(false)))
-                found[s.Guid] = s;
-            return found.Values.ToList();
-        }
-
-        return await ReadPagesAsync(offset => battlelog.GetXhrAsync($"/{game}/servers/getServers/pc/?offset={offset}&count={PageSize}", cancellationToken),
-            cancellationToken).ConfigureAwait(false);
-    }
+    public static Task<IReadOnlyList<BattlelogListedServer>> ListAsync(BattlelogSession battlelog, string game, CancellationToken cancellationToken) =>
+        ReadPagesAsync(offset => battlelog.GetXhrAsync($"/{game}/servers/getServers/pc/?offset={offset}&count={PageSize}", cancellationToken), cancellationToken);
 
     public static async Task<IReadOnlyList<BattlelogListedServer>> ReadPagesAsync(Func<int, Task<string>> fetchOffset, CancellationToken cancellationToken)
     {

@@ -232,7 +232,7 @@ public sealed partial class ServerBrowser : IDisposable
         var problems = new List<string>();
         if (IsGatewayGame(game)) return new ServerListResult(await GatewayListAsync(game, problems, cancellationToken).ConfigureAwait(false), problems);
         var bflistTask = BflistAsync(game, problems, cancellationToken);
-        var battlelogTask = game == "vu" || !withBattlelog ? Task.FromResult<IReadOnlyList<BattlelogListedServer>>(Array.Empty<BattlelogListedServer>())
+        var battlelogTask = game is "vu" or "bf3" || !withBattlelog ? Task.FromResult<IReadOnlyList<BattlelogListedServer>>(Array.Empty<BattlelogListedServer>())
             : BattlelogAsync(game, problems, cancellationToken);
         var blazeTask = game == "bf3" && withBattlelog ? Bf3BlazeListAsync(problems, cancellationToken)
             : Task.FromResult<IReadOnlyList<Bf3BlazeServer>>(Array.Empty<Bf3BlazeServer>());
@@ -267,6 +267,11 @@ public sealed partial class ServerBrowser : IDisposable
         if (Bf3BlazeClient() is not { } blaze) return Array.Empty<Bf3BlazeServer>();
         try
         {
+            if (await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false) is null)
+            {
+                if (problems is not null) lock (problems) problems.Add("Not signed in: private servers and Battlefield 3's own player counts are left out (snow login)");
+                return Array.Empty<Bf3BlazeServer>();
+            }
             return await blaze.ListAsync(cancellationToken).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is BlazeException or HttpRequestException || (ex is OperationCanceledException && !cancellationToken.IsCancellationRequested))
