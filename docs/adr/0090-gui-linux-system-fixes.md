@@ -19,6 +19,6 @@ Both need the admin password.
 - Users without a graphical elevation prompt get commands to run themselves.
 
 ## Where
-- `src/Snow.Gui/ViewModels/MainViewModel.cs` (`OfferPingFixAsync`)
+- `src/Snow.Gui/ViewModels/MainViewModel.Dialogs.cs` (`OfferPingFixAsync`)
 - `src/Snow.Gui/ViewModels/SettingsViewModel.cs` (ping and profile picture settings)
 - `src/Snow.Gui/Views/SettingsView.axaml`
