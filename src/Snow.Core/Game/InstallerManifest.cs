@@ -104,10 +104,6 @@ public sealed class InstallerManifest
 
     public bool? UseGameVersionFromManifest => Flag("useGameVersionFromManifest");
 
-    public bool ForceTouchupAfterUpdate => Flag("forceTouchupInstallerAfterUpdate") ?? false;
-
-    public bool LanguageChangeSupported => Flag("languageChangeSupportEnabled") ?? true;
-
     public bool? Flag(string name) =>
         _featureFlags.TryGetValue(name, out var value) || _featureFlags.TryGetValue(name + "Enabled", out value) ? ParseBool(value) : null;
 

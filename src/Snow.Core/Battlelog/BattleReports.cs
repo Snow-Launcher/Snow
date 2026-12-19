@@ -84,7 +84,6 @@ public static partial class BattleReports
         return reports;
     }
 
-    public static BattleReportStats? ParseReport(string json, string personaId) => ParseDetails(json, personaId).Me;
 
     public static BattleReportDetails ParseDetails(string json, string personaId)
     {

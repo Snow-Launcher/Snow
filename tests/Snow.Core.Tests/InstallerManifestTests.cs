@@ -104,12 +104,12 @@ public sealed class InstallerManifestTests : IDisposable
     [Fact]
     public void Reads_feature_flags_under_both_spellings()
     {
-        Assert.True(Fixture("battlefield-4").ForceTouchupAfterUpdate);
-        Assert.True(Fixture("mass-effect-3").ForceTouchupAfterUpdate);
-        Assert.False(Fixture("dead-space-2").ForceTouchupAfterUpdate);
+        Assert.True(Fixture("battlefield-4").Flag("forceTouchupInstallerAfterUpdate"));
+        Assert.True(Fixture("mass-effect-3").Flag("forceTouchupInstallerAfterUpdate"));
+        Assert.False(Fixture("dead-space-2").Flag("forceTouchupInstallerAfterUpdate") ?? false);
         Assert.True(Fixture("crysis-warhead").UseGameVersionFromManifest);
         Assert.False(Fixture("dragon-age-2").Flag("treatUpdatesAsMandatory"));
-        Assert.True(Fixture("battlefield-4").LanguageChangeSupported);
+        Assert.True(Fixture("battlefield-4").Flag("languageChangeSupport"));
     }
 
     [Fact]

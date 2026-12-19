@@ -46,7 +46,7 @@ public class BattleReportsTests
               "2":[{"personaId":"783086198","team":2,"kills":12,"deaths":4,"combatScore":4100,"rank":145,"dnf":false}]}}}
             """;
 
-        var stats = BattleReports.ParseReport(json, "783086198");
+        var stats = BattleReports.ParseDetails(json, "783086198").Me;
 
         Assert.Equal(new BattleReportStats(12, 4, 4100, 145, BattleResult.Won, 2), stats);
     }
@@ -62,7 +62,7 @@ public class BattleReportsTests
              "teams":{"1":{"id":1,"isWinner":false},"2":{"id":2,"isWinner":true}}}
             """.Replace("MINE", myTeam.ToString(System.Globalization.CultureInfo.InvariantCulture));
 
-        Assert.Equal(expected, BattleReports.ParseReport(json, "783086198")!.Result);
+        Assert.Equal(expected, BattleReports.ParseDetails(json, "783086198").Me!.Result);
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public class BattleReportsTests
     {
         const string json = """{"players":{"1004688215019":{"personaId":"1004688215019","team":2,"dnf":true}},"teams":{}}""";
 
-        Assert.Null(BattleReports.ParseReport(json, "783086198"));
+        Assert.Null(BattleReports.ParseDetails(json, "783086198").Me);
     }
 
     [Fact]

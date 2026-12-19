@@ -121,9 +121,9 @@ public class ServerBrowserTests
     }
 
     [Fact]
-    public void PlayerNamesFromBattlelog() => Assert.Equal(new[] { "LaFuria", "Bob" }, ServerBrowser.ReadPlayerNames("""
+    public void PlayerNamesFromBattlelog() => Assert.Equal(new[] { "LaFuria", "Bob" }, ServerBrowser.ReadPlayers("""
         {"players":[{"persona":{"user":{"username":"LaFuria"}}},{"persona":{"personaName":"Bob"}},{"persona":null}]}
-        """));
+        """).Select(p => p.Name));
 
     [Fact]
     public void PlayersFromBattlelogCarrySoldierClanAndAccount()

@@ -112,7 +112,6 @@ public class GamesLayoutTests
             InstalledBuild.Record(game, "build-1", "1.0");
             Assert.Equal(game, locator.Locate(Bf4, null)?.InstallDir);
             Assert.Null(locator.FindCopy(Bf4));
-            Assert.Null(locator.OtherPrefixHolding(game));
         }
         finally { Directory.Delete(root, recursive: true); }
     }

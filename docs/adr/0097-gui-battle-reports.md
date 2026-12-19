@@ -53,7 +53,7 @@ with 50 rounds, and the overview's `latestGameReports` is empty (checked 2026-12
 ## Where
 - `src/Snow.Gui/Services/BattleReportCache.cs`, `src/Snow.Gui/ViewModels/ReportsViewModel.cs`, `src/Snow.Gui/Views/ReportsView.axaml`
 - `GameViewModel.LoadBattlesAsync` and "Recent battles" in `GameView.axaml`
-- `BattleReports.ParseReport` in Snow.Core, `BattleReportService` in Snow.App
+- `BattleReports.ParseDetails` in Snow.Core, `BattleReportService` in Snow.App
 
 ## Amendment (2026-12-05): Hardline's list comes from "load more"
 

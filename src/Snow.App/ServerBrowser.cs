@@ -890,7 +890,6 @@ public sealed partial class ServerBrowser : IDisposable
         catch (JsonException) { return (null, null); }
     }
 
-    internal static IEnumerable<string> ReadPlayerNames(string json) => ReadPlayers(json).Select(p => p.Name);
 
     internal static IReadOnlyList<ServerPlayer> ReadPlayers(string json)
     {

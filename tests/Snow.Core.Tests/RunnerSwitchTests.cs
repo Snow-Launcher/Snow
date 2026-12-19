@@ -92,19 +92,7 @@ public class RunnerSwitchTests
 
             Assert.NotNull(install);
             Assert.Equal(game, install!.InstallDir);
-            Assert.Equal(oldPrefix, locator.OtherPrefixHolding(install.InstallDir));
         }
         finally { Directory.Delete(dir, recursive: true); }
-    }
-
-    [Fact]
-    public void A_game_in_the_current_prefix_or_outside_any_prefix_is_not_elsewhere()
-    {
-        var locator = new InstallLocator(new FakeWine { IsNeeded = true, Prefix = "/games/umu", OtherPrefixes = ["/games/ea", "/games/umu-old"] }, new FakeRegistry());
-
-        Assert.Null(locator.OtherPrefixHolding("/games/umu/drive_c/Program Files/EA Games/Battlefield 4"));
-        Assert.Null(locator.OtherPrefixHolding("/home/me/Games/Battlefield 4"));
-        Assert.Null(locator.OtherPrefixHolding("/games/ea-2/drive_c/Battlefield 4"));
-        Assert.Equal("/games/umu-old", locator.OtherPrefixHolding("/games/umu-old/drive_c/Battlefield 4"));
     }
 }

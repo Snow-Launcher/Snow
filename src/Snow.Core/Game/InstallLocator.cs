@@ -137,12 +137,6 @@ public sealed class InstallLocator(IWineEnvironment wine, IMachineRegistry regis
                ?? others.FirstOrDefault(g => g.Prefix is { } prefix && IsUnder(installDir, prefix));
     }
 
-    public string? OtherPrefixHolding(string installDir)
-    {
-        if (!wine.IsNeeded || IsUnder(installDir, wine.Prefix)) return null;
-        return wine.OtherPrefixes.FirstOrDefault(p => IsUnder(installDir, p));
-    }
-
     private static bool IsUnder(string path, string root)
     {
         var dir = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));

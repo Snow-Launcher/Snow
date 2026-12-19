@@ -20,6 +20,8 @@ Launching a Steam copy through Steam (ADR 0100) only happens on Windows, yet the
 - A launch or join of a game found in another prefix that isn't registered in the current one warns once: the game
   was set up in another Wine prefix; if it doesn't start, use Repair or `snow setup <game>`. Snow doesn't run the
   setup by itself: it runs installers and PunkBuster's updater, which show windows and take minutes.
+  This warning is not in the code (it was already missing on 2026-12-06); its unused helper `OtherPrefixHolding`
+  was removed on 2026-12-19.
 - Before starting Proton for a prefix not named `pfx`, Snow links `<prefix>/pfx -> .` when nothing is there yet. An
   existing `pfx` folder or link is left alone.
 - `snow pb` groups the games by their prefix and sets PunkBuster up once per prefix, inside that game's scope.
@@ -40,7 +42,7 @@ Launching a Steam copy through Steam (ADR 0100) only happens on Windows, yet the
 
 ## Where
 - `src/Snow.Core/Platform/WineConfig.cs` (`KnownPrefixes`), `src/Snow.Core/Platform/IWineEnvironment.cs` (`OtherPrefixes`)
-- `src/Snow.Core/Game/InstallLocator.cs` (`SearchRoots`, `OtherPrefixHolding`)
+- `src/Snow.Core/Game/InstallLocator.cs` (`SearchRoots`)
 - `src/Snow.App/LaunchTools.cs` (`WarnIfSetUpElsewhere`)
 - `src/Snow.Core/Platform/Wine.cs` (`LinkProtonPrefix`)
 - `src/Snow.Cli/Commands/WineCommands.cs` (`PunkBusterCommandAsync`)
