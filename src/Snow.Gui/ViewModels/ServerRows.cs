@@ -86,6 +86,8 @@ public sealed record PlayerRow(int Place, string Name, string Squad, int Score, 
     public bool IsYou { get; init; }
     public bool IsYourAccount { get; init; }
     public bool IsMine => IsYou || IsYourAccount;
+
+    public bool IsSearched { get; init; }
     public bool Joinable { get; init; } = true;
     public bool LeftEarly { get; init; }
     public bool CanJoin => Joinable && !IsMine;

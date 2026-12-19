@@ -109,6 +109,7 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
         {
             if (!Set(ref _game, value)) return;
             foreach (var g in Games) g.IsChecked = g == value;
+            foreach (var n in new[] { nameof(CanSearchPlayers), nameof(SearchPlayers), nameof(SearchServers), nameof(SearchHint) }) OnPropertyChanged(n);
             if (value is not null) Filters.ShowGame(value.Id);
             UiTask.Run(LoadAsync());
         }
@@ -117,6 +118,31 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
     public ObservableCollection<ServerItemViewModel> Servers { get; } = new();
 
     public string Search { get => _search; set { if (Set(ref _search, value)) Refilter(); } }
+
+    private bool IsSearchedPlayer(string name) =>
+        SearchPlayers && Search.Trim() is { Length: > 0 } text && name.Contains(text, StringComparison.OrdinalIgnoreCase);
+
+    private bool _searchPlayers;
+
+    public bool SearchPlayers
+    {
+        get => _searchPlayers && CanSearchPlayers;
+        set
+        {
+            if (!Set(ref _searchPlayers, value)) return;
+            OnPropertyChanged(nameof(SearchServers));
+            OnPropertyChanged(nameof(SearchHint));
+            Refilter();
+        }
+    }
+
+    public bool SearchServers { get => !SearchPlayers; set => SearchPlayers = !value; }
+
+    public bool CanSearchPlayers => Game?.Id is not ("bf1" or "bfv");
+
+    public string SearchHint => SearchPlayers ? "Find a player on a server" : "Find a server, map or mode";
+
+    public string EmptyText => Search.Trim().Length > 0 && SearchPlayers ? "No server lists a player with that name." : "No servers here.";
 
     public ServerChip Chip
     {
@@ -340,17 +366,19 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
                 _ => true,
             };
             if (!inChip || !Filters.Matches(s.Server)) continue;
-            if (text.Length > 0 && !s.Name.Contains(text, StringComparison.OrdinalIgnoreCase) && !s.Detail.Contains(text, StringComparison.OrdinalIgnoreCase))
+            if (text.Length > 0 && SearchPlayers)
             {
-                var player = text.Length < 2 ? null : s.Server.PlayerList.FirstOrDefault(p => p.Name.Contains(text, StringComparison.OrdinalIgnoreCase));
-                if (player is null) continue;
+                if (s.Server.PlayerList.FirstOrDefault(p => p.Name.Contains(text, StringComparison.OrdinalIgnoreCase)) is not { } player) continue;
                 s.MatchedPlayer = player.Name;
             }
+            else if (text.Length > 0 && !s.Name.Contains(text, StringComparison.OrdinalIgnoreCase) && !s.Detail.Contains(text, StringComparison.OrdinalIgnoreCase)) continue;
             Servers.Add(s);
         }
-        foreach (var n in new[] { nameof(AllCount), nameof(FavoritesCount), nameof(RecentCount), nameof(FriendsCount), nameof(IsEmpty) })
+        foreach (var n in new[] { nameof(AllCount), nameof(FavoritesCount), nameof(RecentCount), nameof(FriendsCount), nameof(IsEmpty), nameof(EmptyText) })
             OnPropertyChanged(n);
         Filters.ShowCounts(Servers.Count, _all.Count);
+        OnPropertyChanged(nameof(Teams));
+        OnPropertyChanged(nameof(UnteamedPlayers));
     }
 
     public ServerFilterViewModel Filters { get; }
@@ -626,6 +654,7 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
             new Command(() => UiTask.Run(JoinPlayerAsync(server, p.Name, p.PersonaId))),
             ServerBrowser.ProfileUrl(server.Game, p.Name) is not null)
         {
+            IsSearched = IsSearchedPlayer(p.Name),
             AddFriend = new Command(() => UiTask.Run(_requests.AddFriendAsync(p.AccountName ?? p.Name))),
             Message = new Command(() => UiTask.Run(_requests.OpenChatAsync(p.AccountName ?? p.Name, AvatarOf(server, p)))),
             OpenEaProfile = new Command(() => _requests.OpenPlayer(p.AccountName ?? p.Name)),

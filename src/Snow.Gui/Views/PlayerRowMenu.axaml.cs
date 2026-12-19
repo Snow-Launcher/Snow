@@ -9,6 +9,12 @@ public partial class PlayerRowMenu : UserControl
 {
     public PlayerRowMenu() => InitializeComponent();
 
+    public static void ShowIfSearched(object? sender)
+    {
+        if (sender is Control { DataContext: ViewModels.PlayerRow { IsSearched: true } } row)
+            Avalonia.Threading.Dispatcher.UIThread.Post(() => row.BringIntoView(), Avalonia.Threading.DispatcherPriority.Background);
+    }
+
     public static void LoadAvatarOnHover(object? sender)
     {
         if (sender is Control { DataContext: ViewModels.PlayerRow row } control) ViewModels.UiTask.Run(LoadAvatarSoonAsync(control, row));

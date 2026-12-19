@@ -79,6 +79,10 @@
       <Setter Property="Background" Value="#264CC38A" />
       <Setter Property="BoxShadow" Value="inset 3 0 0 0 #4CC38A" />
     </Style>
+    <Style Selector="Border.player.searched">
+      <Setter Property="Background" Value="#26F5A623" />
+      <Setter Property="BoxShadow" Value="inset 3 0 0 0 #F5A623" />
+    </Style>
     <Style Selector="Border.player.you TextBlock.pname">
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
@@ -184,12 +188,18 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
         </Border>
-        <Grid ColumnDefinitions="*,Auto">
+        <Grid ColumnDefinitions="*,Auto,Auto">
           <Panel>
-            <TextBox Classes="search" Text="{Binding Search}" PlaceholderText="Find a server, map or player" />
+            <TextBox Classes="search" Text="{Binding Search}" PlaceholderText="{Binding SearchHint}" />
             <c:Icon Data="{StaticResource IconSearch}" Size="16" Foreground="{DynamicResource Text3}" HorizontalAlignment="Left" Margin="12,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" />
           </Panel>
-          <Button Grid.Column="1" Classes="chip" Classes.on="{Binding Filters.HasFilters}" Margin="8,0,0,0" VerticalAlignment="Stretch"
+          <Border Grid.Column="1" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="3" Margin="8,0,0,0" IsVisible="{Binding CanSearchPlayers}" ToolTip.Tip="Search servers, or the players on them">
+            <StackPanel Orientation="Horizontal">
+              <RadioButton Theme="{StaticResource Segment}" GroupName="SearchKind" Content="Servers" IsChecked="{Binding SearchServers}" Margin="0,0,2,0" />
+              <RadioButton Theme="{StaticResource Segment}" GroupName="SearchKind" Content="Players" IsChecked="{Binding SearchPlayers}" />
+            </StackPanel>
+          </Border>
+          <Button Grid.Column="2" Classes="chip" Classes.on="{Binding Filters.HasFilters}" Margin="8,0,0,0" VerticalAlignment="Stretch"
                   Content="{Binding Filters.ButtonText}" Command="{Binding ToggleFiltersCommand}" ToolTip.Tip="Show or hide the filters" />
         </Grid>
         <WrapPanel>
@@ -218,7 +228,7 @@
       <Panel>
         <TextBlock Classes="muted" Text="Loading servers ..." IsVisible="{Binding IsLoading}" HorizontalAlignment="Center" Margin="0,80,0,0" />
         <TextBlock Classes="muted" Text="{Binding Error}" IsVisible="{Binding HasError}" HorizontalAlignment="Center" Margin="0,80,0,0" TextWrapping="Wrap" />
-        <TextBlock Classes="muted" Text="No servers here." IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" Margin="0,80,0,0" />
+        <TextBlock Classes="muted" Text="{Binding EmptyText}" IsVisible="{Binding IsEmpty}" HorizontalAlignment="Center" Margin="0,80,0,0" />
         <TextBlock Classes="muted" Text="{Binding NoGamesText}" IsVisible="{Binding !HasGames}"
                    HorizontalAlignment="Center" Margin="0,80,0,0" TextWrapping="Wrap" />
         <ScrollViewer HorizontalScrollBarVisibility="Disabled" Margin="-14,0,0,0">
@@ -364,7 +374,7 @@
                   <ItemsControl ItemsSource="{Binding UnteamedPlayers}">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:PlayerRow">
-                        <Border Classes="player" Classes.friend="{Binding IsFriend}" Classes.you="{Binding IsMine}">
+                        <Border Classes="player" Classes.friend="{Binding IsFriend}" Classes.you="{Binding IsMine}" Classes.searched="{Binding IsSearched}" Loaded="OnPlayerRowLoaded">
                           <Button Classes="playerrow" PointerEntered="OnPlayerRowEntered" ContextRequested="OnPlayerContextRequested">
                             <Grid ColumnDefinitions="30,*">
                               <TextBlock Text="{Binding Place}" Classes="muted" FontSize="12" VerticalAlignment="Center" />

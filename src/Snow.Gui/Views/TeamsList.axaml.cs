@@ -28,5 +28,7 @@ public partial class TeamsList : UserControl
 
     private void OnPlayerContextRequested(object? sender, Avalonia.Input.ContextRequestedEventArgs e) => PlayerRowMenu.ShowFor(sender, e);
 
+    private void OnPlayerRowLoaded(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => PlayerRowMenu.ShowIfSearched(sender);
+
     private void OnPlayerRowEntered(object? sender, Avalonia.Input.PointerEventArgs e) => PlayerRowMenu.LoadAvatarOnHover(sender);
 }

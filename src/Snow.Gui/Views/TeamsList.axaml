@@ -39,6 +39,10 @@
       <Setter Property="Background" Value="#264CC38A" />
       <Setter Property="BoxShadow" Value="inset 3 0 0 0 #4CC38A" />
     </Style>
+    <Style Selector="Border.player.searched">
+      <Setter Property="Background" Value="#26F5A623" />
+      <Setter Property="BoxShadow" Value="inset 3 0 0 0 #F5A623" />
+    </Style>
     <Style Selector="Border.player.you TextBlock.pname">
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
@@ -74,7 +78,7 @@
                 <ItemsControl ItemsSource="{Binding Players}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:PlayerRow">
-                      <Border Classes="player" Classes.friend="{Binding IsFriend}" Classes.you="{Binding IsMine}">
+                      <Border Classes="player" Classes.friend="{Binding IsFriend}" Classes.you="{Binding IsMine}" Classes.searched="{Binding IsSearched}" Loaded="OnPlayerRowLoaded">
                         <Button Classes="playerrow" PointerEntered="OnPlayerRowEntered" ContextRequested="OnPlayerContextRequested">
                           <Grid ColumnDefinitions="26,*,66,62,54,40">
                             <TextBlock Text="{Binding Place}" Classes="muted" FontSize="12" VerticalAlignment="Center" />
