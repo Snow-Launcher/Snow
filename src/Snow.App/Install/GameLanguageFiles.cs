@@ -19,7 +19,7 @@ public sealed class GameLanguageFiles(SnowSession session, IWineEnvironment wine
             reporter.Warn($"{profile.DisplayName} doesn't say which files are {locale}'s; download it with --all-languages.");
             return false;
         }
-        using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);
+        using var sal = await session.RequireSalAsync(cancellationToken).ConfigureAwait(false);
         var content = new ContentService(sal);
         var build = await content.GetBuildAsync(profile.OfferId!, InstalledBuild.Pinned(dir), cancellationToken).ConfigureAwait(false);
         var location = build is null ? null : await content.GetDownloadUrlAsync(profile.OfferId!, build.BuildId, cancellationToken).ConfigureAwait(false);
@@ -60,7 +60,4 @@ public sealed class GameLanguageFiles(SnowSession session, IWineEnvironment wine
         GameLanguage.RecordInstalled(dir, keep);
         return freed;
     }
-
-    private async Task<SalGraphQlClient> RequireSalAsync(CancellationToken cancellationToken) =>
-        await session.CreateSalAsync(cancellationToken).ConfigureAwait(false) ?? throw new NotSignedInException();
 }

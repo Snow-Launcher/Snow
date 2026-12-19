@@ -38,7 +38,7 @@ public sealed class InstallService
         if (!await _access.EnsureAsync(profile.DisplayName, dir, reporter, cancellationToken).ConfigureAwait(false)) return false;
         if (!await _prefix.EnsureAsync(reporter, cancellationToken).ConfigureAwait(false)) return false;
 
-        using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);
+        using var sal = await _session.RequireSalAsync(cancellationToken).ConfigureAwait(false);
         var content = new ContentService(sal);
         if (!settings.Partial)
         {
@@ -108,7 +108,7 @@ public sealed class InstallService
         if (!await _access.EnsureAsync(profile.DisplayName, install.InstallDir, reporter, cancellationToken).ConfigureAwait(false)) return false;
         if (!await _prefix.EnsureAsync(reporter, cancellationToken).ConfigureAwait(false)) return false;
 
-        using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);
+        using var sal = await _session.RequireSalAsync(cancellationToken).ConfigureAwait(false);
         var content = new ContentService(sal);
         var dlcs = await LibraryService.FindDlcsAsync(sal, profile, install.InstallDir, cancellationToken).ConfigureAwait(false);
         static string Loose(string? s) => (s ?? "").Replace(" ", "").Replace("-", "").ToLowerInvariant();
@@ -157,7 +157,4 @@ public sealed class InstallService
         else reporter.Warn($"{failed} of {chosen.Count} DLC(s) failed. Run the same command again to retry (finished files are kept).");
         return failed == 0;
     }
-
-    private async Task<SalGraphQlClient> RequireSalAsync(CancellationToken cancellationToken) =>
-        await _session.CreateSalAsync(cancellationToken).ConfigureAwait(false) ?? throw new NotSignedInException();
 }

@@ -38,7 +38,7 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
         if (pinned && InstalledBuild.Read(dir) is { Unfinished: null } at && at.BuildId == build)
             return new UpdateCheck(profile, dir, at.Version, at.Version, UpdateState.UpToDate, null) { Pinned = true };
         using var wineScope = wine.ForGame(profile.Id);
-        using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);
+        using var sal = await session.RequireSalAsync(cancellationToken).ConfigureAwait(false);
         var content = new ContentService(sal);
         var check = await CheckBaseAsync(content, profile, dir, build, cancellationToken).ConfigureAwait(false);
         if (check.State == UpdateState.NoBuild) return check;
@@ -127,7 +127,7 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
         if (Snow.Core.Battlelog.GameLauncher.IsAnyRunningUnder(dir)) { reporter.Warn($"{profile.DisplayName} is running; close it first."); return false; }
         if (!await access.EnsureAsync(profile.DisplayName, dir, reporter, cancellationToken).ConfigureAwait(false)) return false;
 
-        using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);
+        using var sal = await session.RequireSalAsync(cancellationToken).ConfigureAwait(false);
         var content = new ContentService(sal);
         if (await content.GetBuildAsync(profile.OfferId!, settings.Build, cancellationToken).ConfigureAwait(false) is not { } live)
         {
@@ -207,7 +207,7 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
         if (!await UpdateGameAsync(profile, dir, new DownloadSettings(Verify: true), reporter, progress, cancellationToken).ConfigureAwait(false))
             return false;
 
-        using (var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false))
+        using (var sal = await session.RequireSalAsync(cancellationToken).ConfigureAwait(false))
         {
             var content = new ContentService(sal);
             await DlcsInBase.ApplyAsync(sal, profile, dir, reporter, cancellationToken).ConfigureAwait(false);
@@ -295,7 +295,7 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
     public async Task<UpdateChanges?> ChangesAsync(GameProfile profile, string dir, CancellationToken cancellationToken = default)
     {
         using var wineScope = wine.ForGame(profile.Id);
-        using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);
+        using var sal = await session.RequireSalAsync(cancellationToken).ConfigureAwait(false);
         var content = new ContentService(sal);
         if (await content.GetBuildAsync(profile.OfferId!, InstalledBuild.Pinned(dir), cancellationToken).ConfigureAwait(false) is not { } live) return null;
         if (await content.GetDownloadUrlAsync(profile.OfferId!, live.BuildId, cancellationToken).ConfigureAwait(false) is not { } location) return null;
@@ -371,7 +371,4 @@ public sealed class GameUpdates(SnowSession session, IWineEnvironment wine, Down
         var file = new FileInfo(HostPath.Combine(dir, entry.Name));
         return file.Exists && file.Length == entry.UncompressedSize;
     }
-
-    private async Task<SalGraphQlClient> RequireSalAsync(CancellationToken cancellationToken) =>
-        await session.CreateSalAsync(cancellationToken).ConfigureAwait(false) ?? throw new NotSignedInException();
 }

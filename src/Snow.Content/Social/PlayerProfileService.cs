@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Snow.Content.Library;
+using static Snow.Content.JsonFields;
 
 namespace Snow.Content.Social;
 
@@ -183,12 +184,4 @@ public sealed class PlayerProfileService(SalGraphQlClient sal)
 
     private static int Count(JsonElement e) =>
         e.ValueKind == JsonValueKind.Object && e.TryGetProperty("totalCount", out var t) && t.TryGetInt32(out var n) ? n : 0;
-
-    private static IEnumerable<JsonElement> Items(JsonElement parent) =>
-        parent.ValueKind == JsonValueKind.Object && parent.TryGetProperty("items", out var items) && items.ValueKind == JsonValueKind.Array
-            ? items.EnumerateArray()
-            : Enumerable.Empty<JsonElement>();
-
-    private static string? Str(JsonElement o, string name) =>
-        o.ValueKind == JsonValueKind.Object && o.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
 }

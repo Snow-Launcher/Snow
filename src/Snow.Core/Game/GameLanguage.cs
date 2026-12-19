@@ -19,6 +19,12 @@ public static class GameLanguage
         return Normalize(culture.Name) ?? "en_US";
     }
 
+    public static string DisplayName(string locale)
+    {
+        try { return CultureInfo.GetCultureInfo(locale.Replace('_', '-')).EnglishName; }
+        catch (CultureNotFoundException) { return locale; }
+    }
+
     public static string? Normalize(string? input)
     {
         if (string.IsNullOrWhiteSpace(input)) return null;

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using static Snow.Content.JsonFields;
 
 namespace Snow.Content.Library;
 
@@ -140,7 +141,4 @@ public static class OtherStoreGames
     private static int MasterTitle(JsonElement o) => int.TryParse(Str(o, "primaryMasterTitleId"), out var id) ? id : 0;
 
     private static bool Has(string? s, string part) => s?.Contains(part, StringComparison.OrdinalIgnoreCase) ?? false;
-
-    private static string? Str(JsonElement o, string name) =>
-        o.ValueKind == JsonValueKind.Object && o.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
 }

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Snow.Content.Library;
+using static Snow.Content.JsonFields;
 
 namespace Snow.Content.Social;
 
@@ -132,11 +133,6 @@ public sealed class FriendsService
             ? Items(list).Select(i => Player(i.GetProperty("player")) is { } p ? new FriendRequest(p, Str(i, "date")) : null).OfType<FriendRequest>()
             : Enumerable.Empty<FriendRequest>();
 
-    private static IEnumerable<JsonElement> Items(JsonElement parent) =>
-        parent.ValueKind == JsonValueKind.Object && parent.TryGetProperty("items", out var items) && items.ValueKind == JsonValueKind.Array
-            ? items.EnumerateArray()
-            : Enumerable.Empty<JsonElement>();
-
     private static EaPlayer? Player(JsonElement p)
     {
         if (p.ValueKind != JsonValueKind.Object || Str(p, "pd") is not { } pd) return null;
@@ -157,7 +153,4 @@ public sealed class FriendsService
         if (!string.IsNullOrWhiteSpace(nickname)) return nickname!;
         return $"(unnamed player {pd})";
     }
-
-    private static string? Str(JsonElement o, string name) =>
-        o.ValueKind == JsonValueKind.Object && o.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
 }

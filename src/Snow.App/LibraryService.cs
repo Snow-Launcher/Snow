@@ -78,7 +78,7 @@ public sealed class LibraryService
 
     public async Task<Library> GetAsync(bool otherStores = true, CancellationToken cancellationToken = default)
     {
-        using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);
+        using var sal = await _session.RequireSalAsync(cancellationToken).ConfigureAwait(false);
         return await GetAsync(sal, otherStores, cancellationToken).ConfigureAwait(false);
     }
 
@@ -104,14 +104,14 @@ public sealed class LibraryService
 
     public async Task<IReadOnlyList<OwnedGame>> GetOwnedExtraContentAsync(CancellationToken cancellationToken = default)
     {
-        using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);
+        using var sal = await _session.RequireSalAsync(cancellationToken).ConfigureAwait(false);
         return await new EntitlementService(sal).GetOwnedExtraContentAsync(cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<IReadOnlyList<DlcStatus>> FindDlcsAsync(GameProfile profile, string gameDir, CancellationToken cancellationToken = default)
     {
         using var wineScope = _wine.ForGame(profile.Id);
-        using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);
+        using var sal = await _session.RequireSalAsync(cancellationToken).ConfigureAwait(false);
         return await FindDlcsAsync(sal, profile, gameDir, cancellationToken).ConfigureAwait(false);
     }
 
@@ -129,7 +129,7 @@ public sealed class LibraryService
 
     public async Task<IReadOnlyList<string>> OwnedDlcNamesAsync(GameProfile profile, CancellationToken cancellationToken = default)
     {
-        using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);
+        using var sal = await _session.RequireSalAsync(cancellationToken).ConfigureAwait(false);
         return (await OwnedDlcsAsync(sal, profile, cancellationToken).ConfigureAwait(false)).Select(d => d.Dlc.Name ?? d.Dlc.OfferId).ToList();
     }
 
@@ -184,7 +184,7 @@ public sealed class LibraryService
 
     public async Task<JsonElement> GetArtRawAsync(string slug, CancellationToken cancellationToken = default)
     {
-        using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);
+        using var sal = await _session.RequireSalAsync(cancellationToken).ConfigureAwait(false);
         return await new GameArtService(sal).GetRawAsync(slug, cancellationToken).ConfigureAwait(false);
     }
 
@@ -192,7 +192,7 @@ public sealed class LibraryService
         ArtTarget target, string outRoot, IReporter reporter, CancellationToken cancellationToken = default)
     {
         IReadOnlyList<GameArtImage> images;
-        using (var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false))
+        using (var sal = await _session.RequireSalAsync(cancellationToken).ConfigureAwait(false))
             images = await new GameArtService(sal).GetAsync(target.Slug, cancellationToken).ConfigureAwait(false);
 
         var saved = new List<string>();
@@ -228,9 +228,6 @@ public sealed class LibraryService
         return (saved, failed);
     }
 
-
-    private async Task<SalGraphQlClient> RequireSalAsync(CancellationToken cancellationToken) =>
-        await _session.CreateSalAsync(cancellationToken).ConfigureAwait(false) ?? throw new NotSignedInException();
 }
 
 public sealed class NotSignedInException : Exception

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using static Snow.Content.JsonFields;
 
 namespace Snow.Content.Library;
 
@@ -141,7 +142,4 @@ public sealed class EaPlayCatalog(SalGraphQlClient sal)
     private static string? ImagePath(JsonElement o, string outer, string inner) =>
         o.TryGetProperty(outer, out var a) && a.ValueKind == JsonValueKind.Object &&
         a.TryGetProperty(inner, out var b) && b.ValueKind == JsonValueKind.Object ? Str(b, "path") : null;
-
-    private static string? Str(JsonElement o, string name) =>
-        o.ValueKind == JsonValueKind.Object && o.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
 }

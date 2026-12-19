@@ -18,7 +18,7 @@ public sealed class OfferDownloader(SnowSession session, DownloadThrottle thrott
     public async Task<IReadOnlyList<string>?> DownloadOfferAsync(string offerId, string label, string outDir, DownloadSettings settings,
         IReporter reporter, IProgress<DownloadStats>? progress = null, CancellationToken cancellationToken = default)
     {
-        using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);
+        using var sal = await session.RequireSalAsync(cancellationToken).ConfigureAwait(false);
         return await DownloadAsync(new ContentService(sal), offerId, label, outDir, settings, reporter, progress, cancellationToken)
             .ConfigureAwait(false);
     }
@@ -97,7 +97,4 @@ public sealed class OfferDownloader(SnowSession session, DownloadThrottle thrott
         if (result.Failures.Count > 10) reporter.Warn($"  ... and {result.Failures.Count - 10} more");
         return null;
     }
-
-    private async Task<SalGraphQlClient> RequireSalAsync(CancellationToken cancellationToken) =>
-        await session.CreateSalAsync(cancellationToken).ConfigureAwait(false) ?? throw new NotSignedInException();
 }

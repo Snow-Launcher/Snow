@@ -1,4 +1,5 @@
 using System.Text.Json;
+using static Snow.Content.JsonFields;
 
 namespace Snow.Content.Library;
 
@@ -73,10 +74,4 @@ public sealed class ContentService
         }
         return null;
     }
-
-    private static string? Str(JsonElement obj, string name) =>
-        obj.ValueKind == JsonValueKind.Object &&
-        obj.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String
-            ? v.GetString()
-            : null;
 }

@@ -83,8 +83,8 @@ public sealed class SettingsViewModel : ObservableObject
         CancelSignInCommand = new Command(() => _cancelSignIn?.Invoke());
         ClearCacheCommand = new Command(ClearCache);
         CommandLineCommand = new Command(() => { if (CommandLineWindow.Open() is { } problem) _reporter.Warn(problem); });
-        Languages.Add(new Choice(null, $"Same as the system ({LanguageName(Snow.Core.Game.GameLanguage.SystemLocale())})"));
-        foreach (var l in Locales) Languages.Add(new Choice(l, LanguageName(l)));
+        Languages.Add(new Choice(null, $"Same as the system ({Snow.Core.Game.GameLanguage.DisplayName(Snow.Core.Game.GameLanguage.SystemLocale())})"));
+        foreach (var l in Locales) Languages.Add(new Choice(l, Snow.Core.Game.GameLanguage.DisplayName(l)));
         foreach (var (id, name) in new[] { ("bf3", "Battlefield 3"), ("bf4", "Battlefield 4"), ("bfh", "Battlefield Hardline"), ("bf1", "Battlefield 1"), ("bfv", "Battlefield V"), ("vu", "Venice Unleashed") })
             ServerGames.Add(new ServerGameOption(id, name, id == "vu" && !Snow.Core.Game.VeniceUnleashed.IsInstalled ? "Not installed · free with Battlefield 3" : null,
                 ServerGameOn, SetServerGame));
@@ -445,11 +445,5 @@ public sealed class SettingsViewModel : ObservableObject
         UiTask.Run(AppHost.SettingsChangedAsync());
         if (properties.Length == 0) OnPropertyChanged(string.Empty);
         foreach (var p in properties) OnPropertyChanged(p);
-    }
-
-    private static string LanguageName(string locale)
-    {
-        try { return CultureInfo.GetCultureInfo(locale.Replace('_', '-')).EnglishName; }
-        catch (CultureNotFoundException) { return locale; }
     }
 }

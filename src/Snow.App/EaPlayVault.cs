@@ -24,7 +24,7 @@ public sealed class EaPlayVault(SnowSession session, EaPlayMembership membership
     public async Task<VaultList> ListAsync(EaPlayTier? tier = null, CancellationToken cancellationToken = default)
     {
         var accountId = session.Store.GetActiveId() ?? throw new NotSignedInException();
-        using var sal = await session.CreateSalAsync(cancellationToken).ConfigureAwait(false) ?? throw new NotSignedInException();
+        using var sal = await session.RequireSalAsync(cancellationToken).ConfigureAwait(false);
         var play = await membership.GetAsync(accountId, cancellationToken).ConfigureAwait(false);
         var chosen = tier ?? TierOf(play);
         var games = await new EaPlayCatalog(sal).GetAsync(chosen, cancellationToken).ConfigureAwait(false);
@@ -34,7 +34,7 @@ public sealed class EaPlayVault(SnowSession session, EaPlayMembership membership
 
     public async Task<IReadOnlyList<VaultGame>> CatalogAsync(EaPlayTier tier, CancellationToken cancellationToken = default)
     {
-        using var sal = await session.CreateSalAsync(cancellationToken).ConfigureAwait(false) ?? throw new NotSignedInException();
+        using var sal = await session.RequireSalAsync(cancellationToken).ConfigureAwait(false);
         return await new EaPlayCatalog(sal).GetAsync(tier, cancellationToken).ConfigureAwait(false);
     }
 
@@ -42,7 +42,7 @@ public sealed class EaPlayVault(SnowSession session, EaPlayMembership membership
     {
         var accountId = session.Store.GetActiveId() ?? throw new NotSignedInException();
         if (await membership.GetAsync(accountId, cancellationToken).ConfigureAwait(false) is null) return new VaultAdd(VaultAddOutcome.NoMembership);
-        using var sal = await session.CreateSalAsync(cancellationToken).ConfigureAwait(false) ?? throw new NotSignedInException();
+        using var sal = await session.RequireSalAsync(cancellationToken).ConfigureAwait(false);
         var owned = await new EntitlementService(sal).GetOwnedGamesAsync(cancellationToken).ConfigureAwait(false);
         if (EaPlayCatalog.MarkOwned([game], owned)[0].InLibrary) return new VaultAdd(VaultAddOutcome.AlreadyInLibrary);
         var grant = await new EaPlayCatalog(sal).GrantAsync(game.OfferId, cancellationToken).ConfigureAwait(false);

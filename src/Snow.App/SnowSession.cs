@@ -79,5 +79,8 @@ public sealed class SnowSession
     public async Task<SalGraphQlClient?> CreateSalAsync(CancellationToken cancellationToken = default) =>
         await GetAccessTokenAsync(cancellationToken).ConfigureAwait(false) is { } token ? new SalGraphQlClient(token, SalHttp) : null;
 
+    public async Task<SalGraphQlClient> RequireSalAsync(CancellationToken cancellationToken = default) =>
+        await CreateSalAsync(cancellationToken).ConfigureAwait(false) ?? throw new NotSignedInException();
+
     private static readonly HttpClient SalHttp = new(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(5) });
 }

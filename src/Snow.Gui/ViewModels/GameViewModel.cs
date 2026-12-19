@@ -161,8 +161,8 @@ public sealed class GameViewModel : ObservableObject
             var offered = GameLanguage.Available(install.InstallDir);
             var downloading = host.Jobs.Where(j => IsOurLanguageJob(j) && j.State is JobState.Queued or JobState.Running or JobState.Paused)
                 .Select(j => j.Filter).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            foreach (var locale in (offered.Count > 0 ? offered : installed).OrderBy(LanguageName, StringComparer.OrdinalIgnoreCase))
-                Languages.Add(new LanguageOption(locale, LanguageName(locale), installed.Contains(locale, StringComparer.OrdinalIgnoreCase), downloading.Contains(locale)));
+            foreach (var locale in (offered.Count > 0 ? offered : installed).OrderBy(Snow.Core.Game.GameLanguage.DisplayName, StringComparer.OrdinalIgnoreCase))
+                Languages.Add(new LanguageOption(locale, Snow.Core.Game.GameLanguage.DisplayName(locale), installed.Contains(locale, StringComparer.OrdinalIgnoreCase), downloading.Contains(locale)));
             var current = s.LanguageFor(p, install.InstallDir);
             _language = Languages.FirstOrDefault(l => string.Equals(l.Locale, current, StringComparison.OrdinalIgnoreCase));
             _cloudSaves = !s.CloudSavesOff.Contains(p.Id, StringComparer.OrdinalIgnoreCase);
@@ -833,12 +833,6 @@ public sealed class GameViewModel : ObservableObject
         if (name.StartsWith(game, StringComparison.OrdinalIgnoreCase) && name.Length > game.Length + 2)
             name = name[game.Length..].TrimStart(':', ' ', '-', '–');
         return name;
-    }
-
-    private static string LanguageName(string locale)
-    {
-        try { return CultureInfo.GetCultureInfo(locale.Replace('_', '-')).EnglishName; }
-        catch (CultureNotFoundException) { return locale; }
     }
 
     private static string ShortPath(string path)

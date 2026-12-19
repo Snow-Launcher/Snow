@@ -61,13 +61,13 @@ public sealed class FriendsHub
 
     public async Task<FriendsOverview> GetAsync(CancellationToken cancellationToken = default)
     {
-        using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);
+        using var sal = await _session.RequireSalAsync(cancellationToken).ConfigureAwait(false);
         return await new FriendsService(sal).GetAsync(cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<EaPlayer?> GetMeAsync(CancellationToken cancellationToken = default)
     {
-        using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);
+        using var sal = await _session.RequireSalAsync(cancellationToken).ConfigureAwait(false);
         return await new FriendsService(sal).GetMeAsync(cancellationToken).ConfigureAwait(false);
     }
 
@@ -79,7 +79,7 @@ public sealed class FriendsHub
 
     public async Task<IReadOnlyList<EaPlayer>> SearchAsync(string text, int max = 20, bool exactToo = true, CancellationToken cancellationToken = default)
     {
-        using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);
+        using var sal = await _session.RequireSalAsync(cancellationToken).ConfigureAwait(false);
         var friends = new FriendsService(sal);
         var found = await friends.SearchAsync(text, max, cancellationToken).ConfigureAwait(false);
         if (found.Count > 0 || !exactToo) return found;
@@ -96,13 +96,13 @@ public sealed class FriendsHub
 
     public async Task<PlayerProfile?> GetProfileAsync(string pd, CancellationToken cancellationToken = default)
     {
-        using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);
+        using var sal = await _session.RequireSalAsync(cancellationToken).ConfigureAwait(false);
         return await new PlayerProfileService(sal).GetAsync(pd, cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<EaPlayer?> FindPlayerAsync(string nameOrPd, CancellationToken cancellationToken = default)
     {
-        using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);
+        using var sal = await _session.RequireSalAsync(cancellationToken).ConfigureAwait(false);
         var friends = new FriendsService(sal);
         if (nameOrPd.Length > 0 && nameOrPd.All(char.IsAsciiDigit) && await friends.GetPlayerAsync(nameOrPd, cancellationToken).ConfigureAwait(false) is { } byPd) return byPd;
         if (await friends.GetMeAsync(cancellationToken).ConfigureAwait(false) is { } me && Matches(me, nameOrPd)) return me;
@@ -117,7 +117,7 @@ public sealed class FriendsHub
 
     public async Task<FriendActionResult> SendRequestAsync(string target, CancellationToken cancellationToken = default)
     {
-        using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);
+        using var sal = await _session.RequireSalAsync(cancellationToken).ConfigureAwait(false);
         var friends = new FriendsService(sal);
         EaPlayer player;
         if (target.All(char.IsAsciiDigit)) player = new EaPlayer(target, null, target, null, null, null, null);
@@ -164,7 +164,7 @@ public sealed class FriendsHub
 
     public async Task<FriendActionResult> BlockAsync(string target, CancellationToken cancellationToken = default)
     {
-        using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);
+        using var sal = await _session.RequireSalAsync(cancellationToken).ConfigureAwait(false);
         var friends = new FriendsService(sal);
         EaPlayer? player;
         if (target.All(char.IsAsciiDigit)) player = await friends.GetPlayerAsync(target, cancellationToken).ConfigureAwait(false);
@@ -187,7 +187,7 @@ public sealed class FriendsHub
 
     public async Task<FriendActionResult> BlockAsync(EaPlayer player, CancellationToken cancellationToken = default)
     {
-        using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);
+        using var sal = await _session.RequireSalAsync(cancellationToken).ConfigureAwait(false);
         return await BlockAsync(new FriendsService(sal), player, cancellationToken).ConfigureAwait(false);
     }
 
@@ -203,7 +203,7 @@ public sealed class FriendsHub
 
     public async Task<FriendActionResult> UnblockAsync(string target, CancellationToken cancellationToken = default)
     {
-        using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);
+        using var sal = await _session.RequireSalAsync(cancellationToken).ConfigureAwait(false);
         var friends = new FriendsService(sal);
         var all = await friends.GetAsync(cancellationToken).ConfigureAwait(false);
         var player = all.Blocked.FirstOrDefault(p => Matches(p, target));
@@ -214,7 +214,7 @@ public sealed class FriendsHub
 
     public async Task<FriendActionResult> RemoveAsync(EaPlayer friend, CancellationToken cancellationToken = default)
     {
-        using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);
+        using var sal = await _session.RequireSalAsync(cancellationToken).ConfigureAwait(false);
         var removed = await new FriendsService(sal).RemoveAsync(friend.Pd, cancellationToken).ConfigureAwait(false);
         return new FriendActionResult(removed, friend,
             removed ? $"{friend.DisplayName} is no longer your friend." : $"EA didn't remove {friend.DisplayName}.", Array.Empty<EaPlayer>());
@@ -222,7 +222,7 @@ public sealed class FriendsHub
 
     public async Task<FriendActionResult> AnswerAsync(RequestAnswer answer, string target, CancellationToken cancellationToken = default)
     {
-        using var sal = await RequireSalAsync(cancellationToken).ConfigureAwait(false);
+        using var sal = await _session.RequireSalAsync(cancellationToken).ConfigureAwait(false);
         var friends = new FriendsService(sal);
         var all = await friends.GetAsync(cancellationToken).ConfigureAwait(false);
         var pending = (answer == RequestAnswer.Cancel ? all.Outgoing : all.Incoming).Select(r => r.Player).ToList();
@@ -268,9 +268,6 @@ public sealed class FriendsHub
             throw;
         }
     }
-
-    private async Task<SalGraphQlClient> RequireSalAsync(CancellationToken cancellationToken) =>
-        await _session.CreateSalAsync(cancellationToken).ConfigureAwait(false) ?? throw new NotSignedInException();
 }
 
 public sealed class PresenceSession : IAsyncDisposable

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Snow.Core.Game;
+using static Snow.Content.JsonFields;
 
 namespace Snow.Content.Library;
 
@@ -41,10 +42,4 @@ public sealed class GameCatalog
             ExecuteParameters: Str(o, "executeParameters") ?? "",
             ExecutePathOverride: Str(o, "executePathOverride") ?? "");
     }
-
-    private static string? Str(JsonElement obj, string name) =>
-        obj.ValueKind == JsonValueKind.Object &&
-        obj.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String
-            ? v.GetString()
-            : null;
 }

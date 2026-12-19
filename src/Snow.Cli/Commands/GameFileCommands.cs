@@ -136,7 +136,7 @@ internal sealed class GameFileCommands(GameArgument gameArgument, SnowSession se
 
     private async Task<(string? BuildId, int Exit)> ChooseBuildAsync(string offerId, string label, string? wanted)
     {
-        using var sal = await session.CreateSalAsync(CancellationToken.None) ?? throw new NotSignedInException();
+        using var sal = await session.RequireSalAsync(CancellationToken.None);
         var content = new ContentService(sal);
         var builds = await content.GetBuildsAsync(offerId, CancellationToken.None);
         static void List(IEnumerable<GameBuild> some)
