@@ -10,7 +10,7 @@ namespace Snow.Gui.ViewModels;
 
 public enum LibraryFilter { All, Installed, Updates, EaPlay }
 
-public sealed partial class LibraryViewModel : ObservableObject
+public sealed class LibraryViewModel : ObservableObject
 {
     private readonly LibraryService _library;
     private readonly Snow.Core.Auth.AccountStore _accounts;

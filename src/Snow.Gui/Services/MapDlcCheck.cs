@@ -5,7 +5,7 @@ using Snow.Gui.ViewModels;
 
 namespace Snow.Gui.Services;
 
-public sealed partial class MapDlcCheck(GameResolver resolver, InstallLocator locator, DlcCache dlcs, ServerListCache servers, AppUi ui, AppHost host, GameOwners owners)
+public sealed class MapDlcCheck(GameResolver resolver, InstallLocator locator, DlcCache dlcs, ServerListCache servers, AppUi ui, AppHost host, GameOwners owners)
 {
     public async Task<bool> ConfirmAsync(string game, string serverGuid, string? map = null, string? mapLabel = null, CancellationToken cancellationToken = default)
     {
