@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="using:Snow.Gui.ViewModels">
 
   <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
     <Setter Property="Background" Value="{DynamicResource Raised}" />
@@ -195,4 +196,19 @@
       </ControlTemplate>
     </Setter>
   </ControlTheme>
+
+  <DataTemplate x:Key="ResultPill" x:DataType="vm:ReportRowViewModel">
+    <Panel MinWidth="54">
+      <Border CornerRadius="6" Background="{DynamicResource Ok}" Opacity="0.14" IsVisible="{Binding IsWon}" />
+      <Border CornerRadius="6" Background="{StaticResource Danger}" Opacity="0.14" IsVisible="{Binding IsLost}" />
+      <Border CornerRadius="6" Background="{DynamicResource Warn}" Opacity="0.14" IsVisible="{Binding IsLeft}" />
+      <Border CornerRadius="6" Background="{DynamicResource Line2}" Opacity="0.6" IsVisible="{Binding IsUnknown}" />
+      <Panel Margin="8,3">
+        <TextBlock Text="{Binding ResultText}" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{DynamicResource Ok}" IsVisible="{Binding IsWon}" />
+        <TextBlock Text="{Binding ResultText}" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{StaticResource Danger}" IsVisible="{Binding IsLost}" />
+        <TextBlock Text="{Binding ResultText}" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{DynamicResource Warn}" IsVisible="{Binding IsLeft}" />
+        <TextBlock Text="{Binding ResultText}" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{DynamicResource Text2}" IsVisible="{Binding IsUnknown}" />
+      </Panel>
+    </Panel>
+  </DataTemplate>
 </ResourceDictionary>
