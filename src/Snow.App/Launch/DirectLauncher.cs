@@ -21,7 +21,7 @@ internal sealed class DirectLauncher(LaunchContext context)
         context.Tools.WarnIfSetUpElsewhere(install, reporter);
         var account = await context.Session.GetAccountAsync(cancellationToken).ConfigureAwait(false);
         var (token, offline) = await context.Session.GetLaunchTokenAsync(cancellationToken).ConfigureAwait(false);
-        if (account is null || token is null) { reporter.Warn("Not signed in. Run: snow login"); return null; }
+        if (account is null || token is null) { reporter.Warn(NotSignedInException.Hint); return null; }
         if (offline) reporter.Info("Offline: starting with your saved sign-in and license (games that need EA's servers won't get online).");
 
         if (!context.TryProfile(profile.Id, options.Profile, reporter, out var chosen)) return null;

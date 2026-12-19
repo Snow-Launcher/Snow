@@ -14,7 +14,7 @@ internal sealed class HostCommands(SnowSession session, SnowHostFactory hostFact
         var accessToken = await session.GetAccessTokenAsync();
         if (accessToken is null)
         {
-            Console.Error.WriteLine("Not signed in. Run: snow login");
+            Console.Error.WriteLine(NotSignedInException.Hint);
             return 1;
         }
 

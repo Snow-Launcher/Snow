@@ -38,7 +38,7 @@ internal sealed class VuLauncher(LaunchContext context)
         var account = await session.GetAccountAsync(cancellationToken).ConfigureAwait(false);
         if (account is null || await session.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false) is null)
         {
-            reporter.Warn("Not signed in. Run: snow login");
+            reporter.Warn(NotSignedInException.Hint);
             return false;
         }
         var bf3 = await context.Resolver.ResolveAsync(KnownGames.Bf3.Alias, reporter, cancellationToken).ConfigureAwait(false);

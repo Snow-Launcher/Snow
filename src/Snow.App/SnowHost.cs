@@ -142,7 +142,7 @@ public sealed class SnowHost : IAsyncDisposable
         var account = await _session.GetAccountAsync(cancellationToken).ConfigureAwait(false);
         if (account is null || await _session.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false) is null)
         {
-            _reporter.Warn("Not signed in. Run: snow login");
+            _reporter.Warn(NotSignedInException.Hint);
             return false;
         }
 

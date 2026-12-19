@@ -9,7 +9,7 @@ internal sealed class GameFileCommands(GameArgument gameArgument, SnowSession se
         var accessToken = await session.GetAccessTokenAsync();
         if (accessToken is null)
         {
-            Console.Error.WriteLine("Not signed in. Run: snow login");
+            Console.Error.WriteLine(NotSignedInException.Hint);
             return 1;
         }
 
@@ -75,7 +75,7 @@ internal sealed class GameFileCommands(GameArgument gameArgument, SnowSession se
         var accessToken = await session.GetAccessTokenAsync();
         if (accessToken is null)
         {
-            Console.Error.WriteLine("Not signed in. Run: snow login");
+            Console.Error.WriteLine(NotSignedInException.Hint);
             return 1;
         }
 
@@ -185,7 +185,7 @@ internal sealed class GameFileCommands(GameArgument gameArgument, SnowSession se
         var verify = args.Contains("--verify");
 
         var accessToken = await session.GetAccessTokenAsync();
-        if (accessToken is null) { Console.Error.WriteLine("Not signed in. Run: snow login"); return 1; }
+        if (accessToken is null) { Console.Error.WriteLine(NotSignedInException.Hint); return 1; }
 
         var flagValues = new[] { outDir, CliSupport.ValueAfter(args, "--max"), CliSupport.ValueAfter(args, "--jobs"), CliSupport.ValueAfter(args, "--only"), CliSupport.ValueAfter(args, "--dlc"),
             CliSupport.ValueAfter(args, "--language"), CliSupport.ValueAfter(args, "--languages"), CliSupport.ValueAfter(args, "--build") };
@@ -261,7 +261,7 @@ internal sealed class GameFileCommands(GameArgument gameArgument, SnowSession se
     internal async Task<int> DlcListAsync(string[] args)
     {
         var accessToken = await session.GetAccessTokenAsync();
-        if (accessToken is null) { Console.Error.WriteLine("Not signed in. Run: snow login"); return 1; }
+        if (accessToken is null) { Console.Error.WriteLine(NotSignedInException.Hint); return 1; }
         var (profile, _, dirArg) = await gameArgument.ResolveAsync(args);
         if (profile is null) return 1;
         var install = locator.Locate(profile, dirArg);

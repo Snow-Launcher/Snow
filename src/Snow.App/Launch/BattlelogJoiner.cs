@@ -16,7 +16,7 @@ internal sealed class BattlelogJoiner(LaunchContext context)
         var token = await context.Session.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false);
         var account = await context.Session.GetAccountAsync(cancellationToken).ConfigureAwait(false);
         var session = await context.Session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false);
-        if (token is null || session is null || account is null) { reporter.Warn("Not signed in. Run: snow login"); return false; }
+        if (token is null || session is null || account is null) { reporter.Warn(NotSignedInException.Hint); return false; }
 
         var section = profile.Id.ToLowerInvariant();
         var usesLsx = section != "bf3";
@@ -145,7 +145,7 @@ internal sealed class BattlelogJoiner(LaunchContext context)
         await context.Tools.StartSteamAsync(install, reporter, cancellationToken).ConfigureAwait(false);
         var (token, noConnection) = await context.Session.GetLaunchTokenAsync(cancellationToken).ConfigureAwait(false);
         var account = await context.Session.GetAccountAsync(cancellationToken).ConfigureAwait(false);
-        if (token is null || account is null) { reporter.Warn("Not signed in. Run: snow login"); return false; }
+        if (token is null || account is null) { reporter.Warn(NotSignedInException.Hint); return false; }
         var playerName = account.DisplayName ?? "";
         var offline = coopMission is null && (noConnection || context.Settings.Presence == PresenceMode.Off);
         if (coopMission is not null && noConnection) { reporter.Warn("Co-op needs Battlelog, which can't be reached."); return false; }
@@ -155,7 +155,7 @@ internal sealed class BattlelogJoiner(LaunchContext context)
         {
             try
             {
-                if (await context.Session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false) is not { } session) { reporter.Warn("Not signed in. Run: snow login"); return false; }
+                if (await context.Session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false) is not { } session) { reporter.Warn(NotSignedInException.Hint); return false; }
                 playerName = session.PersonaName ?? playerName;
                 var battlelog = new JoinService(session, section);
                 if (coopMission is null)

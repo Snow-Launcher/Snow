@@ -81,7 +81,7 @@ internal sealed class AccountCommands(AccountStore store, AccountSignIn signIn, 
         var accessToken = await session.GetAccessTokenAsync();
         if (accessToken is null)
         {
-            Console.Error.WriteLine("Not signed in. Run: snow login");
+            Console.Error.WriteLine(NotSignedInException.Hint);
             return 1;
         }
 
@@ -114,7 +114,7 @@ internal sealed class AccountCommands(AccountStore store, AccountSignIn signIn, 
         var account = await store.GetActiveAsync(CancellationToken.None);
         if (account is null)
         {
-            Console.WriteLine("Not signed in. Run: snow login");
+            Console.WriteLine(NotSignedInException.Hint);
         }
         else
         {
@@ -128,7 +128,7 @@ internal sealed class AccountCommands(AccountStore store, AccountSignIn signIn, 
     internal async Task<int> DebugPersonasAsync()
     {
         var at = await session.GetAccessTokenAsync();
-        if (at is null) { Console.Error.WriteLine("Not signed in. Run: snow login"); return 1; }
+        if (at is null) { Console.Error.WriteLine(NotSignedInException.Hint); return 1; }
         Console.WriteLine(await BattlelogSession.FetchPersonasRawAsync(at, CancellationToken.None));
         return 0;
     }

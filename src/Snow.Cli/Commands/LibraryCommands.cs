@@ -5,7 +5,7 @@ internal sealed class LibraryCommands(SnowSession session, LibraryService librar
     internal async Task<int> EntitlementsAsync(string[] args)
     {
         var token = await session.GetAccessTokenAsync();
-        if (token is null) { Console.Error.WriteLine("Not signed in. Run: snow login"); return 1; }
+        if (token is null) { Console.Error.WriteLine(NotSignedInException.Hint); return 1; }
         var group = args.Skip(1).FirstOrDefault(a => !a.StartsWith('-'));
         try
         {
@@ -38,7 +38,7 @@ internal sealed class LibraryCommands(SnowSession session, LibraryService librar
     internal async Task<int> CatalogAsync(string[] args)
     {
         var token = await session.GetAccessTokenAsync();
-        if (token is null) { Console.Error.WriteLine("Not signed in. Run: snow login"); return 1; }
+        if (token is null) { Console.Error.WriteLine(NotSignedInException.Hint); return 1; }
 
         using var sal = new SalGraphQlClient(token);
         var content = new ContentService(sal);
@@ -174,7 +174,7 @@ internal sealed class LibraryCommands(SnowSession session, LibraryService librar
     internal async Task<int> SalCommandAsync(string[] args)
     {
         var token = await session.GetAccessTokenAsync();
-        if (token is null) { Console.Error.WriteLine("Not signed in. Run: snow login"); return 1; }
+        if (token is null) { Console.Error.WriteLine(NotSignedInException.Hint); return 1; }
         var varsArg = CliSupport.ValueAfter(args, "--vars");
         var persisted = CliSupport.ValueAfter(args, "--persisted");
         var queryArg = args.Skip(1).FirstOrDefault(a => !a.StartsWith("--", StringComparison.Ordinal) && a != varsArg && a != persisted);
@@ -198,7 +198,7 @@ internal sealed class LibraryCommands(SnowSession session, LibraryService librar
     {
         var token = await session.GetAccessTokenAsync();
         if (args.Length < 2) { Console.Error.WriteLine("Usage: snow debug battlelog </bf3/...> [--xhr]"); return 2; }
-        if (token is null) { Console.Error.WriteLine("Not signed in. Run: snow login"); return 1; }
+        if (token is null) { Console.Error.WriteLine(NotSignedInException.Hint); return 1; }
         using var bl = await BattlelogSession.CreateAsync(token, CancellationToken.None);
         Console.WriteLine(args.Contains("--xhr")
             ? await bl.GetXhrAsync(args[1], CancellationToken.None)

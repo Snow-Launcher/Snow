@@ -232,5 +232,7 @@ public sealed class LibraryService
 
 public sealed class NotSignedInException : Exception
 {
-    public NotSignedInException() : base("Not signed in. Run: snow login") { }
+    public const string Hint = "Not signed in. Run: snow login";
+
+    public NotSignedInException() : base(Hint) { }
 }

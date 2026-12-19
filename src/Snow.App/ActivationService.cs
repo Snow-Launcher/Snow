@@ -86,7 +86,7 @@ public sealed class ActivationService
         if (!useExisting) WarnUnknownHardware(Hardware(), ooaVersion, reporter);
 
         var accessToken = await _session.GetAccessTokenAsync(cancellationToken).ConfigureAwait(false);
-        if (accessToken is null) { reporter.Warn("Not signed in. Run: snow login"); return ActivationOutcome.Failed; }
+        if (accessToken is null) { reporter.Warn(NotSignedInException.Hint); return ActivationOutcome.Failed; }
 
         if (!quiet) reporter.Info($"Activating {contentId} (OOA v{ooaVersion}, state {state}) ...");
         try
