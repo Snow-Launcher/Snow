@@ -1,6 +1,6 @@
 # The server browser merges bflist.io with Battlelog's list and never touches Battlelog's saved filter
 
-Status: Accepted
+Status: Superseded by 0149 and 0150 (Snow no longer reads Battlelog's server list for any game)
 
 ## Context
 bflist.io lists every server with its players (in a few paged requests), including Venice Unleashed, but misses

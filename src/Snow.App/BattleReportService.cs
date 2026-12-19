@@ -8,7 +8,7 @@ public sealed record AccountBattleReport(string AccountId, string AccountName, B
 {
     public string MapLabel => MapNames.Of(Report.Game, Report.Map) ?? Report.Map;
 
-    public string ModeLabel => BattlelogServerList.ModeLabel(Report.Mode) ?? Report.Mode;
+    public string ModeLabel => BattlelogModes.ModeLabel(Report.Mode) ?? Report.Mode;
 
     public string PageUrl => BattleReports.PageUrl(Report.Game, Report.ReportId, Report.PersonaId);
 }

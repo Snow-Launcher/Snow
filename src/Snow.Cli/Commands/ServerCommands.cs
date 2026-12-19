@@ -96,7 +96,7 @@ internal sealed class ServerCommands(LaunchServiceFactory launchFactory, ServerB
             try { on = await bflist.FindPlayerServerAsync(FriendLocator.ToBfGame(game), player, cts.Token); }
             catch (HttpRequestException ex) { Console.Error.WriteLine($"bflist.io: {ex.Message}"); return 1; }
             if (on is null) { Console.WriteLine($"bflist doesn't see {player} on a {game} server right now."); return 1; }
-            var found = ServerBrowser.Merge(game, new[] { on }, Array.Empty<Snow.Content.Servers.BattlelogListedServer>())[0];
+            var found = ServerBrowser.Merge(game, new[] { on })[0];
             ServerBookmarks.RememberList(new[] { found });
             PrintServerRow(1, found);
             return 0;

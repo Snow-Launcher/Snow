@@ -45,7 +45,10 @@ EA app for.
 - If EA renews the certificates with another authority or the games' versions change, the Blaze part stops and the
   list falls back to bflist.io alone.
 - Joining a server that is only in Blaze goes through Battlelog by its GUID; it has not been tried yet.
-- Battlelog's server list is no longer read by any game.
+- Battlelog's server list is no longer read by any game; its code is gone and ADRs 0035 and 0067 are superseded.
+  Only its mode names remain (`BattlelogModes`), for map rotations and battle reports.
+- A server's queue comes from Blaze, which was Battlelog's list's job before. BF4's rosters list no queued players, so
+  the queue is the snapshot's `QCNT` (the larger of that and the queued players in the roster, for BF3).
 
 ## Where
 - `src/Snow.Content/Servers/BlazeServerList.cs` (`BlazeServerList`, `BlazeServer`)

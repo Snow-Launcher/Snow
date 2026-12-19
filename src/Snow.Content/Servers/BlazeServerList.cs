@@ -19,12 +19,13 @@ public sealed record BlazeServer(long GameId, string Guid, string Name, int MaxP
     public int QueueSlots { get; init; }
     public int SpectatorSlots { get; init; }
     public int CommanderSlots { get; init; }
+    public int InQueue { get; init; }
 
     public int Playing => Players.Count(p => !p.Commander && InGame(p));
     public int Commanders => Players.Count(p => p.Commander && InGame(p));
     public int Joining => Players.Count(p => p.State == BlazePlayerState.Connecting);
     public int Reserved => Players.Count(p => p.State == BlazePlayerState.Reserved);
-    public int Queued => Players.Count(p => p.State == BlazePlayerState.Queued);
+    public int Queued => Math.Max(InQueue, Players.Count(p => p.State == BlazePlayerState.Queued));
 
     private static bool InGame(BlazePlayer player) => player.State is BlazePlayerState.Playing or BlazePlayerState.Migrating or BlazePlayerState.Leaving;
 }
@@ -110,10 +111,11 @@ public sealed class BlazeServerList : IDisposable
                 _refusedUntil = _time.GetUtcNow() + RetryAfter;
                 throw;
             }
-            var gameIds = await SnapshotAsync(connection, _game.Version, token).ConfigureAwait(false);
-            var servers = new List<BlazeServer>(gameIds.Count);
-            foreach (var chunk in gameIds.Chunk(Batch))
-                servers.AddRange(ReadServers(await connection.CallAsync(4, 103, new Heat2Writer().IntList("GIDL", chunk).ToArray(), token).ConfigureAwait(false)));
+            var queues = await SnapshotAsync(connection, _game.Version, token).ConfigureAwait(false);
+            var servers = new List<BlazeServer>(queues.Count);
+            foreach (var chunk in queues.Keys.Chunk(Batch))
+                servers.AddRange(ReadServers(await connection.CallAsync(4, 103, new Heat2Writer().IntList("GIDL", chunk).ToArray(), token).ConfigureAwait(false))
+                    .Select(s => s with { InQueue = queues.GetValueOrDefault(s.GameId) }));
             _last = servers;
             _lastAt = _time.GetUtcNow();
             return servers;
@@ -142,27 +144,28 @@ public sealed class BlazeServerList : IDisposable
         .Struct("FCCR", new Heat2Writer().String("CFID", "BlazeSDK"))
         .ToArray();
 
-    private static async Task<IReadOnlyList<long>> SnapshotAsync(IBlazeChannel connection, string version, CancellationToken token)
+    private static async Task<Dictionary<long, int>> SnapshotAsync(IBlazeChannel connection, string version, CancellationToken token)
     {
         var reply = await connection.CallAsync(4, 100, new Heat2Writer().String("DNAM", "RSPGameBrowser").String("GVER", version)
             .Int("LCAP", 5000).Int("IGNO", 0).ToArray(), token).ConfigureAwait(false);
-        if (reply.GetValueOrDefault("NGD") is not long count || count == 0) return Array.Empty<long>();
+        var games = new Dictionary<long, int>();
+        if (reply.GetValueOrDefault("NGD") is not long count || count == 0) return games;
         var list = reply.GetValueOrDefault("GLID") as long?;
-        var ids = new List<long>();
         while (true)
         {
             var (component, command, update) = await connection.NextNotificationAsync(token).ConfigureAwait(false);
             if (component != 4 || command != 201 || (list is { } wanted && update.GetValueOrDefault("GLID") is long id && id != wanted)) continue;
-            ids.AddRange(ReadGameIds(update));
-            if (update.GetValueOrDefault("DONE") is long done && done != 0) return ids;
+            foreach (var (game, queue) in ReadGames(update)) games[game] = queue;
+            if (update.GetValueOrDefault("DONE") is long done && done != 0) return games;
         }
     }
 
-    internal static IEnumerable<long> ReadGameIds(Dictionary<string, object?> update) =>
+    internal static IEnumerable<(long Id, int Queue)> ReadGames(Dictionary<string, object?> update) =>
         (update.GetValueOrDefault("UPDT") as List<object?> ?? [])
             .OfType<Dictionary<string, object?>>()
-            .Select(e => e.GetValueOrDefault("GAM") is Dictionary<string, object?> game && game.GetValueOrDefault("GID") is long id ? id : 0)
-            .Where(id => id > 0);
+            .Select(e => e.GetValueOrDefault("GAM") as Dictionary<string, object?>)
+            .Where(game => game?.GetValueOrDefault("GID") is long and > 0)
+            .Select(game => ((long)game!["GID"]!, game.GetValueOrDefault("QCNT") is long queue and > 0 ? (int)queue : 0));
 
     internal static IReadOnlyList<BlazeServer> ReadServers(Dictionary<string, object?> reply)
     {

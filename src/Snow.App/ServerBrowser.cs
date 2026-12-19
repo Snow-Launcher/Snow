@@ -9,7 +9,7 @@ using Snow.Core.Battlelog;
 namespace Snow.App;
 
 [Flags]
-public enum ServerSource { None = 0, Bflist = 1, Battlelog = 2, Gateway = 4, Blaze = 8 }
+public enum ServerSource { None = 0, Bflist = 1, Gateway = 4, Blaze = 8 }
 
 public enum ServerIdKind { Guid, GameId, Address }
 
@@ -45,18 +45,10 @@ public sealed record GameServer(
 
     public string? ModeLabel => ServerBrowser.Label(Mode);
 
-    public GameServer WithBattlelog(BattlelogListedServer? bl) => bl is null ? this : this with
-    {
-        TickRate = bl.TickRate > 0 ? bl.TickRate : null,
-        FairFight = bl.FairFight,
-        Preset = ServerBrowser.PresetName(bl.Preset),
-        Commanders = bl.Commanders.Max > 0 ? bl.Commanders : null,
-    };
-
     public GameServer WithBlaze(BlazeServer? blaze, bool countPlayers) => blaze is null ? this : this with
     {
         Players = countPlayers ? blaze.Playing : Players,
-        Queue = countPlayers ? blaze.Queued : Queue,
+        Queue = blaze.Queued,
         MaxPlayers = countPlayers && blaze.MaxPlayers > 0 ? blaze.MaxPlayers : MaxPlayers,
         Password = Password || blaze.Password,
         Ranked = Ranked ?? blaze.Ranked,
@@ -231,18 +223,15 @@ public sealed partial class ServerBrowser : IDisposable
         }
     }
 
-    public Task<ServerListResult> ListAsync(string game, CancellationToken cancellationToken = default) =>
-        ListAsync(game, withBattlelog: true, cancellationToken);
-
-    public async Task<ServerListResult> ListAsync(string game, bool withBattlelog, CancellationToken cancellationToken = default)
+    public async Task<ServerListResult> ListAsync(string game, CancellationToken cancellationToken = default)
     {
         var problems = new List<string>();
         if (IsGatewayGame(game)) return new ServerListResult(await GatewayListAsync(game, problems, cancellationToken).ConfigureAwait(false), problems);
         var bflistTask = BflistAsync(game, problems, cancellationToken);
-        var blazeTask = HasBlazeList(game) && withBattlelog ? BlazeListAsync(game, problems, cancellationToken)
+        var blazeTask = HasBlazeList(game) ? BlazeListAsync(game, problems, cancellationToken)
             : Task.FromResult<IReadOnlyList<BlazeServer>>(Array.Empty<BlazeServer>());
         await Task.WhenAll(bflistTask, blazeTask).ConfigureAwait(false);
-        return new ServerListResult(Merge(game, bflistTask.Result, Array.Empty<BattlelogListedServer>(), blazeTask.Result), problems);
+        return new ServerListResult(Merge(game, bflistTask.Result, blazeTask.Result), problems);
     }
 
     public static bool HasBlazeList(string game) => game is "bf3" or "bf4" or "bfh";
@@ -506,41 +495,20 @@ public sealed partial class ServerBrowser : IDisposable
         };
     }
 
-    public static IReadOnlyList<GameServer> Merge(string game, IReadOnlyList<BflistServer> bflist, IReadOnlyList<BattlelogListedServer> battlelog,
-        IReadOnlyList<BlazeServer>? blaze = null)
+    public static IReadOnlyList<GameServer> Merge(string game, IReadOnlyList<BflistServer> bflist, IReadOnlyList<BlazeServer>? blaze = null)
     {
         var inBlaze = (blaze ?? []).GroupBy(b => b.Guid, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
-        var byGuid = battlelog.GroupBy(b => b.Guid, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
-        var modeNames = new Dictionary<string, string>();
-        var mapLabels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var b in bflist)
-        {
-            if (b.Map is { Length: > 0 } map && b.MapLabel is { Length: > 0 } label) mapLabels.TryAdd(map, label);
-            if (byGuid.TryGetValue(b.Guid, out var bl) && bl.ModeCode is { } code && b.GameType is { Length: > 0 } type) modeNames.TryAdd(code, type);
-        }
-
         var result = new List<GameServer>();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var b in bflist)
         {
             var key = b.Guid.Length > 0 ? b.Guid : $"{b.Ip}:{b.Port}";
             if (!seen.Add(key)) continue;
-            byGuid.TryGetValue(b.Guid, out var bl);
-            result.Add(new GameServer(game, key, b.Name, b.Ip, b.Port, b.NumPlayers, b.MaxPlayers, bl?.Queue ?? 0,
-                b.Map, b.MapLabel ?? Snow.Core.Game.MapNames.Of(game, b.Map), b.GameType ?? ModeOf(game, bl?.ModeCode, modeNames), b.Password || bl?.Password == true, b.Ranked ?? bl?.Ranked, b.PunkBuster ?? bl?.PunkBuster,
-                b.Region ?? (bl is null ? null : BattlelogServerList.RegionName(bl.RegionCode)), b.Country ?? bl?.Country,
-                bl is null ? ServerSource.Bflist : ServerSource.Bflist | ServerSource.Battlelog, b.Players)
-                { IdKind = b.Guid.Length > 0 ? ServerIdKind.Guid : ServerIdKind.Address, SpectatorSlots = bl?.SpectatorSlots, QueueSlots = bl is { QueueSlots: > 0 } q ? q.QueueSlots : null, Tickets = WholeTickets(b.Teams) }
-                .WithBattlelog(bl).WithBlaze(inBlaze.GetValueOrDefault(key), countPlayers: false));
-        }
-        foreach (var bl in battlelog)
-        {
-            if (!seen.Add(bl.Guid)) continue;
-            result.Add(new GameServer(game, bl.Guid, bl.Name, bl.Ip, bl.Port, bl.Players, bl.MaxPlayers, bl.Queue,
-                bl.Map, (bl.Map is null ? null : mapLabels.GetValueOrDefault(bl.Map)) ?? Snow.Core.Game.MapNames.Of(game, bl.Map), ModeOf(game, bl.ModeCode, modeNames),
-                bl.Password, bl.Ranked, bl.PunkBuster, BattlelogServerList.RegionName(bl.RegionCode), bl.Country, ServerSource.Battlelog,
-                Array.Empty<BflistPlayer>()) { SpectatorSlots = bl.SpectatorSlots, QueueSlots = bl.QueueSlots > 0 ? bl.QueueSlots : null }
-                .WithBattlelog(bl).WithBlaze(inBlaze.GetValueOrDefault(bl.Guid), countPlayers: true));
+            result.Add(new GameServer(game, key, b.Name, b.Ip, b.Port, b.NumPlayers, b.MaxPlayers, 0,
+                b.Map, b.MapLabel ?? Snow.Core.Game.MapNames.Of(game, b.Map), b.GameType, b.Password, b.Ranked, b.PunkBuster,
+                b.Region, b.Country, ServerSource.Bflist, b.Players)
+                { IdKind = b.Guid.Length > 0 ? ServerIdKind.Guid : ServerIdKind.Address, Tickets = WholeTickets(b.Teams) }
+                .WithBlaze(inBlaze.GetValueOrDefault(key), countPlayers: false));
         }
         foreach (var b in blaze ?? [])
         {
@@ -551,10 +519,6 @@ public sealed partial class ServerBrowser : IDisposable
         }
         return result;
     }
-
-    private static string? ModeOf(string game, string? code, Dictionary<string, string> fromBflist) =>
-        code is null ? null
-            : fromBflist.GetValueOrDefault(code) ?? (game == "bf4" ? BattlelogServerList.Bf4ModeName(code) : null) ?? BattlelogServerList.ModeLabel(code);
 
     public static IEnumerable<GameServer> Apply(IEnumerable<GameServer> servers, ServerFilter filter) => servers.Where(s =>
         (filter.IncludeEmpty || s.Players > 0 || s.Friends.Count > 0) &&
@@ -755,8 +719,8 @@ public sealed partial class ServerBrowser : IDisposable
             .Where(s => s.Map is not null && s.MapLabel is not null).GroupBy(s => s.Map!, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g => g.Key, g => g.First().MapLabel!, StringComparer.OrdinalIgnoreCase);
         var labels = rotation.Select(r => (Map: mapLabels.GetValueOrDefault(r.Item1) ?? Snow.Core.Game.MapNames.Of(server.Game, r.Item1) ?? r.Item1,
-            Mode: server.Game == "bf4" ? Label(BattlelogServerList.Bf4ModeName(r.Item2) ?? r.Item2)
-                : BattlelogServerList.ModeLabel(r.Item2) ?? Label(r.Item2))).ToList();
+            Mode: server.Game == "bf4" ? Label(BattlelogModes.Bf4ModeName(r.Item2) ?? r.Item2)
+                : BattlelogModes.ModeLabel(r.Item2) ?? Label(r.Item2))).ToList();
         if (currentIndex < 0 || currentIndex >= rotation.Count)
             currentIndex = rotation.FindIndex(r => string.Equals(r.Item1, server.Map, StringComparison.OrdinalIgnoreCase));
         if (nextIndex < 0 || nextIndex >= rotation.Count)

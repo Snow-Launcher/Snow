@@ -195,7 +195,7 @@ public class BlazeServerListTests
     }
 
     [Fact]
-    public void ReadGameIds_TakesEveryListedGame()
+    public void ReadGames_TakesEveryListedGameAndItsQueue()
     {
         var update = new Dictionary<string, object?>
         {
@@ -203,10 +203,10 @@ public class BlazeServerListTests
             {
                 new Dictionary<string, object?> { ["GAM"] = new Dictionary<string, object?> { ["GID"] = 7L } },
                 new Dictionary<string, object?> { ["FIT"] = 0L },
-                new Dictionary<string, object?> { ["GAM"] = new Dictionary<string, object?> { ["GID"] = 9L } },
+                new Dictionary<string, object?> { ["GAM"] = new Dictionary<string, object?> { ["GID"] = 9L, ["QCNT"] = 4L } },
             },
         };
-        Assert.Equal(new[] { 7L, 9L }, BlazeServerList.ReadGameIds(update));
+        Assert.Equal(new[] { (7L, 0), (9L, 4) }, BlazeServerList.ReadGames(update));
     }
 
     internal static Dictionary<string, object?> FullGameData() => new()
@@ -292,6 +292,7 @@ public class BlazeServerListTests
         var server = Assert.Single(BlazeServerList.ReadServers(Bf4GameData()));
         Assert.Equal(("28773abe-e620-4d36-9512-c6f4b128f0ad", 64, 2, 4, 20), (server.Guid, server.MaxPlayers, server.CommanderSlots, server.SpectatorSlots, server.QueueSlots));
         Assert.Equal((2, 1, 1), (server.Playing, server.Commanders, server.Reserved));
+        Assert.Equal(5, (server with { InQueue = 5 }).Queued);
         Assert.Equal(((bool?)true, (bool?)true, (bool?)false, (int?)60, false), (server.Ranked, server.FairFight, server.PunkBuster, server.TickRate, server.Password));
         Assert.All(server.Players, p => Assert.Equal(0, p.Team));
         Assert.True(server.Players.Single(p => p.Name == "Cid").Commander);
@@ -311,7 +312,7 @@ public class BlazeServerListTests
     [Fact]
     public void Merge_GivesBf4ServersFromBlaze_TheirCommandersAndRules()
     {
-        var s = Assert.Single(ServerBrowser.Merge("bf4", [], [], BlazeServerList.ReadServers(Bf4GameData())));
+        var s = Assert.Single(ServerBrowser.Merge("bf4", [], BlazeServerList.ReadServers(Bf4GameData())));
         Assert.Equal((2, 64, ((int, int)?)(1, 2), (int?)4, (int?)20), (s.Players, s.MaxPlayers, s.Commanders, s.SpectatorSlots, s.QueueSlots));
         Assert.Equal(((int?)60, (bool?)true, (bool?)true, "Normal"), (s.TickRate, s.FairFight, s.Ranked, s.Preset));
     }
@@ -320,7 +321,7 @@ public class BlazeServerListTests
     public void Merge_AddsPrivateServersFromBlaze_AndCountsOnlyConnectedPlayers()
     {
         var blaze = BlazeServerList.ReadServers(FullGameData());
-        var s = Assert.Single(ServerBrowser.Merge("bf3", [], [], blaze));
+        var s = Assert.Single(ServerBrowser.Merge("bf3", [], blaze));
         Assert.Equal(("8d35dd65-7123-4500-aa70-d91e074754f1", ServerIdKind.Guid, "4222486"), (s.Id, s.IdKind, s.GameId));
         Assert.Equal((2, 32, 1, (int?)2, true), (s.Players, s.MaxPlayers, s.Queue, s.Reserved, s.Password));
         Assert.Equal(("Hardcore", "MP_Subway", (bool?)true), (s.Preset, s.Map, s.PunkBuster));
@@ -329,17 +330,14 @@ public class BlazeServerListTests
     }
 
     [Fact]
-    public void Merge_KeepsBflistsCount_ButReplacesBattlelogsSeededCount()
+    public void Merge_KeepsBflistsCount_AndTakesTheQueueFromBlaze()
     {
         var blaze = BlazeServerList.ReadServers(FullGameData());
         var guid = blaze[0].Guid;
         var fromBflist = Assert.Single(ServerBrowser.Merge("bf3",
-            [new BflistServer(guid, "1.2.3.4", 25200, "Metro", 3, 32, "MP_Subway", "Operation Metro", "ConquestLarge", false, true, true, "EU", "DE", [])], [], blaze));
-        Assert.Equal((3, (int?)2, "4222486", true), (fromBflist.Players, fromBflist.Reserved, fromBflist.GameId, fromBflist.Password));
+            [new BflistServer(guid, "1.2.3.4", 25200, "Metro", 3, 32, "MP_Subway", "Operation Metro", "ConquestLarge", false, true, true, "EU", "DE", [])], blaze));
+        Assert.Equal((3, 1, (int?)2, "4222486", true), (fromBflist.Players, fromBflist.Queue, fromBflist.Reserved, fromBflist.GameId, fromBflist.Password));
         Assert.Equal(ServerSource.Bflist | ServerSource.Blaze, fromBflist.Sources);
-        var fromBattlelog = Assert.Single(ServerBrowser.Merge("bf3", [],
-            [new BattlelogListedServer(guid, "Metro", "1.2.3.4", 25200, 30, 32, 0, 0, "MP_Subway", "64", false, true, true, 1, "DE")], blaze));
-        Assert.Equal((2, 1), (fromBattlelog.Players, fromBattlelog.Queue));
     }
 
     [Fact]

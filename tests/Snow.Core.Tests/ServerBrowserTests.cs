@@ -4,97 +4,18 @@ using Xunit;
 
 namespace Snow.Core.Tests;
 
-public class BattlelogServerListTests
+public class BattlelogModesTests
 {
-    private const string Server = """
-        {"guid":"AAA-1","name":"Metro 24/7","ip":"1.2.3.4","port":25200,"map":"MP_Subway","mapMode":"64","hasPassword":1,
-         "ranked":1,"punkbuster":0,"region":16,"country":"de",
-         "slots":{"1":{"current":3,"max":20},"2":{"current":60,"max":64},"4":{"current":1,"max":2},"8":{"current":2,"max":4}}}
-        """;
-
-    [Fact]
-    public void ParsesGetServers()
-    {
-        var s = Assert.Single(BattlelogServerList.Parse($$"""{"type":"success","data":[{{Server}}]}"""));
-        Assert.Equal(("AAA-1", 60, 64, 3, 2), (s.Guid, s.Players, s.MaxPlayers, s.Queue, s.Spectators));
-        Assert.Equal((1, 2), s.Commanders);
-        Assert.True(s.Password);
-        Assert.Equal(("64", 16, "DE"), (s.ModeCode, s.RegionCode, s.Country));
-    }
-
-    [Fact]
-    public void ParsesABrowserPage()
-    {
-        Assert.Single(BattlelogServerList.Parse($$$"""{"globalContext":{"servers":[{{{Server}}}]},"context":{"servers":[]}}"""));
-        Assert.Single(BattlelogServerList.Parse($$$"""{"context":{"servers":[{{{Server}}}]}}"""));
-    }
-
-    [Theory]
-    [InlineData("""{"partial":true,"location":"/bf4/servers/pc/"}""")]
-    [InlineData("Internal Server Error")]
-    [InlineData("""{"type":"error","message":"NOT_FOUND","data":{}}""")]
-    public void AnythingElseIsEmpty(string json)
-    {
-        Assert.Empty(BattlelogServerList.Parse(json));
-        Assert.Null(BattlelogServerList.TryParse(json));
-    }
-
-    [Fact]
-    public void AnEmptyListIsNotAFailure() => Assert.Empty(BattlelogServerList.TryParse("""{"type":"success","data":[]}""")!);
-
-    [Fact]
-    public void CommandersDoNotFillSoldierSlots()
-    {
-        var s = Assert.Single(BattlelogServerList.Parse("""
-            {"data":[{"guid":"BBB-2","slots":{"2":{"current":62,"max":64},"4":{"current":2,"max":2}}}]}
-            """));
-        Assert.Equal((62, 64), (s.Players, s.MaxPlayers));
-    }
-
     [Theory]
     [InlineData("137438953472", "SquadObliteration")]
     [InlineData("2097152", "Obliteration")]
     [InlineData("4194304", null)]
-    public void Bf4ModeNames(string code, string? name) => Assert.Equal(name, BattlelogServerList.Bf4ModeName(code));
+    public void Bf4ModeNames(string code, string? name) => Assert.Equal(name, BattlelogModes.Bf4ModeName(code));
 
-    private static string Page(int offset, int count) =>
-        "{\"data\":[" + string.Join(",", Enumerable.Range(offset, count).Select(i => $$"""{"guid":"G-{{i}}"}""")) + "]}";
-
-    private static string Bf4List(int offset) => offset < 300 ? Page(offset, 60) : offset == 300 ? Page(offset, 10) : """{"data":[]}""";
-
-    [Fact]
-    public async Task AFailedPageIsRetriedAndDoesNotEndTheList()
-    {
-        var calls = new System.Collections.Concurrent.ConcurrentDictionary<int, int>();
-        var servers = await BattlelogServerList.ReadPagesAsync(offset =>
-            Task.FromResult(calls.AddOrUpdate(offset, 1, (_, n) => n + 1) == 1 && offset == 60 ? "<html>Bad Gateway</html>"
-                : Bf4List(offset)), CancellationToken.None);
-        Assert.Equal(310, servers.Count);
-        Assert.Equal(2, calls[60]);
-    }
-
-    [Fact]
-    public async Task APageThatFailsTwiceIsSkipped()
-    {
-        var servers = await BattlelogServerList.ReadPagesAsync(offset =>
-            Task.FromResult(offset == 60 ? "Internal Server Error" : Bf4List(offset)), CancellationToken.None);
-        Assert.Equal(250, servers.Count);
-        Assert.DoesNotContain(servers, s => s.Guid == "G-60");
-        Assert.Contains(servers, s => s.Guid == "G-309");
-    }
-
-    [Fact]
-    public async Task AShortPageEndsTheList()
-    {
-        var asked = new System.Collections.Concurrent.ConcurrentBag<int>();
-        var servers = await BattlelogServerList.ReadPagesAsync(offset =>
-        {
-            asked.Add(offset);
-            return Task.FromResult(offset == 0 ? Page(0, 60) : offset == 60 ? Page(60, 5) : """{"data":[]}""");
-        }, CancellationToken.None);
-        Assert.Equal(65, servers.Count);
-        Assert.DoesNotContain(asked, o => o >= 240);
-    }
+    [Theory]
+    [InlineData("64", "Conquest Large")]
+    [InlineData("x", null)]
+    public void ModeLabels(string code, string? label) => Assert.Equal(label, BattlelogModes.ModeLabel(code));
 }
 
 public class ServerBrowserTests
@@ -102,7 +23,7 @@ public class ServerBrowserTests
     [Fact]
     public void ServersWithoutAGuidAreKnownByAddress_AndCantBeJoined()
     {
-        var merged = ServerBrowser.Merge("bf4", new[] { Bf("") with { Ip = "2.2.2.2", Port = 25300 }, Bf("g") }, Array.Empty<BattlelogListedServer>());
+        var merged = ServerBrowser.Merge("bf4", new[] { Bf("") with { Ip = "2.2.2.2", Port = 25300 }, Bf("g") });
         var noGuid = merged.Single(s => s.IdKind == ServerIdKind.Address);
         Assert.Equal(("2.2.2.2:25300", (string?)null, false), (noGuid.Id, noGuid.Guid, ServerBrowser.CanJoin(noGuid)));
         var withGuid = merged.Single(s => s.Id == "g");
@@ -157,36 +78,10 @@ public class ServerBrowserTests
         new(guid, "1.1.1.1", 25200, "bflist " + guid, players, 64, "MP_Subway", "Operation Métro", mode, password, true, true, "EU", "DE",
             Array.Empty<BflistPlayer>());
 
-    private static BattlelogListedServer Bl(string guid, string mode = "64", bool password = false, string map = "MP_Subway", int players = 5) =>
-        new(guid, "battlelog " + guid, "2.2.2.2", 25200, players, 64, 2, 0, map, mode, password, true, false, 1, "US");
-
-    [Fact]
-    public void MergesByGuid_BflistDetailsWin_BattlelogAddsQueueAndPassword()
-    {
-        var merged = ServerBrowser.Merge("bf3", new[] { Bf("a") }, new[] { Bl("A", password: true) });
-        var s = Assert.Single(merged);
-        Assert.Equal(("bflist a", 10, 2, true), (s.Name, s.Players, s.Queue, s.Password));
-        Assert.Equal(ServerSource.Bflist | ServerSource.Battlelog, s.Sources);
-    }
-
-    [Fact]
-    public void BattlelogOnlyServersLearnModeAndMapNamesFromSharedOnes()
-    {
-        var merged = ServerBrowser.Merge("bf3", new[] { Bf("a", mode: "SquadRush") }, new[] { Bl("a", mode: "4"), Bl("b", mode: "4"), Bl("c", mode: "99") });
-        var b = merged.Single(s => s.Id == "b");
-        Assert.Equal(("SquadRush", "Squad Rush", "Operation Métro", "NAm"), (b.Mode, b.ModeLabel, b.MapLabel, b.Region));
-        Assert.Null(merged.Single(s => s.Id == "c").Mode);
-        Assert.Equal(ServerSource.Battlelog, b.Sources);
-    }
-
-    [Fact]
-    public void Bf4ModesHaveAFallbackTable() =>
-        Assert.Equal("Conquest Large", ServerBrowser.Merge("bf4", Array.Empty<BflistServer>(), new[] { Bl("x", mode: "64") })[0].ModeLabel);
-
     [Fact]
     public void FilterHidesEmptyAndMatchesLoosely()
     {
-        var list = ServerBrowser.Merge("bf4", new[] { Bf("a"), Bf("b", players: 0), Bf("c", mode: "RushLarge", password: true) }, Array.Empty<BattlelogListedServer>());
+        var list = ServerBrowser.Merge("bf4", new[] { Bf("a"), Bf("b", players: 0), Bf("c", mode: "RushLarge", password: true) });
         Assert.Equal(new[] { "a", "c" }, ServerBrowser.Apply(list, new ServerFilter()).Select(s => s.Id));
         Assert.Equal(new[] { "c" }, ServerBrowser.Apply(list, new ServerFilter { Mode = "rush" }).Select(s => s.Id));
         Assert.Equal(new[] { "a", "b" }, ServerBrowser.Apply(list, new ServerFilter { IncludeEmpty = true, NoPassword = true }).Select(s => s.Id));
@@ -197,7 +92,7 @@ public class ServerBrowserTests
     [Fact]
     public void FriendsComeFirst_ThenTheSort()
     {
-        var list = ServerBrowser.Merge("bf4", new[] { Bf("full", players: 64), Bf("half", players: 32), Bf("few", players: 3) }, Array.Empty<BattlelogListedServer>())
+        var list = ServerBrowser.Merge("bf4", new[] { Bf("full", players: 64), Bf("half", players: 32), Bf("few", players: 3) })
             .Select(s => s.Id == "few" ? s with { Friends = new[] { "Tom" } } : s.Id == "half" ? s with { Ping = 10 } : s with { Ping = 90 });
         Assert.Equal(new[] { "few", "full", "half" }, ServerBrowser.Sort(list, ServerSort.Players).Select(s => s.Id));
         Assert.Equal(new[] { "few", "half", "full" }, ServerBrowser.Sort(list, ServerSort.Ping).Select(s => s.Id));
@@ -302,8 +197,7 @@ public sealed class ServerBookmarksTests : IDisposable
     [Fact]
     public void LastListRoundTrips()
     {
-        var s = ServerBrowser.Merge("vu", new[] { new BflistServer("id1", "1.1.1.1", 1, "VU one", 1, 2, null, null, null, false, null, null, null, null, Array.Empty<BflistPlayer>()) },
-            Array.Empty<BattlelogListedServer>())[0] with { Ping = 12 };
+        var s = ServerBrowser.Merge("vu", new[] { new BflistServer("id1", "1.1.1.1", 1, "VU one", 1, 2, null, null, null, false, null, null, null, null, Array.Empty<BflistPlayer>()) })[0] with { Ping = 12 };
         ServerBookmarks.RememberList(new[] { s });
         Assert.Equal(("id1", "vu", 12), (ServerBookmarks.FromLastList(1)!.Id, ServerBookmarks.FromLastList(1)!.Game, ServerBookmarks.FromLastList(1)!.Ping));
         Assert.Null(ServerBookmarks.FromLastList(2));

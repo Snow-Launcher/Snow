@@ -1,6 +1,6 @@
 # Battlelog's server browser is read only with unfiltered requests, and its shuffled pages are merged by GUID
 
-Status: Accepted
+Status: Superseded by 0149 and 0150 (Snow no longer reads Battlelog's server list for any game)
 
 ## Context
 Battlelog's own server browser for BF3, BF4 and Hardline lists servers that bflist.io misses, especially

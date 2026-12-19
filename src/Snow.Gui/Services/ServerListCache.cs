@@ -70,7 +70,7 @@ public sealed class ServerListCache(ServerBrowser browser, GuiReporter reporter)
 
     private async Task<ServerListResult> FetchAsync(string game)
     {
-        var result = await browser.ListAsync(game, withBattlelog: true).ConfigureAwait(false);
+        var result = await browser.ListAsync(game).ConfigureAwait(false);
         if (result.Servers.Count > 0)
         {
             lock (_gate) _lastGood[game] = result with { KeptFrom = DateTime.Now };
