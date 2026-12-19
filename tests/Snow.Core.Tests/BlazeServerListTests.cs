@@ -189,8 +189,8 @@ public class BlazeServerListTests
         {
             ["ADDR"] = new Dictionary<string, object?> { ["VALU"] = new Dictionary<string, object?> { ["HOST"] = "diceprodblapp-08.ea.com", ["IP"] = 1L, ["PORT"] = 10245L } },
         };
-        Assert.Equal(("diceprodblapp-08.ea.com", 10245), BlazeServerList.ReadInstance(reply));
-        Assert.Null(BlazeServerList.ReadInstance(new Dictionary<string, object?>()));
+        Assert.Equal(("diceprodblapp-08.ea.com", 10245), BlazeRedirector.ReadInstance(reply));
+        Assert.Null(BlazeRedirector.ReadInstance(new Dictionary<string, object?>()));
     }
 
     [Fact]

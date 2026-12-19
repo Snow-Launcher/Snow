@@ -1,43 +1,10 @@
 using System.Net.Security;
 using System.Net.Sockets;
 using System.Security.Authentication;
-using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
-using System.Text;
 using System.Xml.Linq;
 
 namespace Snow.Content.Servers;
-
-public enum BlazePlayerState
-{
-    Reserved = 0,
-    Queued = 1,
-    Connecting = 2,
-    Migrating = 3,
-    Playing = 4,
-    Leaving = 5,
-}
-
-public sealed record BlazePlayer(string Name, long PersonaId, int Team, int Rank, int? Ping, BlazePlayerState State)
-{
-    public DateTimeOffset? JoinedAt { get; init; }
-
-    public bool Premium { get; init; }
-
-    public bool Commander { get; init; }
-
-    public bool Spectator { get; init; }
-}
-
-public sealed class BlazeException : Exception
-{
-    public BlazeException() { }
-    public BlazeException(string message) : base(message) { }
-    public BlazeException(string message, Exception inner) : base(message, inner) { }
-    public BlazeException(string message, long errorCode) : base(message) => ErrorCode = errorCode;
-
-    public long ErrorCode { get; }
-}
 
 public sealed record BlazeRosterGame(string Title, string Service, string ClientId)
 {
@@ -50,23 +17,11 @@ public sealed record BlazeRosterGame(string Title, string Service, string Client
 public sealed class BlazeRoster : IDisposable
 {
     public const long NoEntitlement = 0x003f0001;
-    private const string RedirectorThumbprint = "28E13397752F29176C2797D3039A389A871602E8B0705E4E87B3B652ED86BCCE";
     private const string GosCertificateAuthority = "MIIFVTCCBD2gAwIBAgIJAK+NJsjYxWDQMA0GCSqGSIb3DQEBCwUAMIHMMScwJQYDVQQDEx5HT1MgMjAxNSBDZXJ0aWZpY2F0ZSBBdXRob3JpdHkxCzAJBgNVBAYTAlVTMRMwEQYDVQQIEwpDYWxpZm9ybmlhMRUwEwYDVQQHEwxSZWR3b29kIENpdHkxHjAcBgNVBAoTFUVsZWN0cm9uaWMgQXJ0cywgSW5jLjEdMBsGA1UECxMUR2xvYmFsIE9ubGluZSBTdHVkaW8xKTAnBgkqhkiG9w0BCQEWGkdPU0RpcnR5c29ja1N1cHBvcnRAZWEuY29tMB4XDTE5MTAwNTE2NDAzNloXDTMwMDEwMTE2NDAzNlowgcwxJzAlBgNVBAMTHkdPUyAyMDE1IENlcnRpZmljYXRlIEF1dGhvcml0eTELMAkGA1UEBhMCVVMxEzARBgNVBAgTCkNhbGlmb3JuaWExFTATBgNVBAcTDFJlZHdvb2QgQ2l0eTEeMBwGA1UEChMVRWxlY3Ryb25pYyBBcnRzLCBJbmMuMR0wGwYDVQQLExRHbG9iYWwgT25saW5lIFN0dWRpbzEpMCcGCSqGSIb3DQEJARYaR09TRGlydHlzb2NrU3VwcG9ydEBlYS5jb20wggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDMbVS29OSE5yB2AteXSHV+fvtDnD2hlkfBXQeLMHO/nf51lFUh0Ih0Zkyit/6fwDvwYKDbCDMrbvgCBbmHnaxl1QadBejRtvXefaWkfYrLmTG2hZuizjnijGWqB/wVMwcA0XIVEw2HD1yiXtDVv9kDMmKv9e9TNqg02raj7FxqwGf4vjefs8gt8DZKb2sG7reF8n9zbAGEg+TaRtAjmm3xd3wFgZBPakSDeDtxrRLASMhzifGYeHu0CEq66FlX4vwprL/1op1PLGTc15IZHMX625LAkEuo6fINlBqyX90zrv9mkJeyqKUb+m9BsoS6UjSXStPHsj/d28mxE4J36GrNAgMBAAGjggE2MIIBMjAdBgNVHQ4EFgQUIG5PT8/9501rZblXMe3TJTAXhkMwggEBBgNVHSMEgfkwgfaAFCBuT0/P/edNa2W5VzHt0yUwF4ZDoYHSpIHPMIHMMScwJQYDVQQDEx5HT1MgMjAxNSBDZXJ0aWZpY2F0ZSBBdXRob3JpdHkxCzAJBgNVBAYTAlVTMRMwEQYDVQQIEwpDYWxpZm9ybmlhMRUwEwYDVQQHEwxSZWR3b29kIENpdHkxHjAcBgNVBAoTFUVsZWN0cm9uaWMgQXJ0cywgSW5jLjEdMBsGA1UECxMUR2xvYmFsIE9ubGluZSBTdHVkaW8xKTAnBgkqhkiG9w0BCQEWGkdPU0RpcnR5c29ja1N1cHBvcnRAZWEuY29tggkAr40myNjFYNAwDAYDVR0TBAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAQEAPlq0C4darcuWmCaQsc7eJlXxF5rw/up+S+jquu6dH7KBMGcCQ62+67PT1SuH5f+ztL03Rxd1F3Qqt5NkQ+wkrw+whizH3QXGGHWfigPys1PhozW85flw66O/swjg9CPYFhw6azGiMZT3VjZOa5M9BS72Fq+GHaCFxrFdF7jyibT4DWHuti76/Qx9TZ/7ShkZhihBivGY8NbcZN5z604NSKgel04F0kzJpNlzoWZ4bPiV7Erf7KmEunzr1fWx2PKoBgiaPsz36TqkENRdwhkw9AJCn2aSnrA08J8h9ELfYrxuEq4gq2bxUXMw9RM3MjBVXlsyG0I+4scbXjp1Draz6g==";
-    private static readonly Uri Redirector = new("https://gosca.ea.com:44125/redirector/getServerInstance");
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(20);
     private static readonly TimeSpan PingAfter = TimeSpan.FromSeconds(45);
     private static readonly TimeSpan CloseAfter = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan RetryAfter = TimeSpan.FromMinutes(2);
-
-    private static readonly Lazy<HttpClient> SharedRedirector = new(() =>
-    {
-        var handler = new SocketsHttpHandler
-        {
-            PooledConnectionLifetime = TimeSpan.FromMinutes(5),
-            SslOptions = { RemoteCertificateValidationCallback = (_, certificate, _, _) => IsRedirector(certificate) },
-        };
-        return new HttpClient(handler) { Timeout = Timeout };
-    });
 
     private static readonly Lazy<X509Certificate2> Authority = new(() => X509CertificateLoader.LoadCertificate(Convert.FromBase64String(GosCertificateAuthority)));
 
@@ -87,7 +42,7 @@ public sealed class BlazeRoster : IDisposable
     {
         _game = game;
         _authCode = authCode;
-        _redirector = redirector ?? SharedRedirector.Value;
+        _redirector = redirector ?? BlazeRedirector.SharedClient;
         _time = time ?? TimeProvider.System;
         _idle = _time.CreateTimer(_ => CloseIdle(), null, System.Threading.Timeout.InfiniteTimeSpan, System.Threading.Timeout.InfiniteTimeSpan);
     }
@@ -253,19 +208,6 @@ public sealed class BlazeRoster : IDisposable
     private static int? Number(Dictionary<object, object?>? attributes, string key) =>
         attributes?.GetValueOrDefault(key) is string text && int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ? value : null;
 
-    internal static (string Host, int Port)? ReadInstance(string xml)
-    {
-        XElement root;
-        try { root = XElement.Parse(xml); }
-        catch (System.Xml.XmlException) { return null; }
-        if (root.Name.LocalName != "serverinstanceinfo") return null;
-        var value = root.Descendants("valu").FirstOrDefault();
-        var host = (string?)value?.Element("hostname");
-        if (string.IsNullOrEmpty(host) || !host.EndsWith(".ea.com", StringComparison.OrdinalIgnoreCase)) return null;
-        return int.TryParse((string?)value?.Element("port"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var port) && port is > 0 and < 65536
-            ? (host, port) : null;
-    }
-
     internal static bool IsBlazeServer(object? sender, X509Certificate? certificate, X509Chain? presented, SslPolicyErrors errors)
     {
         if (certificate is null || (errors & (SslPolicyErrors.RemoteCertificateNotAvailable | SslPolicyErrors.RemoteCertificateNameMismatch)) != 0) return false;
@@ -279,37 +221,6 @@ public sealed class BlazeRoster : IDisposable
         return chain.Build(leaf);
     }
 
-    private static bool IsRedirector(X509Certificate? certificate) =>
-        certificate is not null && string.Equals(Convert.ToHexString(SHA256.HashData(certificate.GetRawCertData())), RedirectorThumbprint, StringComparison.Ordinal);
-
     private Task<(string Host, int Port)> LookUpAsync(CancellationToken cancellationToken) =>
-        LookUpAsync(_redirector, _game.Service, _game.Title, cancellationToken);
-
-    internal static HttpClient SharedRedirectorClient => SharedRedirector.Value;
-
-    internal static async Task<(string Host, int Port)> LookUpAsync(HttpClient redirector, string service, string game, CancellationToken cancellationToken)
-    {
-        try
-        {
-            var request = new XElement("serverinstancerequest",
-                new XElement("name", service),
-                new XElement("environment", "prod"),
-                new XElement("platform", "Windows"),
-                new XElement("connectionprofile", "standardSecure_v4"),
-                new XElement("clientname", "Snow"),
-                new XElement("clientversion", "1"),
-                new XElement("clientskuid", "pc"),
-                new XElement("clientlocale", 0x656e5553),
-                new XElement("clienttype", "CLIENT_TYPE_GAMEPLAY_USER"));
-            using var content = new StringContent(request.ToString(SaveOptions.DisableFormatting), Encoding.UTF8, "application/xml");
-            using var response = await redirector.PostAsync(Redirector, content, cancellationToken).ConfigureAwait(false);
-            response.EnsureSuccessStatusCode();
-            var text = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-            return ReadInstance(text) ?? throw new BlazeException($"EA's redirector named no {game} server.");
-        }
-        catch (HttpRequestException ex)
-        {
-            throw new BlazeException($"EA's redirector didn't answer ({ex.Message})", ex);
-        }
-    }
+        BlazeRedirector.LookUpAsync(_redirector, _game.Service, _game.Title, cancellationToken);
 }

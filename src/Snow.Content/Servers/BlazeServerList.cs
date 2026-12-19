@@ -36,8 +36,6 @@ public sealed class BlazeServerList : IDisposable
 {
     public const string Bf4ClientId = "GOS-BlazeServer-BF4-PC";
     public const string BfhClientId = "GOS-BlazeServer-HAVANA-PC";
-    private const string Fire1Redirector = "gosredirector.ea.com";
-    private const int Fire1RedirectorPort = 42127;
     private const int Batch = 50;
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(20);
     private static readonly TimeSpan KeepFor = TimeSpan.FromSeconds(20);
@@ -60,7 +58,7 @@ public sealed class BlazeServerList : IDisposable
     {
         var client = new Client("Battlefield 3", "battlefield-3-pc", "3.15.0.0", "1.6.0.1");
         return new BlazeServerList(new Game(client, "69", "Battlelog gave no Battlefield 3 sign-in token.",
-            token => Fire1RedirectorAsync(client, token),
+            token => BlazeRedirector.Fire1LookUpAsync(client.Service, client.Title, client.Sdk, client.Version, client.Server, token),
             async (host, port, token) => new Fire1Connection(
                 await Ssl3Connection.OpenAsync(host, port, c => BlazeAuthority.Otg3.Trusts(c, host, DateTimeOffset.UtcNow), token).ConfigureAwait(false), client.Server),
             1, 0x32,
@@ -72,7 +70,7 @@ public sealed class BlazeServerList : IDisposable
     {
         var client = new Client("Battlefield 4", "battlefield-4-pc", "13.3.1.8.0", "1");
         return new BlazeServerList(new Game(client, "4901", "EA gave no sign-in code for Battlefield 4.",
-            token => Fire1RedirectorAsync(client, token),
+            token => BlazeRedirector.Fire1LookUpAsync(client.Service, client.Title, client.Sdk, client.Version, client.Server, token),
             async (host, port, token) => new Fire1Connection(
                 await TlsBlazeStream.OpenAsync(host, port, TlsBlazeStream.Trusting(BlazeAuthority.Gos2013, host), token).ConfigureAwait(false), client.Server),
             0x23, 0x0a, AuthCodeLogin(authCode)), time);
@@ -82,7 +80,7 @@ public sealed class BlazeServerList : IDisposable
     {
         var client = new Client("Battlefield Hardline", "battlefield-havana-pc", "13.3.1.8.0", "1");
         return new BlazeServerList(new Game(client, "14211", "EA gave no sign-in code for Battlefield Hardline.",
-            token => BlazeRoster.LookUpAsync(BlazeRoster.SharedRedirectorClient, client.Service, client.Title, token),
+            token => BlazeRedirector.LookUpAsync(BlazeRedirector.SharedClient, client.Service, client.Title, token),
             async (host, port, token) => new Fire2Connection(
                 await TlsBlazeStream.OpenAsync(host, port, TlsBlazeStream.Trusting(BlazeAuthority.Gos2013, host), token).ConfigureAwait(false), client.Server),
             0x23, 0x0a, AuthCodeLogin(authCode)), time);
@@ -216,28 +214,6 @@ public sealed class BlazeServerList : IDisposable
             foreach (var (name, role) in criteria)
                 if (name is string key && role is Dictionary<string, object?> r && r.GetValueOrDefault("RCAP") is long cap) roles[key] = (int)cap;
         return roles;
-    }
-
-    internal static (string Host, int Port)? ReadInstance(Dictionary<string, object?> reply) =>
-        reply.GetValueOrDefault("ADDR") is Dictionary<string, object?> address && address.Values.FirstOrDefault() is Dictionary<string, object?> value &&
-        value.GetValueOrDefault("HOST") is string { Length: > 0 } host && value.GetValueOrDefault("PORT") is long port and > 0 and <= 65535
-            ? (host, (int)port) : null;
-
-    private static async Task<(string Host, int Port)> Fire1RedirectorAsync(Client client, CancellationToken token)
-    {
-        try
-        {
-            await using var redirector = new Fire1Connection(await TlsBlazeStream.OpenAsync(Fire1Redirector, Fire1RedirectorPort,
-                TlsBlazeStream.Trusting(BlazeAuthority.Otg3, Fire1Redirector), token).ConfigureAwait(false), "EA's redirector");
-            var reply = await redirector.CallAsync(5, 1, new Heat2Writer().String("BSDK", client.Sdk).String("CLNT", client.Title).Int("CLTP", 0)
-                .String("CSKU", "").String("CVER", client.Version).String("DSDK", "8.14.0.0").String("ENV", "prod").Int("LOC", 0x656e5553)
-                .String("NAME", client.Service).String("PLAT", "Windows").String("PROF", "standardSecure_v3").ToArray(), token).ConfigureAwait(false);
-            return ReadInstance(reply) ?? throw new BlazeException($"EA's redirector didn't say where {client.Server} is.");
-        }
-        catch (Exception ex) when (ex is SocketException or AuthenticationException or IOException)
-        {
-            throw new BlazeException($"Couldn't reach EA's redirector ({ex.Message})", ex);
-        }
     }
 
     private sealed record Client(string Title, string Service, string Sdk, string Version)

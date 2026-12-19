@@ -115,7 +115,7 @@ public class BlazeRosterTests
             <?xml version="1.0" encoding="UTF-8"?>
             <serverinstanceinfo><address member="0"><valu><hostname>diceprodblapp-09.ea.com</hostname><ip>1</ip><port>10553</port></valu></address><secure>1</secure></serverinstanceinfo>
             """;
-        Assert.Equal(("diceprodblapp-09.ea.com", 10553), BlazeRoster.ReadInstance(xml));
+        Assert.Equal(("diceprodblapp-09.ea.com", 10553), BlazeRedirector.ReadInstance(xml));
     }
 
     [Theory]
@@ -123,7 +123,7 @@ public class BlazeRosterTests
     [InlineData("<serverinstanceinfo><address><valu><hostname>blaze.example.com</hostname><port>10553</port></valu></address></serverinstanceinfo>")]
     [InlineData("<serverinstanceinfo><address><valu><hostname>a.ea.com</hostname><port>0</port></valu></address></serverinstanceinfo>")]
     [InlineData("not xml")]
-    public void ReadInstance_RejectsErrorsAndForeignHosts(string xml) => Assert.Null(BlazeRoster.ReadInstance(xml));
+    public void ReadInstance_RejectsErrorsAndForeignHosts(string xml) => Assert.Null(BlazeRedirector.ReadInstance(xml));
 
     private static byte[] FullGameData(long gameId, params byte[][] players)
     {

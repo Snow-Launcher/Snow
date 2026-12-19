@@ -54,4 +54,5 @@ EA app for.
 - `src/Snow.Content/Servers/BlazeServerList.cs` (`BlazeServerList`, `BlazeServer`)
 - `src/Snow.Content/Servers/BlazeChannel.cs` (`TlsBlazeStream`, `Fire1Connection`, `Fire2Connection`)
 - `src/Snow.Content/Servers/BlazeAuthority.cs` (`BlazeAuthority.Gos2013`)
+- `src/Snow.Content/Servers/BlazeRedirector.cs` (`Fire1LookUpAsync` for BF4, `LookUpAsync` for Hardline)
 - `src/Snow.App/ServerBrowser.cs` (`BlazeListAsync`, `WithBlaze`)
