@@ -40,7 +40,7 @@ public sealed class SiteApi(SnowSession session, ServerBrowser browser, ISetting
                         game,
                         servers = list.Servers.Select(s => new
                         {
-                            guid = s.Guid, name = s.DisplayName, players = s.Players, maxPlayers = s.MaxPlayers, queue = s.Queue,
+                            guid = s.Id, name = s.DisplayName, players = s.Players, maxPlayers = s.MaxPlayers, queue = s.Queue,
                             map = s.Map, mapLabel = s.MapLabel, mode = s.Mode, modeLabel = s.ModeLabel, password = s.Password,
                             region = s.Region, country = s.Country,
                             sources = s.Sources.ToString().ToLowerInvariant(),
@@ -50,18 +50,22 @@ public sealed class SiteApi(SnowSession session, ServerBrowser browser, ISetting
 
                 case "/snow/server" when Game(query) is { } game && query.TryGetValue("guid", out var guid):
                     var known = (await ListAsync(game).ConfigureAwait(false)).Servers;
-                    if (known.FirstOrDefault(s => string.Equals(s.Guid, guid, StringComparison.OrdinalIgnoreCase)) is not { } server)
+                    if (known.FirstOrDefault(s => string.Equals(s.Id, guid, StringComparison.OrdinalIgnoreCase)) is not { } server)
                         return (404, Serialize(new { error = "No such server in the list." }));
                     var details = await browser.GetDetailsAsync(server, known, null).ConfigureAwait(false);
                     return (200, Serialize(new
                     {
-                        guid = server.Guid, name = server.DisplayName, description = details.Description, message = details.Message,
+                        guid = server.Id, name = server.DisplayName, description = details.Description, message = details.Message,
                         rotation = details.Rotation.Select(r => new { map = r.Map, mode = r.Mode }),
                         players = details.Players.Select(p => new
                         {
                             name = p.Name, team = p.Team, squad = p.Squad, score = p.Score, kills = p.Kills, deaths = p.Deaths,
                             ping = p.Ping, rank = p.Rank,
-                            role = p.Type switch { 1 => "spectator", 2 or 3 => "commander", _ => p.Team == 0 ? "joining" : "player" },
+                            role = p.State switch
+                            {
+                                PlayerState.Spectating => "spectator", PlayerState.Commander => "commander", PlayerState.Joining => "joining",
+                                PlayerState.Reserved => "reserved", PlayerState.Queued => "queued", _ => "player",
+                            },
                         }),
                     }));
 
@@ -69,7 +73,7 @@ public sealed class SiteApi(SnowSession session, ServerBrowser browser, ISetting
                                              && query.TryGetValue("gameId", out var gameIdText)
                                              && ulong.TryParse(gameIdText, NumberStyles.None, CultureInfo.InvariantCulture, out var gameId):
                     var listed = (await ListAsync("bf3").ConfigureAwait(false)).Servers
-                        .FirstOrDefault(s => string.Equals(s.Guid, guid, StringComparison.OrdinalIgnoreCase));
+                        .FirstOrDefault(s => string.Equals(s.Id, guid, StringComparison.OrdinalIgnoreCase));
                     if (listed is null || !System.Net.IPAddress.TryParse(listed.Ip, out var address) || listed.Port is <= 0 or > 65535)
                         return (404, Serialize(new { status = "NOT_SUPPORTED", error = "No BF3 server with that guid and an address in the list." }));
                     var live = await Bf3ServerQuery.QueryAsync(new System.Net.IPEndPoint(address, listed.Port), gameId).ConfigureAwait(false);

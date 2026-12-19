@@ -6,7 +6,7 @@ public sealed class ServerListCache(ServerBrowser browser, GuiReporter reporter)
 {
     private readonly Dictionary<string, Task<ServerListResult>> _lists = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, DateTime> _fetched = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, (Task<IReadOnlyDictionary<string, ServerPlayer>> List, DateTime At)> _rosters = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, (Task<PlayerIndex> List, DateTime At)> _rosters = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, Task<ServerListResult>> _pinged = new(StringComparer.OrdinalIgnoreCase);
     private readonly object _gate = new();
     private readonly Dictionary<string, int?> _pingByIp = new(StringComparer.OrdinalIgnoreCase);
@@ -39,7 +39,7 @@ public sealed class ServerListCache(ServerBrowser browser, GuiReporter reporter)
         try
         {
             var list = await GetAsync(game, refresh: stale).ConfigureAwait(false);
-            return list.Servers.FirstOrDefault(s => string.Equals(s.Guid, guid, StringComparison.OrdinalIgnoreCase));
+            return list.Servers.FirstOrDefault(s => string.Equals(s.Id, guid, StringComparison.OrdinalIgnoreCase));
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException or InvalidOperationException) { return null; }
     }
@@ -49,7 +49,7 @@ public sealed class ServerListCache(ServerBrowser browser, GuiReporter reporter)
         Task<ServerListResult>? list;
         lock (_gate) _lists.TryGetValue(game, out list);
         return list is { IsCompletedSuccessfully: true }
-            ? list.Result.Servers.FirstOrDefault(s => string.Equals(s.Guid, guid, StringComparison.OrdinalIgnoreCase))
+            ? list.Result.Servers.FirstOrDefault(s => string.Equals(s.Id, guid, StringComparison.OrdinalIgnoreCase))
             : null;
     }
 
@@ -133,7 +133,7 @@ public sealed class ServerListCache(ServerBrowser browser, GuiReporter reporter)
 
     public Task<ServerDetails> GetBattlelogDetailsAsync(GameServer server, IReadOnlyList<GameServer> known)
     {
-        var key = $"{server.Game}/{server.Guid}";
+        var key = $"{server.Game}/{server.Id}";
         lock (_gate)
         {
             if (_details.TryGetValue(key, out var kept) && !kept.IsFaulted && Keep(server, kept, _detailsAt.GetValueOrDefault(key))) return kept;
@@ -149,22 +149,22 @@ public sealed class ServerListCache(ServerBrowser browser, GuiReporter reporter)
         || !details.IsCompleted
         || (details.IsCompletedSuccessfully && (details.Result.Players.Count > 0 || server.Game == "bfv") && DateTime.UtcNow - at < LiveDetailsFor);
 
-    public Task<IReadOnlyDictionary<string, ServerPlayer>> GetRosterAsync(GameServer server)
+    public Task<PlayerIndex> GetRosterAsync(GameServer server)
     {
-        var key = $"{server.Game}/{server.Guid}";
+        var key = $"{server.Game}/{server.Id}";
         lock (_gate)
         {
             if (_rosters.TryGetValue(key, out var kept) && !kept.List.IsFaulted && DateTime.UtcNow - kept.At < TimeSpan.FromMinutes(1)) return kept.List;
-            var task = Task.Run<IReadOnlyDictionary<string, ServerPlayer>>(async () =>
+            var task = Task.Run<PlayerIndex>(async () =>
             {
                 try
                 {
-                    var players = await browser.GetBattlelogPlayersAsync(server.Game, server.Guid).ConfigureAwait(false);
-                    return players.GroupBy(p => p.Name, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+                    var players = server.Guid is { } guid ? await browser.GetBattlelogPlayersAsync(server.Game, guid).ConfigureAwait(false) : [];
+                    return new PlayerIndex(players);
                 }
                 catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException or InvalidOperationException or System.Text.Json.JsonException)
                 {
-                    return new Dictionary<string, ServerPlayer>();
+                    return PlayerIndex.Empty;
                 }
             });
             _rosters[key] = (task, DateTime.UtcNow);

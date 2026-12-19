@@ -6,7 +6,7 @@ using System.Text.Json.Nodes;
 namespace Snow.Content.Servers;
 
 public sealed record SpartaServer(
-    string GameId, string Guid, string Name, string? Description, string? Region, string? Country, bool Ranked,
+    string GameId, string? Guid, string Name, string? Description, string? Region, string? Country, bool Ranked,
     int Players, int MaxPlayers, int Queue, int QueueSlots, int Spectators, int SpectatorSlots,
     string? Map, string? MapLabel, string? Mode, bool Password, bool Official, int? TickRate, string? Preset);
 
@@ -56,10 +56,10 @@ public sealed class SpartaGateway
     {
         var all = await SearchAsync(FreeSlotFilters, cancellationToken).ConfigureAwait(false);
         if (!all.HasMore) return all.Servers;
-        var merged = all.Servers.ToDictionary(s => s.Guid, StringComparer.OrdinalIgnoreCase);
+        var merged = all.Servers.ToDictionary(s => s.GameId, StringComparer.Ordinal);
         foreach (var filter in FreeSlotFilters)
             foreach (var s in (await SearchAsync([filter], cancellationToken).ConfigureAwait(false)).Servers)
-                merged.TryAdd(s.Guid, s);
+                merged.TryAdd(s.GameId, s);
         return merged.Values.ToList();
     }
 
@@ -85,7 +85,7 @@ public sealed class SpartaGateway
     internal static SpartaServer? ReadServer(JsonObject s)
     {
         if (Text(s["gameId"]) is not { } gameId) return null;
-        var guid = Text(s["guid"]) ?? gameId;
+        var guid = Text(s["guid"]);
         var slots = s["slots"];
         return new SpartaServer(gameId, guid, Text(s["name"]) ?? "", Text(s["description"]), Text(s["region"]), Text(s["country"]),
             Bool(s["ranked"]),

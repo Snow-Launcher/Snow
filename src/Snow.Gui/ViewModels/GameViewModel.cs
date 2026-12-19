@@ -19,7 +19,7 @@ public sealed class ServerRowViewModel(ServerRef server, bool favorite, Command 
     private GameServer? _live;
     private bool _checked;
 
-    public string Name => _live?.DisplayName ?? server.Name ?? server.Guid;
+    public string Name => _live?.DisplayName ?? server.Name ?? server.Id;
     public bool IsFavorite => favorite;
 
     public string Detail => _live is { } s ? string.Join(" · ", new[] { s.ModeLabel, s.MapLabel ?? s.Map }.Where(x => !string.IsNullOrEmpty(x)))
@@ -37,7 +37,7 @@ public sealed class ServerRowViewModel(ServerRef server, bool favorite, Command 
     public Command JoinCommand => join;
 
     public Command? OpenCommand => open;
-    public string Guid => server.Guid;
+    public string Id => server.Id;
 
     public GameServer? Live
     {
@@ -649,18 +649,18 @@ public sealed class GameViewModel : ObservableObject
     {
         if (!HasServerBrowser || Profile is not { } p) return;
         var favorites = ServerBookmarks.Favorites.Where(s => s.Game == p.Id).ToList();
-        var recent = ServerBookmarks.Recent.Where(s => s.Game == p.Id && favorites.All(f => f.Guid != s.Guid))
-            .DistinctBy(s => s.Guid, StringComparer.OrdinalIgnoreCase).Take(5).ToList();
+        var recent = ServerBookmarks.Recent.Where(s => s.Game == p.Id && favorites.All(f => f.Id != s.Id))
+            .DistinctBy(s => s.Id, StringComparer.OrdinalIgnoreCase).Take(5).ToList();
         foreach (var (server, favorite) in favorites.Select(f => (f, true)).Concat(recent.Select(r => (r, false))))
-            Servers.Add(new ServerRowViewModel(server, favorite, new Command(() => UiTask.Run(JoinAsync(server, Servers.FirstOrDefault(r => r.Guid == server.Guid)))),
-                new Command(() => _navigation.ShowServer(server.Game, server.Guid))));
+            Servers.Add(new ServerRowViewModel(server, favorite, new Command(() => UiTask.Run(JoinAsync(server, Servers.FirstOrDefault(r => r.Id == server.Id)))),
+                new Command(() => _navigation.ShowServer(server.Game, server.Id))));
         OnPropertyChanged(nameof(HasServers));
         if (Servers.Count == 0) return;
         try
         {
             var list = await _servers.GetAsync(p.Id);
             foreach (var row in Servers)
-                row.Live = list.Servers.FirstOrDefault(s => string.Equals(s.Guid, row.Guid, StringComparison.OrdinalIgnoreCase));
+                row.Live = list.Servers.FirstOrDefault(s => string.Equals(s.Id, row.Id, StringComparison.OrdinalIgnoreCase));
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException or InvalidOperationException)
         {
@@ -678,10 +678,10 @@ public sealed class GameViewModel : ObservableObject
         if (row is not null) row.IsJoining = true;
         try
         {
-            if (_mapCheck is not null && !await _mapCheck.ConfirmAsync(server.Game, server.Guid)) return;
-            var (go, password) = await _passwords.AskAsync(server.Game, server.Guid, server.Name);
+            if (_mapCheck is not null && !await _mapCheck.ConfirmAsync(server.Game, server.Id)) return;
+            var (go, password) = await _passwords.AskAsync(server.Game, server.Id, server.Name);
             if (!go) return;
-            await _join.RunAsync("Getting ready to join", server.Name, (say, ct) => _host.JoinAsync(Profile, server.Game, server.Guid, cancellationToken: ct, reporter: say, password: password),
+            await _join.RunAsync("Getting ready to join", server.Name, (say, ct) => _host.JoinAsync(Profile, server.Game, server.Id, cancellationToken: ct, reporter: say, password: password),
                 window: server.Game != "vu");
         }
         finally { if (row is not null) row.IsJoining = false; }

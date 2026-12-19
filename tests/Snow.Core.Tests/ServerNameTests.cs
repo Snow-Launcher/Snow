@@ -36,6 +36,6 @@ public sealed class ServerNameTests : IDisposable
         ServerBookmarks.NameRecent("vu", "a", "Rime test");
         ServerBookmarks.NameRecent("vu", "c", "Never joined");
 
-        Assert.Equal([("b", null), ("a", "Rime test")], ServerBookmarks.Recent.Select(r => (r.Guid, r.Name)));
+        Assert.Equal([("b", null), ("a", "Rime test")], ServerBookmarks.Recent.Select(r => (r.Id, r.Name)));
     }
 }

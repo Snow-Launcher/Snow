@@ -97,6 +97,7 @@ Why Snow's code is the way it is. Each record holds one decision: its context, w
 ## App services
 
 - [0132: State files are written through a temporary file and a rename](0132-app-state-files-are-written-atomically.md)
+- [0148: Servers have one id that is always set; players carry their state](0148-app-server-ids-and-player-states.md)
 - [0054: Snow answers Battlelog's local launcher ports and coalesces Battlelog's repeated launch requests](0054-app-battlelog-launcher-and-site-api.md)
 - [0055: Cloud saves use EA's cloud sync service the way the EA app does, and never lose a local file](0055-app-cloud-saves-follow-ea-cloud-sync.md)
 - [0056: Desktop helpers pass user text to scripts through environment variables, never as script](0056-app-desktop-integration-without-script-injection.md)

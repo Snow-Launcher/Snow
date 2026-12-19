@@ -99,6 +99,60 @@ public class BattlelogServerListTests
 
 public class ServerBrowserTests
 {
+    [Fact]
+    public void ServersWithoutAGuidAreKnownByAddress_AndCantBeJoined()
+    {
+        var merged = ServerBrowser.Merge("bf4", new[] { Bf("") with { Ip = "2.2.2.2", Port = 25300 }, Bf("g") }, Array.Empty<BattlelogListedServer>());
+        var noGuid = merged.Single(s => s.IdKind == ServerIdKind.Address);
+        Assert.Equal(("2.2.2.2:25300", (string?)null, false), (noGuid.Id, noGuid.Guid, ServerBrowser.CanJoin(noGuid)));
+        var withGuid = merged.Single(s => s.Id == "g");
+        Assert.Equal(("g", true), (withGuid.Guid, ServerBrowser.CanJoin(withGuid)));
+    }
+
+    [Theory]
+    [InlineData("1.2.3.4:25200", ServerIdKind.Address)]
+    [InlineData("11630729290914", ServerIdKind.GameId)]
+    [InlineData("e180d642-f6b1-42fe-9a87-03c07d5bb82a", ServerIdKind.Guid)]
+    public void KindOf_TellsIdsApart(string id, ServerIdKind kind) => Assert.Equal(kind, ServerBrowser.KindOf(id));
+
+    [Fact]
+    public void PlayerIndex_MatchesByPersonaIdFirst_NameOnlyWhenAnIdIsMissing()
+    {
+        var index = new PlayerIndex(new[]
+        {
+            new ServerPlayer("Alpha", 0, null, 0, 0, 0, null) { PersonaId = "1", ClanTag = "A" },
+            new ServerPlayer("Bravo", 0, null, 0, 0, 0, null) { PersonaId = "2", ClanTag = "B" },
+            new ServerPlayer("Charlie", 0, null, 0, 0, 0, null) { ClanTag = "C" },
+        });
+        Assert.Equal("A", index.Find(new ServerPlayer("Renamed", 1, null, 0, 0, 0, null) { PersonaId = "1" })!.ClanTag);
+        Assert.Equal("B", index.Find(new ServerPlayer("bravo", 1, null, 0, 0, 0, null))!.ClanTag);
+        Assert.Null(index.Find(new ServerPlayer("Bravo", 1, null, 0, 0, 0, null) { PersonaId = "99" }));
+        Assert.Equal("C", index.Find(new ServerPlayer("Charlie", 1, null, 0, 0, 0, null) { PersonaId = "3" })!.ClanTag);
+    }
+
+    [Theory]
+    [InlineData(1, 0, PlayerState.Playing)]
+    [InlineData(0, 0, PlayerState.Joining)]
+    [InlineData(0, 1, PlayerState.Spectating)]
+    [InlineData(1, 2, PlayerState.Commander)]
+    public void PlayerState_FollowsTeamAndType(int team, int type, PlayerState state) =>
+        Assert.Equal(state, new ServerPlayer("x", team, null, 0, 0, 0, null, 0, type).State);
+
+    [Fact]
+    public void PlayerState_FromBlazeAndBattlelog()
+    {
+        var blaze = ServerBrowser.FromBlaze(new[]
+        {
+            new BlazePlayer("a", 1, 1, 10, 30, BlazePlayerState.Playing),
+            new BlazePlayer("b", 2, 0, 10, null, BlazePlayerState.Reserved),
+            new BlazePlayer("c", 3, 0, 10, null, BlazePlayerState.Queued),
+            new BlazePlayer("d", 4, 0, 10, null, BlazePlayerState.Connecting),
+        });
+        Assert.Equal(new[] { PlayerState.Playing, PlayerState.Reserved, PlayerState.Queued, PlayerState.Joining }, blaze.Select(p => p.State));
+        var roster = ServerBrowser.ReadPlayers("""{"players":[{"persona":{"personaName":"Zed","personaId":"5"}}]}""");
+        Assert.Equal(PlayerState.TeamUnknown, Assert.Single(roster).State);
+    }
+
     private static BflistServer Bf(string guid, string mode = "ConquestLarge", int players = 10, bool password = false) =>
         new(guid, "1.1.1.1", 25200, "bflist " + guid, players, 64, "MP_Subway", "Operation Métro", mode, password, true, true, "EU", "DE",
             Array.Empty<BflistPlayer>());
@@ -119,9 +173,9 @@ public class ServerBrowserTests
     public void BattlelogOnlyServersLearnModeAndMapNamesFromSharedOnes()
     {
         var merged = ServerBrowser.Merge("bf3", new[] { Bf("a", mode: "SquadRush") }, new[] { Bl("a", mode: "4"), Bl("b", mode: "4"), Bl("c", mode: "99") });
-        var b = merged.Single(s => s.Guid == "b");
+        var b = merged.Single(s => s.Id == "b");
         Assert.Equal(("SquadRush", "Squad Rush", "Operation Métro", "NAm"), (b.Mode, b.ModeLabel, b.MapLabel, b.Region));
-        Assert.Null(merged.Single(s => s.Guid == "c").Mode);
+        Assert.Null(merged.Single(s => s.Id == "c").Mode);
         Assert.Equal(ServerSource.Battlelog, b.Sources);
     }
 
@@ -133,9 +187,9 @@ public class ServerBrowserTests
     public void FilterHidesEmptyAndMatchesLoosely()
     {
         var list = ServerBrowser.Merge("bf4", new[] { Bf("a"), Bf("b", players: 0), Bf("c", mode: "RushLarge", password: true) }, Array.Empty<BattlelogListedServer>());
-        Assert.Equal(new[] { "a", "c" }, ServerBrowser.Apply(list, new ServerFilter()).Select(s => s.Guid));
-        Assert.Equal(new[] { "c" }, ServerBrowser.Apply(list, new ServerFilter { Mode = "rush" }).Select(s => s.Guid));
-        Assert.Equal(new[] { "a", "b" }, ServerBrowser.Apply(list, new ServerFilter { IncludeEmpty = true, NoPassword = true }).Select(s => s.Guid));
+        Assert.Equal(new[] { "a", "c" }, ServerBrowser.Apply(list, new ServerFilter()).Select(s => s.Id));
+        Assert.Equal(new[] { "c" }, ServerBrowser.Apply(list, new ServerFilter { Mode = "rush" }).Select(s => s.Id));
+        Assert.Equal(new[] { "a", "b" }, ServerBrowser.Apply(list, new ServerFilter { IncludeEmpty = true, NoPassword = true }).Select(s => s.Id));
         Assert.Equal(3, ServerBrowser.Apply(list, new ServerFilter { IncludeEmpty = true, Map = "operation métro", Region = "eu" }).Count());
         Assert.Empty(ServerBrowser.Apply(list, new ServerFilter { MinFree = 60 }));
     }
@@ -144,9 +198,9 @@ public class ServerBrowserTests
     public void FriendsComeFirst_ThenTheSort()
     {
         var list = ServerBrowser.Merge("bf4", new[] { Bf("full", players: 64), Bf("half", players: 32), Bf("few", players: 3) }, Array.Empty<BattlelogListedServer>())
-            .Select(s => s.Guid == "few" ? s with { Friends = new[] { "Tom" } } : s.Guid == "half" ? s with { Ping = 10 } : s with { Ping = 90 });
-        Assert.Equal(new[] { "few", "full", "half" }, ServerBrowser.Sort(list, ServerSort.Players).Select(s => s.Guid));
-        Assert.Equal(new[] { "few", "half", "full" }, ServerBrowser.Sort(list, ServerSort.Ping).Select(s => s.Guid));
+            .Select(s => s.Id == "few" ? s with { Friends = new[] { "Tom" } } : s.Id == "half" ? s with { Ping = 10 } : s with { Ping = 90 });
+        Assert.Equal(new[] { "few", "full", "half" }, ServerBrowser.Sort(list, ServerSort.Players).Select(s => s.Id));
+        Assert.Equal(new[] { "few", "half", "full" }, ServerBrowser.Sort(list, ServerSort.Ping).Select(s => s.Id));
     }
 
     [Theory]
@@ -225,10 +279,24 @@ public sealed class ServerBookmarksTests : IDisposable
         ServerBookmarks.AddRecent("bf4", "a", null);
         var recent = ServerBookmarks.Recent;
         Assert.Equal(11, recent.Count);
-        Assert.Equal(("a", "Alpha"), (recent[0].Guid, recent[0].Name));
+        Assert.Equal(("a", "Alpha"), (recent[0].Id, recent[0].Name));
         for (var i = 0; i < 20; i++) ServerBookmarks.AddRecent("bf4", "y" + i, null);
         Assert.Equal(15, ServerBookmarks.Recent.Count);
-        Assert.Equal("y19", ServerBookmarks.Recent[0].Guid);
+        Assert.Equal("y19", ServerBookmarks.Recent[0].Id);
+    }
+
+    [Fact]
+    public void OldFavouriteFilesStillLoad_EntriesWithoutAnIdAreDropped()
+    {
+        Directory.CreateDirectory(_dir);
+        File.WriteAllText(Path.Combine(_dir, "servers.json"), """
+            {"favorites":[{"game":"bf4","guid":"abc","name":"Alpha","at":"2026-12-01T10:00:00+01:00"},{"game":"bf4","guid":"","name":"Broken","at":"2026-12-01T10:00:00+01:00"}],
+             "recent":[{"game":"bfv","guid":"11630729290914","name":"Official","at":"2026-12-01T10:00:00+01:00"}]}
+            """);
+        Assert.Equal(("abc", "Alpha"), (Assert.Single(ServerBookmarks.Favorites).Id, ServerBookmarks.Favorites[0].Name));
+        Assert.Equal("11630729290914", Assert.Single(ServerBookmarks.Recent).Id);
+        ServerBookmarks.AddFavorite("bf4", "def", "Delta");
+        Assert.Contains("\"guid\": \"def\"", File.ReadAllText(Path.Combine(_dir, "servers.json")), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -237,7 +305,7 @@ public sealed class ServerBookmarksTests : IDisposable
         var s = ServerBrowser.Merge("vu", new[] { new BflistServer("id1", "1.1.1.1", 1, "VU one", 1, 2, null, null, null, false, null, null, null, null, Array.Empty<BflistPlayer>()) },
             Array.Empty<BattlelogListedServer>())[0] with { Ping = 12 };
         ServerBookmarks.RememberList(new[] { s });
-        Assert.Equal(("id1", "vu", 12), (ServerBookmarks.FromLastList(1)!.Guid, ServerBookmarks.FromLastList(1)!.Game, ServerBookmarks.FromLastList(1)!.Ping));
+        Assert.Equal(("id1", "vu", 12), (ServerBookmarks.FromLastList(1)!.Id, ServerBookmarks.FromLastList(1)!.Game, ServerBookmarks.FromLastList(1)!.Ping));
         Assert.Null(ServerBookmarks.FromLastList(2));
     }
 

@@ -30,9 +30,12 @@ public class SpartaGatewayTests
     }
 
     [Fact]
-    public void ReadServer_SkipsEntriesWithoutAGameIdAndKeysByGameIdWithoutAGuid()
+    public void ReadServer_SkipsEntriesWithoutAGameId_ServersWithoutAGuidAreKnownByGameId()
     {
-        Assert.Equal("123", SpartaGateway.ReadServer(JsonNode.Parse("""{"gameId":"123","name":"official"}""")!.AsObject())!.Guid);
+        var official = SpartaGateway.ReadServer(JsonNode.Parse("""{"gameId":"123","name":"official"}""")!.AsObject())!;
+        Assert.Null(official.Guid);
+        var server = ServerBrowser.FromGateway("bfv", official);
+        Assert.Equal(("123", ServerIdKind.GameId, (string?)null), (server.Id, server.IdKind, server.Guid));
         Assert.Null(SpartaGateway.ReadServer(JsonNode.Parse("""{"name":"x"}""")!.AsObject()));
     }
 

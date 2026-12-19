@@ -99,6 +99,12 @@ public sealed record PlayerRow(int Place, string Name, string Squad, int Score, 
 
     public bool Unteamed { get; init; }
 
+    public PlayerState State { get; init; }
+
+    public string StateText => StateLabel(State);
+
+    internal static string StateLabel(PlayerState state) => state is PlayerState.Playing or PlayerState.TeamUnknown ? "" : ServerPlayer.Label(state);
+
     public bool HasScores { get; init; } = true;
 
     public int Rank { get; init; }
@@ -111,7 +117,7 @@ public sealed record PlayerRow(int Place, string Name, string Squad, int Score, 
         t.TotalMinutes < 1 ? "<1m" : t.TotalHours < 1 ? $"{(int)t.TotalMinutes}m" : $"{(int)t.TotalHours}h {t.Minutes:00}m";
 
     public string Summary => Unteamed
-        ? string.Join(" · ", new[] { MineText ?? "", ClanText, AccountText.Length > 0 ? $"EA name {AccountText}" : "", "No team yet" }.Where(x => x.Length > 0))
+        ? string.Join(" · ", new[] { MineText ?? "", ClanText, AccountText.Length > 0 ? $"EA name {AccountText}" : "", StateText }.Where(x => x.Length > 0))
         : !HasScores ? string.Join(" · ", new[]
         {
             MineText, ClanText.Length > 0 ? ClanText : null, Rank > 0 ? $"Rank {Rank}" : null, Premium ? "Premium" : null,
@@ -294,12 +300,12 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
     public bool HasError => Error is not null;
     public bool IsEmpty => HasGames && !IsLoading && !HasError && Servers.Count == 0;
 
-    private string? _showGuid;
+    private string? _showId;
 
     private void MarkCurrent()
     {
         var on = _host.Sessions.Select(r => r.Server?.Server).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
-        foreach (var item in _all) item.IsCurrent = on.Contains(item.Server.Guid) && !ListedWithoutYou(item.Server);
+        foreach (var item in _all) item.IsCurrent = on.Contains(item.Server.Id) && !ListedWithoutYou(item.Server);
         OnPropertyChanged(nameof(SelectedIsCurrent));
         OnPropertyChanged(nameof(JoinTip));
         OnPropertyChanged(nameof(CanJoin));
@@ -309,32 +315,35 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
     {
         if (_you is not { IsCompletedSuccessfully: true } you || you.Result is (null, null)) return false;
         if (ServerListCache.HasPlayersInList(server)) return !server.PlayerList.Any(p => IsYou(p.Name, null));
-        return Details is { Players.Count: > 0 } d && string.Equals(d.Server.Guid, server.Guid, StringComparison.OrdinalIgnoreCase)
+        return Details is { Players.Count: > 0 } d && string.Equals(d.Server.Id, server.Id, StringComparison.OrdinalIgnoreCase)
                && !d.Players.Any(p => IsYou(p.Name, p.PersonaId));
     }
 
     public bool SelectedIsCurrent => Selected?.IsCurrent == true;
 
     public string? JoinTip => SelectedIsCurrent ? "You're already on this server."
-        : !SelectedJoinable ? (Selected?.Server.Game == "bfv"
-            ? "Snow can't join Battlefield V servers yet. Join from the server browser in Battlefield V."
-            : "Snow can't join Battlefield 1 servers yet. Join from the server browser in Battlefield 4's launcher.")
+        : !SelectedJoinable ? Selected?.Server.Game switch
+        {
+            "bfv" => "Snow can't join Battlefield V servers yet. Join from the server browser in Battlefield V.",
+            "bf1" => "Snow can't join Battlefield 1 servers yet. Join from the server browser in Battlefield 4's launcher.",
+            _ => "Snow can't join this server: neither bflist.io nor Battlelog gave its server id.",
+        }
         : null;
 
-    private bool SelectedJoinable => Selected?.Server.Game is not { } game || !ServerBrowser.IsGatewayGame(game);
+    private bool SelectedJoinable => Selected?.Server is not { } s || ServerBrowser.CanJoin(s);
 
-    public void ShowServer(string game, string guid)
+    public void ShowServer(string game, string id)
     {
         _search = "";
         OnPropertyChanged(nameof(Search));
         _chip = ServerChip.All;
         OnPropertyChanged(nameof(Chip));
-        _showGuid = guid;
+        _showId = id;
         IsFilterPanelOpen = false;
         var choice = Games.FirstOrDefault(g => string.Equals(g.Id, game, StringComparison.OrdinalIgnoreCase));
         if (choice is not null && choice != Game) { Game = choice; return; }
         Refilter();
-        if (Servers.FirstOrDefault(s => string.Equals(s.Server.Guid, guid, StringComparison.OrdinalIgnoreCase)) is { } found) { Selected = found; _showGuid = null; }
+        if (Servers.FirstOrDefault(s => string.Equals(s.Server.Id, id, StringComparison.OrdinalIgnoreCase)) is { } found) { Selected = found; _showId = null; }
         else UiTask.Run(LoadAsync(refresh: true));
     }
 
@@ -344,7 +353,7 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
         if (Game is not { } game) { IsLoading = false; return; }
         var cancel = _loading = new CancellationTokenSource();
         var token = cancel.Token;
-        var keepSelected = refresh ? Selected?.Server.Guid : null;
+        var keepSelected = refresh ? Selected?.Server.Id : null;
         if (!refresh)
         {
             StopRetrying();
@@ -358,13 +367,13 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
         {
             var result = await _cache.GetAsync(game.Id, refresh);
             if (token.IsCancellationRequested) return;
-            var favorites = ServerBookmarks.Favorites.Where(f => f.Game == game.Id).Select(f => f.Guid).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            var recent = ServerBookmarks.Recent.Where(f => f.Game == game.Id).Select(f => f.Guid).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var favorites = ServerBookmarks.Favorites.Where(f => f.Game == game.Id).Select(f => f.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var recent = ServerBookmarks.Recent.Where(f => f.Game == game.Id).Select(f => f.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
             var pings = _all.Where(s => s.Server.Ping is not null).GroupBy(s => s.Server.Ip).ToDictionary(g => g.Key, g => g.First().Server.Ping);
             _all.Clear();
             foreach (var s in ServerBrowser.Sort(result.Servers, ServerSort.Players))
                 _all.Add(new ServerItemViewModel(s with { Friends = _cache.FriendsOn(s), Ping = s.Ping ?? pings.GetValueOrDefault(s.Ip) },
-                    favorites.Contains(s.Guid), recent.Contains(s.Guid)));
+                    favorites.Contains(s.Id), recent.Contains(s.Id)));
             if (result.Servers.Count == 0 && result.Problems.Count > 0)
             {
                 Error = string.Join(" ", result.Problems);
@@ -380,8 +389,8 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
             Filters.ShowServers(_all.Select(s => s.Server).ToList());
             Refilter();
             _join.QueueCountChanged();
-            if (_showGuid is { } show) { keepSelected = show; _showGuid = null; }
-            Selected = (keepSelected is null ? null : Servers.FirstOrDefault(s => string.Equals(s.Server.Guid, keepSelected, StringComparison.OrdinalIgnoreCase)))
+            if (_showId is { } show) { keepSelected = show; _showId = null; }
+            Selected = (keepSelected is null ? null : Servers.FirstOrDefault(s => string.Equals(s.Server.Id, keepSelected, StringComparison.OrdinalIgnoreCase)))
                        ?? Servers.FirstOrDefault(s => s.HasFriends) ?? Servers.FirstOrDefault(s => s.IsFavorite) ?? Servers.FirstOrDefault();
             UiTask.Run(AddPingAsync(game.Id, token));
         }
@@ -532,7 +541,7 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
         {
             if (_selected == value) return;
             var refreshed = _selected is { } before && value is { } after && before.Server.Game == after.Server.Game &&
-                            string.Equals(before.Server.Guid, after.Server.Guid, StringComparison.OrdinalIgnoreCase);
+                            string.Equals(before.Server.Id, after.Server.Id, StringComparison.OrdinalIgnoreCase);
             if (_selected is not null) _selected.IsSelected = false;
             _selected = value;
             if (value is not null) value.IsSelected = true;
@@ -672,10 +681,10 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
     public string FriendsHere => Selected?.Server.Friends is { Count: > 0 } f ? $"{string.Join(", ", f)} {(f.Count == 1 ? "is" : "are")} playing here" : "";
     public bool HasFriendsHere => FriendsHere.Length > 0;
     public string FavoriteText => Selected?.IsFavorite == true ? "Unfavorite" : "Favorite";
-    public bool HasBattlelog => Selected?.Server.Game is "bf3" or "bf4" or "bfh";
+    public bool HasBattlelog => Selected?.Server is { } s && HasBattlelogPage(s);
 
     public string JoinText => Selected?.Server is not { } s ? "Join"
-        : !SelectedJoinable ? (s.Game == "bfv" ? "Join in Battlefield V" : "Join in BF4's launcher")
+        : !SelectedJoinable ? s.Game switch { "bfv" => "Join in Battlefield V", "bf1" => "Join in BF4's launcher", _ => "Can't join" }
         : JoiningSelected && _join.IsQueued ? _join.Position is { } p ? $"Leave queue · position {p}" : "Leave queue"
         : JoiningSelected ? "Joining ..."
         : s.Players < s.MaxPlayers ? "Join"
@@ -684,7 +693,7 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
 
     public bool IsLeaveQueue => JoiningSelected && _join.IsQueued;
 
-    private bool JoiningSelected => _join.IsJoining && Selected?.Server is { } s && string.Equals(_join.ServerGuid, s.Guid, StringComparison.OrdinalIgnoreCase);
+    private bool JoiningSelected => _join.IsJoining && Selected?.Server is { } s && string.Equals(_join.ServerGuid, s.Id, StringComparison.OrdinalIgnoreCase);
 
     public bool QueueIsFull => Selected?.Server is { QueueSlots: { } size } s && s.Players >= s.MaxPlayers && s.Queue >= size;
     public bool CanJoin => JoiningSelected ? _join.IsQueued : SelectedJoinable && !QueueIsFull && !SelectedIsCurrent;
@@ -700,16 +709,15 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
 
     private AvatarView AvatarOf(GameServer server, ServerPlayer p) =>
         _requests.AvatarFor(server.Game, p.Name, p.AccountName, p.GravatarMd5,
-            server.Game is "bf3" or "bf4" or "bfh" ? () => GravatarOfAsync(server, p.Name) : null);
+            server.Game is "bf3" or "bf4" or "bfh" ? () => GravatarOfAsync(server, p) : null);
 
-    private async Task<string?> GravatarOfAsync(GameServer server, string name)
+    private async Task<string?> GravatarOfAsync(GameServer server, ServerPlayer player)
     {
-        var roster = await _cache.GetRosterAsync(server);
-        if (roster.TryGetValue(name, out var listed)) return listed.GravatarMd5;
-        return await _browser.PlayerGravatarAsync(server.Game, name);
+        if ((await _cache.GetRosterAsync(server)).Find(player) is { } listed) return listed.GravatarMd5;
+        return await _browser.PlayerGravatarAsync(server.Game, player.Name);
     }
 
-    private static bool HasBattlelogPage(GameServer server) => server.Game is "bf3" or "bf4" or "bfh";
+    private static bool HasBattlelogPage(GameServer server) => server.Game is "bf3" or "bf4" or "bfh" && server.Guid is not null;
 
     private async Task LoadDetailsAsync(ServerItemViewModel item, bool playersShown, bool quiet = false)
     {
@@ -728,22 +736,22 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
         finally { if (Selected == item) LoadingText = null; }
     }
 
-    private IReadOnlyDictionary<string, ServerPlayer>? _roster;
+    private PlayerIndex? _roster;
     private string? _rosterFor;
 
     private async Task LoadRosterAsync(GameServer server)
     {
         if (server.Game is not ("bf3" or "bf4" or "bfh")) return;
-        if (_rosterFor != server.Guid) { _roster = null; _rosterFor = server.Guid; }
+        if (_rosterFor != server.Id) { _roster = null; _rosterFor = server.Id; }
         var roster = await _cache.GetRosterAsync(server);
-        if (_rosterFor != server.Guid || roster.Count == 0) return;
+        if (_rosterFor != server.Id || roster.Count == 0) return;
         _roster = roster;
         OnPropertyChanged(nameof(Teams));
         OnPropertyChanged(nameof(UnteamedPlayers));
     }
 
     private ServerPlayer WithRoster(GameServer server, ServerPlayer p) =>
-        _rosterFor == server.Guid && _roster?.GetValueOrDefault(p.Name) is { } more
+        _rosterFor == server.Id && _roster?.Find(p) is { } more
             ? p with { PersonaId = p.PersonaId ?? more.PersonaId, ClanTag = p.ClanTag ?? more.ClanTag, AccountName = p.AccountName ?? more.AccountName, GravatarMd5 = p.GravatarMd5 ?? more.GravatarMd5 }
             : p;
 
@@ -787,9 +795,10 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
             IsYourAccount = !IsYou(p) && IsYourOtherAccount(p),
             RankIcon = ServerListCache.HasPlayersInList(server) ? _ranks.Get(server.Game, p.Rank) : null,
             HasScores = !ServerBrowser.IsGatewayGame(server.Game),
-            Joinable = !ServerBrowser.IsGatewayGame(server.Game),
+            Joinable = ServerBrowser.CanJoin(server),
             Rank = p.Rank,
             Premium = p.Premium,
+            State = p.State,
             OnServer = p.JoinedAt is { } joined && DateTimeOffset.UtcNow - joined is { } on && on >= TimeSpan.Zero ? on : null,
         };
 
@@ -863,32 +872,35 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
     }
     public bool HasUnteamedPlayers => UnteamedPlayers.Count > 0;
 
-    public string UnteamedTitle => OnlyBattlelog ? "Players" : "Joining or spectating";
-    public string UnteamedNote => OnlyBattlelog ? "Battlelog lists this server's players without teams or scores." : "Not on a team yet.";
-    private bool OnlyBattlelog => Selected?.Server is { } s && !ServerListCache.HasPlayersInList(s) && !ServerBrowser.IsGatewayGame(s.Game);
+    public string UnteamedTitle => TeamsUnknown ? "Players" : "Not on a team";
+    public string UnteamedNote => TeamsUnknown ? "Battlelog lists this server's players without teams or scores." : StateCounts(UnteamedPlayers.Select(p => p.State));
+    private bool TeamsUnknown => UnteamedPlayers is { Count: > 0 } rows && rows.All(p => p.State == PlayerState.TeamUnknown);
+
+    internal static string StateCounts(IEnumerable<PlayerState> states) => string.Join(" · ", states.GroupBy(s => s).OrderBy(g => g.Key)
+        .Where(g => PlayerRow.StateLabel(g.Key).Length > 0).Select(g => $"{g.Count()} {PlayerRow.StateLabel(g.Key).ToLowerInvariant()}"));
 
     private async Task JoinAsync(bool spectate)
     {
         if (Selected?.Server is not { } s) return;
         if (JoiningSelected && _join.IsQueued && !spectate) { _join.CancelCommand.Execute(null); return; }
-        if (!await _mapCheck.ConfirmAsync(s.Game, s.Guid, s.Map, s.MapLabel)) return;
-        var (go, password) = await _passwords.AskAsync(s.Game, s.Guid, s.DisplayName, s.Password);
+        if (!await _mapCheck.ConfirmAsync(s.Game, s.Id, s.Map, s.MapLabel)) return;
+        var (go, password) = await _passwords.AskAsync(s.Game, s.Id, s.DisplayName, s.Password);
         if (!go) return;
-        await _join.RunAsync(spectate ? "Getting ready to spectate" : "Getting ready to join", s.DisplayName, waiting: () => WaitingOn(s.Guid), join: async (say, ct) =>
+        await _join.RunAsync(spectate ? "Getting ready to spectate" : "Getting ready to join", s.DisplayName, waiting: () => WaitingOn(s.Id), join: async (say, ct) =>
         {
             var profile = s.Game == "vu" ? null : await _resolver.ResolveAsync(s.Game, null, ct);
-            return await _host.JoinAsync(profile, s.Game, s.Guid, spectate: spectate, cancellationToken: ct, reporter: say, password: password);
+            return await _host.JoinAsync(profile, s.Game, s.Id, spectate: spectate, cancellationToken: ct, reporter: say, password: password);
         }, window: s.Game != "vu");
     }
 
     private int? WaitingOn(string guid) =>
-        _all.FirstOrDefault(i => string.Equals(i.Server.Guid, guid, StringComparison.OrdinalIgnoreCase))?.Server.Queue;
+        _all.FirstOrDefault(i => string.Equals(i.Server.Id, guid, StringComparison.OrdinalIgnoreCase))?.Server.Queue;
 
     private void ToggleFavorite()
     {
         if (Selected is not { } sel) return;
-        if (sel.IsFavorite) ServerBookmarks.RemoveFavorite(sel.Server.Game, sel.Server.Guid);
-        else ServerBookmarks.AddFavorite(sel.Server.Game, sel.Server.Guid, sel.Name);
+        if (sel.IsFavorite) ServerBookmarks.RemoveFavorite(sel.Server.Game, sel.Server.Id);
+        else ServerBookmarks.AddFavorite(sel.Server.Game, sel.Server.Id, sel.Name);
         sel.IsFavorite = !sel.IsFavorite;
         OnPropertyChanged(nameof(FavoriteText));
         OnPropertyChanged(nameof(FavoritesCount));
@@ -905,7 +917,7 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
 
     private void OpenBattlelog()
     {
-        if (Selected?.Server is not { Game: "bf3" or "bf4" or "bfh" } s) return;
+        if (Selected?.Server is not { Game: "bf3" or "bf4" or "bfh", Guid: not null } s) return;
         OpenUrl($"https://battlelog.battlefield.com/{s.Game}/servers/show/pc/{s.Guid}/");
     }
 
@@ -913,29 +925,29 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
 
     private async Task JoinPlayerAsync(GameServer server, string name, string? knownPersonaId = null)
     {
-        if (!await _mapCheck.ConfirmAsync(server.Game, server.Guid, server.Map, server.MapLabel)) return;
-        var (go, password) = await _passwords.AskAsync(server.Game, server.Guid, server.DisplayName, server.Password);
+        if (!await _mapCheck.ConfirmAsync(server.Game, server.Id, server.Map, server.MapLabel)) return;
+        var (go, password) = await _passwords.AskAsync(server.Game, server.Id, server.DisplayName, server.Password);
         if (!go) return;
         if (server.Game == "vu")
         {
-            await _join.RunAsync($"Joining {name}'s server", server.DisplayName, (say, ct) => _host.JoinAsync(null, "vu", server.Guid, cancellationToken: ct, reporter: say, password: password),
+            await _join.RunAsync($"Joining {name}'s server", server.DisplayName, (say, ct) => _host.JoinAsync(null, "vu", server.Id, cancellationToken: ct, reporter: say, password: password),
                 window: false);
             return;
         }
-        await _join.RunAsync(knownPersonaId is { Length: > 0 } ? $"Joining {name}'s squad" : $"Finding {name} on Battlelog", server.DisplayName, waiting: () => WaitingOn(server.Guid), join: async (say, ct) =>
+        await _join.RunAsync(knownPersonaId is { Length: > 0 } ? $"Joining {name}'s squad" : $"Finding {name} on Battlelog", server.DisplayName, waiting: () => WaitingOn(server.Id), join: async (say, ct) =>
         {
             var profile = await _resolver.ResolveAsync(server.Game, null, ct);
             var personaId = knownPersonaId is { Length: > 0 } ? knownPersonaId : await RosterPersonaAsync(server, name);
             if (personaId is { Length: > 0 })
             {
                 _join.Step($"Joining {name}'s squad", "Anywhere on the server if their squad is full.");
-                return await _host.JoinAsync(profile, server.Game, server.Guid, personaId, cancellationToken: ct, reporter: say, password: password);
+                return await _host.JoinAsync(profile, server.Game, server.Id, personaId, cancellationToken: ct, reporter: say, password: password);
             }
             var found = await FindPlayerAsync(server.Game, name, ct);
             _join.Step(found is { PersonaId.Length: > 0 } ? $"Joining {name}'s squad" : $"Joining {name}'s server",
                 found is { PersonaId.Length: > 0 } ? "Anywhere on the server if their squad is full." : "Battlelog doesn't show their squad right now.");
-            var samePlace = found is null || string.Equals(found.Guid, server.Guid, StringComparison.OrdinalIgnoreCase);
-            return await _host.JoinAsync(profile, server.Game, found?.Guid ?? server.Guid, found?.PersonaId, cancellationToken: ct, reporter: say,
+            var samePlace = found is null || string.Equals(found.Guid, server.Id, StringComparison.OrdinalIgnoreCase);
+            return await _host.JoinAsync(profile, server.Game, found?.Guid ?? server.Id, found?.PersonaId, cancellationToken: ct, reporter: say,
                 password: samePlace ? password : null);
         });
     }
@@ -943,7 +955,7 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
     private static readonly TimeSpan[] FindPlayerBackoff = [TimeSpan.FromMilliseconds(500), TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(2)];
 
     private async Task<string?> RosterPersonaAsync(GameServer server, string name) =>
-        server.Game is "bf3" or "bf4" or "bfh" && (await _cache.GetRosterAsync(server)).GetValueOrDefault(name) is { PersonaId: { Length: > 0 } id } ? id : null;
+        server.Game is "bf3" or "bf4" or "bfh" && (await _cache.GetRosterAsync(server)).Find(name) is { PersonaId: { Length: > 0 } id } ? id : null;
 
     private async Task<Snow.Core.Battlelog.BattlelogPresence.PlayingServer?> FindPlayerAsync(string game, string name, CancellationToken ct)
     {

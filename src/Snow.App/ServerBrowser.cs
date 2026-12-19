@@ -11,8 +11,10 @@ namespace Snow.App;
 [Flags]
 public enum ServerSource { None = 0, Bflist = 1, Battlelog = 2, Gateway = 4 }
 
+public enum ServerIdKind { Guid, GameId, Address }
+
 public sealed record GameServer(
-    string Game, string Guid, string Name, string Ip, int Port, int Players, int MaxPlayers, int Queue,
+    string Game, string Id, string Name, string Ip, int Port, int Players, int MaxPlayers, int Queue,
     string? Map, string? MapLabel, string? Mode, bool Password, bool? Ranked, bool? PunkBuster,
     string? Region, string? Country, ServerSource Sources, IReadOnlyList<BflistPlayer> PlayerList)
 {
@@ -34,6 +36,10 @@ public sealed record GameServer(
     public IReadOnlyList<string> Friends { get; init; } = Array.Empty<string>();
 
     public string? GameId { get; init; }
+
+    public ServerIdKind IdKind { get; init; }
+
+    public string? Guid => IdKind == ServerIdKind.Guid ? Id : null;
 
     public string? ModeLabel => ServerBrowser.Label(Mode);
 
@@ -71,8 +77,38 @@ public sealed record ServerFilter
 
 public enum ServerSort { Players, Name, Map, Ping }
 
+public enum PlayerState { Playing, Joining, Reserved, Queued, Spectating, Commander, TeamUnknown }
+
 public sealed record ServerPlayer(string Name, int Team, string? Squad, int Score, int Kills, int Deaths, int? Ping, int Rank = 0, int Type = 0)
 {
+    public PlayerState State { get; init; } = StateOf(Team, Type);
+
+    public static PlayerState StateOf(int team, int type) => type switch
+    {
+        1 => PlayerState.Spectating,
+        2 or 3 => PlayerState.Commander,
+        _ => team > 0 ? PlayerState.Playing : PlayerState.Joining,
+    };
+
+    public static string Label(PlayerState state) => state switch
+    {
+        PlayerState.Playing => "Playing",
+        PlayerState.Joining => "Joining",
+        PlayerState.Reserved => "Slot reserved",
+        PlayerState.Queued => "In the queue",
+        PlayerState.Spectating => "Spectating",
+        PlayerState.Commander => "Commander",
+        _ => "Team unknown",
+    };
+
+    public static PlayerState StateOf(BlazePlayerState state) => state switch
+    {
+        BlazePlayerState.Reserved => PlayerState.Reserved,
+        BlazePlayerState.Queued => PlayerState.Queued,
+        BlazePlayerState.Connecting => PlayerState.Joining,
+        _ => PlayerState.Playing,
+    };
+
     public string? PersonaId { get; init; }
 
     public string? ClanTag { get; init; }
@@ -84,6 +120,34 @@ public sealed record ServerPlayer(string Name, int Team, string? Squad, int Scor
     public string? AccountName { get; init; }
 
     public string? GravatarMd5 { get; init; }
+}
+
+public sealed class PlayerIndex
+{
+    public static readonly PlayerIndex Empty = new([]);
+
+    private readonly Dictionary<string, ServerPlayer> _byId = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, ServerPlayer> _byName = new(StringComparer.OrdinalIgnoreCase);
+
+    public PlayerIndex(IEnumerable<ServerPlayer> players)
+    {
+        foreach (var p in players)
+        {
+            if (p.PersonaId is { Length: > 0 } id) _byId.TryAdd(id, p);
+            _byName.TryAdd(p.Name, p);
+        }
+    }
+
+    public int Count => _byName.Count;
+
+    public ServerPlayer? Find(ServerPlayer player)
+    {
+        if (player.PersonaId is { Length: > 0 } id && _byId.TryGetValue(id, out var byId)) return byId;
+        return _byName.GetValueOrDefault(player.Name) is { } byName && (player.PersonaId is not { Length: > 0 } || byName.PersonaId is not { Length: > 0 })
+            ? byName : null;
+    }
+
+    public ServerPlayer? Find(string name) => _byName.GetValueOrDefault(name);
 }
 
 public sealed record ServerDetails(GameServer Server, string? Description, string? Message,
@@ -189,6 +253,11 @@ public sealed partial class ServerBrowser : IDisposable
 
     public static bool IsGatewayGame(string game) => game is "bf1" or "bfv";
 
+    public static bool CanJoin(GameServer server) => !IsGatewayGame(server.Game) && server.Guid is not null;
+
+    public static ServerIdKind KindOf(string id) =>
+        id.Contains(':') ? ServerIdKind.Address : id.Length > 0 && id.All(char.IsAsciiDigit) ? ServerIdKind.GameId : ServerIdKind.Guid;
+
     private static string GameName(string game) => game == "bfv" ? "Battlefield V" : "Battlefield 1";
 
     private SpartaGateway? Gateway(string game)
@@ -230,10 +299,11 @@ public sealed partial class ServerBrowser : IDisposable
     }
 
     internal static GameServer FromGateway(string game, SpartaServer s) =>
-        new GameServer(game, s.Guid, s.Name, "", 0, s.Players, s.MaxPlayers, s.Queue, s.Map, s.MapLabel, s.Mode, s.Password, s.Ranked, null,
+        new GameServer(game, s.Guid ?? s.GameId, s.Name, "", 0, s.Players, s.MaxPlayers, s.Queue, s.Map, s.MapLabel, s.Mode, s.Password, s.Ranked, null,
             s.Region, s.Country, ServerSource.Gateway, Array.Empty<BflistPlayer>())
         {
             GameId = s.GameId,
+            IdKind = s.Guid is null ? ServerIdKind.GameId : ServerIdKind.Guid,
             SpectatorSlots = s.SpectatorSlots > 0 ? s.SpectatorSlots : null,
             QueueSlots = s.QueueSlots > 0 ? s.QueueSlots : null,
             TickRate = s.TickRate,
@@ -250,7 +320,7 @@ public sealed partial class ServerBrowser : IDisposable
             try
             {
                 gameId = (await gateway.ListPopulatedAsync(cancellationToken).ConfigureAwait(false))
-                    .FirstOrDefault(s => string.Equals(s.Guid, server.Guid, StringComparison.OrdinalIgnoreCase))?.GameId;
+                    .FirstOrDefault(s => string.Equals(s.Guid ?? s.GameId, server.Id, StringComparison.OrdinalIgnoreCase))?.GameId;
             }
             catch (Exception ex) when (!cancellationToken.IsCancellationRequested) { Fallback.Report(reporter, "Finding the server at EA", ex); }
         }
@@ -328,6 +398,7 @@ public sealed partial class ServerBrowser : IDisposable
             PersonaId = p.PersonaId > 0 ? p.PersonaId.ToString(CultureInfo.InvariantCulture) : null,
             JoinedAt = p.JoinedAt,
             Premium = p.Premium,
+            State = ServerPlayer.StateOf(p.State),
         }).ToList();
 
     internal static ServerDetails GatewayDetails(GameServer server, SpartaServerDetails? details, IReadOnlyList<ServerPlayer> players)
@@ -365,11 +436,11 @@ public sealed partial class ServerBrowser : IDisposable
             var key = b.Guid.Length > 0 ? b.Guid : $"{b.Ip}:{b.Port}";
             if (!seen.Add(key)) continue;
             byGuid.TryGetValue(b.Guid, out var bl);
-            result.Add(new GameServer(game, b.Guid, b.Name, b.Ip, b.Port, b.NumPlayers, b.MaxPlayers, bl?.Queue ?? 0,
+            result.Add(new GameServer(game, key, b.Name, b.Ip, b.Port, b.NumPlayers, b.MaxPlayers, bl?.Queue ?? 0,
                 b.Map, b.MapLabel ?? Snow.Core.Game.MapNames.Of(game, b.Map), b.GameType ?? ModeOf(game, bl?.ModeCode, modeNames), b.Password || bl?.Password == true, b.Ranked ?? bl?.Ranked, b.PunkBuster ?? bl?.PunkBuster,
                 b.Region ?? (bl is null ? null : BattlelogServerList.RegionName(bl.RegionCode)), b.Country ?? bl?.Country,
                 bl is null ? ServerSource.Bflist : ServerSource.Bflist | ServerSource.Battlelog, b.Players)
-                { SpectatorSlots = bl?.SpectatorSlots, QueueSlots = bl is { QueueSlots: > 0 } q ? q.QueueSlots : null, Tickets = WholeTickets(b.Teams) }
+                { IdKind = b.Guid.Length > 0 ? ServerIdKind.Guid : ServerIdKind.Address, SpectatorSlots = bl?.SpectatorSlots, QueueSlots = bl is { QueueSlots: > 0 } q ? q.QueueSlots : null, Tickets = WholeTickets(b.Teams) }
                 .WithBattlelog(bl));
         }
         foreach (var bl in battlelog)
@@ -513,7 +584,7 @@ public sealed partial class ServerBrowser : IDisposable
 
         var byServer = located.GroupBy(l => l.Server, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g => g.Key, g => (IReadOnlyList<string>)g.Select(l => l.Friend.DisplayName).ToList(), StringComparer.OrdinalIgnoreCase);
-        return servers.Select(s => byServer.TryGetValue(s.Guid, out var names) ? s with { Friends = names } : s).ToList();
+        return servers.Select(s => byServer.TryGetValue(s.Id, out var names) ? s with { Friends = names } : s).ToList();
     }
 
     public async Task<ServerDetails> GetDetailsAsync(GameServer server, IReadOnlyList<GameServer>? known, IReporter? reporter,
@@ -542,13 +613,13 @@ public sealed partial class ServerBrowser : IDisposable
             catch (Exception ex) when (ex is HttpRequestException or JsonException || (ex is TaskCanceledException && !cancellationToken.IsCancellationRequested)) { }
         }
 
-        if (server.Game != "vu")
+        if (server.Game != "vu" && server.Guid is { } guid)
         {
             try
             {
                 if (await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false) is { } battlelog)
                 {
-                    var page = await battlelog.GetAjaxAsync($"/{server.Game}/servers/show/pc/{server.Guid}/", cancellationToken).ConfigureAwait(false);
+                    var page = await battlelog.GetAjaxAsync($"/{server.Game}/servers/show/pc/{guid}/", cancellationToken).ConfigureAwait(false);
                     (description, message) = ReadShowPage(page, rotation);
                     rules = ReadRules(page);
                     (currentIndex, nextIndex) = ReadRotationPosition(page);
@@ -557,10 +628,10 @@ public sealed partial class ServerBrowser : IDisposable
                         var liveQuery = server.Game switch
                         {
                             "bf3" when ReadGameId(page) is { } gameId => QueryBf3Async(server, gameId, cancellationToken),
-                            "bf4" or "bfh" => new KeeperClient().SnapshotAsync(server.Guid, cancellationToken),
+                            "bf4" or "bfh" => new KeeperClient().SnapshotAsync(guid, cancellationToken),
                             _ => Task.FromResult<System.Text.Json.Nodes.JsonObject?>(null),
                         };
-                        var names = await battlelog.GetXhrAsync($"/{server.Game}/servers/getPlayersOnServer/pc/{server.Guid}/", cancellationToken).ConfigureAwait(false);
+                        var names = await battlelog.GetXhrAsync($"/{server.Game}/servers/getPlayersOnServer/pc/{guid}/", cancellationToken).ConfigureAwait(false);
                         if (await liveQuery.ConfigureAwait(false) is { } live)
                         {
                             var (livePlayers, tickets, maxPlayers) = ReadLive(live);
@@ -755,6 +826,7 @@ public sealed partial class ServerBrowser : IDisposable
                 if (name is null) continue;
                 found.Add(new ServerPlayer(name, 0, null, 0, 0, 0, null)
                 {
+                    State = PlayerState.TeamUnknown,
                     PersonaId = Text(persona, "personaId") ?? Text(p, "personaId"),
                     ClanTag = Text(persona, "clanTag"),
                     AccountName = account,
