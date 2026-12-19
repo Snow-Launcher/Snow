@@ -97,6 +97,22 @@ public class ServerBrowserTests
         Assert.Equal(new[] { "few", "half", "full" }, ServerBrowser.Sort(list, ServerSort.Ping).Select(s => s.Id));
     }
 
+    [Fact]
+    public void NameAndMapSortsKeepFriendsFirst_AndWorkOnRows()
+    {
+        var list = ServerBrowser.Merge("bf4", new[] { Bf("b"), Bf("c"), Bf("a", players: 3) })
+            .Select(s => s.Id switch
+            {
+                "a" => s with { Name = " zulu", MapLabel = "Altai Range" },
+                "b" => s with { Name = "Alpha", MapLabel = "Zavod 311", Friends = new[] { "Tom" } },
+                _ => s with { Name = "mike", MapLabel = "Altai Range" },
+            }).ToList();
+        Assert.Equal(new[] { "b", "c", "a" }, ServerBrowser.Sort(list, ServerSort.Name).Select(s => s.Id));
+        Assert.Equal(new[] { "b", "c", "a" }, ServerBrowser.Sort(list, ServerSort.Map).Select(s => s.Id));
+        var rows = list.Select(s => (Row: s.Id.ToUpperInvariant(), Server: s));
+        Assert.Equal(new[] { "B", "C", "A" }, ServerBrowser.Sort(rows, r => r.Server, ServerSort.Name).Select(r => r.Row));
+    }
+
     [Theory]
     [InlineData("ConquestLarge0", "Conquest Large")]
     [InlineData("TeamDeathMatch", "Team Death Match")]
