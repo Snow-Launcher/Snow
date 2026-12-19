@@ -30,6 +30,13 @@ whose map's DLC is missing crashes the game (see 0086).
   the active account's DLC list, or its `Update\XpackN` folder exists and the list does not name that pack (0086).
   Until the DLC list is known (or when it cannot be had) nothing is hidden and the panel says so. The check runs
   when the panel opens or the switch is turned on.
+- The sort order (players, name, map, ping) is part of the game's filter (`ServerListFilter.Sort`), so it is saved
+  with it, but it is not counted on the Filters chip and Reset keeps it. Servers with friends on them stay on top
+  whatever the order. BF1 and BFV report no ping, so neither the ping sort nor the ping filter is offered there.
+- Each map pack is one line that opens to its maps; a pack where some maps are hidden starts open.
+- The search box has two modes. Servers matches the name, map and mode only; Players matches the names on each
+  server's player list, marks the player on the server page and opens the server when exactly one matches. BF1 and
+  BFV lists name no players, so only server search is offered there.
 - The matching is `ServerListFilter.Matches` in Snow.App, a pure function tested in Snow.Core.Tests. The CLI keeps
   its own looser `ServerFilter`.
 
@@ -40,7 +47,8 @@ whose map's DLC is missing crashes the game (see 0086).
 ## Where
 - `src/Snow.App/ServerListFilter.cs` (`ServerListFilter`, `SharedServerFilter`)
 - `src/Snow.App/SnowSettings.cs` (`ServerFilters`, `ServerFilterForAllGames`)
-- `src/Snow.Gui/ViewModels/ServerFilterViewModel.cs` (`ServerFilterViewModel`)
+- `src/Snow.Gui/ViewModels/ServerFilterViewModel.cs` (`ServerFilterViewModel`, `MapGroup`)
+- `src/Snow.Gui/ViewModels/ServersViewModel.cs` (`Refilter`, `SearchPlayers`)
 - `src/Snow.Gui/Services/MapDlcCheck.cs` (`OwnedPacksAsync`)
 - `src/Snow.Core/Game/MapNames.cs` (`Known`, `PackOf`, `PackName`)
 - `src/Snow.Gui/Views/ServersView.axaml` (filter panel)
