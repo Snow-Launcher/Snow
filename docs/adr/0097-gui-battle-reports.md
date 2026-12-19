@@ -51,7 +51,7 @@ with 50 rounds, and the overview's `latestGameReports` is empty (checked 2026-12
 - Many BF4 rows show no result ("–") because Battlelog stores none for them.
 
 ## Where
-- `src/Snow.Gui/Services/BattleReportCache.cs`, `src/Snow.Gui/ViewModels/ReportsViewModel.cs`, `src/Snow.Gui/Views/ReportsView.axaml`
+- `src/Snow.Gui/Services/BattleReportCache.cs`, `src/Snow.Gui/ViewModels/ReportsViewModel.cs`, `src/Snow.Gui/ViewModels/ReportRows.cs`, `src/Snow.Gui/Views/ReportsView.axaml`
 - `GameViewModel.LoadBattlesAsync` and "Recent battles" in `GameView.axaml`
 - `BattleReports.ParseDetails` in Snow.Core, `BattleReportService` in Snow.App
 
