@@ -475,7 +475,7 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
             Set(ref _details, value);
             BuildRotation();
             MarkCurrent();
-            foreach (var n in new[] { nameof(Teams), nameof(Tags), nameof(Description), nameof(HasDescription), nameof(Message), nameof(HasMessage),
+            foreach (var n in new[] { nameof(Teams), nameof(TeamsHavePing), nameof(Tags), nameof(Description), nameof(HasDescription), nameof(Message), nameof(HasMessage),
                          nameof(Rotation), nameof(HasRotation), nameof(Rules), nameof(HasRules), nameof(FriendsHere), nameof(HasFriendsHere), nameof(HasPlayers), nameof(PlayersProblem), nameof(HasPlayersProblem), nameof(UnteamedPlayers), nameof(HasUnteamedPlayers), nameof(UnteamedTitle), nameof(UnteamedNote), nameof(UnteamedCount) })
                 OnPropertyChanged(n);
         }
@@ -495,6 +495,8 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
     }
 
     public bool HasPlayers => Teams.Count > 0;
+
+    public bool TeamsHavePing => Details?.Players.Any(p => p.Team > 0 && p.Ping is not null) == true;
 
     public string? PlayersProblem => Details?.PlayersProblem;
     public bool HasPlayersProblem => PlayersProblem is not null && !IsLoadingDetails;

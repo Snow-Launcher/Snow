@@ -270,7 +270,7 @@
                       <TextBlock Text="{Binding MaxPlayers}" Classes="muted" />
                       <TextBlock Text="{Binding Queue}" Foreground="{DynamicResource Warn}" FontSize="12" Margin="4,0,0,0" VerticalAlignment="Center" IsVisible="{Binding HasQueue}" />
                     </StackPanel>
-                    <TextBlock Grid.Column="3" Text="{Binding Ping}" Classes="muted" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="3" Text="{Binding Ping}" Classes="muted" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding HasPingColumn}" />
                   </Grid>
                 </Border>
               </DataTemplate>
@@ -402,7 +402,7 @@
                 </StackPanel>
               </Border>
             </StackPanel>
-            <v:TeamsList Teams="{Binding Teams}" IsVisible="{Binding HasPlayers}" />
+            <v:TeamsList Teams="{Binding Teams}" ShowPing="{Binding TeamsHavePing}" IsVisible="{Binding HasPlayers}" />
 
             <StackPanel Spacing="10" IsVisible="{Binding HasRules}">
               <TextBlock Text="Rules" FontSize="15" FontWeight="SemiBold" Margin="2,0" />

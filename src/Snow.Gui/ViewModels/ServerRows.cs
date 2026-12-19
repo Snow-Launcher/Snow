@@ -35,6 +35,8 @@ public sealed class ServerItemViewModel(GameServer server, bool favorite, bool r
     public string Queue => Server.Queue > 0 ? $"+{Server.Queue}" : "";
     public bool HasQueue => Server.Queue > 0;
     public string Ping => Server.Ping is { } p ? $"{p}" : "–";
+
+    public bool HasPingColumn => !ServerBrowser.IsGatewayGame(Server.Game);
     public bool HasPassword => Server.Password;
     public bool HasFriends => Server.Friends.Count > 0;
     public string FriendsText => Server.Friends.Count switch { 0 => "", 1 => Server.Friends[0], var n => $"{Server.Friends[0]} +{n - 1}" };
