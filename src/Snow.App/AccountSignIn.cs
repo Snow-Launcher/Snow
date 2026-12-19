@@ -38,7 +38,7 @@ public sealed class AccountSignIn(AccountStore store, OAuthOptions options)
 
     private static async Task<(string PersonaId, string? DisplayName)> ReadPersonaAsync(string accessToken, CancellationToken cancellationToken)
     {
-        string? lastProblem = null;
+        string? lastProblem;
         for (var attempt = 0; ; attempt++)
         {
             try

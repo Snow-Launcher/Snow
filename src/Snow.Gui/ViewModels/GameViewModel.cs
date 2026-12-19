@@ -668,7 +668,7 @@ public sealed class GameViewModel : ObservableObject
         }
     }
 
-    private MapDlcCheck? _mapCheck;
+    private readonly MapDlcCheck _mapCheck;
     private readonly ServerPasswords _passwords;
     private readonly AppNavigation _navigation;
 
@@ -678,7 +678,7 @@ public sealed class GameViewModel : ObservableObject
         if (row is not null) row.IsJoining = true;
         try
         {
-            if (_mapCheck is not null && !await _mapCheck.ConfirmAsync(server.Game, server.Id)) return;
+            if (!await _mapCheck.ConfirmAsync(server.Game, server.Id)) return;
             var (go, password) = await _passwords.AskAsync(server.Game, server.Id, server.Name);
             if (!go) return;
             await _join.RunAsync("Getting ready to join", server.Name, (say, ct) => _host.JoinAsync(Profile, server.Game, server.Id, cancellationToken: ct, reporter: say, password: password),

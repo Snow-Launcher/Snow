@@ -152,6 +152,7 @@ internal sealed class BattlelogPresenceLink : IAsyncDisposable
             {
                 _reporter.Warn($"Couldn't turn Battlelog presence off ({ex.GetType().Name}: {ex.Message}){(attempt < 4 ? $"; retrying in {delay.TotalSeconds:0} s" : "")}.");
             }
+            if (attempt == 4) return;
             try { await Task.Delay(delay, stop).ConfigureAwait(false); } catch (OperationCanceledException) { return; }
             delay *= 2;
         }
