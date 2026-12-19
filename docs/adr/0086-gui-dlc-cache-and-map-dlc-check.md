@@ -34,4 +34,4 @@ a map it does not have. VU plays BF3's maps.
 - `src/Snow.Gui/Services/MapDlcCheck.cs` (`MapDlcCheck`)
 - `src/Snow.Core/Game/BaseGameMaps.cs` (`Has`, `Packs`)
 - `src/Snow.Core/Game/MapNames.cs` (`PackOf`, `PackName`)
-- `src/Snow.Gui/ViewModels/GameViewModel.cs` (DLC rows)
+- `src/Snow.Gui/ViewModels/GameViewModel.Dlcs.cs` (DLC rows)

@@ -16,4 +16,4 @@ the picked language becomes the game's if its files are now on disk.
 - Launches stay free of elevation prompts.
 
 ## Where
-- `src/Snow.Gui/ViewModels/GameViewModel.cs` (language selection and language job handling)
+- `src/Snow.Gui/ViewModels/GameViewModel.Languages.cs` (language selection and language job handling)

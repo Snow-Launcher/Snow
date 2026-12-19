@@ -31,5 +31,5 @@ plays BF3's maps; its custom maps have no banner.
 ## Where
 - `src/Snow.Gui/Services/MapArtStore.cs` (`MapArtStore`)
 - `src/Snow.Gui/Services/RankIconStore.cs` (`RankIconStore`)
-- `src/Snow.Gui/ViewModels/GameViewModel.cs` (DLC artwork)
+- `src/Snow.Gui/ViewModels/GameViewModel.Dlcs.cs` (DLC artwork)
 - `src/Snow.Gui/ViewModels/LibraryViewModel.cs` (covers)
