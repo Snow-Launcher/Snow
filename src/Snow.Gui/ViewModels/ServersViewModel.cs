@@ -876,7 +876,8 @@ public sealed class ServersViewModel : ObservableObject, IDisposable
     }
     public bool HasUnteamedPlayers => UnteamedPlayers.Count > 0;
 
-    public string UnteamedTitle => TeamsUnknown ? "Players" : "Not on a team";
+    public string UnteamedTitle => TeamsUnknown ? "Players"
+        : UnteamedPlayers.Count > 0 && UnteamedPlayers.All(p => p.State == PlayerState.Spectating) ? "Spectators" : "Not on a team";
     public string UnteamedNote => string.Join(" · ", new[] { TeamsUnknown ? "Teams and scores aren't known for this server" : "", StateCounts(UnteamedPlayers.Select(p => p.State)) }
         .Where(part => part.Length > 0));
     private bool TeamsUnknown => UnteamedPlayers.Any(p => p.State == PlayerState.TeamUnknown);

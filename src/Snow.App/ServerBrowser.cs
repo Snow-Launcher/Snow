@@ -481,7 +481,8 @@ public sealed partial class ServerBrowser : IDisposable
             PersonaId = p.PersonaId > 0 ? p.PersonaId.ToString(CultureInfo.InvariantCulture) : null,
             JoinedAt = p.JoinedAt,
             Premium = p.Premium,
-            State = ServerPlayer.StateOf(p.State),
+            State = p.Spectator && p.State is BlazePlayerState.Playing or BlazePlayerState.Migrating or BlazePlayerState.Leaving
+                ? PlayerState.Spectating : ServerPlayer.StateOf(p.State),
         }).ToList();
 
     internal static ServerDetails GatewayDetails(GameServer server, SpartaServerDetails? details, IReadOnlyList<ServerPlayer> players)

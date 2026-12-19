@@ -21,7 +21,8 @@ public sealed record BlazeServer(long GameId, string Guid, string Name, int MaxP
     public int CommanderSlots { get; init; }
     public int InQueue { get; init; }
 
-    public int Playing => Players.Count(p => !p.Commander && InGame(p));
+    public int Playing => Players.Count(p => !p.Commander && !p.Spectator && InGame(p));
+    public int Spectators => Players.Count(p => p.Spectator && InGame(p));
     public int Commanders => Players.Count(p => p.Commander && InGame(p));
     public int Joining => Players.Count(p => p.State == BlazePlayerState.Connecting);
     public int Reserved => Players.Count(p => p.State == BlazePlayerState.Reserved);

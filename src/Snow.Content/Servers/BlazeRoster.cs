@@ -27,6 +27,8 @@ public sealed record BlazePlayer(string Name, long PersonaId, int Team, int Rank
     public bool Premium { get; init; }
 
     public bool Commander { get; init; }
+
+    public bool Spectator { get; init; }
 }
 
 public sealed class BlazeException : Exception
@@ -224,6 +226,9 @@ public sealed class BlazeRoster : IDisposable
         return Array.Empty<BlazePlayer>();
     }
 
+    private const long SpectatorSlot = 2;
+    private const long PrivateSpectatorSlot = 3;
+
     internal static IReadOnlyList<BlazePlayer> ReadRoster(List<object?> roster, bool teamless = false)
     {
         var players = new List<BlazePlayer>(roster.Count);
@@ -232,7 +237,8 @@ public sealed class BlazeRoster : IDisposable
             if (entry.GetValueOrDefault("NAME") is not string name || name.Length == 0) continue;
             var state = entry.GetValueOrDefault("STAT") is long s && Enum.IsDefined(typeof(BlazePlayerState), (int)s) ? (BlazePlayerState)(int)s : BlazePlayerState.Reserved;
             var attributes = entry.GetValueOrDefault("PATT") as Dictionary<object, object?>;
-            var team = !teamless && state is BlazePlayerState.Playing or BlazePlayerState.Migrating or BlazePlayerState.Leaving
+            var spectator = entry.GetValueOrDefault("SLOT") is long slot && slot is SpectatorSlot or PrivateSpectatorSlot;
+            var team = !teamless && !spectator && state is BlazePlayerState.Playing or BlazePlayerState.Migrating or BlazePlayerState.Leaving
                 && entry.GetValueOrDefault("TIDX") is long t and >= 0 and < 2 ? (int)t + 1 : 0;
             players.Add(new BlazePlayer(name, entry.GetValueOrDefault("PID") as long? ?? 0, team,
                 Number(attributes, "rank") ?? 0, Number(attributes, "latency") is > 0 and < 9999 and var ms ? ms : null, state)
@@ -240,6 +246,7 @@ public sealed class BlazeRoster : IDisposable
                 JoinedAt = entry.GetValueOrDefault("TIME") is long micros && micros > 0 ? DateTimeOffset.FromUnixTimeMilliseconds(micros / 1000) : null,
                 Premium = attributes?.GetValueOrDefault("premium") is string premium && premium.Equals("true", StringComparison.OrdinalIgnoreCase),
                 Commander = entry.GetValueOrDefault("ROLE") is string role && role.Equals("commander", StringComparison.OrdinalIgnoreCase),
+                Spectator = spectator,
             });
         }
         return players;

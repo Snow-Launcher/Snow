@@ -49,6 +49,37 @@ public class BlazeRosterTests
     }
 
     [Fact]
+    public void ReadPlayers_MarksSpectatorSlots_AndGivesThemNoTeam()
+    {
+        var reply = Heat2Reader.Read(FullGameData(42,
+            Player("Alpha", 1001, team: 0, state: 4, rank: "1", latency: "20"),
+            Player("TVBot", 1002, team: 1, state: 4, rank: "0", latency: "0", slot: 2),
+            Player("Observer", 1003, team: 0, state: 4, rank: "0", latency: "0", slot: 3)));
+        var players = BlazeRoster.ReadPlayers(reply, 42);
+        Assert.Equal(new[] { false, true, true }, players.Select(p => p.Spectator));
+        Assert.Equal(new[] { 1, 0, 0 }, players.Select(p => p.Team));
+    }
+
+    [Fact]
+    public void FromBlaze_ShowsSpectatorsInTheGameAsSpectating()
+    {
+        var players = ServerBrowser.FromBlaze([
+            new BlazePlayer("TVBot", 1, 0, 0, null, BlazePlayerState.Playing) { Spectator = true },
+            new BlazePlayer("Late", 2, 0, 0, null, BlazePlayerState.Connecting) { Spectator = true },
+            new BlazePlayer("Alpha", 3, 1, 5, 20, BlazePlayerState.Playing)]);
+        Assert.Equal(new[] { PlayerState.Spectating, PlayerState.Joining, PlayerState.Playing }, players.Select(p => p.State));
+    }
+
+    [Fact]
+    public void BlazeServer_DoesNotCountSpectatorsAsPlayers()
+    {
+        var server = new BlazeServer(1, "g", "n", 64, [
+            new BlazePlayer("TVBot", 1, 0, 0, null, BlazePlayerState.Playing) { Spectator = true },
+            new BlazePlayer("Alpha", 2, 1, 0, null, BlazePlayerState.Playing)]);
+        Assert.Equal((1, 1), (server.Playing, server.Spectators));
+    }
+
+    [Fact]
     public void ReadPlayers_IgnoresAnotherGame()
     {
         var reply = Heat2Reader.Read(FullGameData(7, Player("Alpha", 1, 0, 4, "1", "1")));
@@ -102,11 +133,11 @@ public class BlazeRosterTests
         return Concat(Field("LGAM", 4), [3], VarInt(1), game, roster, [0]);
     }
 
-    private static byte[] Player(string name, long personaId, int team, int state, string rank, string latency)
+    private static byte[] Player(string name, long personaId, int team, int state, string rank, string latency, int slot = 0)
     {
         var attributes = Concat(Field("PATT", 5), [1, 1], VarInt(2), Str("latency"), Str(latency), Str("rank"), Str(rank));
         return Concat(Field("NAME", 1), Str(name), attributes, Field("PID", 0), VarInt(personaId),
-            Field("STAT", 0), VarInt(state), Field("TIDX", 0), VarInt(team), [0]);
+            Field("SLOT", 0), VarInt(slot), Field("STAT", 0), VarInt(state), Field("TIDX", 0), VarInt(team), [0]);
     }
 
     private static byte[] Field(string tag, byte type) => Concat(Heat2Writer.EncodeTag(tag), [type]);
