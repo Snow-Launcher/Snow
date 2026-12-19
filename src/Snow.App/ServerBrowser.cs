@@ -222,7 +222,7 @@ public sealed partial class ServerBrowser : IDisposable
 
     public async Task<BattlelogPresence.PlayingServer?> FindPlayerAsync(string game, string playerName, CancellationToken cancellationToken = default)
     {
-        if (game is not ("bf3" or "bf4" or "bfh")) return null;
+        if (!HasBattlelogPage(game)) return null;
         try
         {
             if (await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false) is not { } battlelog) return null;
@@ -237,7 +237,7 @@ public sealed partial class ServerBrowser : IDisposable
 
     public async Task<bool> WaitOnServerAsync(string game, string serverGuid, DateTimeOffset since, TimeSpan limit, CancellationToken cancellationToken = default)
     {
-        if (game is not ("bf3" or "bf4" or "bfh")) return false;
+        if (!HasBattlelogPage(game)) return false;
         try
         {
             if (await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false) is not { PersonaName: { Length: > 0 } me } battlelog) return false;
@@ -257,13 +257,13 @@ public sealed partial class ServerBrowser : IDisposable
 
     public async Task<IReadOnlyList<ServerPlayer>> GetBattlelogPlayersAsync(string game, string serverGuid, CancellationToken cancellationToken = default)
     {
-        if (game is not ("bf3" or "bf4" or "bfh") || await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false) is not { } battlelog) return [];
+        if (!HasBattlelogPage(game) || await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false) is not { } battlelog) return [];
         return ReadPlayers(await battlelog.GetXhrAsync($"/{game}/servers/getPlayersOnServer/pc/{serverGuid}/", cancellationToken).ConfigureAwait(false));
     }
 
     public async Task<string?> PlayerGravatarAsync(string game, string playerName, CancellationToken cancellationToken = default)
     {
-        if (game is not ("bf3" or "bf4" or "bfh")) return null;
+        if (!HasBattlelogPage(game)) return null;
         try
         {
             if (await _session.Battlelog.GetAsync(cancellationToken).ConfigureAwait(false) is not { } battlelog) return null;
@@ -276,7 +276,7 @@ public sealed partial class ServerBrowser : IDisposable
         }
     }
 
-    public static string? ProfileUrl(string game, string playerName) => game is "bf3" or "bf4" or "bfh"
+    public static string? ProfileUrl(string game, string playerName) => HasBattlelogPage(game)
         ? $"https://battlelog.battlefield.com/{game}/user/{Uri.EscapeDataString(playerName)}/"
         : null;
 

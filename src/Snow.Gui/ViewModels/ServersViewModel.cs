@@ -158,7 +158,7 @@ public sealed partial class ServersViewModel : ObservableObject, IDisposable
 
     public bool SearchServers { get => !SearchPlayers; set => SearchPlayers = !value; }
 
-    public bool CanSearchPlayers => Game?.Id is not ("bf1" or "bfv");
+    public bool CanSearchPlayers => Game is not { } game || !ServerBrowser.IsGatewayGame(game.Id);
 
     public string SearchHint => SearchPlayers ? "Player name" : "Server, map or mode";
 

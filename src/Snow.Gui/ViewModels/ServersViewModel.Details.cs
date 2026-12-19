@@ -189,7 +189,7 @@ public sealed partial class ServersViewModel
 
     private AvatarView AvatarOf(GameServer server, ServerPlayer p) =>
         _requests.AvatarFor(server.Game, p.Name, p.AccountName, p.GravatarMd5,
-            server.Game is "bf3" or "bf4" or "bfh" ? () => GravatarOfAsync(server, p) : null);
+            ServerBrowser.HasBattlelogPage(server.Game) ? () => GravatarOfAsync(server, p) : null);
 
     private async Task<string?> GravatarOfAsync(GameServer server, ServerPlayer player)
     {
@@ -197,7 +197,7 @@ public sealed partial class ServersViewModel
         return await _browser.PlayerGravatarAsync(server.Game, player.Name);
     }
 
-    private static bool HasBattlelogPage(GameServer server) => server.Game is "bf3" or "bf4" or "bfh" && server.Guid is not null;
+    private static bool HasBattlelogPage(GameServer server) => ServerBrowser.HasBattlelogPage(server.Game) && server.Guid is not null;
 
     private async Task LoadDetailsAsync(ServerItemViewModel item, bool playersShown, bool quiet = false)
     {
@@ -221,7 +221,7 @@ public sealed partial class ServersViewModel
 
     private async Task LoadRosterAsync(GameServer server)
     {
-        if (server.Game is not ("bf3" or "bf4" or "bfh")) return;
+        if (!ServerBrowser.HasBattlelogPage(server.Game)) return;
         if (_rosterFor != server.Id) { _roster = null; _rosterFor = server.Id; }
         var roster = await _cache.GetRosterAsync(server);
         if (_rosterFor != server.Id || roster.Count == 0) return;

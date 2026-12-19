@@ -35,7 +35,7 @@ public sealed partial class ServersViewModel
 
     private void OpenBattlelog()
     {
-        if (Selected?.Server is not { Game: "bf3" or "bf4" or "bfh", Guid: not null } s) return;
+        if (Selected?.Server is not { Guid: not null } s || !ServerBrowser.HasBattlelogPage(s.Game)) return;
         OpenUrl($"https://battlelog.battlefield.com/{s.Game}/servers/show/pc/{s.Guid}/");
     }
 
@@ -73,7 +73,7 @@ public sealed partial class ServersViewModel
     private static readonly TimeSpan[] FindPlayerBackoff = [TimeSpan.FromMilliseconds(500), TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(2)];
 
     private async Task<string?> RosterPersonaAsync(GameServer server, string name) =>
-        server.Game is "bf3" or "bf4" or "bfh" && (await _cache.GetRosterAsync(server)).Find(name) is { PersonaId: { Length: > 0 } id } ? id : null;
+        ServerBrowser.HasBattlelogPage(server.Game) && (await _cache.GetRosterAsync(server)).Find(name) is { PersonaId: { Length: > 0 } id } ? id : null;
 
     private async Task<Snow.Core.Battlelog.BattlelogPresence.PlayingServer?> FindPlayerAsync(string game, string name, CancellationToken ct)
     {

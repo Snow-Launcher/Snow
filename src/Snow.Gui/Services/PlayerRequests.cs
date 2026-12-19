@@ -75,7 +75,7 @@ public sealed class PlayerRequests(FriendsHub friends, GuiReporter reporter, Ser
         var key = $"{game}:{name}";
         if (_avatars.TryGetValue(key, out var known)) return known;
         var eaName = accountName ?? name;
-        findGravatar ??= game is "bf3" or "bf4" or "bfh" ? () => browser.PlayerGravatarAsync(game, name) : null;
+        findGravatar ??= ServerBrowser.HasBattlelogPage(game) ? () => browser.PlayerGravatarAsync(game, name) : null;
         var view = new AvatarView(avatars, "player2-" + key, name, null, gravatarMd5, findGravatar, () => EaPictureAsync(eaName));
         _avatars[key] = view;
         return view;

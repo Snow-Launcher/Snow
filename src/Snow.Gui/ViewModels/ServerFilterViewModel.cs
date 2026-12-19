@@ -161,7 +161,7 @@ public sealed class ServerFilterViewModel : ObservableObject, IDisposable
     public bool HasModes => ModeChips.Count > 0;
     public bool HasMaps => MapGroups.Count > 0;
     public bool HasRegions => RegionChips.Count > 0;
-    public bool HasPing => _game is not ("bf1" or "bfv");
+    public bool HasPing => _game is null || !ServerBrowser.IsGatewayGame(_game);
     public bool HasRegionsAndPing => HasRegions && HasPing;
     public bool HasLocation => HasRegions || HasPing;
     public bool HasTickRates => TickRateChips.Count > 0;
@@ -212,7 +212,7 @@ public sealed class ServerFilterViewModel : ObservableObject, IDisposable
         SortChips.Clear();
         foreach (var n in new[] { nameof(HasPing), nameof(HasRegionsAndPing), nameof(HasLocation) }) OnPropertyChanged(n);
         var sorts = new List<(int, string)> { ((int)ServerSort.Players, "Players"), ((int)ServerSort.Name, "Name"), ((int)ServerSort.Map, "Map") };
-        if (game is not ("bf1" or "bfv")) sorts.Add(((int)ServerSort.Ping, "Ping"));
+        if (!ServerBrowser.IsGatewayGame(game)) sorts.Add(((int)ServerSort.Ping, "Ping"));
         foreach (var chip in Singles(sorts, v => f => f with { Sort = (ServerSort)v })) SortChips.Add(chip);
         Sync();
         if (_filter.OwnedMapsOnly) CheckOwnedPacks();
