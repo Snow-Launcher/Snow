@@ -5,49 +5,6 @@
              xmlns:c="using:Snow.Gui.Controls"
              x:Class="Snow.Gui.Views.TeamsList">
 
-  <UserControl.Styles>
-    <Style Selector="TextBlock.head">
-      <Setter Property="FontSize" Value="11" />
-      <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="{DynamicResource Text3}" />
-    </Style>
-    <Style Selector="Border.player">
-      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
-      <Setter Property="BorderThickness" Value="0,1,0,0" />
-    </Style>
-    <Style Selector="Button.playerrow">
-      <Setter Property="Height" Value="34" />
-      <Setter Property="Padding" Value="12,0" />
-      <Setter Property="CornerRadius" Value="0" />
-      <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="FontWeight" Value="Normal" />
-      <Setter Property="HorizontalAlignment" Value="Stretch" />
-      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-      <Setter Property="VerticalContentAlignment" Value="Center" />
-    </Style>
-    <Style Selector="Button.playerrow:pointerover">
-      <Setter Property="Background" Value="{DynamicResource Hover}" />
-    </Style>
-    <Style Selector="Button.playerrow:pointerover TextBlock.pname">
-      <Setter Property="Foreground" Value="{DynamicResource Accent}" />
-    </Style>
-    <Style Selector="Border.player.friend">
-      <Setter Property="Background" Value="#263B8FF5" />
-    </Style>
-    <Style Selector="Border.player.you">
-      <Setter Property="Background" Value="#264CC38A" />
-      <Setter Property="BoxShadow" Value="inset 3 0 0 0 #4CC38A" />
-    </Style>
-    <Style Selector="Border.player.searched">
-      <Setter Property="Background" Value="#26F5A623" />
-      <Setter Property="BoxShadow" Value="inset 3 0 0 0 #F5A623" />
-    </Style>
-    <Style Selector="Border.player.you TextBlock.pname">
-      <Setter Property="FontWeight" Value="SemiBold" />
-    </Style>
-  </UserControl.Styles>
-
     <ItemsControl ItemsSource="{Binding $parent[v:TeamsList].Teams}">
       <ItemsControl.ItemsPanel>
         <ItemsPanelTemplate><c:AdaptiveGrid MinItemWidth="440" Spacing="24" Fill="True" /></ItemsPanelTemplate>
