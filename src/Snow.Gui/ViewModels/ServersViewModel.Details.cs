@@ -156,7 +156,7 @@ public sealed partial class ServersViewModel
     private async Task LoadRotationPictureAsync(RotationTileViewModel tile, string game, string map) =>
         tile.Picture = await _mapArt.GetAsync(game, map);
 
-    public IReadOnlyList<ServerRule> Rules => Details?.Rules?.Settings ?? (IReadOnlyList<ServerRule>)Array.Empty<ServerRule>();
+    public IReadOnlyList<ServerRule> Rules => Details?.Rules?.Settings ?? Array.Empty<ServerRule>();
     public bool HasRules => Rules.Count > 0;
     public string FriendsHere => Selected?.Server.Friends is { Count: > 0 } f ? $"{string.Join(", ", f)} {(f.Count == 1 ? "is" : "are")} playing here" : "";
     public bool HasFriendsHere => FriendsHere.Length > 0;
