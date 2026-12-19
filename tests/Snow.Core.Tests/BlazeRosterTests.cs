@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Snow.Core.Tests;
 
-public class Bf1BlazeTests
+public class BlazeRosterTests
 {
     [Fact]
     public void Heat2_ReadsWhatTheWriterWrote()
@@ -41,7 +41,7 @@ public class Bf1BlazeTests
             Player("Bravo", 1002, team: 1, state: 4, rank: "12", latency: "9999"),
             Player("Charlie", 1003, team: 1, state: 2, rank: "3", latency: "40"),
             Player("", 1004, team: 0, state: 4, rank: "1", latency: "1")));
-        var players = Bf1Blaze.ReadPlayers(reply, 42);
+        var players = BlazeRoster.ReadPlayers(reply, 42);
         Assert.Equal(3, players.Count);
         Assert.Equal(new BlazePlayer("Alpha", 1001, 1, 150, 88, BlazePlayerState.Playing), players[0]);
         Assert.Equal(new BlazePlayer("Bravo", 1002, 2, 12, null, BlazePlayerState.Playing), players[1]);
@@ -52,7 +52,7 @@ public class Bf1BlazeTests
     public void ReadPlayers_IgnoresAnotherGame()
     {
         var reply = Heat2Reader.Read(FullGameData(7, Player("Alpha", 1, 0, 4, "1", "1")));
-        Assert.Empty(Bf1Blaze.ReadPlayers(reply, 42));
+        Assert.Empty(BlazeRoster.ReadPlayers(reply, 42));
     }
 
     [Fact]
@@ -85,7 +85,7 @@ public class Bf1BlazeTests
             <?xml version="1.0" encoding="UTF-8"?>
             <serverinstanceinfo><address member="0"><valu><hostname>diceprodblapp-09.ea.com</hostname><ip>1</ip><port>10553</port></valu></address><secure>1</secure></serverinstanceinfo>
             """;
-        Assert.Equal(("diceprodblapp-09.ea.com", 10553), Bf1Blaze.ReadInstance(xml));
+        Assert.Equal(("diceprodblapp-09.ea.com", 10553), BlazeRoster.ReadInstance(xml));
     }
 
     [Theory]
@@ -93,7 +93,7 @@ public class Bf1BlazeTests
     [InlineData("<serverinstanceinfo><address><valu><hostname>blaze.example.com</hostname><port>10553</port></valu></address></serverinstanceinfo>")]
     [InlineData("<serverinstanceinfo><address><valu><hostname>a.ea.com</hostname><port>0</port></valu></address></serverinstanceinfo>")]
     [InlineData("not xml")]
-    public void ReadInstance_RejectsErrorsAndForeignHosts(string xml) => Assert.Null(Bf1Blaze.ReadInstance(xml));
+    public void ReadInstance_RejectsErrorsAndForeignHosts(string xml) => Assert.Null(BlazeRoster.ReadInstance(xml));
 
     private static byte[] FullGameData(long gameId, params byte[][] players)
     {

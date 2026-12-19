@@ -35,7 +35,7 @@ Checked live on 2026-12-19 with the active account, outside the game:
   Blaze answered, and it delayed the details for nothing. When Blaze fails, the details show the description, rotation
   and rules with a note in place of the players (no account owns BF1, or the reason EA's server gave); BF1 details are
   kept for 30 s and not at all without players, so opening the server again retries.
-- `Bf1Blaze` keeps one signed-in connection and reuses it. After 45 s idle it pings first and signs in again
+- `BlazeRoster` (per game since ADR 0147's BFV update) keeps one signed-in connection and reuses it. After 45 s idle it pings first and signs in again
   if the ping fails; after 5 min idle it closes. When a connection or sign-in is refused it waits 2 min before trying
   again. After `AUTH_ERR_NO_SUCH_ENTITLEMENT` it doesn't try
   again for that account.
@@ -57,6 +57,6 @@ Checked live on 2026-12-19 with the active account, outside the game:
 - Not yet checked on Windows.
 
 ## Where
-- `src/Snow.Content/Servers/Bf1Blaze.cs` (`Bf1Blaze`), `src/Snow.Content/Servers/BlazeChannel.cs` (`Fire2Connection`), `src/Snow.Content/Servers/Heat2.cs`
+- `src/Snow.Content/Servers/BlazeRoster.cs` (`BlazeRoster`, `BlazeRosterGame`), `src/Snow.Content/Servers/BlazeChannel.cs` (`Fire2Connection`), `src/Snow.Content/Servers/Heat2.cs`
 - `src/Snow.App/ServerBrowser.cs` (`Bf1PlayersAsync`, `BlazePlayersAsync`, `BlazeCandidates`, `FromBlaze`, `Dispose`),
   `src/Snow.App/SnowSession.cs` (`GetAuthCodeForAsync`)

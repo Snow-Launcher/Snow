@@ -202,9 +202,8 @@ public sealed partial class ServerBrowser : IDisposable
 
     private readonly object _gatewayLock = new();
     private readonly Dictionary<string, SpartaGateway> _gateways = new(StringComparer.Ordinal);
-    private Bf1Blaze? _blaze;
-    private string? _blazeAccount;
-    private readonly HashSet<string> _blazeNotOwned = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (BlazeRoster Roster, string Account)> _rosters = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, HashSet<string>> _rosterNotOwned = new(StringComparer.Ordinal);
     private string? _gatewayAccount;
     private readonly Dictionary<string, BlazeServerList> _blazeLists = new(StringComparer.Ordinal);
     private string? _blazeListsAccount;
@@ -216,9 +215,8 @@ public sealed partial class ServerBrowser : IDisposable
             foreach (var list in _blazeLists.Values) list.Dispose();
             _blazeLists.Clear();
             _blazeListsAccount = null;
-            _blaze?.Dispose();
-            _blaze = null;
-            _blazeAccount = null;
+            foreach (var (roster, _) in _rosters.Values) roster.Dispose();
+            _rosters.Clear();
             _gateways.Clear();
         }
     }
@@ -388,9 +386,7 @@ public sealed partial class ServerBrowser : IDisposable
             }
             catch (Exception ex) when (!cancellationToken.IsCancellationRequested) { Fallback.Report(reporter, "Finding the server at EA", ex); }
         }
-        var playersTask = server.Game == "bf1"
-            ? Bf1PlayersAsync(gameId, reporter, cancellationToken)
-            : Task.FromResult<(IReadOnlyList<ServerPlayer>, string?)>((Array.Empty<ServerPlayer>(), "Snow can't list Battlefield V's players yet; EA shows them only inside the game."));
+        var playersTask = RosterPlayersAsync(server.Game, gameId, reporter, cancellationToken);
         if (gateway is not null && gameId is not null)
         {
             try { details = await gateway.GetDetailsAsync(gameId, cancellationToken).ConfigureAwait(false); }
@@ -400,51 +396,61 @@ public sealed partial class ServerBrowser : IDisposable
         return GatewayDetails(server, details, players) with { PlayersProblem = problem };
     }
 
-    private async Task<(IReadOnlyList<ServerPlayer> Players, string? Problem)> Bf1PlayersAsync(string? gameId, IReporter? reporter, CancellationToken cancellationToken)
+    private async Task<(IReadOnlyList<ServerPlayer> Players, string? Problem)> RosterPlayersAsync(string game, string? gameId, IReporter? reporter, CancellationToken cancellationToken)
     {
+        var title = GameName(game);
         if (gameId is null || !long.TryParse(gameId, NumberStyles.None, CultureInfo.InvariantCulture, out var id))
             return (Array.Empty<ServerPlayer>(), "EA didn't say which game this server runs, so its players can't be looked up.");
         try
         {
-            return await BlazePlayersAsync(id, cancellationToken).ConfigureAwait(false) is { } players
+            return await BlazePlayersAsync(game, id, cancellationToken).ConfigureAwait(false) is { } players
                 ? (FromBlaze(players), null)
-                : (Array.Empty<ServerPlayer>(), "EA lists the players only to accounts that own Battlefield 1, and none of your saved accounts does.");
+                : (Array.Empty<ServerPlayer>(), $"EA lists the players only to accounts that own {title}, and none of your saved accounts does.");
         }
         catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
         {
-            reporter?.Info($"Battlefield 1 players: EA's server didn't answer ({ex.Message}).");
+            reporter?.Info($"{title} players: EA's server didn't answer ({ex.Message}).");
             if (ex is not (BlazeException or IOException or System.Net.Sockets.SocketException or System.Security.Authentication.AuthenticationException
                 or HttpRequestException or TaskCanceledException or OperationCanceledException or InvalidOperationException))
-                Fallback.Report(reporter, "Reading the players from Battlefield 1's server", ex);
+                Fallback.Report(reporter, $"Reading the players from {title}'s server", ex);
             return (Array.Empty<ServerPlayer>(), $"Couldn't get the players from EA ({ex.Message.TrimEnd('.')}). Open the server again in a moment to retry.");
         }
     }
 
-    private async Task<IReadOnlyList<BlazePlayer>?> BlazePlayersAsync(long gameId, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<BlazePlayer>?> BlazePlayersAsync(string game, long gameId, CancellationToken cancellationToken)
     {
+        var rosterGame = game == "bfv" ? BlazeRosterGame.Bfv : BlazeRosterGame.Bf1;
         var accounts = await _session.Store.ListAsync(cancellationToken).ConfigureAwait(false);
         List<string> candidates;
-        lock (_gatewayLock) candidates = BlazeCandidates(_blazeAccount, _session.Store.GetActiveId(), accounts, _blazeNotOwned).ToList();
+        lock (_gatewayLock)
+        {
+            var notOwned = _rosterNotOwned.TryGetValue(game, out var known) ? known : new HashSet<string>(StringComparer.Ordinal);
+            candidates = BlazeCandidates(_rosters.TryGetValue(game, out var open) ? open.Account : null, _session.Store.GetActiveId(), accounts, notOwned).ToList();
+        }
         foreach (var account in candidates)
         {
-            Bf1Blaze blaze;
+            BlazeRoster blaze;
             lock (_gatewayLock)
             {
-                if (_blaze is null || _blazeAccount != account)
+                if (!_rosters.TryGetValue(game, out var open) || open.Account != account)
                 {
-                    _blaze?.Dispose();
-                    _blaze = new Bf1Blaze(token => _session.GetAuthCodeForAsync(account, Bf1Blaze.ClientId, token));
-                    _blazeAccount = account;
+                    open.Roster?.Dispose();
+                    open = (new BlazeRoster(rosterGame, token => _session.GetAuthCodeForAsync(account, rosterGame.ClientId, token)), account);
+                    _rosters[game] = open;
                 }
-                blaze = _blaze;
+                blaze = open.Roster;
             }
             try
             {
                 return await blaze.PlayersAsync(gameId, cancellationToken).ConfigureAwait(false);
             }
-            catch (BlazeException ex) when (ex.ErrorCode == Bf1Blaze.NoEntitlement)
+            catch (BlazeException ex) when (ex.ErrorCode == BlazeRoster.NoEntitlement)
             {
-                lock (_gatewayLock) _blazeNotOwned.Add(account);
+                lock (_gatewayLock)
+                {
+                    if (!_rosterNotOwned.TryGetValue(game, out var notOwned)) _rosterNotOwned[game] = notOwned = new HashSet<string>(StringComparer.Ordinal);
+                    notOwned.Add(account);
+                }
             }
         }
         return null;

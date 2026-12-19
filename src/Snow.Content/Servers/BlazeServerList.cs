@@ -82,7 +82,7 @@ public sealed class BlazeServerList : IDisposable
     {
         var client = new Client("Battlefield Hardline", "battlefield-havana-pc", "13.3.1.8.0", "1");
         return new BlazeServerList(new Game(client, "14211", "EA gave no sign-in code for Battlefield Hardline.",
-            token => Bf1Blaze.LookUpAsync(Bf1Blaze.SharedRedirectorClient, client.Service, client.Title, token),
+            token => BlazeRoster.LookUpAsync(BlazeRoster.SharedRedirectorClient, client.Service, client.Title, token),
             async (host, port, token) => new Fire2Connection(
                 await TlsBlazeStream.OpenAsync(host, port, TlsBlazeStream.Trusting(BlazeAuthority.Gos2013, host), token).ConfigureAwait(false), client.Server),
             0x23, 0x0a, AuthCodeLogin(authCode)), time);
@@ -182,7 +182,7 @@ public sealed class BlazeServerList : IDisposable
             var roles = Roles(game);
             var commanders = roles.GetValueOrDefault("commander");
             var roster = entry.GetValueOrDefault("PROS") is List<object?> pros
-                ? Bf1Blaze.ReadRoster(pros, teamless: game.GetValueOrDefault("TIDS") is not List<object?> { Count: >= 2 }) : Array.Empty<BlazePlayer>();
+                ? BlazeRoster.ReadRoster(pros, teamless: game.GetValueOrDefault("TIDS") is not List<object?> { Count: >= 2 }) : Array.Empty<BlazePlayer>();
             servers.Add(new BlazeServer(id, guid.ToLowerInvariant(), game.GetValueOrDefault("GNAM") as string ?? "",
                 roles.GetValueOrDefault("soldier") is > 0 and var soldiers ? soldiers : Cap(0) - commanders, roster)
             {

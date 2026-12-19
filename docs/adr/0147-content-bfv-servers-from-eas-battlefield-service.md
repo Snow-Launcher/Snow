@@ -23,11 +23,12 @@ Checked live on 2026-12-19 with the active account (which owns Battlefield V), o
 - `bfv` joins the server browser (desktop app for accounts that own Battlefield V, `snow servers bfv`, the site API) the
   way `bf1` did: no IP and no ping, joining off with a note to join from the Battlefield launcher.
 - A server without a `guid` is keyed by its `gameId`.
-- BFV details show the description, rotation and rules, and a note in place of the players.
+- BFV details show the description, rotation and rules (players: see Consequences).
 
 ## Consequences
-- BFV players need BFV's Blaze client id. With `--verbose` Snow logs the LSX requests, so one BFV start under Snow shows
-  the id BFV asks the EA app for (`GetAuthCode ClientId=…`); then `Bf1Blaze` can be made per game like the gateway.
+- BFV players come from BFV's Blaze server since 2026-12-19: its anonymous preAuth answer names the client id
+  (`CLID` = `BF19-PC-SERVER-BLAZE`), and `BlazeRoster` is made per game (`BlazeRosterGame.Bf1`, `.Bfv`) with BF1's
+  sign-in (`login` 1/10) and `getFullGameData`. BFV's roster has two teams and spectators; queued players are not in it.
 - Favorites of GUID-less servers are keyed by `gameId`, which may change when EA restarts the server.
 
 ## Where

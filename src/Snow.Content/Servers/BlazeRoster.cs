@@ -39,11 +39,16 @@ public sealed class BlazeException : Exception
     public long ErrorCode { get; }
 }
 
-public sealed class Bf1Blaze : IDisposable
+public sealed record BlazeRosterGame(string Title, string Service, string ClientId)
 {
-    public const string ClientId = "GOS-BlazeServer-BFTUN-PC";
-    private const string ServiceName = "battlefield-1-pc";
-    private const string ServerName = "Battlefield 1's server";
+    public static readonly BlazeRosterGame Bf1 = new("Battlefield 1", "battlefield-1-pc", "GOS-BlazeServer-BFTUN-PC");
+    public static readonly BlazeRosterGame Bfv = new("Battlefield V", "battlefield-casablanca-pc", "BF19-PC-SERVER-BLAZE");
+
+    public string Server => $"{Title}'s server";
+}
+
+public sealed class BlazeRoster : IDisposable
+{
     public const long NoEntitlement = 0x003f0001;
     private const string RedirectorThumbprint = "28E13397752F29176C2797D3039A389A871602E8B0705E4E87B3B652ED86BCCE";
     private const string GosCertificateAuthority = "MIIFVTCCBD2gAwIBAgIJAK+NJsjYxWDQMA0GCSqGSIb3DQEBCwUAMIHMMScwJQYDVQQDEx5HT1MgMjAxNSBDZXJ0aWZpY2F0ZSBBdXRob3JpdHkxCzAJBgNVBAYTAlVTMRMwEQYDVQQIEwpDYWxpZm9ybmlhMRUwEwYDVQQHEwxSZWR3b29kIENpdHkxHjAcBgNVBAoTFUVsZWN0cm9uaWMgQXJ0cywgSW5jLjEdMBsGA1UECxMUR2xvYmFsIE9ubGluZSBTdHVkaW8xKTAnBgkqhkiG9w0BCQEWGkdPU0RpcnR5c29ja1N1cHBvcnRAZWEuY29tMB4XDTE5MTAwNTE2NDAzNloXDTMwMDEwMTE2NDAzNlowgcwxJzAlBgNVBAMTHkdPUyAyMDE1IENlcnRpZmljYXRlIEF1dGhvcml0eTELMAkGA1UEBhMCVVMxEzARBgNVBAgTCkNhbGlmb3JuaWExFTATBgNVBAcTDFJlZHdvb2QgQ2l0eTEeMBwGA1UEChMVRWxlY3Ryb25pYyBBcnRzLCBJbmMuMR0wGwYDVQQLExRHbG9iYWwgT25saW5lIFN0dWRpbzEpMCcGCSqGSIb3DQEJARYaR09TRGlydHlzb2NrU3VwcG9ydEBlYS5jb20wggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDMbVS29OSE5yB2AteXSHV+fvtDnD2hlkfBXQeLMHO/nf51lFUh0Ih0Zkyit/6fwDvwYKDbCDMrbvgCBbmHnaxl1QadBejRtvXefaWkfYrLmTG2hZuizjnijGWqB/wVMwcA0XIVEw2HD1yiXtDVv9kDMmKv9e9TNqg02raj7FxqwGf4vjefs8gt8DZKb2sG7reF8n9zbAGEg+TaRtAjmm3xd3wFgZBPakSDeDtxrRLASMhzifGYeHu0CEq66FlX4vwprL/1op1PLGTc15IZHMX625LAkEuo6fINlBqyX90zrv9mkJeyqKUb+m9BsoS6UjSXStPHsj/d28mxE4J36GrNAgMBAAGjggE2MIIBMjAdBgNVHQ4EFgQUIG5PT8/9501rZblXMe3TJTAXhkMwggEBBgNVHSMEgfkwgfaAFCBuT0/P/edNa2W5VzHt0yUwF4ZDoYHSpIHPMIHMMScwJQYDVQQDEx5HT1MgMjAxNSBDZXJ0aWZpY2F0ZSBBdXRob3JpdHkxCzAJBgNVBAYTAlVTMRMwEQYDVQQIEwpDYWxpZm9ybmlhMRUwEwYDVQQHEwxSZWR3b29kIENpdHkxHjAcBgNVBAoTFUVsZWN0cm9uaWMgQXJ0cywgSW5jLjEdMBsGA1UECxMUR2xvYmFsIE9ubGluZSBTdHVkaW8xKTAnBgkqhkiG9w0BCQEWGkdPU0RpcnR5c29ja1N1cHBvcnRAZWEuY29tggkAr40myNjFYNAwDAYDVR0TBAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAQEAPlq0C4darcuWmCaQsc7eJlXxF5rw/up+S+jquu6dH7KBMGcCQ62+67PT1SuH5f+ztL03Rxd1F3Qqt5NkQ+wkrw+whizH3QXGGHWfigPys1PhozW85flw66O/swjg9CPYFhw6azGiMZT3VjZOa5M9BS72Fq+GHaCFxrFdF7jyibT4DWHuti76/Qx9TZ/7ShkZhihBivGY8NbcZN5z604NSKgel04F0kzJpNlzoWZ4bPiV7Erf7KmEunzr1fWx2PKoBgiaPsz36TqkENRdwhkw9AJCn2aSnrA08J8h9ELfYrxuEq4gq2bxUXMw9RM3MjBVXlsyG0I+4scbXjp1Draz6g==";
@@ -76,9 +81,11 @@ public sealed class Bf1Blaze : IDisposable
     private DateTimeOffset _refusedUntil;
     private volatile bool _disposed;
     private bool _notOwned;
+    private readonly BlazeRosterGame _game;
 
-    public Bf1Blaze(Func<CancellationToken, Task<string?>> authCode, HttpClient? redirector = null, TimeProvider? time = null)
+    public BlazeRoster(BlazeRosterGame game, Func<CancellationToken, Task<string?>> authCode, HttpClient? redirector = null, TimeProvider? time = null)
     {
+        _game = game;
         _authCode = authCode;
         _redirector = redirector ?? SharedRedirector.Value;
         _time = time ?? TimeProvider.System;
@@ -145,17 +152,17 @@ public sealed class Bf1Blaze : IDisposable
                 await DropAsync().ConfigureAwait(false);
             }
         }
-        if (_notOwned) throw new BlazeException("This account doesn't own Battlefield 1, so its server won't list players.", NoEntitlement);
-        if (_time.GetUtcNow() < _refusedUntil) throw new BlazeException("Battlefield 1's server refused Snow a moment ago; trying again later.");
+        if (_notOwned) throw new BlazeException($"This account doesn't own {_game.Title}, so its server won't list players.", NoEntitlement);
+        if (_time.GetUtcNow() < _refusedUntil) throw new BlazeException($"{_game.Server} refused Snow a moment ago; trying again later.");
         var (host, port) = _instance ??= await LookUpAsync(token).ConfigureAwait(false);
-        var code = await _authCode(token).ConfigureAwait(false) ?? throw new BlazeException("EA gave no sign-in code for Battlefield 1.");
+        var code = await _authCode(token).ConfigureAwait(false) ?? throw new BlazeException($"EA gave no sign-in code for {_game.Title}.");
         Fire2Connection connection;
-        try { connection = new Fire2Connection(await TlsBlazeStream.OpenAsync(host, port, IsBlazeServer, token).ConfigureAwait(false), ServerName); }
+        try { connection = new Fire2Connection(await TlsBlazeStream.OpenAsync(host, port, IsBlazeServer, token).ConfigureAwait(false), _game.Server); }
         catch (Exception ex) when (ex is SocketException or AuthenticationException or IOException)
         {
             _instance = null;
             _refusedUntil = _time.GetUtcNow() + RetryAfter;
-            throw new BlazeException($"Couldn't connect to Battlefield 1's server ({ex.Message})", ex);
+            throw new BlazeException($"Couldn't connect to {_game.Server} ({ex.Message})", ex);
         }
         try
         {
@@ -271,7 +278,7 @@ public sealed class Bf1Blaze : IDisposable
         certificate is not null && string.Equals(Convert.ToHexString(SHA256.HashData(certificate.GetRawCertData())), RedirectorThumbprint, StringComparison.Ordinal);
 
     private Task<(string Host, int Port)> LookUpAsync(CancellationToken cancellationToken) =>
-        LookUpAsync(_redirector, ServiceName, "Battlefield 1", cancellationToken);
+        LookUpAsync(_redirector, _game.Service, _game.Title, cancellationToken);
 
     internal static HttpClient SharedRedirectorClient => SharedRedirector.Value;
 
