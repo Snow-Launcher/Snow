@@ -13,7 +13,7 @@ internal sealed class LauncherStarts(GameResolver resolver, Func<LaunchService> 
         var (args, problem) = LauncherJoinArgs.Clean(request.CommandLine);
         if (args is null)
         {
-            reporter.Warn($"A game asked Snow to start another game on a server, but {problem}, so Snow didn't start it.");
+            reporter.Warn($"A game asked Snow to start the game with content id {request.MultiplayerId} with \"{Shorten(request.CommandLine)}\", but {problem}, so Snow didn't start it.");
             return "Snow only starts a game to join a server.";
         }
         var profile = GameCatalogCache.KeyForContent(request.MultiplayerId) is { } key
@@ -24,10 +24,12 @@ internal sealed class LauncherStarts(GameResolver resolver, Func<LaunchService> 
             reporter.Warn($"A game asked Snow to start the game with content id {request.MultiplayerId}, which Snow doesn't know. Open it in Snow once, then try again.");
             return "Snow doesn't know that game.";
         }
-        reporter.Info($"Starting {profile.DisplayName} to join a server, as the game asked.");
+        reporter.Info($"Starting {profile.DisplayName} to join a server, as the game asked: {args}");
         _ = LaunchAsync(profile, args);
         return null;
     }
+
+    private static string Shorten(string text) => text.Length > 300 ? text[..300] + "..." : text;
 
     private async Task LaunchAsync(GameProfile profile, string args)
     {
