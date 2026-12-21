@@ -106,6 +106,7 @@ public class BlazeRosterTests
         Assert.Equal(["3", "2", "1"], ServerBrowser.BlazeCandidates("3", "2", accounts, new HashSet<string>()));
         Assert.Equal(["1", "3"], ServerBrowser.BlazeCandidates(null, "2", accounts, new HashSet<string> { "2" }));
         Assert.Equal(["2", "1", "3"], ServerBrowser.BlazeCandidates("4", "2", accounts, new HashSet<string>()));
+        Assert.Equal(["1", "3"], ServerBrowser.BlazeCandidates("2", "2", accounts, new HashSet<string>(), inGame: "2"));
     }
 
     [Fact]

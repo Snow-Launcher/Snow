@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Snow.Content.Servers;
 using Snow.Core.Auth;
+using Snow.Core.Platform;
 
 namespace Snow.App;
 
@@ -105,12 +106,16 @@ public sealed partial class ServerBrowser
     {
         var rosterGame = game == "bfv" ? BlazeRosterGame.Bfv : BlazeRosterGame.Bf1;
         var accounts = await _session.Store.ListAsync(cancellationToken).ConfigureAwait(false);
+        var active = _session.Store.GetActiveId();
+        var inGame = GameProcesses.IsRunning(game) ? active : null;
         List<string> candidates;
         lock (_gatewayLock)
         {
             var notOwned = _rosterNotOwned.TryGetValue(game, out var known) ? known : new HashSet<string>(StringComparer.Ordinal);
-            candidates = BlazeCandidates(_rosters.TryGetValue(game, out var open) ? open.Account : null, _session.Store.GetActiveId(), accounts, notOwned).ToList();
+            candidates = BlazeCandidates(_rosters.TryGetValue(game, out var open) ? open.Account : null, active, accounts, notOwned, inGame).ToList();
         }
+        if (candidates.Count == 0 && inGame is not null)
+            throw new BlazeException($"{GameName(game)} is running and signed in to EA's server with your account, which signs Snow out there. Its players show again after you close it.");
         foreach (var account in candidates)
         {
             BlazeRoster blaze;
@@ -128,6 +133,7 @@ public sealed partial class ServerBrowser
             {
                 return await blaze.PlayersAsync(gameId, cancellationToken).ConfigureAwait(false);
             }
+            catch (BlazeException ex) when (ex.ErrorCode == BlazeRoster.SignedOut && candidates[^1] != account) { }
             catch (BlazeException ex) when (ex.ErrorCode == BlazeRoster.NoEntitlement)
             {
                 lock (_gatewayLock)
@@ -140,9 +146,10 @@ public sealed partial class ServerBrowser
         return null;
     }
 
-    internal static IEnumerable<string> BlazeCandidates(string? connected, string? active, IEnumerable<AccountSummary> accounts, IReadOnlySet<string> notOwned)
+    internal static IEnumerable<string> BlazeCandidates(string? connected, string? active, IEnumerable<AccountSummary> accounts, IReadOnlySet<string> notOwned,
+        string? inGame = null)
     {
-        var usable = accounts.Where(a => (a.TokenValid || a.Renewable) && a.ReadError is null && !notOwned.Contains(a.Id)).Select(a => a.Id).ToList();
+        var usable = accounts.Where(a => (a.TokenValid || a.Renewable) && a.ReadError is null && !notOwned.Contains(a.Id) && a.Id != inGame).Select(a => a.Id).ToList();
         return new[] { connected, active }.OfType<string>().Where(usable.Contains).Concat(usable).Distinct(StringComparer.Ordinal);
     }
 

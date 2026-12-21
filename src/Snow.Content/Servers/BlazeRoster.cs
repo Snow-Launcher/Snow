@@ -16,6 +16,7 @@ public sealed record BlazeRosterGame(string Title, string Service, string Client
 public sealed class BlazeRoster : IDisposable
 {
     public const long NoEntitlement = 0x003f0001;
+    public const long SignedOut = 0x40040000;
     private const string GosCertificateAuthority = "MIIFVTCCBD2gAwIBAgIJAK+NJsjYxWDQMA0GCSqGSIb3DQEBCwUAMIHMMScwJQYDVQQDEx5HT1MgMjAxNSBDZXJ0aWZpY2F0ZSBBdXRob3JpdHkxCzAJBgNVBAYTAlVTMRMwEQYDVQQIEwpDYWxpZm9ybmlhMRUwEwYDVQQHEwxSZWR3b29kIENpdHkxHjAcBgNVBAoTFUVsZWN0cm9uaWMgQXJ0cywgSW5jLjEdMBsGA1UECxMUR2xvYmFsIE9ubGluZSBTdHVkaW8xKTAnBgkqhkiG9w0BCQEWGkdPU0RpcnR5c29ja1N1cHBvcnRAZWEuY29tMB4XDTE5MTAwNTE2NDAzNloXDTMwMDEwMTE2NDAzNlowgcwxJzAlBgNVBAMTHkdPUyAyMDE1IENlcnRpZmljYXRlIEF1dGhvcml0eTELMAkGA1UEBhMCVVMxEzARBgNVBAgTCkNhbGlmb3JuaWExFTATBgNVBAcTDFJlZHdvb2QgQ2l0eTEeMBwGA1UEChMVRWxlY3Ryb25pYyBBcnRzLCBJbmMuMR0wGwYDVQQLExRHbG9iYWwgT25saW5lIFN0dWRpbzEpMCcGCSqGSIb3DQEJARYaR09TRGlydHlzb2NrU3VwcG9ydEBlYS5jb20wggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDMbVS29OSE5yB2AteXSHV+fvtDnD2hlkfBXQeLMHO/nf51lFUh0Ih0Zkyit/6fwDvwYKDbCDMrbvgCBbmHnaxl1QadBejRtvXefaWkfYrLmTG2hZuizjnijGWqB/wVMwcA0XIVEw2HD1yiXtDVv9kDMmKv9e9TNqg02raj7FxqwGf4vjefs8gt8DZKb2sG7reF8n9zbAGEg+TaRtAjmm3xd3wFgZBPakSDeDtxrRLASMhzifGYeHu0CEq66FlX4vwprL/1op1PLGTc15IZHMX625LAkEuo6fINlBqyX90zrv9mkJeyqKUb+m9BsoS6UjSXStPHsj/d28mxE4J36GrNAgMBAAGjggE2MIIBMjAdBgNVHQ4EFgQUIG5PT8/9501rZblXMe3TJTAXhkMwggEBBgNVHSMEgfkwgfaAFCBuT0/P/edNa2W5VzHt0yUwF4ZDoYHSpIHPMIHMMScwJQYDVQQDEx5HT1MgMjAxNSBDZXJ0aWZpY2F0ZSBBdXRob3JpdHkxCzAJBgNVBAYTAlVTMRMwEQYDVQQIEwpDYWxpZm9ybmlhMRUwEwYDVQQHEwxSZWR3b29kIENpdHkxHjAcBgNVBAoTFUVsZWN0cm9uaWMgQXJ0cywgSW5jLjEdMBsGA1UECxMUR2xvYmFsIE9ubGluZSBTdHVkaW8xKTAnBgkqhkiG9w0BCQEWGkdPU0RpcnR5c29ja1N1cHBvcnRAZWEuY29tggkAr40myNjFYNAwDAYDVR0TBAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAQEAPlq0C4darcuWmCaQsc7eJlXxF5rw/up+S+jquu6dH7KBMGcCQ62+67PT1SuH5f+ztL03Rxd1F3Qqt5NkQ+wkrw+whizH3QXGGHWfigPys1PhozW85flw66O/swjg9CPYFhw6azGiMZT3VjZOa5M9BS72Fq+GHaCFxrFdF7jyibT4DWHuti76/Qx9TZ/7ShkZhihBivGY8NbcZN5z604NSKgel04F0kzJpNlzoWZ4bPiV7Erf7KmEunzr1fWx2PKoBgiaPsz36TqkENRdwhkw9AJCn2aSnrA08J8h9ELfYrxuEq4gq2bxUXMw9RM3MjBVXlsyG0I+4scbXjp1Draz6g==";
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(20);
     private static readonly TimeSpan PingAfter = TimeSpan.FromSeconds(45);
@@ -68,6 +69,11 @@ public sealed class BlazeRoster : IDisposable
             }
             Used();
             return ReadPlayers(reply, gameId);
+        }
+        catch (BlazeException ex) when (ex.ErrorCode == SignedOut)
+        {
+            await DropAsync().ConfigureAwait(false);
+            throw new BlazeException($"{_game.Title} signed in with this account elsewhere, which signed Snow out", SignedOut);
         }
         catch
         {

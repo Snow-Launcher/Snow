@@ -55,6 +55,11 @@ Checked live on 2026-12-19 with the active account, outside the game:
 - If EA changes the redirector certificate, BF1 shows no players until Snow is updated; the
   GOS 2015 authority expires in 2030.
 - On Windows the redirector needs TLS 1.1 (ADR 0151).
+- One account has one Blaze session per game: when BF1 signed in with the account Snow was using (2026-12-21), Snow's
+  connection kept answering pings but refused the players request with `0x40040000`, likely "authentication required".
+  `BlazeRoster` then drops the connection (`BlazeRoster.SignedOut`), and the next saved account is tried. While the
+  game (`bf1.exe`, `bfv.exe`) runs, Snow leaves the active account out, since signing it in again could sign the game
+  out; with no other account that owns the game, the server shows that its players come back once the game is closed.
 
 ## Where
 - `src/Snow.Content/Servers/BlazeRoster.cs` (`BlazeRoster`, `BlazeRosterGame`), `src/Snow.Content/Servers/BlazeChannel.cs` (`Fire2Connection`), `src/Snow.Content/Servers/Heat2.cs`
