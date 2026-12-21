@@ -92,6 +92,10 @@ public sealed partial class ServerBrowser
                 ? (FromBlaze(players), null)
                 : (Array.Empty<ServerPlayer>(), $"EA lists the players only to accounts that own {title}, and none of your saved accounts does.");
         }
+        catch (BlazeException ex) when (ex.ErrorCode == BlazeRoster.SignedOut)
+        {
+            return (Array.Empty<ServerPlayer>(), ex.Message.EndsWith('.') ? ex.Message : ex.Message + ". Open the server again in a moment to retry.");
+        }
         catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
         {
             reporter?.Info($"{title} players: EA's server didn't answer ({ex.Message}).");
@@ -114,8 +118,6 @@ public sealed partial class ServerBrowser
             var notOwned = _rosterNotOwned.TryGetValue(game, out var known) ? known : new HashSet<string>(StringComparer.Ordinal);
             candidates = BlazeCandidates(_rosters.TryGetValue(game, out var open) ? open.Account : null, active, accounts, notOwned, inGame).ToList();
         }
-        if (candidates.Count == 0 && inGame is not null)
-            throw new BlazeException($"{GameName(game)} is running and signed in to EA's server with your account, which signs Snow out there. Its players show again after you close it.");
         foreach (var account in candidates)
         {
             BlazeRoster blaze;
@@ -143,6 +145,8 @@ public sealed partial class ServerBrowser
                 }
             }
         }
+        if (inGame is not null)
+            throw new BlazeException($"{GameName(game)} is running and signed in to EA's server with your account, which signs Snow out there. Its players show again after you close it.", BlazeRoster.SignedOut);
         return null;
     }
 
