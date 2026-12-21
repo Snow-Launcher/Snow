@@ -75,6 +75,11 @@ internal static class LsxResponses
     public static string ErrorSuccess(string id, string sender) =>
         Wrap(id, new XElement("ErrorSuccess", new XAttribute("Code", 0), new XAttribute("Description", "")), sender);
 
+    public static string Failure(string id, string sender, string description) =>
+        Wrap(id, new XElement("ErrorSuccess", new XAttribute("Code", GeneralError), new XAttribute("Description", description)), sender);
+
+    private const int GeneralError = unchecked((int)0xA0000000);
+
     public static string ChunksInstalled(string id, string sender, XElement request) =>
         Wrap(id, new XElement("AreChunksInstalledResponse",
             new XAttribute("ItemId", request.Attribute("ItemId")?.Value ?? ""), new XAttribute("Installed", "true"),

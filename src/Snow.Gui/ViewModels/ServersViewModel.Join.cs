@@ -15,7 +15,7 @@ public sealed partial class ServersViewModel
         await _join.RunAsync(spectate ? "Getting ready to spectate" : "Getting ready to join", s.DisplayName, waiting: () => WaitingOn(s.Id), join: async (say, ct) =>
         {
             var profile = s.Game == "vu" ? null : await _resolver.ResolveAsync(s.Game, null, ct);
-            return await _host.JoinAsync(profile, s.Game, s.Id, spectate: spectate, cancellationToken: ct, reporter: say, password: password);
+            return await _host.JoinAsync(profile, s.Game, ServerBrowser.IsGatewayGame(s.Game) ? s.GameId ?? s.Id : s.Id, spectate: spectate, cancellationToken: ct, reporter: say, password: password);
         }, window: s.Game != "vu");
     }
 

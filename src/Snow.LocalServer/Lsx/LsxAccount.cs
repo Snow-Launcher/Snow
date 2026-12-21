@@ -38,7 +38,11 @@ public sealed record LsxAccount
     public Func<string, string>? GetLanguage { get; init; }
 
     public Func<string, LsxGameInfo?>? GetGameInfo { get; init; }
+
+    public Func<LsxStartGame, Task<string?>>? StartGameAsync { get; init; }
 }
+
+public sealed record LsxStartGame(string GameId, string MultiplayerId, string CommandLine);
 
 public sealed record LsxGameInfo(string DisplayName, string? InstalledVersion, IReadOnlyList<string> Languages);
 

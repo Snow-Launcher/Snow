@@ -148,7 +148,8 @@ public sealed class SnowHost : IAsyncDisposable
 
         _games = await _resolver.BuildBattlelogMapAsync(_reporter, cancellationToken).ConfigureAwait(false);
         var bridge = new LsxPresenceBridge(_play, _roster, _friends, _avatars, _wine, () => _battlelog.GameState, _reporter, _options.Verbose, _stop.Token);
-        _lsx = new LsxHost(bridge.Attach(_lsxAccounts.Create(_session, account, Games, _reporter)), _reporter, _options.Verbose);
+        var starts = new LauncherStarts(_resolver, () => Launcher, _reporter, _stop.Token);
+        _lsx = new LsxHost(starts.Attach(bridge.Attach(_lsxAccounts.Create(_session, account, Games, _reporter))), _reporter, _options.Verbose);
         Launcher = _launches.Create(_lsx);
         Launcher.GameStarted += (profile, dir) =>
         {

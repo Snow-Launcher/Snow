@@ -132,10 +132,9 @@ public sealed partial class ServerBrowser : IDisposable
 
     public static bool IsGatewayGame(string game) => game is "bf1" or "bfv";
 
-    public static string CantJoinYet(string game) =>
-        $"Snow can't join {GameName(game)} servers yet. Join from the Battlefield launcher.";
+    public static string? JoinId(GameServer server) => IsGatewayGame(server.Game) ? server.GameId : server.Guid;
 
-    public static bool CanJoin(GameServer server) => !IsGatewayGame(server.Game) && server.Guid is not null;
+    public static bool CanJoin(GameServer server) => JoinId(server) is not null;
 
     public static ServerIdKind KindOf(string id) =>
         id.Contains(':') ? ServerIdKind.Address : id.Length > 0 && id.All(char.IsAsciiDigit) ? ServerIdKind.GameId : ServerIdKind.Guid;

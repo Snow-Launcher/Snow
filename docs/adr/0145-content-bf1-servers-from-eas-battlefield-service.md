@@ -37,8 +37,7 @@ name, rank, latency and platoon, but no score, kills or squad.
   show the preset "Official". Selecting one loads the description, rotation and rules from `getServerDetails` and,
   at the same time, the players from BF1's Blaze server (ADR 0146). Players are shown by team with ping, ordered by
   rank; those loading in are "joining". If either part fails, the other is still shown.
-- Joining BF1 servers is off, in the app and the CLI, with a note to join from the Battlefield launcher: Snow doesn't answer
-  `StartGame` yet, and its contents haven't been seen (BF1 wasn't installed).
+- Joining BF1 servers starts BF1 with the server's `gameId` (ADR 0152).
 
 ## Consequences
 - The list needs a signed-in EA account and EA's service; there is no fallback source for BF1.

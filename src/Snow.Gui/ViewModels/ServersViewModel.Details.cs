@@ -164,7 +164,7 @@ public sealed partial class ServersViewModel
     public bool HasBattlelog => Selected?.Server is { } s && HasBattlelogPage(s);
 
     public string JoinText => Selected?.Server is not { } s ? "Join"
-        : !SelectedJoinable ? ServerBrowser.IsGatewayGame(s.Game) ? "Join in the Battlefield launcher" : "Can't join"
+        : !SelectedJoinable ? "Can't join"
         : JoiningSelected && _join.IsQueued ? _join.Position is { } p ? $"Leave queue · position {p}" : "Leave queue"
         : JoiningSelected ? "Joining ..."
         : s.Players < s.MaxPlayers ? "Join"

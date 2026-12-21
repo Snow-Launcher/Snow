@@ -266,6 +266,10 @@ public sealed class LsxServer : IDisposable
             case "GetWalletBalance": return LsxResponses.WalletBalance(id);
             case "GetSettings": return LsxResponses.Settings(id, Language(contentId));
             case "QueryContent": return LsxResponses.NoContent(id);
+            case "StartGame" when _account.StartGameAsync is { } start:
+                return await start(new LsxStartGame(Attr("GameId") ?? "", Attr("MultiplayerId") ?? "", Attr("CommandLine") ?? "")).ConfigureAwait(false) is { } problem
+                    ? LsxResponses.Failure(id, recipient, problem)
+                    : LsxResponses.ErrorSuccess(id, recipient);
 
             default:
                 ReportUnknown(name, inner, contentId);

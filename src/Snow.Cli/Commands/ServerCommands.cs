@@ -49,14 +49,11 @@ internal sealed class ServerCommands(LaunchServiceFactory launchFactory, ServerB
         var server = await FindServerAsync(serverBrowser, words.Skip(1).ToList(), cancellationToken);
         if (server is null) return 1;
         if (!join) { PrintServerDetails(await serverBrowser.GetDetailsAsync(server, ServerBookmarks.LastList(), ConsoleReporter.Instance, cancellationToken)); return 0; }
-        if (ServerBrowser.IsGatewayGame(server.Game))
+        if (ServerBrowser.JoinId(server) is not { } guid)
         {
-            Console.Error.WriteLine(ServerBrowser.CantJoinYet(server.Game));
-            return 1;
-        }
-        if (server.Guid is not { } guid)
-        {
-            Console.Error.WriteLine($"Snow can't join {server.DisplayName}: neither bflist.io nor Battlelog gave its server id.");
+            Console.Error.WriteLine(ServerBrowser.IsGatewayGame(server.Game)
+                ? $"Snow can't join {server.DisplayName}: EA's server list gave no game id for it."
+                : $"Snow can't join {server.DisplayName}: neither bflist.io nor Battlelog gave its server id.");
             return 1;
         }
         var password = CliSupport.ValueAfter(args, "--password") ?? CliSupport.ValueAfter(args, "--pw");

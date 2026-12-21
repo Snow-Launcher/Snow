@@ -32,7 +32,7 @@ internal sealed class DirectLauncher(LaunchContext context)
         return new PreparedLaunch(profile, install, new GameLaunchRequest
         {
             ExecutablePath = install.ExecutablePath,
-            CommandLine = install.LaunchParameters,
+            CommandLine = options.GameArgs is { Length: > 0 } gameArgs ? (install.LaunchParameters + " " + gameArgs).Trim() : install.LaunchParameters,
             AccessToken = token,
             PlayerName = account.DisplayName ?? "player",
             ContentId = profile.ContentId,
@@ -56,7 +56,7 @@ internal sealed class DirectLauncher(LaunchContext context)
         var account = (await context.Session.GetAccountAsync(cancellationToken).ConfigureAwait(false))!;
 
         if (OperatingSystem.IsWindows() && prepared.Request.SteamAppId is { Length: > 0 } steamAppId
-            && options.Profile is null && !options.FromSteam && options.Paused is null && !LaunchService.StartsThroughBattlelog(profile.Id) && context.Settings.LaunchViaSteam(profile.Id))
+            && options.Profile is null && options.GameArgs is null && !options.FromSteam && options.Paused is null && !LaunchService.StartsThroughBattlelog(profile.Id) && context.Settings.LaunchViaSteam(profile.Id))
             return await LaunchThroughSteamAsync(profile, prepared, steamAppId, reporter, cancellationToken).ConfigureAwait(false);
 
         if (!options.FromSteam) await context.Tools.StartSteamAsync(prepared.Install, reporter, cancellationToken).ConfigureAwait(false);

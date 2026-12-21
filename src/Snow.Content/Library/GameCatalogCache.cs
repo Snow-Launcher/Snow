@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Snow.Core.Game;
 
 namespace Snow.Content.Library;
 
@@ -39,6 +40,21 @@ public static class GameCatalogCache
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         return null;
+    }
+
+    public static string? KeyForContent(string contentId)
+    {
+        if (contentId.Length == 0) return null;
+        try
+        {
+            if (!Directory.Exists(Dir)) return null;
+            return Directory.EnumerateFiles(Dir, "*.json").Select(Path.GetFileNameWithoutExtension).OfType<string>()
+                .Where(key => !key.StartsWith("offer-", StringComparison.Ordinal))
+                .OrderBy(key => KnownGames.ByAlias(key) is null)
+                .ThenBy(key => key, StringComparer.Ordinal)
+                .FirstOrDefault(key => string.Equals(Load(key)?.ContentId, contentId, StringComparison.OrdinalIgnoreCase));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
     }
 
     public static GameCatalogEntry? LoadFresh(string key, TimeSpan maxAge)
