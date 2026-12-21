@@ -34,5 +34,19 @@ public class LauncherJoinArgsTests
     {
         Assert.Equal(LauncherJoinArgs.For("42", spectate: false), LauncherJoinArgs.Clean(LauncherJoinArgs.For("42", spectate: false)).Args);
         Assert.Contains("-role \"spectator\" -asSpectator \"true\"", LauncherJoinArgs.For("42", spectate: true), StringComparison.Ordinal);
+        Assert.EndsWith(" -serverPassword \"s3cr#t!\"", LauncherJoinArgs.For("42", spectate: false, "s3cr#t!"), StringComparison.Ordinal);
+        Assert.Equal(LauncherJoinArgs.For("42", spectate: false), LauncherJoinArgs.For("42", spectate: false, ""));
+    }
+
+    [Theory]
+    [InlineData("abc123", true)]
+    [InlineData("a.b_c!#$%", true)]
+    [InlineData("two words", false)]
+    [InlineData("pass-word", false)]
+    [InlineData("say\"hi", false)]
+    [InlineData("", false)]
+    public void Only_passwords_that_survive_the_command_line_are_passed(string password, bool passable)
+    {
+        Assert.Equal(passable, LauncherJoinArgs.IsPassablePassword(password));
     }
 }

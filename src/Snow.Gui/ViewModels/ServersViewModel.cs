@@ -213,9 +213,7 @@ public sealed partial class ServersViewModel : ObservableObject, IDisposable
     public bool SelectedIsCurrent => Selected?.IsCurrent == true;
 
     public string? JoinTip => SelectedIsCurrent ? "You're already on this server."
-        : !SelectedJoinable ? Selected?.Server is { } s && ServerBrowser.IsGatewayGame(s.Game)
-            ? "Snow can't join this server: EA's server list gave no game id for it."
-            : "Snow can't join this server: neither bflist.io nor Battlelog gave its server id."
+        : !SelectedJoinable && Selected?.Server is { } s ? $"Snow can't join this server: {ServerBrowser.CantJoin(s)}"
         : null;
 
     private bool SelectedJoinable => Selected?.Server is not { } s || ServerBrowser.CanJoin(s);

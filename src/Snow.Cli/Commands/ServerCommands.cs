@@ -51,9 +51,7 @@ internal sealed class ServerCommands(LaunchServiceFactory launchFactory, ServerB
         if (!join) { PrintServerDetails(await serverBrowser.GetDetailsAsync(server, ServerBookmarks.LastList(), ConsoleReporter.Instance, cancellationToken)); return 0; }
         if (ServerBrowser.JoinId(server) is not { } guid)
         {
-            Console.Error.WriteLine(ServerBrowser.IsGatewayGame(server.Game)
-                ? $"Snow can't join {server.DisplayName}: EA's server list gave no game id for it."
-                : $"Snow can't join {server.DisplayName}: neither bflist.io nor Battlelog gave its server id.");
+            Console.Error.WriteLine($"Snow can't join {server.DisplayName}: {ServerBrowser.CantJoin(server)}");
             return 1;
         }
         var password = CliSupport.ValueAfter(args, "--password") ?? CliSupport.ValueAfter(args, "--pw");

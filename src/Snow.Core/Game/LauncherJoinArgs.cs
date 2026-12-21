@@ -7,11 +7,14 @@ public static partial class LauncherJoinArgs
 {
     private static readonly HashSet<string> Allowed = new(StringComparer.OrdinalIgnoreCase)
     {
-        "gameId", "gameMode", "role", "asSpectator", "parentSessinId", "parentSessionId", "joinWithParty",
+        "gameId", "gameMode", "role", "asSpectator", "parentSessinId", "parentSessionId", "joinWithParty", "serverPassword",
     };
 
-    public static string For(string gameId, bool spectate) =>
-        $"-gameId \"{gameId}\" -gameMode \"MP\" -role \"{(spectate ? "spectator" : "soldier")}\" -asSpectator \"{(spectate ? "true" : "false")}\" -joinWithParty \"false\"";
+    public static string For(string gameId, bool spectate, string? password = null) =>
+        $"-gameId \"{gameId}\" -gameMode \"MP\" -role \"{(spectate ? "spectator" : "soldier")}\" -asSpectator \"{(spectate ? "true" : "false")}\" -joinWithParty \"false\""
+        + (string.IsNullOrEmpty(password) ? "" : $" -serverPassword \"{password}\"");
+
+    public static bool IsPassablePassword(string password) => PassablePassword().IsMatch(password);
 
     public static bool IsGameId(string? id) => id is { Length: > 0 and < 21 } && id.All(char.IsAsciiDigit);
 
@@ -40,4 +43,7 @@ public static partial class LauncherJoinArgs
 
     [GeneratedRegex(@"\s*-([A-Za-z]{1,32})(?:\s+""([A-Za-z0-9_.-]{0,64})"")?(?=\s|$)")]
     private static partial Regex Flag();
+
+    [GeneratedRegex(@"^[!#-,.-~]{1,64}$")]
+    private static partial Regex PassablePassword();
 }

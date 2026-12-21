@@ -21,7 +21,7 @@ Checked live on 2026-12-19 with the active account (which owns Battlefield V), o
   `Bfv` (`casablanca`, `sparta-gw-bfv.battlelog.com`). Each has its own session; the server browser keeps one per game
   for the active account.
 - `bfv` joins the server browser (desktop app for accounts that own Battlefield V, `snow servers bfv`, the site API) the
-  way `bf1` did: no IP and no ping. Joining starts BFV with the server's `gameId` (ADR 0152).
+  way `bf1` did: no IP and no ping. Snow doesn't join BFV servers: BFV ignores a server it's started for (ADR 0152).
 - A server without a `guid` is keyed by its `gameId`.
 - BFV details show the description, rotation and rules (players: see Consequences).
 

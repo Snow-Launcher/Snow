@@ -29,6 +29,16 @@ public class ServerBrowserTests
         Assert.Equal(("g", true), (withGuid.Guid, ServerBrowser.CanJoin(withGuid)));
     }
 
+    [Fact]
+    public void Battlefield_1_joins_by_game_id_and_Battlefield_V_not_at_all()
+    {
+        var bf1 = ServerBrowser.Merge("bf4", new[] { Bf("") }).Single() with { Game = "bf1", GameId = "11635471460433" };
+        Assert.Equal("11635471460433", ServerBrowser.JoinId(bf1));
+        var bfv = bf1 with { Game = "bfv" };
+        Assert.False(ServerBrowser.CanJoin(bfv));
+        Assert.Contains("inside Battlefield V", ServerBrowser.CantJoin(bfv), StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("1.2.3.4:25200", ServerIdKind.Address)]
     [InlineData("11630729290914", ServerIdKind.GameId)]

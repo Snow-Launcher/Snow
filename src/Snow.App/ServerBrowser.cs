@@ -132,7 +132,14 @@ public sealed partial class ServerBrowser : IDisposable
 
     public static bool IsGatewayGame(string game) => game is "bf1" or "bfv";
 
-    public static string? JoinId(GameServer server) => IsGatewayGame(server.Game) ? server.GameId : server.Guid;
+    public static string? JoinId(GameServer server) => server.Game == "bfv" ? null : IsGatewayGame(server.Game) ? server.GameId : server.Guid;
+
+    public static string CantJoin(GameServer server) => server.Game switch
+    {
+        "bfv" => "Battlefield V ignores a server it's started for, so join from inside Battlefield V.",
+        _ when IsGatewayGame(server.Game) => "EA's server list gave no game id for it.",
+        _ => "neither bflist.io nor Battlelog gave its server id.",
+    };
 
     public static bool CanJoin(GameServer server) => JoinId(server) is not null;
 

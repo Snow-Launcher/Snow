@@ -68,11 +68,22 @@ public sealed class LaunchService
     public Task<bool> JoinAsync(GameProfile profile, string guid, string? password, string role, bool viaEaApp, bool verbose,
         IReporter reporter, string? friendPersonaId = null, CancellationToken cancellationToken = default) =>
         ServerBrowser.IsGatewayGame(profile.Id)
-            ? JoinByGameIdAsync(profile, guid, role, verbose, reporter, cancellationToken)
+            ? JoinByGameIdAsync(profile, guid, password, role, verbose, reporter, cancellationToken)
             : _battlelog.JoinAsync(profile, guid, password, role, viaEaApp, verbose, reporter, friendPersonaId, cancellationToken);
 
-    private async Task<bool> JoinByGameIdAsync(GameProfile profile, string gameId, string role, bool verbose, IReporter reporter, CancellationToken cancellationToken)
+    private async Task<bool> JoinByGameIdAsync(GameProfile profile, string gameId, string? password, string role, bool verbose, IReporter reporter,
+        CancellationToken cancellationToken)
     {
+        if (profile.Id == "bfv")
+        {
+            reporter.Warn("Battlefield V ignores a server it's started for, so join from inside Battlefield V.");
+            return false;
+        }
+        if (!string.IsNullOrEmpty(password) && !LauncherJoinArgs.IsPassablePassword(password))
+        {
+            reporter.Warn($"Snow can't hand this password to {profile.DisplayName}: it starts the game with it, and spaces, quotes and dashes don't survive that. Join from the game's own server browser.");
+            return false;
+        }
         if (!LauncherJoinArgs.IsGameId(gameId))
         {
             reporter.Warn($"Snow can't join this {profile.DisplayName} server: EA's server list gave no game id for it.");
@@ -83,7 +94,7 @@ public sealed class LaunchService
             reporter.Warn($"{profile.DisplayName} is already running. Close it first, or join from its own server browser.");
             return false;
         }
-        return await _direct.LaunchAsync(profile, new LaunchOptions(Verbose: verbose, GameArgs: LauncherJoinArgs.For(gameId, role == "spectator")), reporter, cancellationToken)
+        return await _direct.LaunchAsync(profile, new LaunchOptions(Verbose: verbose, GameArgs: LauncherJoinArgs.For(gameId, role == "spectator", password)), reporter, cancellationToken)
             .ConfigureAwait(false);
     }
 
