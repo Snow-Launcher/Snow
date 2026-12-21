@@ -54,7 +54,7 @@ Checked live on 2026-12-19 with the active account, outside the game:
 - Queued players' names and platoon tags aren't shown (gametools.network had both).
 - If EA changes the redirector certificate, BF1 shows no players until Snow is updated; the
   GOS 2015 authority expires in 2030.
-- Not yet checked on Windows.
+- On Windows the redirector needs TLS 1.1 (ADR 0151).
 
 ## Where
 - `src/Snow.Content/Servers/BlazeRoster.cs` (`BlazeRoster`, `BlazeRosterGame`), `src/Snow.Content/Servers/BlazeChannel.cs` (`Fire2Connection`), `src/Snow.Content/Servers/Heat2.cs`

@@ -31,14 +31,20 @@ internal sealed class TlsBlazeStream : IBlazeStream
         _ssl = ssl;
     }
 
-    public static async Task<TlsBlazeStream> OpenAsync(string host, int port, RemoteCertificateValidationCallback trust, CancellationToken cancellationToken)
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Security", "CA5397", Justification = "EA's redirectors send MD5-signed certificates, which SChannel refuses under TLS 1.2; see ADR 0151.")]
+    internal static SslProtocols Md5SignedProtocols => OperatingSystem.IsWindows() ? (SslProtocols)0x3C0 : SslProtocols.Tls12;
+
+    public static Task<TlsBlazeStream> OpenAsync(string host, int port, RemoteCertificateValidationCallback trust, CancellationToken cancellationToken) =>
+        OpenAsync(host, port, trust, SslProtocols.Tls12, cancellationToken);
+
+    public static async Task<TlsBlazeStream> OpenAsync(string host, int port, RemoteCertificateValidationCallback trust, SslProtocols protocols, CancellationToken cancellationToken)
     {
         var tcp = new TcpClient();
         try
         {
             await tcp.ConnectAsync(host, port, cancellationToken).ConfigureAwait(false);
             var ssl = new SslStream(tcp.GetStream(), leaveInnerStreamOpen: false);
-            try { await ssl.AuthenticateAsClientAsync(Options(host, trust), cancellationToken).ConfigureAwait(false); }
+            try { await ssl.AuthenticateAsClientAsync(Options(host, trust, protocols), cancellationToken).ConfigureAwait(false); }
             catch
             {
                 await ssl.DisposeAsync().ConfigureAwait(false);
@@ -56,12 +62,12 @@ internal sealed class TlsBlazeStream : IBlazeStream
     public static RemoteCertificateValidationCallback Trusting(BlazeAuthority authority, string host) =>
         (_, certificate, _, _) => certificate is not null && authority.Trusts(certificate as X509Certificate2 ?? new X509Certificate2(certificate), host, DateTimeOffset.UtcNow);
 
-    internal static SslClientAuthenticationOptions Options(string host, RemoteCertificateValidationCallback trust)
+    internal static SslClientAuthenticationOptions Options(string host, RemoteCertificateValidationCallback trust, SslProtocols protocols)
     {
         var options = new SslClientAuthenticationOptions
         {
             TargetHost = host,
-            EnabledSslProtocols = SslProtocols.Tls12,
+            EnabledSslProtocols = protocols,
             RemoteCertificateValidationCallback = trust,
         };
         if (!OperatingSystem.IsWindows()) options.CipherSuitesPolicy = Ciphers();

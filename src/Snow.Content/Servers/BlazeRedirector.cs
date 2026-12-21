@@ -20,7 +20,11 @@ internal static class BlazeRedirector
         var handler = new SocketsHttpHandler
         {
             PooledConnectionLifetime = TimeSpan.FromMinutes(5),
-            SslOptions = { RemoteCertificateValidationCallback = (_, certificate, _, _) => IsRedirector(certificate) },
+            SslOptions =
+            {
+                EnabledSslProtocols = TlsBlazeStream.Md5SignedProtocols,
+                RemoteCertificateValidationCallback = (_, certificate, _, _) => IsRedirector(certificate),
+            },
         };
         return new HttpClient(handler) { Timeout = Timeout };
     });
@@ -74,7 +78,7 @@ internal static class BlazeRedirector
         try
         {
             await using var redirector = new Fire1Connection(await TlsBlazeStream.OpenAsync(Fire1Host, Fire1Port,
-                TlsBlazeStream.Trusting(BlazeAuthority.Otg3, Fire1Host), token).ConfigureAwait(false), "EA's redirector");
+                TlsBlazeStream.Trusting(BlazeAuthority.Otg3, Fire1Host), TlsBlazeStream.Md5SignedProtocols, token).ConfigureAwait(false), "EA's redirector");
             var reply = await redirector.CallAsync(5, 1, new Heat2Writer().String("BSDK", sdk).String("CLNT", title).Int("CLTP", 0)
                 .String("CSKU", "").String("CVER", version).String("DSDK", "8.14.0.0").String("ENV", "prod").Int("LOC", 0x656e5553)
                 .String("NAME", service).String("PLAT", "Windows").String("PROF", "standardSecure_v3").ToArray(), token).ConfigureAwait(false);
