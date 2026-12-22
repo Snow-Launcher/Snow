@@ -21,9 +21,17 @@ public enum JoinStatus
 
 public sealed record JoinOutcome(JoinStatus Status, string Message, string? ServerName = null);
 
+public sealed record JoinTarget(string GameId, string? Name, bool HasPassword);
+
+internal sealed class BattlelogRequestException(string message, string? reason) : InvalidOperationException(message)
+{
+    public string? Reason { get; } = reason;
+}
+
 public sealed class JoinService
 {
     private const int Pc = 1, Mp = 1;
+    private const string UnknownServer = "SERVER_INFO_NOT_FOUND";
 
     private static readonly Dictionary<string, int> Roles = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -42,7 +50,8 @@ public sealed class JoinService
     public async Task<JoinOutcome> JoinAsync(
         string serverGuid, string? password, string role,
         Func<string, CancellationToken, Task> launch, CancellationToken cancellationToken,
-        string? friendPersonaId = null, bool gameRunning = false, IProgress<string>? progress = null)
+        string? friendPersonaId = null, bool gameRunning = false, IProgress<string>? progress = null,
+        Func<CancellationToken, Task<JoinTarget?>>? findElsewhere = null)
     {
         var roleName = Roles.ContainsKey(role) ? role.ToLowerInvariant() : "soldier";
         var roleNum = Roles.GetValueOrDefault(roleName, 1);
@@ -50,11 +59,9 @@ public sealed class JoinService
         var http = _session.Http;
 
         _queueServerGuid = serverGuid;
-        var show = await GetJsonAsync(http, $"{host}/{_section}/servers/show/pc/{serverGuid}/x/?json=1&join=true", cancellationToken);
-        var server = show.GetProperty("data").TryGetProperty("server", out var s) ? s : show.GetProperty("data");
-        var gameId = Str(server, "gameId") ?? throw new InvalidOperationException("Server info had no game id.");
-        var serverName = Str(server, "name");
-        var hasPassword = IsTruthy(server, "hasPassword");
+        if (await FindTargetAsync(http, $"{host}/{_section}/servers/show/pc/{serverGuid}/x/?json=1&join=true", findElsewhere, cancellationToken)
+            is not var (gameId, serverName, hasPassword))
+            return new JoinOutcome(JoinStatus.Failed, "Battlelog doesn't know this server, and EA's server list doesn't have it right now. Try another server, or this one later.");
 
         if (!string.IsNullOrEmpty(password))
         {
@@ -140,6 +147,24 @@ public sealed class JoinService
 
         await launch(cmd, cancellationToken);
         return new JoinOutcome(JoinStatus.Launched, "Reserved a slot; launching.", serverName);
+    }
+
+    internal static async Task<JoinTarget?> FindTargetAsync(HttpClient http, string showUrl,
+        Func<CancellationToken, Task<JoinTarget?>>? findElsewhere, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var show = await GetJsonAsync(http, showUrl, cancellationToken).ConfigureAwait(false);
+            var server = show.GetProperty("data").TryGetProperty("server", out var s) ? s : show.GetProperty("data");
+            return new JoinTarget(Str(server, "gameId") ?? throw new InvalidOperationException("Server info had no game id."),
+                Str(server, "name"), IsTruthy(server, "hasPassword"));
+        }
+        catch (BattlelogRequestException ex)
+        {
+            if (findElsewhere is not null && await findElsewhere(cancellationToken).ConfigureAwait(false) is { } found) return found;
+            if (ex.Reason == UnknownServer) return null;
+            throw;
+        }
     }
 
     internal static (string Id, string Name)? InvitePersona(JsonElement reservation)
@@ -329,13 +354,14 @@ public sealed class JoinService
         {
             res = await http.SendAsync(Ajax(HttpMethod.Get, url), cancellationToken).ConfigureAwait(false);
             text = (await res.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false)).Trim();
-            if (res.IsSuccessStatusCode || attempt == 3 || !Transient(res.StatusCode)) break;
+            if (res.IsSuccessStatusCode || attempt == 3 || !Transient(res.StatusCode) || TryMessage(text) == UnknownServer) break;
             res.Dispose();
             await Task.Delay(TimeSpan.FromSeconds(attempt), cancellationToken).ConfigureAwait(false);
         }
         if (!res.IsSuccessStatusCode)
         {
-            throw new InvalidOperationException($"Battlelog request failed (HTTP {(int)res.StatusCode}).");
+            var reason = TryMessage(text);
+            throw new BattlelogRequestException($"Battlelog request failed (HTTP {(int)res.StatusCode}{(reason is null ? "" : $", {reason}")}).", reason);
         }
         foreach (var candidate in new[] { text, Regex.Replace(text, @"^[\w$.]*\(\s*|\s*\)\s*;?$", "") })
         {

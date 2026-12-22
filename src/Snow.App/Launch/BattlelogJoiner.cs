@@ -5,7 +5,7 @@ using Snow.Core.Game;
 
 namespace Snow.App;
 
-internal sealed class BattlelogJoiner(LaunchContext context)
+internal sealed class BattlelogJoiner(LaunchContext context, ServerBrowser? servers = null)
 {
     private static readonly TimeSpan StartupGrace = TimeSpan.FromSeconds(8);
 
@@ -96,7 +96,8 @@ internal sealed class BattlelogJoiner(LaunchContext context)
                     { QueueTotal = numbers.Count > 1 ? numbers[1] : null });
             });
             var outcome = await new JoinService(session, section).JoinAsync(guid, password, role, launch, cancellationToken,
-                friendPersonaId, gameRunning: wasRunning, progress: queue).ConfigureAwait(false);
+                friendPersonaId, gameRunning: wasRunning, progress: queue,
+                findElsewhere: ct => FindInEasListAsync(section, guid, reporter, ct)).ConfigureAwait(false);
             var where = outcome.ServerName is null ? "" : $" [{outcome.ServerName}]";
             joinReporter?.Join(outcome.Status == JoinStatus.Launched
                 ? new JoinUpdate(wasRunning ? JoinStage.Switching : JoinStage.Launching, outcome.ServerName, profile.DisplayName) { Game = section, ServerGuid = guid }
@@ -125,6 +126,13 @@ internal sealed class BattlelogJoiner(LaunchContext context)
             ownLsx?.Dispose();
             stub?.Dispose();
         }
+    }
+
+    private async Task<JoinTarget?> FindInEasListAsync(string game, string guid, IReporter reporter, CancellationToken cancellationToken)
+    {
+        if (servers is null || await servers.FindJoinTargetAsync(game, guid, cancellationToken).ConfigureAwait(false) is not { } target) return null;
+        reporter.Info($"Battlelog has no page for this server; joining with the game id from EA's server list ({target.GameId}).");
+        return target;
     }
 
     private static List<int> NumbersIn(string message) =>

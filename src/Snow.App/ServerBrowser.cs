@@ -116,6 +116,13 @@ public sealed partial class ServerBrowser : IDisposable
         }
     }
 
+    internal async Task<JoinTarget?> FindJoinTargetAsync(string game, string guid, CancellationToken cancellationToken) =>
+        HasBlazeList(game) ? JoinTargetIn(await BlazeListAsync(game, null, cancellationToken).ConfigureAwait(false), guid) : null;
+
+    internal static JoinTarget? JoinTargetIn(IReadOnlyList<BlazeServer> servers, string guid) =>
+        servers.FirstOrDefault(b => string.Equals(b.Guid, guid, StringComparison.OrdinalIgnoreCase)) is { } found
+            ? new JoinTarget(found.GameId.ToString(CultureInfo.InvariantCulture), found.Name, found.Password) : null;
+
     private static async Task<IReadOnlyList<BflistServer>> BflistAsync(string game, List<string> problems, CancellationToken cancellationToken)
     {
         try

@@ -18,11 +18,11 @@ public sealed class LaunchService
     private readonly BattlelogJoiner _battlelog;
     private readonly VuLauncher _vu;
 
-    public LaunchService(SnowSession session, GameResolver resolver, CloudSaves cloud, LaunchTools tools, LsxHost? sharedLsx = null)
+    public LaunchService(SnowSession session, GameResolver resolver, CloudSaves cloud, LaunchTools tools, LsxHost? sharedLsx = null, ServerBrowser? servers = null)
     {
         _context = new LaunchContext(session, resolver, cloud, tools, sharedLsx);
         _direct = new DirectLauncher(_context);
-        _battlelog = new BattlelogJoiner(_context);
+        _battlelog = new BattlelogJoiner(_context, servers);
         _vu = new VuLauncher(_context);
     }
 
