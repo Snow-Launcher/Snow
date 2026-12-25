@@ -56,10 +56,12 @@ public sealed class Avatar : Border
     private void Show()
     {
         var source = Source;
+        var hasImage = source?.HasImage == true;
         _initial.Text = source?.Initial ?? "";
-        Background = Brush.Parse(source?.Color ?? "#3A5A86");
+        _initial.IsVisible = !hasImage;
+        Background = hasImage ? null : Brush.Parse(source?.Color ?? "#3A5A86");
         _image.Source = source?.Image;
-        _image.IsVisible = source?.HasImage == true;
+        _image.IsVisible = hasImage;
         if (VisualRoot is not null) source?.Load();
     }
 }

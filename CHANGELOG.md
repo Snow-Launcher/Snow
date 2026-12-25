@@ -12,6 +12,7 @@
 - **The log now says how each join ended.** When a game stops, the log records whether you reached the server or it closed while connecting without a reason, so the Battlefield 3 join crashes that leave no error are countable instead of silent.
 - **Shorter game tabs on the Servers page.** They now say BF3, BF4, BFH, BF1, BFV and VU, so all of them fit in one row. Point at one for its full name.
 - **"Add as friend" has its own icon** in the player menu, instead of the same one as "Friends and games".
+- **No more letters over offline friends' pictures.** The letter meant for friends without a picture showed through the faded ones.
 - **Better server filters on the website.** You can now filter by mode, map, region and server size, and reset everything with one click. Unknown ranks and pings show a dash.
 - **Separate server and player search.** A Servers | Players switch sits next to the search box on the Servers page. Searching servers matches the name, map and mode only, so a clan tag no longer turns up servers where some player's name contains it. Searching players lists the servers they're on, opens the server straight away when there's only one, and marks the player there. Battlefield 1 and V lists don't name their players, so the switch only shows for the other games.
 - **Sort the server list.** The filters now start with Sort by: players, name, map or ping. It's kept per game, and Reset leaves it alone.
