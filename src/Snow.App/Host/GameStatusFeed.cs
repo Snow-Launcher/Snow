@@ -56,6 +56,8 @@ internal sealed class GameStatusFeed
         try
         {
             var removal = new RemovalWatch();
+            var join = new JoinWatch();
+            string? where = null;
             var watcher = new GameWatcher(game.PipeName, game.ProcessName, game.DisplayName, StatePipeRelay.For(game.Id, _reporter));
             watcher.Event += e =>
             {
@@ -63,6 +65,8 @@ internal sealed class GameStatusFeed
                 if (e.Kind != "state" || GameStatus.Parse(e.Detail, e.At) is not { } status) return;
                 _latest[game.Id] = status;
                 if (status.Error is not null) _lastError[game.Id] = status;
+                join.Saw(status);
+                where ??= _play.Sessions.FirstOrDefault(s => s.Game.Id == game.Id)?.Server is { } sp ? sp.ServerName ?? sp.Server : null;
                 _reporter.Info($"{game.DisplayName}: {status.State ?? $"{status.ErrorCode} ({status.Error})"}");
                 if (removal.NeedsNotice(status, joinCardShows: !_play.IsFromBattlelog(game.Id)))
                 {
@@ -71,6 +75,7 @@ internal sealed class GameStatusFeed
                 }
             };
             await watcher.RunAsync(cts.Token).ConfigureAwait(false);
+            if (join.Summary(where ?? game.DisplayName) is { } outcome) _reporter.Info(outcome);
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or OperationCanceledException) { }
         finally
