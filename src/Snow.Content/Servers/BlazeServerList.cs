@@ -43,18 +43,20 @@ public sealed class BlazeServerList : IDisposable
 
     private readonly Game _game;
     private readonly TimeProvider _time;
+    private readonly Func<bool> _gameRunning;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private IReadOnlyList<BlazeServer>? _last;
     private DateTimeOffset _lastAt;
     private DateTimeOffset _refusedUntil;
 
-    private BlazeServerList(Game game, TimeProvider? time)
+    private BlazeServerList(Game game, Func<bool> gameRunning, TimeProvider? time)
     {
         _game = game;
+        _gameRunning = gameRunning;
         _time = time ?? TimeProvider.System;
     }
 
-    public static BlazeServerList Bf3(Func<CancellationToken, Task<Bf3SignIn?>> signIn, TimeProvider? time = null)
+    public static BlazeServerList Bf3(Func<CancellationToken, Task<Bf3SignIn?>> signIn, Func<bool> gameRunning, TimeProvider? time = null)
     {
         var client = new Client("Battlefield 3", "battlefield-3-pc", "3.15.0.0", "1.6.0.1");
         return new BlazeServerList(new Game(client, "69", "Battlelog gave no Battlefield 3 sign-in token.",
@@ -63,27 +65,27 @@ public sealed class BlazeServerList : IDisposable
                 await Ssl3Connection.OpenAsync(host, port, c => BlazeAuthority.Otg3.Trusts(c, host, DateTimeOffset.UtcNow), token).ConfigureAwait(false), client.Server),
             1, 0x32,
             async token => await signIn(token).ConfigureAwait(false) is { } s
-                ? new Heat2Writer().String("AUTH", s.Token).Int("PID", s.PersonaId).Int("TYPE", 2).ToArray() : null), time);
+                ? new Heat2Writer().String("AUTH", s.Token).Int("PID", s.PersonaId).Int("TYPE", 2).ToArray() : null), gameRunning, time);
     }
 
-    public static BlazeServerList Bf4(Func<CancellationToken, Task<string?>> authCode, TimeProvider? time = null)
+    public static BlazeServerList Bf4(Func<CancellationToken, Task<string?>> authCode, Func<bool> gameRunning, TimeProvider? time = null)
     {
         var client = new Client("Battlefield 4", "battlefield-4-pc", "13.3.1.8.0", "1");
         return new BlazeServerList(new Game(client, "4901", "EA gave no sign-in code for Battlefield 4.",
             token => BlazeRedirector.Fire1LookUpAsync(client.Service, client.Title, client.Sdk, client.Version, client.Server, token),
             async (host, port, token) => new Fire1Connection(
                 await TlsBlazeStream.OpenAsync(host, port, TlsBlazeStream.Trusting(BlazeAuthority.Gos2013, host), token).ConfigureAwait(false), client.Server),
-            0x23, 0x0a, AuthCodeLogin(authCode)), time);
+            0x23, 0x0a, AuthCodeLogin(authCode)), gameRunning, time);
     }
 
-    public static BlazeServerList Bfh(Func<CancellationToken, Task<string?>> authCode, TimeProvider? time = null)
+    public static BlazeServerList Bfh(Func<CancellationToken, Task<string?>> authCode, Func<bool> gameRunning, TimeProvider? time = null)
     {
         var client = new Client("Battlefield Hardline", "battlefield-havana-pc", "13.3.1.8.0", "1");
         return new BlazeServerList(new Game(client, "14211", "EA gave no sign-in code for Battlefield Hardline.",
             token => BlazeRedirector.LookUpAsync(BlazeRedirector.SharedClient, client.Service, client.Title, token),
             async (host, port, token) => new Fire2Connection(
                 await TlsBlazeStream.OpenAsync(host, port, TlsBlazeStream.Trusting(BlazeAuthority.Gos2013, host), token).ConfigureAwait(false), client.Server),
-            0x23, 0x0a, AuthCodeLogin(authCode)), time);
+            0x23, 0x0a, AuthCodeLogin(authCode)), gameRunning, time);
     }
 
     private static Func<CancellationToken, Task<byte[]?>> AuthCodeLogin(Func<CancellationToken, Task<string?>> authCode) =>
@@ -98,11 +100,13 @@ public sealed class BlazeServerList : IDisposable
         try
         {
             if (_last is { } kept && _time.GetUtcNow() - _lastAt < KeepFor) return kept;
+            if (_gameRunning()) return WhilePlaying();
             if (_time.GetUtcNow() < _refusedUntil) throw new BlazeException($"{_game.Client.Server} refused Snow's sign-in a moment ago; trying again later.");
             var login = await _game.Login(token).ConfigureAwait(false) ?? throw new BlazeException(_game.NoLogin);
             var (host, port) = await _game.LookUp(token).ConfigureAwait(false);
             await using var connection = await OpenAsync(host, port, token).ConfigureAwait(false);
             await connection.CallAsync(9, 7, PreAuth(_game.Client), token).ConfigureAwait(false);
+            if (_gameRunning()) return WhilePlaying();
             try { await connection.CallAsync(_game.LoginComponent, _game.LoginCommand, login, token).ConfigureAwait(false); }
             catch (BlazeException)
             {
@@ -123,6 +127,9 @@ public sealed class BlazeServerList : IDisposable
             _gate.Release();
         }
     }
+
+    private IReadOnlyList<BlazeServer> WhilePlaying() =>
+        _last ?? throw new BlazeException($"{_game.Client.Title} is running, and signing in for the list would disconnect it");
 
     public void Dispose() => _gate.Dispose();
 

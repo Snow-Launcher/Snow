@@ -40,7 +40,13 @@ EA app for.
   when a game lists at least two teams. Teams still come from keeper or bflist.io.
 - bflist.io's player count is kept; servers only in Blaze count connected players, as for BF3.
 
+- Snow never signs in to a game's Blaze server while that game runs on this PC (BF3, BF4 and Hardline). EA keeps one
+  session per account: a second BF4 sign-in made the server close the first connection, and Hardline's server signed
+  the first one out. The check runs before the lookup and again right before the sign-in. Meanwhile Snow keeps the last
+  Blaze list, or shows bflist.io alone if it has none.
+
 ## Consequences
+- A game running on another PC with the same account isn't seen, so an open Servers page here can still disconnect it.
 - A BF4 or Hardline list without an EA sign-in falls back to bflist.io alone, with a note in the list's problems.
 - If EA renews the certificates with another authority or the games' versions change, the Blaze part stops and the
   list falls back to bflist.io alone.

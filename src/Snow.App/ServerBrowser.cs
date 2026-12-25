@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Snow.Content.Servers;
 using Snow.Core.Battlelog;
+using Snow.Core.Platform;
 
 namespace Snow.App;
 
@@ -74,11 +75,12 @@ public sealed partial class ServerBrowser : IDisposable
                 _blazeListsAccount = account;
             }
             if (_blazeLists.TryGetValue(game, out var known)) return known;
+            bool Running() => GameProcesses.IsRunning(game);
             BlazeServerList? created = game switch
             {
-                "bf3" => BlazeServerList.Bf3(Bf3SignInAsync),
-                "bf4" => BlazeServerList.Bf4(token => _session.GetAuthCodeForAsync(account, BlazeServerList.Bf4ClientId, token)),
-                "bfh" => BlazeServerList.Bfh(token => _session.GetAuthCodeForAsync(account, BlazeServerList.BfhClientId, token)),
+                "bf3" => BlazeServerList.Bf3(Bf3SignInAsync, Running),
+                "bf4" => BlazeServerList.Bf4(token => _session.GetAuthCodeForAsync(account, BlazeServerList.Bf4ClientId, token), Running),
+                "bfh" => BlazeServerList.Bfh(token => _session.GetAuthCodeForAsync(account, BlazeServerList.BfhClientId, token), Running),
                 _ => null,
             };
             if (created is not null) _blazeLists[game] = created;

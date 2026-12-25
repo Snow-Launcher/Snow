@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- **Fixed: Battlefield 3, Battlefield 4 and Hardline could lose their connection while Snow's Servers page was open.** Since 0.3.0, Snow signed in to the game's server with your account every time it refreshed the list, and EA allows one sign-in per account, so your game got disconnected. Snow no longer signs in there while that game is running.
+
 ## 0.3.0
 
 - **The download speed limit holds steadily.** Before, only the average was right: with many small files, traffic kept jumping up to your full line speed, as if there were no limit.

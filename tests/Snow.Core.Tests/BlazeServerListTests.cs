@@ -27,6 +27,20 @@ public class BlazeServerListTests
     }
 
     [Fact]
+    public async Task WhileTheGameRuns_SnowDoesNotSignIn()
+    {
+        var asked = 0;
+        Task<string?> Code(CancellationToken token) { asked++; return Task.FromResult<string?>(null); }
+        Task<Bf3SignIn?> SignIn(CancellationToken token) { asked++; return Task.FromResult<Bf3SignIn?>(null); }
+        BlazeServerList[] lists = [BlazeServerList.Bf3(SignIn, () => true), BlazeServerList.Bf4(Code, () => true), BlazeServerList.Bfh(Code, () => true)];
+        foreach (var list in lists)
+        {
+            using (list) Assert.Contains("is running", (await Assert.ThrowsAsync<BlazeException>(() => list.ListAsync())).Message);
+        }
+        Assert.Equal(0, asked);
+    }
+
+    [Fact]
     public void Otg3_RejectsATamperedOrSelfSignedCertificate()
     {
         var der = Certificate("diceprodblapp-08");
