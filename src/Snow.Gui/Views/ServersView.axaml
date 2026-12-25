@@ -125,14 +125,14 @@
             </StackPanel>
           </Button>
         </Grid>
-        <Border Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="3" HorizontalAlignment="Left">
+        <Border Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="3">
           <ItemsControl ItemsSource="{Binding Games}">
             <ItemsControl.ItemsPanel>
-              <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+              <ItemsPanelTemplate><UniformGrid Rows="1" ColumnSpacing="2" /></ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:ServerGameChoice">
-                <RadioButton Theme="{StaticResource Segment}" GroupName="ServerGame" Content="{Binding Label}" IsChecked="{Binding IsChecked}" ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}" Margin="0,0,2,0" />
+                <RadioButton Theme="{StaticResource Segment}" GroupName="ServerGame" Content="{Binding Label}" IsChecked="{Binding IsChecked}" ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
