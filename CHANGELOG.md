@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.4
+## 0.3.0
 
 - **The download speed limit holds steadily.** Before, only the average was right: with many small files, traffic kept jumping up to your full line speed, as if there were no limit.
 - **A low download speed limit no longer makes files start over.** At 2 MB/s, for example, a big file could get almost no data next to the others, restart every minute or so and finally fail.
@@ -15,6 +15,7 @@
 - **"Add as friend" has its own icon** in the player menu, instead of the same one as "Friends and games".
 - **No more letters over offline friends' pictures.** The letter meant for friends without a picture showed through the faded ones.
 - **Better server filters on the website.** You can now filter by mode, map, region and server size, and reset everything with one click. Unknown ranks and pings show a dash.
+- **The website's top links no longer overlap on narrow phones.** On very small screens the header now shows just the logo, so Download, Servers and GitHub stay apart.
 - **Separate server and player search.** A Servers | Players switch sits next to the search box on the Servers page. Searching servers matches the name, map and mode only, so a clan tag no longer turns up servers where some player's name contains it. Searching players lists the servers they're on, opens the server straight away when there's only one, and marks the player there. Battlefield 1 and V lists don't name their players, so the switch only shows for the other games.
 - **Sort the server list.** The filters now start with Sort by: players, name, map or ping. It's kept per game, and Reset leaves it alone.
 - **A shorter filter panel.** Each map pack folds into one line; packs where you've hidden maps start open.
