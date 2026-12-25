@@ -62,6 +62,9 @@ public sealed partial class ServerBrowser : IDisposable
 
     public static bool HasBlazeList(string game) => game is "bf3" or "bf4" or "bfh";
 
+    private static bool IsGameRunning(string game) =>
+        GameProcesses.IsRunning(game) || (game is "bf4" or "bfh" && GameProcesses.IsRunning(game + "_x86"));
+
     private BlazeServerList? BlazeListClient(string game)
     {
         var account = _session.Store.GetActiveId();
@@ -75,7 +78,7 @@ public sealed partial class ServerBrowser : IDisposable
                 _blazeListsAccount = account;
             }
             if (_blazeLists.TryGetValue(game, out var known)) return known;
-            bool Running() => GameProcesses.IsRunning(game);
+            bool Running() => IsGameRunning(game);
             BlazeServerList? created = game switch
             {
                 "bf3" => BlazeServerList.Bf3(Bf3SignInAsync, Running),

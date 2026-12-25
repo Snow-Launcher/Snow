@@ -106,7 +106,15 @@ public class BlazeRosterTests
         Assert.Equal(["3", "2", "1"], ServerBrowser.BlazeCandidates("3", "2", accounts, new HashSet<string>()));
         Assert.Equal(["1", "3"], ServerBrowser.BlazeCandidates(null, "2", accounts, new HashSet<string> { "2" }));
         Assert.Equal(["2", "1", "3"], ServerBrowser.BlazeCandidates("4", "2", accounts, new HashSet<string>()));
-        Assert.Equal(["1", "3"], ServerBrowser.BlazeCandidates("2", "2", accounts, new HashSet<string>(), inGame: "2"));
+    }
+
+    [Fact]
+    public async Task WhileTheGameRuns_SnowDoesNotSignIn()
+    {
+        var asked = 0;
+        using var roster = new BlazeRoster(BlazeRosterGame.Bf1, _ => { asked++; return Task.FromResult<string?>(null); }, () => true);
+        Assert.Equal(BlazeRoster.GameRunning, (await Assert.ThrowsAsync<BlazeException>(() => roster.PlayersAsync(1))).ErrorCode);
+        Assert.Equal(0, asked);
     }
 
     [Fact]

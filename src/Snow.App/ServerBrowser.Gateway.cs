@@ -92,7 +92,7 @@ public sealed partial class ServerBrowser
                 ? (FromBlaze(players), null)
                 : (Array.Empty<ServerPlayer>(), $"EA lists the players only to accounts that own {title}, and none of your saved accounts does.");
         }
-        catch (BlazeException ex) when (ex.ErrorCode == BlazeRoster.SignedOut)
+        catch (BlazeException ex) when (ex.ErrorCode is BlazeRoster.SignedOut or BlazeRoster.GameRunning)
         {
             return (Array.Empty<ServerPlayer>(), ex.Message.EndsWith('.') ? ex.Message : ex.Message + ". Open the server again in a moment to retry.");
         }
@@ -111,12 +111,11 @@ public sealed partial class ServerBrowser
         var rosterGame = game == "bfv" ? BlazeRosterGame.Bfv : BlazeRosterGame.Bf1;
         var accounts = await _session.Store.ListAsync(cancellationToken).ConfigureAwait(false);
         var active = _session.Store.GetActiveId();
-        var inGame = GameProcesses.IsRunning(game) ? active : null;
         List<string> candidates;
         lock (_gatewayLock)
         {
             var notOwned = _rosterNotOwned.TryGetValue(game, out var known) ? known : new HashSet<string>(StringComparer.Ordinal);
-            candidates = BlazeCandidates(_rosters.TryGetValue(game, out var open) ? open.Account : null, active, accounts, notOwned, inGame).ToList();
+            candidates = BlazeCandidates(_rosters.TryGetValue(game, out var open) ? open.Account : null, active, accounts, notOwned).ToList();
         }
         foreach (var account in candidates)
         {
@@ -126,7 +125,7 @@ public sealed partial class ServerBrowser
                 if (!_rosters.TryGetValue(game, out var open) || open.Account != account)
                 {
                     open.Roster?.Dispose();
-                    open = (new BlazeRoster(rosterGame, token => _session.GetAuthCodeForAsync(account, rosterGame.ClientId, token)), account);
+                    open = (new BlazeRoster(rosterGame, token => _session.GetAuthCodeForAsync(account, rosterGame.ClientId, token), () => IsGameRunning(game)), account);
                     _rosters[game] = open;
                 }
                 blaze = open.Roster;
@@ -145,15 +144,12 @@ public sealed partial class ServerBrowser
                 }
             }
         }
-        if (inGame is not null)
-            throw new BlazeException($"{GameName(game)} is running and signed in to EA's server with your account, which signs Snow out there. Its players show again after you close it.", BlazeRoster.SignedOut);
         return null;
     }
 
-    internal static IEnumerable<string> BlazeCandidates(string? connected, string? active, IEnumerable<AccountSummary> accounts, IReadOnlySet<string> notOwned,
-        string? inGame = null)
+    internal static IEnumerable<string> BlazeCandidates(string? connected, string? active, IEnumerable<AccountSummary> accounts, IReadOnlySet<string> notOwned)
     {
-        var usable = accounts.Where(a => (a.TokenValid || a.Renewable) && a.ReadError is null && !notOwned.Contains(a.Id) && a.Id != inGame).Select(a => a.Id).ToList();
+        var usable = accounts.Where(a => (a.TokenValid || a.Renewable) && a.ReadError is null && !notOwned.Contains(a.Id)).Select(a => a.Id).ToList();
         return new[] { connected, active }.OfType<string>().Where(usable.Contains).Concat(usable).Distinct(StringComparer.Ordinal);
     }
 

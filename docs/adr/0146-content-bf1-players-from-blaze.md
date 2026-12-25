@@ -58,8 +58,9 @@ Checked live on 2026-12-19 with the active account, outside the game:
 - One account has one Blaze session per game: when BF1 signed in with the account Snow was using (2026-12-21), Snow's
   connection kept answering pings but refused the players request with `0x40040000`, likely "authentication required".
   `BlazeRoster` then drops the connection (`BlazeRoster.SignedOut`), and the next saved account is tried. While the
-  game (`bf1.exe`, `bfv.exe`) runs, Snow leaves the active account out, since signing it in again could sign the game
-  out; with no other account that owns the game, the server shows that its players come back once the game is closed.
+  game (`bf1.exe`, `bfv.exe`) runs, Snow signs in with no account at all: the game may run with an account other than
+  the one active in Snow, and signing that one in again could sign the game out. The server shows that its players
+  come back once the game is closed. BF3, BF4 and Hardline follow the same rule (ADR 0150).
 
 ## Where
 - `src/Snow.Content/Servers/BlazeRoster.cs` (`BlazeRoster`, `BlazeRosterGame`), `src/Snow.Content/Servers/BlazeChannel.cs` (`Fire2Connection`), `src/Snow.Content/Servers/Heat2.cs`

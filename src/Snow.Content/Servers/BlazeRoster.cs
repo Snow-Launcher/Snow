@@ -17,6 +17,7 @@ public sealed class BlazeRoster : IDisposable
 {
     public const long NoEntitlement = 0x003f0001;
     public const long SignedOut = 0x40040000;
+    public const long GameRunning = -1;
     private const string GosCertificateAuthority = "MIIFVTCCBD2gAwIBAgIJAK+NJsjYxWDQMA0GCSqGSIb3DQEBCwUAMIHMMScwJQYDVQQDEx5HT1MgMjAxNSBDZXJ0aWZpY2F0ZSBBdXRob3JpdHkxCzAJBgNVBAYTAlVTMRMwEQYDVQQIEwpDYWxpZm9ybmlhMRUwEwYDVQQHEwxSZWR3b29kIENpdHkxHjAcBgNVBAoTFUVsZWN0cm9uaWMgQXJ0cywgSW5jLjEdMBsGA1UECxMUR2xvYmFsIE9ubGluZSBTdHVkaW8xKTAnBgkqhkiG9w0BCQEWGkdPU0RpcnR5c29ja1N1cHBvcnRAZWEuY29tMB4XDTE5MTAwNTE2NDAzNloXDTMwMDEwMTE2NDAzNlowgcwxJzAlBgNVBAMTHkdPUyAyMDE1IENlcnRpZmljYXRlIEF1dGhvcml0eTELMAkGA1UEBhMCVVMxEzARBgNVBAgTCkNhbGlmb3JuaWExFTATBgNVBAcTDFJlZHdvb2QgQ2l0eTEeMBwGA1UEChMVRWxlY3Ryb25pYyBBcnRzLCBJbmMuMR0wGwYDVQQLExRHbG9iYWwgT25saW5lIFN0dWRpbzEpMCcGCSqGSIb3DQEJARYaR09TRGlydHlzb2NrU3VwcG9ydEBlYS5jb20wggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDMbVS29OSE5yB2AteXSHV+fvtDnD2hlkfBXQeLMHO/nf51lFUh0Ih0Zkyit/6fwDvwYKDbCDMrbvgCBbmHnaxl1QadBejRtvXefaWkfYrLmTG2hZuizjnijGWqB/wVMwcA0XIVEw2HD1yiXtDVv9kDMmKv9e9TNqg02raj7FxqwGf4vjefs8gt8DZKb2sG7reF8n9zbAGEg+TaRtAjmm3xd3wFgZBPakSDeDtxrRLASMhzifGYeHu0CEq66FlX4vwprL/1op1PLGTc15IZHMX625LAkEuo6fINlBqyX90zrv9mkJeyqKUb+m9BsoS6UjSXStPHsj/d28mxE4J36GrNAgMBAAGjggE2MIIBMjAdBgNVHQ4EFgQUIG5PT8/9501rZblXMe3TJTAXhkMwggEBBgNVHSMEgfkwgfaAFCBuT0/P/edNa2W5VzHt0yUwF4ZDoYHSpIHPMIHMMScwJQYDVQQDEx5HT1MgMjAxNSBDZXJ0aWZpY2F0ZSBBdXRob3JpdHkxCzAJBgNVBAYTAlVTMRMwEQYDVQQIEwpDYWxpZm9ybmlhMRUwEwYDVQQHEwxSZWR3b29kIENpdHkxHjAcBgNVBAoTFUVsZWN0cm9uaWMgQXJ0cywgSW5jLjEdMBsGA1UECxMUR2xvYmFsIE9ubGluZSBTdHVkaW8xKTAnBgkqhkiG9w0BCQEWGkdPU0RpcnR5c29ja1N1cHBvcnRAZWEuY29tggkAr40myNjFYNAwDAYDVR0TBAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAQEAPlq0C4darcuWmCaQsc7eJlXxF5rw/up+S+jquu6dH7KBMGcCQ62+67PT1SuH5f+ztL03Rxd1F3Qqt5NkQ+wkrw+whizH3QXGGHWfigPys1PhozW85flw66O/swjg9CPYFhw6azGiMZT3VjZOa5M9BS72Fq+GHaCFxrFdF7jyibT4DWHuti76/Qx9TZ/7ShkZhihBivGY8NbcZN5z604NSKgel04F0kzJpNlzoWZ4bPiV7Erf7KmEunzr1fWx2PKoBgiaPsz36TqkENRdwhkw9AJCn2aSnrA08J8h9ELfYrxuEq4gq2bxUXMw9RM3MjBVXlsyG0I+4scbXjp1Draz6g==";
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(20);
     private static readonly TimeSpan PingAfter = TimeSpan.FromSeconds(45);
@@ -26,6 +27,7 @@ public sealed class BlazeRoster : IDisposable
     private static readonly Lazy<X509Certificate2> Authority = new(() => X509CertificateLoader.LoadCertificate(Convert.FromBase64String(GosCertificateAuthority)));
 
     private readonly Func<CancellationToken, Task<string?>> _authCode;
+    private readonly Func<bool> _gameRunning;
     private readonly HttpClient _redirector;
     private readonly TimeProvider _time;
     private readonly SemaphoreSlim _gate = new(1, 1);
@@ -38,10 +40,11 @@ public sealed class BlazeRoster : IDisposable
     private bool _notOwned;
     private readonly BlazeRosterGame _game;
 
-    public BlazeRoster(BlazeRosterGame game, Func<CancellationToken, Task<string?>> authCode, HttpClient? redirector = null, TimeProvider? time = null)
+    public BlazeRoster(BlazeRosterGame game, Func<CancellationToken, Task<string?>> authCode, Func<bool> gameRunning, HttpClient? redirector = null, TimeProvider? time = null)
     {
         _game = game;
         _authCode = authCode;
+        _gameRunning = gameRunning;
         _redirector = redirector ?? BlazeRedirector.SharedClient;
         _time = time ?? TimeProvider.System;
         _idle = _time.CreateTimer(_ => CloseIdle(), null, System.Threading.Timeout.InfiniteTimeSpan, System.Threading.Timeout.InfiniteTimeSpan);
@@ -56,6 +59,11 @@ public sealed class BlazeRoster : IDisposable
         try
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
+            if (_gameRunning())
+            {
+                await DropAsync().ConfigureAwait(false);
+                throw WhilePlaying();
+            }
             var body = new Heat2Writer().IntList("GIDL", gameId).ToArray();
             var reused = _connection is not null;
             var connection = await ConnectedAsync(token).ConfigureAwait(false);
@@ -126,19 +134,23 @@ public sealed class BlazeRoster : IDisposable
         }
         try
         {
+            if (_gameRunning()) throw WhilePlaying();
             await connection.CallAsync(1, 10, new Heat2Writer().String("AUTH", code).EmptyBlob("EXTB").Int("EXTI", 0).ToArray(), token).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
             await connection.DisposeAsync().ConfigureAwait(false);
             if (ex is BlazeException { ErrorCode: NoEntitlement }) _notOwned = true;
-            else if (ex is BlazeException) _refusedUntil = _time.GetUtcNow() + RetryAfter;
+            else if (ex is BlazeException { ErrorCode: not GameRunning }) _refusedUntil = _time.GetUtcNow() + RetryAfter;
             throw;
         }
         _connection = connection;
         Used();
         return connection;
     }
+
+    private BlazeException WhilePlaying() =>
+        new($"{_game.Title} is running, and EA allows one sign-in per account, so Snow stays signed out. Its players show again after you close it.", GameRunning);
 
     private void Used()
     {
