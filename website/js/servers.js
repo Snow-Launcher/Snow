@@ -6,6 +6,14 @@
   const TEAM_COLORS = ['var(--accent)', 'var(--warn)', '#3FB6A8', '#A78BFA'];
   const narrow = matchMedia('(max-width: 760px)');
 
+  const DEFAULTS = { players: true, free: false, open: false, favs: false, region: '', size: '' };
+  const SIZES = {
+    16: { label: 'Up to 16', fits: n => n <= 16 },
+    32: { label: '17 to 32', fits: n => n > 16 && n <= 32 },
+    64: { label: '33 to 64', fits: n => n > 32 && n <= 64 },
+    more: { label: 'Over 64', fits: n => n > 64 },
+  };
+
   const params = new URLSearchParams(location.search);
   const state = {
     game: S.GAMES[params.get('game')] ? params.get('game') : 'bf4',
@@ -14,7 +22,7 @@
     source: null,
     problems: [],
     snow: { running: false },
-    filters: { players: true, free: false, open: false, favs: false, region: '', sort: 'players' },
+    filters: { ...DEFAULTS, sort: 'players', byGame: {} },
     favourites: new Set(),
     loadId: 0,
   };
@@ -22,6 +30,9 @@
   try {
     const saved = JSON.parse(localStorage.getItem('snow-server-filters') || 'null');
     if (saved) Object.assign(state.filters, saved);
+    if (!state.filters.byGame || typeof state.filters.byGame !== 'object') state.filters.byGame = {};
+    state.filters.region = S.regionName(state.filters.region);
+    if (!SIZES[state.filters.size]) state.filters.size = '';
   } catch { }
   try {
     const saved = JSON.parse(localStorage.getItem('snow-server-favourites') || '[]');
@@ -37,6 +48,8 @@
     else state.favourites.add(key);
     try { localStorage.setItem('snow-server-favourites', JSON.stringify([...state.favourites])); } catch { }
   }
+
+  const CHIPS = { 'f-players': 'players', 'f-free': 'free', 'f-open': 'open', 'f-favs': 'favs' };
 
   const SORTS = {
     players: (a, b) => b.players - a.players || a.name.localeCompare(b.name),
@@ -85,26 +98,65 @@
       `<a class="btn small primary" href="./#download">Get Snow</a>`;
   }
 
+  const picks = () => (state.filters.byGame[state.game] ??= { mode: '', map: '' });
+
   function visible() {
     const q = $('q').value.trim().toLowerCase();
     const f = state.filters;
+    const { mode, map } = picks();
     return state.servers.filter(s =>
       (!f.players || s.players > 0) &&
       (!f.free || s.players < s.maxPlayers) &&
       (!f.open || !s.password) &&
       (!f.favs || isFav(s)) &&
-      (!f.region || s.region === f.region) &&
+      (!f.region || S.regionName(s.region) === f.region) &&
+      (!f.size || SIZES[f.size].fits(s.maxPlayers)) &&
+      (!mode || s.mode === mode) &&
+      (!map || s.mapLabel === map) &&
       (!q || `${s.name} ${s.mapLabel} ${s.mode}`.toLowerCase().includes(q)))
       .sort((a, b) => (isFav(b) - isFav(a)) || (SORTS[f.sort] || SORTS.players)(a, b));
   }
 
-  function renderRegions() {
-    const select = $('f-region');
-    const regions = [...new Set(state.servers.map(s => s.region).filter(Boolean))].sort();
-    const names = { EU: 'Europe', NAm: 'North America', US: 'North America', SAm: 'South America', Asia: 'Asia', OC: 'Oceania', AF: 'Africa' };
-    select.innerHTML = '<option value="">All regions</option>' +
-      regions.map(r => `<option value="${esc(r)}">${esc(names[r] || r)}</option>`).join('');
-    select.value = regions.includes(state.filters.region) ? state.filters.region : '';
+  function fillSelect(id, all, options, value) {
+    const select = $(id);
+    const html = `<option value="">${all}</option>` + options.map(([v, label]) => `<option value="${esc(v)}">${esc(label)}</option>`).join('');
+    if (select.dataset.html !== html) {
+      select.innerHTML = html;
+      select.dataset.html = html;
+    }
+    select.value = value;
+    select.classList.toggle('on', !!value);
+  }
+
+  function renderFilters() {
+    const f = state.filters;
+    const { mode, map } = picks();
+    const known = (values, picked) => [...new Set([...values, picked].filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' })).map(v => [v, v]);
+    fillSelect('f-mode', 'All modes', known(state.servers.map(s => s.mode), mode), mode);
+    fillSelect('f-map', 'All maps', known(state.servers.map(s => s.mapLabel), map), map);
+    fillSelect('f-region', 'All regions', known(state.servers.map(s => S.regionName(s.region)), f.region), f.region);
+    fillSelect('f-size', 'Any size', ['16', '32', '64', 'more'].map(k => [k, SIZES[k].label]), f.size);
+    for (const [id, key] of Object.entries(CHIPS)) $(id).setAttribute('aria-pressed', String(!!f[key]));
+    const count = [mode, map, f.region, f.size].filter(Boolean).length;
+    $('f-count').textContent = count || '';
+    $('f-count').hidden = !count;
+    $('f-reset').hidden = !count && !$('q').value.trim() && Object.keys(DEFAULTS).every(k => f[k] === DEFAULTS[k]);
+  }
+
+  function changeFilters(change) {
+    change(state.filters);
+    remember();
+    renderFilters();
+    renderList();
+  }
+
+  function clearFilters(overrides = {}) {
+    $('q').value = '';
+    changeFilters(f => {
+      Object.assign(f, DEFAULTS, overrides);
+      f.byGame[state.game] = { mode: '', map: '' };
+    });
   }
 
   function renderList() {
@@ -114,7 +166,7 @@
     if (!list.length) {
       $('rows').innerHTML = state.loading ? '' : state.filters.favs && !state.favourites.size
         ? '<li class="empty"><strong>No favourites yet.</strong>Tap the star next to a server to keep it here.</li>'
-        : `<li class="empty"><strong>No servers match.</strong>Try fewer filters${state.filters.players ? ', or show empty servers' : ''}.</li>`;
+        : `<li class="empty"><strong>No servers match.</strong>${total ? '<button type="button" class="btn small" data-show-all>Show all servers</button>' : ''}</li>`;
       return list;
     }
     $('rows').innerHTML = list.map(s => {
@@ -133,14 +185,16 @@
     return state.servers.find(s => s.guid === state.selected) || null;
   }
 
+  const NONE = '<span class="none">–</span>';
+
   function playerRows(players) {
     return players.map(p => `<tr>
-      <td>${p.rank ?? ''}</td>
+      <td>${p.rank ?? NONE}</td>
       <td class="name">${esc(p.name)}${p.squad ? `<small>${esc(p.squad)}</small>` : ''}</td>
       <td>${p.score.toLocaleString('en-US')}</td>
       <td class="kd">${p.kills}</td>
       <td class="kd">${p.deaths}</td>
-      <td class="${p.ping > 100 ? 'slow' : ''}">${p.ping ?? ''}</td>
+      <td class="${p.ping > 100 ? 'slow' : ''}">${p.ping ?? NONE}</td>
     </tr>`).join('');
   }
 
@@ -296,7 +350,7 @@
 
   function renderAll({ keepDetail } = {}) {
     renderSource();
-    renderRegions();
+    renderFilters();
     const list = renderList();
     if (!state.selected && list.length && !narrow.matches) {
       state.selected = list[0].guid;
@@ -360,22 +414,23 @@
     b.setAttribute('aria-selected', String(b.dataset.game === state.game));
     b.addEventListener('click', () => setGame(b.dataset.game));
   }
-  const chips = { 'f-players': 'players', 'f-free': 'free', 'f-open': 'open', 'f-favs': 'favs' };
-  for (const [id, key] of Object.entries(chips)) {
-    const chip = $(id);
-    chip.setAttribute('aria-pressed', String(!!state.filters[key]));
-    chip.addEventListener('click', () => {
-      state.filters[key] = !state.filters[key];
-      chip.setAttribute('aria-pressed', String(state.filters[key]));
-      remember();
-      renderList();
-    });
-  }
-  $('f-region').addEventListener('change', event => { state.filters.region = event.target.value; remember(); renderList(); });
+  for (const [id, key] of Object.entries(CHIPS)) $(id).addEventListener('click', () => changeFilters(f => { f[key] = !f[key]; }));
+  for (const key of ['region', 'size']) $(`f-${key}`).addEventListener('change', event => changeFilters(f => { f[key] = event.target.value; }));
+  for (const key of ['mode', 'map']) $(`f-${key}`).addEventListener('change', event => changeFilters(() => { picks()[key] = event.target.value; }));
+  $('f-more').addEventListener('click', () => {
+    const open = $('filters').hidden;
+    $('filters').hidden = !open;
+    $('f-more').setAttribute('aria-expanded', String(open));
+  });
+  $('f-reset').addEventListener('click', () => clearFilters());
   $('f-sort').value = SORTS[state.filters.sort] ? state.filters.sort : 'players';
   $('f-sort').addEventListener('change', event => { state.filters.sort = event.target.value; remember(); renderList(); });
-  $('q').addEventListener('input', () => renderList());
+  $('q').addEventListener('input', () => { renderFilters(); renderList(); });
   $('rows').addEventListener('click', event => {
+    if (event.target.closest('[data-show-all]')) {
+      clearFilters({ players: false });
+      return;
+    }
     const star = event.target.closest('button[data-fav]');
     if (star) {
       const server = state.servers.find(s => s.guid === star.dataset.fav);

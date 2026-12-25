@@ -132,7 +132,7 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:ServerGameChoice">
-                <RadioButton Theme="{StaticResource Segment}" GroupName="ServerGame" Content="{Binding Label}" IsChecked="{Binding IsChecked}" Margin="0,0,2,0" />
+                <RadioButton Theme="{StaticResource Segment}" GroupName="ServerGame" Content="{Binding Label}" IsChecked="{Binding IsChecked}" ToolTip.Tip="{Binding Name}" AutomationProperties.Name="{Binding Name}" Margin="0,0,2,0" />
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>

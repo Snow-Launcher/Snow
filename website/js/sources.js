@@ -40,8 +40,8 @@
     trainingstd: 'Training', bflag: 'Conquest',
   };
 
-  const REGIONS = { EU: 'Europe', NAm: 'North America', US: 'North America', SAm: 'South America', Asia: 'Asia',
-    OC: 'Oceania', AF: 'Africa', AC: 'Antarctica' };
+  const REGIONS = { EU: 'Europe', NAm: 'North America', NA: 'North America', US: 'North America', SAm: 'South America', SA: 'South America',
+    Asia: 'Asia', AS: 'Asia', OC: 'Oceania', AF: 'Africa', Afr: 'Africa', AC: 'Antarctica' };
 
   const MAP_CDN = 'https://cdn.battlelog.com/bl-cdn/cdnprefix/develop-20260605/public/base';
   const HARDLINE_CDN = 'https://eaassets-a.akamaihd.net/battlelog/bb/bfh/gamedata/levels/imagelargewide';
@@ -284,9 +284,10 @@
     return url.href;
   }
 
+  const regionName = region => REGIONS[region] || region || '';
+
   function regionLabel(s) {
-    const r = REGIONS[s.region] || s.region || '';
-    return [r, s.country].filter(Boolean).join(' · ');
+    return [regionName(s.region), s.country].filter(Boolean).join(' · ');
   }
 
   function escape(text) {
@@ -296,7 +297,7 @@
   window.Snow = {
     GAMES, SOURCES, RELEASES, GUID, snowStatus, listServers, serverDetail, findServer, joinLink, battlelogLink, shareLink,
     savedPassword, rememberPassword,
-    regionLabel, mapImage, modeLabel, escape,
+    regionName, regionLabel, mapImage, modeLabel, escape,
     normalize: { fromBflist, fromSnow, fromGametools, snowDetail },
   };
 })();

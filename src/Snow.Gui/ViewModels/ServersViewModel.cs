@@ -7,9 +7,10 @@ namespace Snow.Gui.ViewModels;
 
 public sealed partial class ServersViewModel : ObservableObject, IDisposable
 {
-    private static readonly Dictionary<string, string> Names = new()
+    private static readonly Dictionary<string, (string Short, string Full)> Names = new()
     {
-        ["bf3"] = "Battlefield 3", ["bf4"] = "Battlefield 4", ["bfh"] = "Hardline", ["bf1"] = "Battlefield 1", ["bfv"] = "Battlefield V", ["vu"] = "Venice Unleashed",
+        ["bf3"] = ("BF3", "Battlefield 3"), ["bf4"] = ("BF4", "Battlefield 4"), ["bfh"] = ("BFH", "Battlefield Hardline"),
+        ["bf1"] = ("BF1", "Battlefield 1"), ["bfv"] = ("BFV", "Battlefield V"), ["vu"] = ("VU", "Venice Unleashed"),
     };
 
     private readonly ServerListCache _cache;
@@ -85,7 +86,7 @@ public sealed partial class ServersViewModel : ObservableObject, IDisposable
         var games = ServerBrowser.Games.Where(g => wanted.Contains(g) && Owns(owned, g)).ToList();
         if (Games.Select(g => g.Id).SequenceEqual(games)) return;
         Games.Clear();
-        foreach (var g in games) Games.Add(new ServerGameChoice(g, Names[g], c => Game = c));
+        foreach (var g in games) Games.Add(new ServerGameChoice(g, Names[g].Short, Names[g].Full, c => Game = c));
         OnPropertyChanged(nameof(HasGames));
         OnPropertyChanged(nameof(IsEmpty));
         if (Game is null || !games.Contains(Game.Id)) Game = Games.FirstOrDefault();

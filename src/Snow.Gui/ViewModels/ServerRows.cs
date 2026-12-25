@@ -2,12 +2,13 @@ using Snow.App;
 
 namespace Snow.Gui.ViewModels;
 
-public sealed class ServerGameChoice(string id, string label, Action<ServerGameChoice> choose) : ObservableObject
+public sealed class ServerGameChoice(string id, string label, string name, Action<ServerGameChoice> choose) : ObservableObject
 {
     private bool _checked;
 
     public string Id => id;
     public string Label => label;
+    public string Name => name;
 
     public bool IsChecked
     {

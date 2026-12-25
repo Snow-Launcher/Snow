@@ -40,26 +40,37 @@
         <button type="button" role="tab" data-game="bfh" aria-selected="false">BFH</button>
         <button type="button" role="tab" data-game="vu" aria-selected="false">VU</button>
       </div>
-      <label class="search">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-        <span class="sr">Search servers</span>
-        <input type="search" id="q" placeholder="Server, map or mode" autocomplete="off">
-      </label>
+      <div class="find">
+        <label class="search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <span class="sr">Search servers</span>
+          <input type="search" id="q" placeholder="Server, map or mode" autocomplete="off">
+        </label>
+        <button type="button" class="more" id="f-more" aria-expanded="false" aria-controls="filters"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>Filters<span class="badge" id="f-count" hidden></span></button>
+      </div>
       <div class="chips">
         <button type="button" class="chip" id="f-players" aria-pressed="true">With players</button>
         <button type="button" class="chip" id="f-free" aria-pressed="false">Not full</button>
         <button type="button" class="chip" id="f-open" aria-pressed="false">No password</button>
         <button type="button" class="chip" id="f-favs" aria-pressed="false">Favourites</button>
-        <label class="sr" for="f-region">Region</label>
-        <select id="f-region"><option value="">All regions</option></select>
+      </div>
+      <div class="filters" id="filters" hidden>
+        <label>Mode<select id="f-mode"></select></label>
+        <label>Map<select id="f-map"></select></label>
+        <label>Region<select id="f-region"></select></label>
+        <label>Server size<select id="f-size"></select></label>
+      </div>
+      <div class="count">
+        <span id="count">Loading…</span>
+        <button type="button" id="f-reset" hidden>Reset</button>
         <label class="sr" for="f-sort">Sort by</label>
         <select id="f-sort">
           <option value="players">Most players</option>
           <option value="name">Name</option>
           <option value="map">Map</option>
         </select>
+        <button type="button" id="refresh">Refresh</button>
       </div>
-      <div class="count"><span id="count">Loading…</span><button type="button" id="refresh">Refresh</button></div>
     </div>
     <ul class="rows" id="rows"></ul>
   </aside>

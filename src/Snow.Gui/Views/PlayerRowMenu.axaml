@@ -27,7 +27,7 @@
     </Button>
     <Button Classes="menu" Command="{Binding AddFriend}" IsVisible="{Binding CanAddFriend}">
       <StackPanel Orientation="Horizontal" Spacing="10">
-        <c:Icon Data="{StaticResource IconFriends}" Size="15" VerticalAlignment="Center" />
+        <c:Icon Data="{StaticResource IconAddFriend}" Size="15" VerticalAlignment="Center" />
         <TextBlock Text="Add as friend" />
       </StackPanel>
     </Button>

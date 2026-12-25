@@ -178,6 +178,7 @@ Why Snow's code is the way it is. Each record holds one decision: its context, w
 ## Website
 
 - [0118: The website asks the visitor's Snow first, then bflist.io, then gametools.network](0118-website-server-data-sources.md)
+- [0154: The website keeps quick filters visible and the rest behind a Filters button](0154-website-server-filters.md)
 
 ## Tests
 
