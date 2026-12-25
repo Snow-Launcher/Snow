@@ -16,6 +16,11 @@ public static class GameProcesses
     [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool CloseHandle(IntPtr handle);
 
+    [System.Runtime.InteropServices.DllImport("ntdll.dll")]
+    private static extern int NtQueryInformationProcess(IntPtr process, int informationClass, IntPtr buffer, int length, out int needed);
+
+    private const int ProcessCommandLineInformation = 60;
+
     private const uint WmClose = 0x0010;
 
     private delegate bool EnumWindowsProc(IntPtr window, IntPtr parameter);
@@ -32,7 +37,7 @@ public static class GameProcesses
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     private static extern bool PostMessage(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
 
-    public static int CloseWindowsUnder(string installDir)
+    public static int CloseWindowsUnder(string installDir, IReadOnlyCollection<int>? except = null)
     {
         if (!OperatingSystem.IsWindows() || string.IsNullOrWhiteSpace(installDir)) return 0;
         var root = Path.GetFullPath(installDir).TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
@@ -42,6 +47,7 @@ public static class GameProcesses
             using (p)
                 if (ImagePathLimited(p.Id) is { } path && path.StartsWith(root, StringComparison.OrdinalIgnoreCase)) pids.Add(p.Id);
         }
+        if (except is not null) pids.ExceptWith(except);
         if (pids.Count == 0) return 0;
         var closed = 0;
         EnumWindows((window, _) =>
@@ -118,10 +124,10 @@ public static class GameProcesses
         return RunningImages().Where(r => r.Path.StartsWith(root, StringComparison.OrdinalIgnoreCase)).Select(r => r.Pid).Distinct().ToList();
     }
 
-    public static int TerminateUnder(string installDir, bool force)
+    public static int TerminateUnder(string installDir, bool force, IReadOnlyCollection<int>? except = null)
     {
         var stopped = 0;
-        foreach (var pid in PidsUnder(installDir))
+        foreach (var pid in PidsUnder(installDir).Except(except ?? []))
         {
             if (!OperatingSystem.IsWindows() && !force) { if (SendSignal(pid, SigTerm) == 0) stopped++; continue; }
             try { using var p = Process.GetProcessById(pid); p.Kill(); stopped++; }
@@ -194,9 +200,31 @@ public static class GameProcesses
 
     public static string? CommandLine(Process process)
     {
-        if (OperatingSystem.IsWindows()) return null;
+        if (OperatingSystem.IsWindows()) return WindowsCommandLineOf(process.Id);
         try { return Encoding.UTF8.GetString(File.ReadAllBytes($"/proc/{process.Id}/cmdline")).Replace('\0', ' ').Trim(); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
+    }
+
+    private static string? WindowsCommandLineOf(int processId)
+    {
+        var handle = OpenProcess(ProcessQueryLimitedInformation, false, processId);
+        if (handle == IntPtr.Zero) return null;
+        var buffer = IntPtr.Zero;
+        try
+        {
+            _ = NtQueryInformationProcess(handle, ProcessCommandLineInformation, IntPtr.Zero, 0, out var needed);
+            if (needed <= 0) return null;
+            buffer = System.Runtime.InteropServices.Marshal.AllocHGlobal(needed);
+            if (NtQueryInformationProcess(handle, ProcessCommandLineInformation, buffer, needed, out _) != 0) return null;
+            var bytes = (ushort)System.Runtime.InteropServices.Marshal.ReadInt16(buffer);
+            var text = System.Runtime.InteropServices.Marshal.ReadIntPtr(buffer, IntPtr.Size);
+            return text == IntPtr.Zero ? null : System.Runtime.InteropServices.Marshal.PtrToStringUni(text, bytes / 2);
+        }
+        finally
+        {
+            System.Runtime.InteropServices.Marshal.FreeHGlobal(buffer);
+            CloseHandle(handle);
+        }
     }
 
     public static string? ReadArgv0(int pid)

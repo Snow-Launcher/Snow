@@ -132,6 +132,7 @@ Why Snow's code is the way it is. Each record holds one decision: its context, w
 - [0113: Test builds update to the final release and download their app by their full tag](0113-self-update-and-test-builds.md)
 - [0114: Early start: download a game's required chunks first and unlock Play once they are on disk (Deferred)](0114-app-early-start-while-downloading.md)
 - [0127: Venice Unleashed is followed as VU, never as BF3, and its server comes from bflist.io](0127-app-venice-unleashed-is-followed-as-vu.md)
+- [0155: A Venice Unleashed server and client run side by side](0155-app-vu-server-beside-the-client.md)
 
 ## CLI
 

@@ -1,4 +1,5 @@
 using Snow.Core.Game;
+using Snow.Core.Platform;
 
 namespace Snow.App;
 
@@ -56,8 +57,16 @@ internal sealed class VuLauncher(LaunchContext context)
         }
         if (!await context.Prefix.EnsureAsync(reporter, cancellationToken).ConfigureAwait(false)) return false;
         if (!VeniceUnleashed.IsInstalled && !await InstallAsync(reporter, cancellationToken).ConfigureAwait(false)) return false;
-        if (VeniceUnleashed.IsRunning) { reporter.Warn("Venice Unleashed is already running."); return false; }
-        if (!await PrefixLeftovers.ReadyAsync("Venice Unleashed", null, reporter, cancellationToken).ConfigureAwait(false)) return false;
+        if (!context.TryProfile("vu", options.Profile, reporter, out var vuProfile)) return false;
+        var arguments = (options.ExtraArgs + " " + vuProfile?.Args).Trim();
+        var isServer = VeniceUnleashed.RoleOf(arguments) == VuRole.Server;
+        if (IsRunning(isServer))
+        {
+            reporter.Warn(isServer ? "A Venice Unleashed server is already running." : "Venice Unleashed is already running.");
+            return false;
+        }
+        var besideOther = IsRunning(!isServer);
+        if (!besideOther && !await PrefixLeftovers.ReadyAsync("Venice Unleashed", null, reporter, cancellationToken).ConfigureAwait(false)) return false;
         await context.Activation.EnsureLicenseAsync(bf3, install.InstallDir, reporter, cancellationToken).ConfigureAwait(false);
 
         var shared = context.SharedLsx;
@@ -80,33 +89,34 @@ internal sealed class VuLauncher(LaunchContext context)
         }
         try
         {
-            if (!context.TryProfile("vu", options.Profile, reporter, out var vuProfile)) return false;
-            var start = VeniceUnleashed.StartInfo(install.InstallDir, (options.ExtraArgs + " " + vuProfile?.Args).Trim());
+            var start = VeniceUnleashed.StartInfo(install.InstallDir, arguments);
+            if (besideOther && Wine.IsNeeded && Wine.Config.Runner == WineRunner.Umu) start.Environment["PROTON_VERB"] = "runinprefix";
             foreach (var (key, value) in vuProfile?.Variables ?? new Dictionary<string, string>()) start.Environment[key] = value;
             var follow = shared is not null;
             if (follow) { start.RedirectStandardOutput = true; start.RedirectStandardError = true; }
             var vu = System.Diagnostics.Process.Start(start);
             if (vu is null) { reporter.Warn("Could not start Venice Unleashed."); return false; }
-            _ = StartDiscordBridgeOnceRunningAsync(reporter);
-            if (follow)
+            if (!isServer) _ = StartDiscordBridgeOnceRunningAsync(reporter);
+            if (follow && isServer) _ = FollowServerOutputAsync(vu);
+            else if (follow)
             {
                 VuStarted?.Invoke(ProfileFor(bf3));
                 _followingVu = true;
                 _ = FollowOutputAsync(vu, reporter);
             }
             else vu.Dispose();
-            reporter.Info($"Started Venice Unleashed (Battlefield 3 at {install.InstallDir}).");
+            reporter.Info($"Started {(isServer ? "a Venice Unleashed server" : "Venice Unleashed")} (Battlefield 3 at {install.InstallDir}).");
             if (ownLsx is null) return true;
 
             reporter.Info("Hosting LSX while VU runs.");
             try
             {
-                if (!await AppearsAsync(cancellationToken).ConfigureAwait(false))
+                if (!await AppearsAsync(isServer, cancellationToken).ConfigureAwait(false))
                 {
                     reporter.Warn($"Venice Unleashed's process didn't appear within {VuAppearLimit.TotalMinutes:0} minutes; LSX server stopped.");
                     return false;
                 }
-                while (VeniceUnleashed.IsRunning) await Task.Delay(VuPoll, cancellationToken).ConfigureAwait(false);
+                while (IsRunning(isServer)) await Task.Delay(VuPoll, cancellationToken).ConfigureAwait(false);
             }
             catch (OperationCanceledException) { }
             reporter.Info("Venice Unleashed exited; LSX server stopped.");
@@ -126,15 +136,17 @@ internal sealed class VuLauncher(LaunchContext context)
     {
         try
         {
-            if (await AppearsAsync(CancellationToken.None).ConfigureAwait(false)) DiscordBridge.Start(reporter);
+            if (await AppearsAsync(server: false, CancellationToken.None).ConfigureAwait(false)) DiscordBridge.Start(reporter);
         }
         catch (Exception ex) when (ex is InvalidOperationException or IOException) { }
     }
 
-    private static async Task<bool> AppearsAsync(CancellationToken cancellationToken)
+    private static bool IsRunning(bool server) => server ? VeniceUnleashed.IsServerRunning : VeniceUnleashed.IsRunning;
+
+    private static async Task<bool> AppearsAsync(bool server, CancellationToken cancellationToken)
     {
         var until = DateTime.UtcNow + VuAppearLimit;
-        while (!VeniceUnleashed.IsRunning)
+        while (!IsRunning(server))
         {
             if (DateTime.UtcNow >= until) return false;
             await Task.Delay(VuPoll, cancellationToken).ConfigureAwait(false);
@@ -149,6 +161,17 @@ internal sealed class VuLauncher(LaunchContext context)
         return VeniceUnleashed.IsRunning
             ? HandOverAsync(serverId, request, reporter, cancellationToken)
             : LaunchAsync(new VuLaunchOptions(ExtraArgs: $"\"{request}\""), reporter, cancellationToken);
+    }
+
+    private async Task FollowServerOutputAsync(System.Diagnostics.Process server)
+    {
+        async Task ReadAsync(StreamReader reader)
+        {
+            while (await reader.ReadLineAsync().ConfigureAwait(false) is { } line) VuConsoleLine?.Invoke(line);
+        }
+        try { await Task.WhenAll(ReadAsync(server.StandardOutput), ReadAsync(server.StandardError)).ConfigureAwait(false); }
+        catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException) { }
+        finally { server.Dispose(); }
     }
 
     private async Task FollowOutputAsync(System.Diagnostics.Process vu, IReporter reporter)

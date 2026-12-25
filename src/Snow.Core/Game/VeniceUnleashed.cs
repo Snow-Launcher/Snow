@@ -5,6 +5,8 @@ using Snow.Core.Platform;
 
 namespace Snow.Core.Game;
 
+public enum VuRole { Client, Server, CrashHandler }
+
 public static class VeniceUnleashed
 {
     private const string ZipUrl = "https://veniceunleashed.net/files/vu.zip";
@@ -20,16 +22,28 @@ public static class VeniceUnleashed
 
     public static string ClientDir => Path.Combine(LocalAppData(), "VeniceUnleashed", "client");
     public static string Executable => Path.Combine(ClientDir, "vu.exe");
-    public static bool IsRunning
+    public static bool IsRunning => Pids(VuRole.Client).Count > 0;
+    public static bool IsServerRunning => ServerPids().Count > 0;
+
+    public static IReadOnlyList<int> ServerPids() => Pids(VuRole.Server);
+
+    public static VuRole RoleOf(string? commandLine)
     {
-        get
-        {
-            var processes = GameProcesses.Find(ProcessName);
-            try { return processes.Any(p => GameProcesses.CommandLine(p)?.Contains("-crashserver", StringComparison.OrdinalIgnoreCase) != true); }
-            finally { foreach (var p in processes) p.Dispose(); }
-        }
+        if (commandLine is null) return VuRole.Client;
+        if (commandLine.Contains("-crashserver", StringComparison.OrdinalIgnoreCase)) return VuRole.CrashHandler;
+        return commandLine.Split(' ', StringSplitOptions.RemoveEmptyEntries).Any(a => a.Trim('"').Equals("-server", StringComparison.OrdinalIgnoreCase))
+            ? VuRole.Server
+            : VuRole.Client;
     }
-    public static bool IsInstalled =>File.Exists(Executable) && File.Exists(Path.Combine(ClientDir, "vubin", "vu-core.dll"));
+
+    private static List<int> Pids(VuRole role)
+    {
+        var processes = GameProcesses.Find(ProcessName);
+        try { return processes.Where(p => RoleOf(GameProcesses.CommandLine(p)) == role).Select(p => p.Id).ToList(); }
+        finally { foreach (var p in processes) p.Dispose(); }
+    }
+
+    public static bool IsInstalled => File.Exists(Executable) && File.Exists(Path.Combine(ClientDir, "vubin", "vu-core.dll"));
 
     public static async Task InstallAsync(CancellationToken cancellationToken)
     {

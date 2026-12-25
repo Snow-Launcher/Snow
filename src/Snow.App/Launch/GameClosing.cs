@@ -1,4 +1,5 @@
 using Snow.Core.Battlelog;
+using Snow.Core.Game;
 using Snow.Core.Platform;
 
 namespace Snow.App;
@@ -13,16 +14,19 @@ public static class GameClosing
 
     public static async Task<CloseResult> CloseAsync(string installDir, bool force, CancellationToken cancellationToken = default)
     {
-        if (!GameLauncher.IsAnyRunningUnder(installDir)) return CloseResult.NotRunning;
-        if (force) GameProcesses.TerminateUnder(installDir, force: true);
-        else if (OperatingSystem.IsWindows()) GameProcesses.CloseWindowsUnder(installDir);
-        else GameProcesses.TerminateUnder(installDir, force: false);
+        var isVu = string.Equals(installDir, VeniceUnleashed.ClientDir, StringComparison.OrdinalIgnoreCase);
+        bool IsRunning() => isVu ? VeniceUnleashed.IsRunning : GameLauncher.IsAnyRunningUnder(installDir);
+        if (!IsRunning()) return CloseResult.NotRunning;
+        var servers = isVu ? VeniceUnleashed.ServerPids() : [];
+        if (force) GameProcesses.TerminateUnder(installDir, force: true, servers);
+        else if (OperatingSystem.IsWindows()) GameProcesses.CloseWindowsUnder(installDir, servers);
+        else GameProcesses.TerminateUnder(installDir, force: false, servers);
 
         var until = DateTime.UtcNow + (force ? ForceWait : AskWait);
         while (DateTime.UtcNow < until)
         {
             await Task.Delay(Poll, cancellationToken).ConfigureAwait(false);
-            if (!GameLauncher.IsAnyRunningUnder(installDir)) return CloseResult.Closed;
+            if (!IsRunning()) return CloseResult.Closed;
         }
         return CloseResult.StillRunning;
     }

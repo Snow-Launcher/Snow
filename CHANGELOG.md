@@ -11,6 +11,7 @@
 - **Joining servers that Battlelog has no page for.** Battlelog lost the pages of many Battlefield 3 servers, and joining one ended with "Battlelog request failed (HTTP 422)". Snow now gets what it needs from EA's server list instead, and says so when that list doesn't have the server either.
 - **The log now says how each join ended.** When a game stops, the log records whether you reached the server or it closed while connecting without a reason, so the Battlefield 3 join crashes that leave no error are countable instead of silent.
 - **Shorter game tabs on the Servers page.** They now say BF3, BF4, BFH, BF1, BFV and VU, in one row across the full width. Point at one for its full name.
+- **Run a Venice Unleashed server and play on the same PC.** `snow launch vu -server -dedicated` and `snow launch vu` now work side by side. Before, the second one ended with "Venice Unleashed is already running". Stop in the app closes only the game, not your server.
 - **"Add as friend" has its own icon** in the player menu, instead of the same one as "Friends and games".
 - **No more letters over offline friends' pictures.** The letter meant for friends without a picture showed through the faded ones.
 - **Better server filters on the website.** You can now filter by mode, map, region and server size, and reset everything with one click. Unknown ranks and pings show a dash.

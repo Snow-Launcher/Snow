@@ -77,7 +77,7 @@ public sealed class InstallService
     {
         using var wineScope = _wine.ForGame(KnownGames.Bf3.Alias);
         if (VeniceUnleashed.IsInstalled && !repair) return;
-        if (VeniceUnleashed.IsRunning) { reporter.Warn("Venice Unleashed is running, so Snow left it as it is."); return; }
+        if (VeniceUnleashed.IsRunning || VeniceUnleashed.IsServerRunning) { reporter.Warn("Venice Unleashed is running, so Snow left it as it is."); return; }
         if (!await _prefix.EnsureAsync(reporter, cancellationToken).ConfigureAwait(false)) return;
         reporter.Info($"{(repair && VeniceUnleashed.IsInstalled ? "Downloading Venice Unleashed again" : "Adding Venice Unleashed")} ({VeniceUnleashed.ClientDir}) ...");
         try
