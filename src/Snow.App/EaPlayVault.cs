@@ -53,11 +53,11 @@ public sealed class EaPlayVault(SnowSession session, EaPlayMembership membership
         play?.Level.Equals("PRO", StringComparison.OrdinalIgnoreCase) == true ? EaPlayTier.Pro : EaPlayTier.Standard;
 
     public static IReadOnlyList<VaultGame> ToShow(bool enabled, EaPlay? membership, EaPlayTier catalogTier, IEnumerable<VaultGame> catalog,
-        IEnumerable<string> librarySlugs)
+        IEnumerable<string> librarySlugs, IReadOnlyCollection<string> libraryNames)
     {
         if (!enabled || membership is null || TierOf(membership) != catalogTier) return [];
         var have = librarySlugs.Where(s => s.Length > 0).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        return catalog.Where(g => !g.InLibrary && !have.Contains(g.Slug))
+        return catalog.Where(g => !g.InLibrary && !have.Contains(g.Slug) && !g.IsPackageOf(libraryNames))
             .GroupBy(g => g.Slug, StringComparer.OrdinalIgnoreCase)
             .Select(g => g.OrderBy(x => x.Name.Length).ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase).First())
             .OrderBy(g => g.Name, StringComparer.OrdinalIgnoreCase).ToList();

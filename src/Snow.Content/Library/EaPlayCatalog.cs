@@ -9,8 +9,11 @@ public enum EaPlayTier
     Pro,
 }
 
-public sealed record VaultGame(string Name, string OfferId, string Slug, string? PackArt, string? KeyArt, bool InLibrary = false)
+public sealed record VaultGame(string Name, string OfferId, string Slug, string? PackArt, string? KeyArt, bool InLibrary = false, string? PackageOf = null)
 {
+    public bool IsPackageOf(IEnumerable<string> gameNames) =>
+        PackageOf is not null && OtherStoreGames.Slugify(PackageOf) is { Length: > 0 } game && gameNames.Any(n => OtherStoreGames.Slugify(n) == game);
+
     public bool Matches(string query) =>
         string.Equals(OfferId, query, StringComparison.OrdinalIgnoreCase) ||
         string.Equals(Slug, query, StringComparison.OrdinalIgnoreCase) ||
@@ -70,8 +73,40 @@ public sealed class EaPlayCatalog(SalGraphQlClient sal)
             var data = await sal.RawQueryAsync(GamesQuery, new { slugs = batch }, cancellationToken).ConfigureAwait(false);
             games.AddRange(ReadGames(data, tierSlug));
         }
-        return games.DistinctBy(g => g.OfferId, StringComparer.OrdinalIgnoreCase)
+        var distinct = games.DistinctBy(g => g.OfferId, StringComparer.OrdinalIgnoreCase)
             .OrderBy(g => g.Name, StringComparer.OrdinalIgnoreCase).ToList();
+        return MarkPackages(distinct, await PackagesAsync(distinct, cancellationToken).ConfigureAwait(false));
+    }
+
+    private async Task<Dictionary<string, string>> PackagesAsync(IReadOnlyList<VaultGame> games, CancellationToken cancellationToken)
+    {
+        var packages = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var content = new ContentService(sal);
+        try
+        {
+            foreach (var batch in games.Select(g => g.OfferId).Chunk(BatchSize))
+            {
+                var offers = await content.GetLegacyCatalogRawAsync(batch, null, cancellationToken).ConfigureAwait(false);
+                foreach (var (offerId, name) in ReadPackages(offers)) packages[offerId] = name;
+            }
+        }
+        catch (SalGraphQlException) { }
+        return packages;
+    }
+
+    public static IReadOnlyList<VaultGame> MarkPackages(IEnumerable<VaultGame> games, IReadOnlyDictionary<string, string> packages) =>
+        games.Select(g => packages.TryGetValue(g.OfferId, out var name) ? g with { PackageOf = name } : g).ToList();
+
+    public static IReadOnlyDictionary<string, string> ReadPackages(JsonElement legacyOffers)
+    {
+        var packages = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (legacyOffers.ValueKind != JsonValueKind.Array) return packages;
+        foreach (var offer in legacyOffers.EnumerateArray())
+        {
+            if (offer.ValueKind != JsonValueKind.Object || !string.IsNullOrEmpty(Str(offer, "contentId"))) continue;
+            if (Str(offer, "offerId") is { Length: > 0 } offerId && Str(offer, "displayName")?.Trim() is { Length: > 0 } name) packages[offerId] = name;
+        }
+        return packages;
     }
 
     public async Task<VaultGrant> GrantAsync(string offerId, CancellationToken cancellationToken)
@@ -115,7 +150,10 @@ public sealed class EaPlayCatalog(SalGraphQlClient sal)
         var ownedList = owned.ToList();
         var offers = ownedList.Select(g => g.OfferId).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var slugs = ownedList.Select(g => g.GameSlug).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
-        return games.Select(g => g with { InLibrary = offers.Contains(g.OfferId) || slugs.Contains(g.Slug) }).ToList();
+        return games.Select(g => g with
+        {
+            InLibrary = offers.Contains(g.OfferId) || slugs.Contains(g.Slug) || g.IsPackageOf(ownedList.Select(o => o.Name)),
+        }).ToList();
     }
 
     public static VaultGrant ReadGrant(JsonElement data)

@@ -36,6 +36,11 @@ Tried live on 2026-12-03 with a standard EA Play account (read-only queries only
   follows the account's membership level (`PRO` gives the Pro catalog); with no membership the EA Play catalog shows.
 - A catalog offer counts as in the library when the account owns that offer or any offer of the same game slug, so a
   bought copy hides the vault copy.
+- Some catalog offers are only store packages: EA's legacy catalog gives them an empty `contentId`, and they have no
+  builds. Battlefield 6 Standard Edition (`Origin.OFR.50.0005923`, slug `santiago`) stands for the game
+  `Origin.OFR.50.0005511` (slug `glacier`), so neither offer nor slug matches. Such a package counts as in the library
+  when its legacy `displayName` is the name of a game there. The name alone is not enough: Dead Space (2008) and Dead
+  Space (2023) are both "Dead Space™", but each has its own content id. Checked live on 2026-12-27.
 - `EaPlayVault` (Snow.App) puts membership, catalog and owned games together for the CLI now and the GUI later.
 - `snow eaplay [--missing] [--pro|--standard] [--json]` lists the catalog. `snow eaplay add <game|offerId>` runs
   `grantEntitlement` with `{offerId}` only, the vault offer id from `games.products`. It refuses when the game is already
@@ -45,7 +50,7 @@ Tried live on 2026-12-03 with a standard EA Play account (read-only queries only
   with ownership `VAULT` (`snow games` tags it `[EA Play]`).
 
 ## Consequences
-- The catalog needs one SAL call for the search and one per 50 games, which is fine for a list opened on demand. It is
+- The catalog needs one SAL call for the search and two per 50 games, which is fine for a list opened on demand. It is
   not cached.
 - If EA renames the Origin Access tier slugs, the list comes back empty without an error.
 - The app shows the catalog in the library and caches it (ADR 0121).

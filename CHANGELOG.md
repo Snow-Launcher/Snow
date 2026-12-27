@@ -6,6 +6,7 @@
 - **Fixed on Linux: Plants vs. Zombies Garden Warfare asked you to sign in to EA instead of starting.** Snow requested its license for a slightly wrong description of your PC, so the game threw it away. Other newer games got the same wrong license, but could replace it themselves. Snow now also finds and renews the wrong licenses it requested earlier.
 - **Fewer activations.** Snow now keeps every license EA issued for a game and uses the one that fits your PC, instead of requesting a new one each time something changes back. Some licenses expire after about five weeks; Snow renews those. On Linux this matters most for the lock screen: some block the graphics card while it's up, so EA sees a different PC, and EA limits how many PCs can use a game.
 - **Snow now says why EA refused a license.** Before, you only saw a number such as HTTP 403; now EA's own answer follows, without any sign-in data.
+- **Fixed: Battlefield 6 showed up twice in the library** if you have it through EA Play and Snow also lists the EA Play games you haven't added yet.
 
 ## 0.3.1
 

@@ -82,6 +82,33 @@ public class EaPlayCatalogTests
         Assert.Equal([true, true, false], marked.Select(g => g.InLibrary));
     }
 
+    [Fact]
+    public void A_package_without_its_own_download_is_in_the_library_when_its_game_is()
+    {
+        using var doc = JsonDocument.Parse("""
+            [
+              { "offerId": "Origin.OFR.50.0005923", "contentId": "", "displayName": "Battlefield™ 6" },
+              { "offerId": "DR:102427200", "contentId": "1002980", "displayName": "Dead Space™" },
+              { "offerId": "NO.NAME", "contentId": null, "displayName": "" },
+              null
+            ]
+            """);
+        var vault = new[]
+        {
+            new VaultGame("Battlefield™ 6 Standard Edition", "Origin.OFR.50.0005923", "santiago", null, null),
+            new VaultGame("Dead Space™", "DR:102427200", "dead-space-classic", null, null),
+        };
+        var owned = new[]
+        {
+            new OwnedGame("Origin.OFR.50.0005511", "Battlefield™ 6", true, "BASE_GAME", null, "glacier", "ACTIVE", [OwnedGame.VaultMethod]),
+            new OwnedGame("Origin.OFR.50.0004532", "Dead Space™", true, "BASE_GAME", null, "dead-space", "ACTIVE", [OwnedGame.VaultMethod]),
+        };
+
+        var marked = EaPlayCatalog.MarkOwned(EaPlayCatalog.MarkPackages(vault, EaPlayCatalog.ReadPackages(doc.RootElement)), owned);
+
+        Assert.Equal([true, false], marked.Select(g => g.InLibrary));
+    }
+
     [Theory]
     [InlineData("a-way-out")]
     [InlineData("A Way Out")]

@@ -344,7 +344,7 @@ public sealed class LibraryViewModel : ObservableObject
             var tier = EaPlayVault.TierOf(membership);
             var catalog = await _catalog.GetAsync(tier).ConfigureAwait(false);
             var slugs = library.SelectMany(t => new[] { t.Slug, t.Profile?.GameSlug ?? "" });
-            return EaPlayVault.ToShow(_settings.Load().EaPlayInLibrary, membership, tier, catalog, slugs)
+            return EaPlayVault.ToShow(_settings.Load().EaPlayInLibrary, membership, tier, catalog, slugs, library.Select(t => t.Name).ToList())
                 .Select(g => CatalogTile(g, membership.End)).ToList();
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or TaskCanceledException or InvalidOperationException or NotSignedInException
