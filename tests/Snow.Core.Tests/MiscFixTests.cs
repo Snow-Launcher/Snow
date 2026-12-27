@@ -78,6 +78,18 @@ public class MiscFixTests
         Assert.Null(HardwareInfo.PreferRealGpu([]));
     }
 
+    [Theory]
+    [InlineData(4u, "<Nonce>1a2b3c4d</Nonce>", "old", true)]
+    [InlineData(4u, "<Nonce>1a2b3c4d</Nonce>", "right", false)]
+    [InlineData(4u, "", "old", false)]
+    [InlineData(4u, "<Nonce>1a2b3c4d</Nonce><GameToken>token</GameToken>", "old", false)]
+    [InlineData(3u, "<Nonce>1a2b3c4d</Nonce>", "old", false)]
+    public void Only_a_v4_license_Snow_requested_for_another_hash_is_wrong(uint version, string extra, string hash, bool wrong)
+    {
+        var license = LicenseStore.Parse($"<License><MachineHash>{hash}</MachineHash>{extra}</License>");
+        Assert.Equal(wrong, license.IsWrongSnowLicense(version, () => "right"));
+    }
+
     [Fact]
     public void UnknownHashedFields_OnlyListsFallbacksTheVersionHashes()
     {

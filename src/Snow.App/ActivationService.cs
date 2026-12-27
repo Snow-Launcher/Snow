@@ -22,14 +22,16 @@ public sealed class ActivationService
         CancellationToken cancellationToken = default) =>
         ActivateAsync(contentId, installDir, force, quiet: false, reporter, cancellationToken);
 
-    private const uint LastCheckedOoaVersion = 3;
+    private const uint LastComputedOoaVersion = 3;
 
     public async Task EnsureLicenseAsync(GameProfile profile, string installDir, IReporter reporter, CancellationToken cancellationToken = default)
     {
-        if (LicenseClient.DetectState(installDir) == OoaState.Disabled || LicenseClient.DetectVersion(installDir) > LastCheckedOoaVersion) return;
+        if (LicenseClient.DetectState(installDir) == OoaState.Disabled) return;
+        var trustComputed = LicenseClient.DetectVersion(installDir) <= LastComputedOoaVersion;
+        if (!trustComputed && LicenseStore.Read(profile.ContentId)?.MachineHash is null) return;
         if (LicenseChecks.Key(profile.ContentId) is { } key && LicenseStore.Read(profile.ContentId)?.MachineHash is { } hash && LicenseChecks.Passed(key, hash)) return;
         ActivationOutcome outcome;
-        try { outcome = await ActivateAsync(profile.ContentId, installDir, force: false, quiet: true, reporter, cancellationToken, trustComputed: true).ConfigureAwait(false); }
+        try { outcome = await ActivateAsync(profile.ContentId, installDir, force: false, quiet: true, reporter, cancellationToken, trustComputed).ConfigureAwait(false); }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !cancellationToken.IsCancellationRequested) { outcome = ActivationOutcome.Failed; }
         if (outcome is ActivationOutcome.AlreadyValid or ActivationOutcome.Activated)
         {
@@ -56,7 +58,8 @@ public sealed class ActivationService
         HardwareInfo Hardware() => hardware ??= HardwareInfo.Gather();
 
         var existing = LicenseStore.Read(contentId);
-        var useExisting = !trustComputed && ooaVersion >= 2 && existing?.MachineHash is not null;
+        var wrongSnowLicense = existing?.IsWrongSnowLicense(ooaVersion, () => Hardware().Hash(ooaVersion)) == true;
+        var useExisting = !trustComputed && !wrongSnowLicense && ooaVersion >= 2 && existing?.MachineHash is not null;
         var machineHash = useExisting ? existing!.MachineHash! : Hardware().Hash(ooaVersion);
 
         if (!force)
@@ -79,7 +82,9 @@ public sealed class ActivationService
             }
         }
         if (!useExisting && existing?.MachineHash is { } old && old != machineHash)
-            reporter.Info(quiet
+            reporter.Info(wrongSnowLicense
+                ? "Snow requested this game's license for a wrong or old description of this PC; renewing it ..."
+                : quiet
                 ? "The game's license doesn't match this machine any more (a new Wine prefix changes it); renewing it ..."
                 : "This machine's hardware hash changed since the last activation; re-keying the license.");
         if (!quiet) reporter.Info($"Machine hash source: {(useExisting ? "existing license" : $"computed (OOA v{ooaVersion})")}");

@@ -5,9 +5,15 @@ namespace Snow.Activation;
 
 public sealed record OoaLicense(
     string? MachineHash, string? ContentId, string? UserId, string? StartTime, string? GrantTime, string RawXml,
-    string? GameToken = null)
+    string? GameToken = null, string? Nonce = null)
 {
+    private const uint FirstVersionWithoutNonceInGameLicenses = 4;
+
     public bool HasGameToken => !string.IsNullOrEmpty(GameToken);
+
+    public bool IsWrongSnowLicense(uint ooaVersion, Func<string> computedHash) =>
+        ooaVersion >= FirstVersionWithoutNonceInGameLicenses && !HasGameToken && !string.IsNullOrEmpty(Nonce)
+        && MachineHash is not null && MachineHash != computedHash();
 }
 
 public sealed record GameTokenBackup(bool IsSaved, string? Failure)
@@ -61,7 +67,7 @@ public static class LicenseStore
 
         return new OoaLicense(
             Field("MachineHash"), Field("ContentId"), Field("UserId"),
-            Field("StartTime"), Field("GrantTime"), xml, Field("GameToken"));
+            Field("StartTime"), Field("GrantTime"), xml, Field("GameToken"), Field("Nonce"));
     }
 
     public static void Write(string contentId, byte[] signature, byte[] encryptedBody)
