@@ -43,11 +43,11 @@
                               <Panel Width="28" Height="28" Margin="-2,0,6,0" IsVisible="{Binding HasRankIcon}" ToolTip.Tip="{Binding RankIcon.Tip}">
                                 <Image Source="{Binding RankIcon.Image}" Width="28" Height="28" RenderOptions.BitmapInterpolationMode="HighQuality" />
                               </Panel>
-                              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                <TextBlock Classes="pname" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                <TextBlock Text="left" FontSize="11" Foreground="{DynamicResource Warn}" VerticalAlignment="Center" IsVisible="{Binding LeftEarly}"
+                              <DockPanel Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,10,0">
+                                <TextBlock DockPanel.Dock="Right" Text="left" FontSize="11" Foreground="{DynamicResource Warn}" VerticalAlignment="Center" Margin="6,0,0,0" IsVisible="{Binding LeftEarly}"
                                            ToolTip.Tip="Left before the round ended" />
-                              </StackPanel>
+                                <TextBlock Classes="pname" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                              </DockPanel>
                             </Grid>
                             <TextBlock Grid.Column="2" Text="{Binding SquadText}" Foreground="{DynamicResource Text2}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" IsVisible="{Binding HasScores}" />
                             <TextBlock Grid.Column="3" Text="{Binding Score}" FontWeight="Medium" HorizontalAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding HasScores}" />
