@@ -127,7 +127,7 @@ internal sealed class LibraryCommands(SnowSession session, LibraryService librar
             var ended = EaPlayAccess.Ended(eaPlayUntil, DateTimeOffset.UtcNow);
             foreach (var g in games.OrderBy(g => g.Name, StringComparer.OrdinalIgnoreCase))
             {
-                var tag = !g.IsVault ? "" : ended || !g.IsEntitled ? $"  [{EaPlayAccess.EndedStatus}]" : $"  [{EaPlayAccess.Tag}]";
+                var tag = EaPlayAccess.TagOf(g, ended) is { } text ? $"  [{text}]" : "";
                 Console.WriteLine($"  {g.Name}{tag}{(g.Downloadable ? "" : "  (not downloadable)")}");
                 Console.WriteLine($"      offerId={g.OfferId}  slug={g.GameSlug ?? "?"}  type={g.GameType ?? "?"}");
             }

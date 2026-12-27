@@ -9,8 +9,13 @@ public sealed class EntitlementService
 
     public EntitlementService(SalGraphQlClient sal) => _sal = sal;
 
-    public Task<IReadOnlyList<OwnedGame>> GetOwnedGamesAsync(CancellationToken cancellationToken) =>
-        GetOwnedAsync("DIGITAL_FULL_GAME", cancellationToken);
+    public async Task<IReadOnlyList<OwnedGame>> GetOwnedGamesAsync(CancellationToken cancellationToken)
+    {
+        var games = await GetOwnedAsync("DIGITAL_FULL_GAME", cancellationToken).ConfigureAwait(false);
+        if (!SharedBattlefield.IsIn(games)) return games;
+        try { return SharedBattlefield.Split(games, await GetOwnedExtraContentAsync(cancellationToken).ConfigureAwait(false)); }
+        catch (SalGraphQlException) { return games; }
+    }
 
     public Task<IReadOnlyList<OwnedGame>> GetOwnedExtraContentAsync(CancellationToken cancellationToken) =>
         GetOwnedAsync("DIGITAL_EXTRA_CONTENT", cancellationToken);
@@ -72,6 +77,7 @@ public sealed class EntitlementService
         var status = Str(item, "status");
         string name = offerId, gameType = "", baseTitle = "", slug = "";
         bool downloadable = false;
+        string? trial = null;
         var ownership = new List<string>();
 
         if (item.TryGetProperty("product", out var product) && product.ValueKind == JsonValueKind.Object)
@@ -79,6 +85,7 @@ public sealed class EntitlementService
             name = Str(product, "name") ?? offerId;
             slug = Str(product, "gameSlug") ?? "";
             downloadable = product.TryGetProperty("downloadable", out var d) && d.ValueKind == JsonValueKind.True;
+            if (product.TryGetProperty("trialDetails", out var details) && details.ValueKind == JsonValueKind.Object) trial = Str(details, "trialType");
             if (product.TryGetProperty("baseItem", out var baseItem) && baseItem.ValueKind == JsonValueKind.Object)
             {
                 gameType = Str(baseItem, "gameType") ?? "";
@@ -99,6 +106,6 @@ public sealed class EntitlementService
             gameType.Length == 0 ? null : gameType,
             baseTitle.Length == 0 ? null : baseTitle,
             slug.Length == 0 ? null : slug,
-            status, ownership);
+            status, ownership) { TrialType = trial };
     }
 }

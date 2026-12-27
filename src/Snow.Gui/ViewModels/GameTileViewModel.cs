@@ -57,6 +57,14 @@ public sealed class GameTileViewModel : ObservableObject
 
     public bool IsEaPlay { get; init; }
 
+    public bool IsEaPlayTrial { get; init; }
+
+    public bool HasEaPlayLabel => IsEaPlay || IsEaPlayTrial;
+
+    public string EaPlayLabel => IsEaPlayTrial ? Snow.App.EaPlayAccess.TrialTag : Snow.App.EaPlayAccess.Tag;
+
+    public string EaPlayTip => IsEaPlayTrial ? "A trial from EA Play with limited play time, not the full game" : "Included with your EA Play membership";
+
     public DateTimeOffset? EaPlayUntil { get; init; }
 
     public bool EaPlayEnded => IsEaPlay && Snow.App.EaPlayAccess.Ended(EaPlayUntil, DateTimeOffset.UtcNow);

@@ -102,7 +102,8 @@ public sealed partial class GameViewModel : ObservableObject
 
     public Bitmap? KeyArt { get => _keyArt; private set => Set(ref _keyArt, value); }
 
-    public bool IsEaPlay => _tile.IsEaPlay;
+    public bool HasEaPlayLabel => _tile.HasEaPlayLabel;
+    public string EaPlayLabel => _tile.IsEaPlayTrial ? "EA Play trial with limited play time" : "Included with EA Play";
     public bool EaPlayEnded => _tile.EaPlayEnded;
     public bool UpdateUnfinished => Install?.UpdateUnfinished == true;
     public bool NeedsSetup => Install?.NeedsSetup == true;

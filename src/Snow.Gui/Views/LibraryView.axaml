@@ -122,9 +122,9 @@
 
                         <Border Classes="hover" Background="#12FFFFFF" />
 
-                        <Border IsVisible="{Binding IsEaPlay}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10"
-                                Padding="7,2" CornerRadius="4" Background="#CC000000" ToolTip.Tip="Included with your EA Play membership">
-                          <TextBlock Text="EA Play" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource OnArt}" />
+                        <Border IsVisible="{Binding HasEaPlayLabel}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10"
+                                Padding="7,2" CornerRadius="4" Background="#CC000000" ToolTip.Tip="{Binding EaPlayTip}">
+                          <TextBlock Text="{Binding EaPlayLabel}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource OnArt}" />
                         </Border>
 
                         <Border VerticalAlignment="Bottom" Background="{StaticResource CoverFade}" Padding="14,44,14,13">

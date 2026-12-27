@@ -32,7 +32,7 @@ public static class OtherStoreGames
 
         var content = new ContentService(sal);
         var ownedTitles = new HashSet<int>();
-        var boughtOffers = owned.Where(g => !g.IsVault).Select(g => g.OfferId).ToList();
+        var boughtOffers = owned.Where(g => g.IsBought).Select(g => g.OfferId).ToList();
         foreach (var o in await CatalogAsync(content, boughtOffers, null, cancellationToken).ConfigureAwait(false))
             if (MasterTitle(o) is > 0 and var id) ownedTitles.Add(id);
 

@@ -163,7 +163,7 @@ public sealed class LibraryService
 
         if (query is null)
         {
-            var all = library.Owned.Where(g => !string.IsNullOrEmpty(g.GameSlug)).Select(g => new ArtTarget(g.Name ?? g.GameSlug!, g.GameSlug!)).ToList();
+            var all = library.Owned.Where(g => !string.IsNullOrEmpty(g.GameSlug)).Select(g => new ArtTarget(g.Name ?? g.GameSlug!, g.TileSlug!)).ToList();
             foreach (var g in library.OtherStores) all.Add(new ArtTarget(g.Name, g.Slug));
             return all.DistinctBy(t => t.Slug).ToList();
         }
@@ -173,7 +173,7 @@ public sealed class LibraryService
             return new[] { new ArtTarget(other.Name, other.Slug) };
 
         var match = GameResolver.FindOwned(library.Owned, querySlug);
-        if (match.Game is { GameSlug: { Length: > 0 } slug } game) return new[] { new ArtTarget(game.Name ?? slug, slug) };
+        if (match.Game is { GameSlug: { Length: > 0 } slug } game) return new[] { new ArtTarget(game.Name ?? slug, game.TileSlug ?? slug) };
         if (match.Candidates.Count > 1)
         {
             reporter.Warn($"'{query}' matches several owned games - be more specific:");

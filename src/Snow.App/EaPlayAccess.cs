@@ -6,9 +6,18 @@ public static class EaPlayAccess
 {
     public const string Tag = "EA Play";
 
+    public const string TrialTag = "EA Play trial";
+
     public const string EndedStatus = "EA Play ended";
 
     public const string EndedReason = "Your EA Play membership has ended. Renew it, or buy the game, to play it.";
+
+    public static string? TagOf(OwnedGame game, bool ended)
+    {
+        if (game.IsEaPlayTrial) return TrialTag;
+        if (!game.IsVault) return null;
+        return ended || !game.IsEntitled ? EndedStatus : Tag;
+    }
 
     public static bool OnlyThroughEaPlay(IEnumerable<OwnedGame> offersOfOneGame)
     {

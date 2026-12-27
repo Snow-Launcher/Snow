@@ -60,7 +60,7 @@ public sealed class LibraryViewModel : ObservableObject
         {
             var old = _all[i];
             if (old.IsCatalog || old.Profile is not { } p || !string.Equals(p.Id, gameId, StringComparison.OrdinalIgnoreCase)) continue;
-            var now = Tile(old.StoreName is { Length: > 0 } store ? store : old.Name, old.Slug, p, old.Owners, old.IsEaPlay, old.EaPlayUntil);
+            var now = Rebuilt(old, p);
             if (now.Install?.InstallDir == old.Install?.InstallDir && now.Install?.UpdateUnfinished == old.Install?.UpdateUnfinished
                 && now.Install?.NeedsSetup == old.Install?.NeedsSetup) continue;
             now.Cover = old.Cover;
@@ -119,7 +119,7 @@ public sealed class LibraryViewModel : ObservableObject
     public bool ShowInstalled { get => _filter == LibraryFilter.Installed; set { if (value) SetFilter(LibraryFilter.Installed); } }
     public bool ShowUpdates { get => _filter == LibraryFilter.Updates; set { if (value) SetFilter(LibraryFilter.Updates); } }
     public bool ShowEaPlay { get => _filter == LibraryFilter.EaPlay; set { if (value) SetFilter(LibraryFilter.EaPlay); } }
-    public int EaPlayCount => _all.Count(g => g.IsEaPlay);
+    public int EaPlayCount => _all.Count(g => g.HasEaPlayLabel);
     public bool HasEaPlayFilter => _all.Any(g => g.IsCatalog);
 
     public event Action? Loaded;
@@ -128,7 +128,7 @@ public sealed class LibraryViewModel : ObservableObject
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.Create), "Snow", "library.json");
 
     private sealed record SnapshotEntry(string Name, string Slug, GameProfile? Profile, IReadOnlyList<GameOwner>? Owners = null,
-        bool EaPlay = false, DateTimeOffset? EaPlayUntil = null);
+        bool EaPlay = false, DateTimeOffset? EaPlayUntil = null, bool EaPlayTrial = false);
 
     public async Task LoadAsync()
     {
@@ -203,13 +203,13 @@ public sealed class LibraryViewModel : ObservableObject
         var known = before.Where(t => t.Profile is not null).GroupBy(t => t.Slug, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
         var kept = tiles.Select(t => t.Profile is null && known.TryGetValue(t.Slug, out var old)
-            ? Tile(t.StoreName, t.Slug, old.Profile, t.Owners, t.IsEaPlay, t.EaPlayUntil) : t).ToList();
+            ? Rebuilt(t, old.Profile) : t).ToList();
         if (otherStoresError is null) return kept;
         var listed = kept.Select(t => t.Slug).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var missing = before.Where(t => !listed.Contains(t.Slug)).ToList();
         if (missing.Count == 0) return kept;
         _reporter.Background.Warn($"Couldn't check your games from other stores ({otherStoresError}); showing the ones Snow already knew.");
-        kept.AddRange(missing.Select(t => Tile(t.StoreName, t.Slug, t.Profile, t.Owners, t.IsEaPlay, t.EaPlayUntil)));
+        kept.AddRange(missing.Select(t => Rebuilt(t, t.Profile)));
         return kept;
     }
 
@@ -219,7 +219,7 @@ public sealed class LibraryViewModel : ObservableObject
         {
             if (!File.Exists(SnapshotPath)) return null;
             var entries = JsonSerializer.Deserialize<List<SnapshotEntry>>(File.ReadAllText(SnapshotPath));
-            return entries?.Select(e => Tile(e.Name, e.Slug, e.Profile, e.Owners ?? [], e.EaPlay, e.EaPlayUntil))
+            return entries?.Select(e => Tile(e.Name, e.Slug, e.Profile, e.Owners ?? [], e.EaPlay, e.EaPlayUntil, e.EaPlayTrial))
                 .OrderBy(t => t.IsInstalled ? 0 : 1).ThenBy(t => t.Name, StringComparer.OrdinalIgnoreCase).ToList();
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException or NotSupportedException) { return null; }
@@ -230,7 +230,7 @@ public sealed class LibraryViewModel : ObservableObject
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(SnapshotPath)!);
-            File.WriteAllText(SnapshotPath, JsonSerializer.Serialize(tiles.Where(t => !t.IsCatalog).Select(t => new SnapshotEntry(t.StoreName, t.Slug, t.Profile, t.Owners, t.IsEaPlay, t.EaPlayUntil)).ToList()));
+            File.WriteAllText(SnapshotPath, JsonSerializer.Serialize(tiles.Where(t => !t.IsCatalog).Select(t => new SnapshotEntry(t.StoreName, t.Slug, t.Profile, t.Owners, t.IsEaPlay, t.EaPlayUntil, t.IsEaPlayTrial)).ToList()));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException) { }
     }
@@ -262,10 +262,10 @@ public sealed class LibraryViewModel : ObservableObject
             if (library is null) continue;
             var mine = OwnedGame.OwnedFirst(library.Owned.Where(g => !string.IsNullOrEmpty(g.GameSlug)));
             var membership = mine.Any(g => g.IsVault) ? await _eaPlay.GetAsync(account.Id).ConfigureAwait(false) : null;
-            foreach (var group in mine.GroupBy(g => g.GameSlug!, StringComparer.OrdinalIgnoreCase))
+            foreach (var group in mine.GroupBy(g => g.TileSlug!, StringComparer.OrdinalIgnoreCase))
             {
                 var slug = group.Key;
-                if (!owned.TryGetValue(slug, out var kept) || (kept.IsVault && !group.First().IsVault)) owned[slug] = group.First();
+                if (!owned.TryGetValue(slug, out var kept) || group.First().Precedence < kept.Precedence) owned[slug] = group.First();
                 if (!EaPlayAccess.OnlyThroughEaPlay(group))
                 {
                     if (!bought.TryGetValue(slug, out var buyers)) bought[slug] = buyers = new(StringComparer.Ordinal);
@@ -289,7 +289,7 @@ public sealed class LibraryViewModel : ObservableObject
         {
             var buyers = bought.GetValueOrDefault(slug);
             var owners = ownersBySlug[slug].OrderBy(o => buyers?.Contains(o.AccountId) == true ? 0 : 1).ToList();
-            tiles.Add(Tile(game.Name, slug, profiles.GetValueOrDefault(slug), owners, buyers is null, eaPlayUntil.GetValueOrDefault(slug)));
+            tiles.Add(Tile(game.Name, slug, profiles.GetValueOrDefault(game.GameSlug!), owners, buyers is null, eaPlayUntil.GetValueOrDefault(slug), game.IsEaPlayTrial));
         }
         var extra = new List<(OtherStoreGame Game, List<GameOwner> Owners)>();
         foreach (var other in others)
@@ -299,7 +299,7 @@ public sealed class LibraryViewModel : ObservableObject
             {
                 var same = tiles[at];
                 var merged = owners.Concat(same.Owners).DistinctBy(o => o.AccountId).ToList();
-                if (same.IsEaPlay) tiles[at] = Tile(same.StoreName, same.Slug, same.Profile, merged);
+                if (same.HasEaPlayLabel) tiles[at] = Tile(same.StoreName, same.Slug, same.Profile, merged);
                 else same.Owners = same.Owners.Concat(owners).DistinctBy(o => o.AccountId).ToList();
             }
             else extra.Add((other, owners));
@@ -381,7 +381,8 @@ public sealed class LibraryViewModel : ObservableObject
             if (!added.InLibrary) { _reporter.Warn(added.Describe(tile.Name)); return; }
             _reporter.Info(added.Describe(tile.Name));
             await LoadAsync();
-            var now = _all.FirstOrDefault(t => !t.IsCatalog && string.Equals(t.Slug, tile.Slug, StringComparison.OrdinalIgnoreCase));
+            var now = _all.FirstOrDefault(t => !t.IsCatalog &&
+                (string.Equals(t.Slug, tile.Slug, StringComparison.OrdinalIgnoreCase) || game.IsPackageOf([t.Name])));
             if (now is null) { _reporter.Info($"{tile.Name} shows in your library once EA lists it."); return; }
             Replaced?.Invoke(tile, now);
             if (!now.IsInstalled) await PlayAsync(now);
@@ -397,13 +398,16 @@ public sealed class LibraryViewModel : ObservableObject
         }
     }
 
+    private GameTileViewModel Rebuilt(GameTileViewModel tile, GameProfile? profile) =>
+        Tile(tile.StoreName, tile.Slug, profile, tile.Owners, tile.IsEaPlay, tile.EaPlayUntil, tile.IsEaPlayTrial);
+
     private GameTileViewModel Tile(string name, string slug, GameProfile? profile, IReadOnlyList<GameOwner> owners,
-        bool eaPlay = false, DateTimeOffset? eaPlayUntil = null)
+        bool eaPlay = false, DateTimeOffset? eaPlayUntil = null, bool eaPlayTrial = false)
     {
         var install = profile is null ? null : _locator.Locate(profile, null);
         var tile = new GameTileViewModel(CleanName(name), slug, profile, install)
         {
-            StoreName = name, Owners = owners, IsEaPlay = eaPlay, EaPlayUntil = eaPlayUntil,
+            StoreName = name, Owners = owners, IsEaPlay = eaPlay, EaPlayUntil = eaPlayUntil, IsEaPlayTrial = eaPlayTrial,
         };
         tile.PlayCommand = new Command(() => UiTask.Run(PlayAsync(tile)));
         return tile;
@@ -457,7 +461,7 @@ public sealed class LibraryViewModel : ObservableObject
     private void MarkUpdates(IReadOnlyList<UpdateNotice> found)
     {
         foreach (var u in found)
-            if (TileFor(u.GameId) is { Install: not null } tile) tile.HasUpdate = true;
+            SetHasUpdate(u.GameId, true);
         UpdatesChanged();
     }
 
@@ -536,7 +540,7 @@ public sealed class LibraryViewModel : ObservableObject
                  {
                      LibraryFilter.Installed => t.IsInstalled,
                      LibraryFilter.Updates => t.HasUpdate,
-                     LibraryFilter.EaPlay => t.IsEaPlay,
+                     LibraryFilter.EaPlay => t.HasEaPlayLabel,
                      _ => true,
                  }))
             Games.Add(tile);

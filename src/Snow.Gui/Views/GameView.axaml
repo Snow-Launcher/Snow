@@ -98,8 +98,8 @@
               <DropShadowEffect OffsetX="0" OffsetY="1" BlurRadius="12" Color="#000000" Opacity="0.45" />
             </StackPanel.Effect>
             <TextBlock Text="{Binding Name}" FontSize="36" FontWeight="SemiBold" LetterSpacing="-0.8" TextTrimming="CharacterEllipsis" Foreground="{StaticResource OnArt}" />
-            <Border IsVisible="{Binding IsEaPlay}" HorizontalAlignment="Left" Padding="8,3" CornerRadius="4" Background="#CC000000">
-              <TextBlock Text="Included with EA Play" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource OnArt}" />
+            <Border IsVisible="{Binding HasEaPlayLabel}" HorizontalAlignment="Left" Padding="8,3" CornerRadius="4" Background="#CC000000">
+              <TextBlock Text="{Binding EaPlayLabel}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource OnArt}" />
             </Border>
             <Panel IsVisible="{Binding HasStatus}">
               <TextBlock Text="{Binding StatusText}" Foreground="{StaticResource WarnOnArt}" IsVisible="{Binding StatusIsWarning}" TextWrapping="Wrap" />
