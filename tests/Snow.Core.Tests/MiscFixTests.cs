@@ -56,12 +56,26 @@ public class MiscFixTests
     }
 
     [Fact]
-    public void Hash_V4_KeepsTheNulPaddedBrand_WithZeroPaddedHex()
+    public void Hash_V4_CutsTheCpuBrandAtItsFirstNul_WithZeroPaddedHex()
     {
-        var expected = @"ASUS;BSN1;AMI;BIOS1;1a2b3c4d;PCI\VEN_10DE&DEV_2484;GenuineIntel;BFEBFBFF000906EA;" + Brand + ";";
+        var expected = @"ASUS;BSN1;AMI;BIOS1;1a2b3c4d;PCI\VEN_10DE&DEV_2484;GenuineIntel;BFEBFBFF000906EA;Intel(R) Core;";
         var hardware = Machine();
         Assert.Equal(expected, hardware.BuildHashString(4));
         Assert.Equal(Sha1(expected, zeroPad: true), hardware.Hash(4));
+    }
+
+    [Fact]
+    public void Hash_V4_TakesTheFirstListedGpu_AndV3TheRealOne()
+    {
+        const string software = @"PCI\VEN_0005&DEV_0000&SUBSYS_00000000&REV_00";
+        const string real = @"PCI\VEN_8086&DEV_A7A0&SUBSYS_00000000&REV_00";
+        string[] listed = [software, real];
+        var hardware = new HardwareInfo { GpuCandidates = listed, GpuPnpId = HardwareInfo.PreferRealGpu(listed) };
+
+        Assert.Equal(real, hardware.GpuPnpId);
+        Assert.Contains($";{real};", hardware.BuildHashString(3), StringComparison.Ordinal);
+        Assert.Contains($";{software};", hardware.BuildHashString(4), StringComparison.Ordinal);
+        Assert.Null(HardwareInfo.PreferRealGpu([]));
     }
 
     [Fact]

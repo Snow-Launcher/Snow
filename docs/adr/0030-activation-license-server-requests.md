@@ -24,7 +24,7 @@ Games that do activation over LSX (`RequestLicense`, e.g. Denuvo titles) need a 
   and OS serial, which under Wine belong to the prefix, so a new or moved prefix makes the license stale and the
   game shows "Could Not Activate" (BF3, 2026-12-05). BF4's and Hardline's v3 licenses from the old prefix still
   matched in the new one, so v3 only goes stale with real hardware changes. Newer versions are left alone: Snow's
-  recipe for them isn't confirmed, and a wrong one would replace a working license. The check is `ActivationService.EnsureLicenseAsync`: the normal activation without
+  v4 recipe is only confirmed under Wine, and a wrong one would replace a working license. The check is `ActivationService.EnsureLicenseAsync`: the normal activation without
   `--force`, quiet when the license fits, which restores a matching backup or requests a new license from EA. A
   passed check is remembered per license file and prefix (`LicenseChecks`, `license-checks.json`), so reading the
   hardware (about 5 s under umu) happens again only when either changes. A real hardware change with the same prefix

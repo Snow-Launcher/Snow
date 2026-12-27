@@ -103,6 +103,9 @@ public sealed class HardwareInfo
         }
     }
 
+    internal static string? PreferRealGpu(IReadOnlyList<string> gpus) =>
+        gpus.OrderBy(g => g.Contains("VEN_0005&", StringComparison.OrdinalIgnoreCase)).FirstOrDefault();
+
     private static bool IsPciDisplay(string pnpId) => pnpId.StartsWith("PCI\\", StringComparison.OrdinalIgnoreCase);
 
     private static HardwareInfo GatherFromWine()
@@ -139,8 +142,7 @@ public sealed class HardwareInfo
         var os = Get("Win32_OperatingSystem", tables[2], osFields);
         var hostname = Get("Win32_ComputerSystem", tables[3], hostFields)[0];
         var gpusFull = tables[4]
-            .Select(r => r.GetValueOrDefault("PNPDeviceID") ?? "").Where(g => g.Length > 0)
-            .OrderBy(g => g.Contains("VEN_0005&", StringComparison.OrdinalIgnoreCase)).ToList();
+            .Select(r => r.GetValueOrDefault("PNPDeviceID") ?? "").Where(g => g.Length > 0).ToList();
         if (gpusFull.Count == 0)
             fallbacks.Add(new HardwareFallback(HardwareField.Gpu, "wine wmic Win32_VideoController listed no PNPDeviceID"));
         if (volume == 0)
@@ -163,7 +165,7 @@ public sealed class HardwareInfo
             OsSerial = os[0],
             OsInstallDate = os[1],
             VolumeSerial = $"{volume:x8}",
-            GpuPnpId = gpus.FirstOrDefault(),
+            GpuPnpId = PreferRealGpu(gpus),
             GpuCandidates = gpus,
             GpuCandidatesFull = gpusFull,
             Hostname = hostname,
@@ -181,7 +183,7 @@ public sealed class HardwareInfo
     public string BuildHashString(uint version) => BuildHashString(DefaultInputs(version));
 
     internal HashInputs DefaultInputs(uint version) =>
-        new(version, Hostname, OsInstallDate, GpuPnpId ?? UnknownValue, ZeroPadHex: version >= 4);
+        new(version, Hostname, OsInstallDate, (version >= 4 && GpuCandidates.Count > 0 ? GpuCandidates[0] : GpuPnpId) ?? UnknownValue, ZeroPadHex: version >= 4);
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Security", "CA5350", Justification = "EA's OOA hardware hash is SHA-1; it must match theirs. Not used for security here.")]
     internal string Hash(HashInputs inputs)
@@ -217,7 +219,7 @@ public sealed class HardwareInfo
 
         var sb = new StringBuilder(string.Join(";", parts));
         sb.Append(';');
-        if (inputs.Version >= 2) { sb.Append(inputs.Version == 3 ? CpuBrand.TrimEnd('\0') : CpuBrand); sb.Append(';'); }
+        if (inputs.Version >= 2) { sb.Append(inputs.Version >= 3 ? CpuBrand.TrimEnd('\0') : CpuBrand); sb.Append(';'); }
         return sb.ToString();
     }
 

@@ -3,6 +3,7 @@
 ## 0.3.2
 
 - **Fixed: EA Sports PGA Tour, Madden NFL 25 and Madden NFL 26 couldn't connect to Snow.** These games send their version twice when they connect, once empty, and Snow turned them away, so they closed after a few seconds.
+- **Fixed on Linux: Plants vs. Zombies Garden Warfare asked you to sign in to EA instead of starting.** Snow requested its license for a slightly wrong description of your PC, so the game threw it away. Other newer games got the same wrong license, but could replace it themselves.
 
 ## 0.3.1
 
