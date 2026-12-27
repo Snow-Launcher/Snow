@@ -219,7 +219,7 @@ public sealed class HardwareInfo
 
         var sb = new StringBuilder(string.Join(";", parts));
         sb.Append(';');
-        if (inputs.Version >= 2) { sb.Append(inputs.Version >= 3 ? CpuBrand.TrimEnd('\0') : CpuBrand); sb.Append(';'); }
+        if (inputs.Version >= 2) { sb.Append(CpuBrand.TrimEnd('\0')); sb.Append(';'); }
         return sb.ToString();
     }
 

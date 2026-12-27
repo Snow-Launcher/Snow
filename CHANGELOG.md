@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.3
+
+- **Fixed: Dragon Age: Inquisition didn't accept the license Snow requested.** Snow described your PC slightly wrong for games with the same activation version, so the game requested another license from EA itself. Now one is enough.
+
 ## 0.3.2
 
 - **Fixed: EA Sports PGA Tour, Madden NFL 25 and Madden NFL 26 couldn't connect to Snow.** These games send their version twice when they connect, once empty, and Snow turned them away, so they closed after a few seconds.

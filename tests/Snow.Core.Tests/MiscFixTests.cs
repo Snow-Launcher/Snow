@@ -47,6 +47,15 @@ public class MiscFixTests
     }
 
     [Fact]
+    public void Hash_V2_HashesRawDateAndCutsTheCpuBrandAtItsFirstNul()
+    {
+        const string expected = @"ASUS;BSN1;AMI;BIOS1;20230101120000.000000+060;00330-1;1a2b3c4d;PCI\VEN_10DE&DEV_2484;GenuineIntel;bfebfbff;7ffafbbf;Intel(R) Core;";
+        var hardware = Machine();
+        Assert.Equal(expected, hardware.BuildHashString(2));
+        Assert.Equal(Sha1(expected, zeroPad: false), hardware.Hash(2));
+    }
+
+    [Fact]
     public void Hash_V3_CutsTheCpuBrandAtItsFirstNul()
     {
         const string expected = @"ASUS;BSN1;AMI;BIOS1;1a2b3c4d;PCI\VEN_10DE&DEV_2484;GenuineIntel;bfebfbff;7ffafbbf;Intel(R) Core;";
