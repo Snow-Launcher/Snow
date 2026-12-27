@@ -34,10 +34,10 @@ Battlefield 3 is version 0, Need for Speed Rivals version 1. Facts the code must
   and lists it before the real GPU. v3 games hash the real GPU; v4 games hash the first controller listed, so the
   software renderer. If Wine lists only `VEN_0005`, v3 games hash that.
 - Wine reports the last-changed time of the prefix's `drive_c` as the install date (Wine 11), so adding or removing
-  something directly in `C:\` changes the hash of versions 0 to 2.
+  something directly in `C:\` changes the hash of versions 0 to 2. Snow puts that time back (ADR 0157).
 - Without an active monitor (a laptop with its lid closed and no other screen), Wine lists no display adapter to the
   game, although `wmic` still lists the GPU. BF4 (v3) and Dragon Age: Inquisition (v2) then hash something else, not
-  known yet, and replace Snow's license with their own.
+  known yet, and replace Snow's license with their own. Snow warns before it starts them (ADR 0157).
 - A v4 game that finds a license for another hash requests its own. PvZ Garden Warfare (activation 5.2.21) can't: it
   deletes the license and shows EA's sign-in window. With the right hash it keeps Snow's license.
 - Off Windows, .NET's `FileVersionInfo` only reads managed assemblies; a native DLL reports 0.0.0, which

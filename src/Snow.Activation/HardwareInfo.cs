@@ -110,6 +110,7 @@ public sealed class HardwareInfo
 
     private static HardwareInfo GatherFromWine()
     {
+        Snow.Core.Platform.WineInstallDate.Keep();
         var fallbacks = new List<HardwareFallback>();
         (HardwareField Field, string Property, string Default)[] boardFields =
             [(HardwareField.BoardManufacturer, "Manufacturer", UnknownVendor), (HardwareField.BoardSerial, "SerialNumber", UnknownValue)];

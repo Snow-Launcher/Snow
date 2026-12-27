@@ -3,6 +3,8 @@
 ## 0.3.3
 
 - **Fixed: Dragon Age: Inquisition didn't accept the license Snow requested.** Snow described your PC slightly wrong for games with the same activation version, so the game requested another license from EA itself. Now one is enough.
+- **Fixed on Linux: older games such as Battlefield 3 needed a new license after something was added or removed directly in the Wine prefix's C: drive.** Wine then reports a new Windows install date, which is part of how EA recognizes your PC. Snow now keeps that date the same.
+- **Snow on Linux warns you when no monitor is active,** for example because the laptop's lid is closed, before it starts a game that would then request another license from EA. This affects Battlefield 4, Hardline and other games of that time.
 
 ## 0.3.2
 

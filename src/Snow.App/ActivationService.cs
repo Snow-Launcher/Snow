@@ -27,8 +27,11 @@ public sealed class ActivationService
     public async Task EnsureLicenseAsync(GameProfile profile, string installDir, IReporter reporter, CancellationToken cancellationToken = default)
     {
         if (LicenseClient.DetectState(installDir) == OoaState.Disabled) return;
+        if (WineInstallDate.Keep() is { } dateProblem) reporter.Warn(dateProblem);
         if (LicenseStore.KeepIssued(profile.ContentId) is { } storeProblem) reporter.Warn(storeProblem);
-        var trustComputed = LicenseClient.DetectVersion(installDir) <= LastComputedOoaVersion;
+        var ooaVersion = LicenseClient.DetectVersion(installDir);
+        if (NoMonitorWarning(profile.DisplayName, ooaVersion, ActiveMonitors.Count()) is { } noMonitor) reporter.Warn(noMonitor);
+        var trustComputed = ooaVersion <= LastComputedOoaVersion;
         if (!trustComputed && LicenseStore.Read(profile.ContentId)?.MachineHash is null) return;
         if (LicenseChecks.Key(profile.ContentId) is { } key && LicenseStore.Read(profile.ContentId) is { MachineHash: { } hash } known && !NeedsRenewal(known) && LicenseChecks.Passed(key, hash)) return;
         ActivationOutcome outcome;
@@ -124,6 +127,12 @@ public sealed class ActivationService
     }
 
     private static bool NeedsRenewal(OoaLicense license) => !license.HasGameToken && license.IsExpired(DateTimeOffset.UtcNow);
+
+    internal static string? NoMonitorWarning(string game, uint ooaVersion, int? activeMonitors) =>
+        ooaVersion is 2 or 3 && activeMonitors == 0
+            ? $"No monitor is active, for example because the laptop's lid is closed. {game} then takes this for a different PC and " +
+              "requests another license from EA, which limits how many PCs can use a game. Open the lid or connect a monitor before you start it."
+            : null;
 
     internal static void WarnUnknownHardware(HardwareInfo hardware, uint ooaVersion, IReporter reporter)
     {
