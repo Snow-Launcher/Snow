@@ -3,6 +3,7 @@
 ## 0.3.3
 
 - **Fixed: Battlefield 6 could still show up twice in the library** for up to a day after updating to 0.3.2, because Snow kept using the EA Play list it had saved before.
+- **Fixed: "Loading the description and rules from Battlelog ..." stayed on Venice Unleashed servers** if you opened one while another game's server was still loading. Venice Unleashed servers have no page on Battlelog.
 
 ## 0.3.2
 

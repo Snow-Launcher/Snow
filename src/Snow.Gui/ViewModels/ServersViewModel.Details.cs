@@ -33,6 +33,7 @@ public sealed partial class ServersViewModel
             { OnPropertyChanged(nameof(JoinText)); OnPropertyChanged(nameof(IsLeaveQueue)); }
             OnPropertyChanged(nameof(CanJoin));
             UiTask.Run(LoadMapArtAsync());
+            LoadingText = null;
             if (value is null) Details = null;
             else if (refreshed && Details is { } shown)
             {
