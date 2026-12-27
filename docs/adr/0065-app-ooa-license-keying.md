@@ -26,8 +26,12 @@ delete a license without a GameToken when they need it, falling back to their lo
   own session (lightdm's) is in front; Wine then lists only Mesa's software renderer, and v3 games hash that. On
   2026-12-27 nine games were re-keyed this way, and EA then refused NFS Payback because "too many computers" had used
   it. So Snow stores every license it sees as `%LocalAppData%/Snow/licenses/{contentId}.{hash}.dlf` (0600) and installs
-  the one for the current hash instead of requesting it again. Only without one does it ask EA, blocked card or not. Verified 2026-12-27
-  with Battlefield 1 (v3), also behind the real lock screen: the game accepts the swapped license and leaves it alone.
+  the one for the current hash instead of requesting it again. Only without one does it ask EA, blocked card or not. Verified
+  2026-12-27 with Battlefield 1, also behind the real lock screen, and Squadrons (both v3): they accept the swapped
+  license and leave it alone.
+- EA gives some licenses, mostly those of EA Play games, an `EndTime` about 37 days after the grant. An expired license is
+  not put back, and the one in place is requested again unless it carries a GameToken, which only the game can renew. For
+  one hash the license granted last is stored.
 - If the game's `.dlf` is missing, nothing is stored or put back: a game deletes a license it rejects. The
   exception stays the license with a GameToken (ADR 0033).
 - `LicenseChecks` skips the hash when a license passed before; its key names the blocked cards, so locking or unlocking

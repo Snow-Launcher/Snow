@@ -5,11 +5,18 @@ namespace Snow.Activation;
 
 public sealed record OoaLicense(
     string? MachineHash, string? ContentId, string? UserId, string? StartTime, string? GrantTime, string RawXml,
-    string? GameToken = null, string? Nonce = null)
+    string? GameToken = null, string? Nonce = null, string? EndTime = null)
 {
     private const uint FirstVersionWithoutNonceInGameLicenses = 4;
 
     public bool HasGameToken => !string.IsNullOrEmpty(GameToken);
+
+    public bool IsExpired(DateTimeOffset now) => Time(EndTime) is { } end && end <= now;
+
+    internal bool IsOlderThan(OoaLicense other) => Time(GrantTime) is { } mine && Time(other.GrantTime) is { } theirs && mine < theirs;
+
+    private static DateTimeOffset? Time(string? text) =>
+        DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var time) ? time : null;
 
     public bool IsWrongSnowLicense(uint ooaVersion, Func<string> computedHash) =>
         ooaVersion >= FirstVersionWithoutNonceInGameLicenses && !HasGameToken && !string.IsNullOrEmpty(Nonce)
@@ -67,7 +74,7 @@ public static class LicenseStore
 
         return new OoaLicense(
             Field("MachineHash"), Field("ContentId"), Field("UserId"),
-            Field("StartTime"), Field("GrantTime"), xml, Field("GameToken"), Field("Nonce"));
+            Field("StartTime"), Field("GrantTime"), xml, Field("GameToken"), Field("Nonce"), Field("EndTime"));
     }
 
     public static void Write(string contentId, byte[] signature, byte[] encryptedBody)
@@ -112,7 +119,7 @@ public static class LicenseStore
     public static bool RestoreRemembered(string contentId, string machineHash)
     {
         var remembered = RememberedPath(contentId);
-        if (ReadFile(remembered) is not { HasGameToken: true } lic || lic.MachineHash != machineHash) return false;
+        if (ReadFile(remembered) is not { HasGameToken: true } lic || lic.MachineHash != machineHash || lic.IsExpired(DateTimeOffset.UtcNow)) return false;
         Directory.CreateDirectory(LicenseDir);
         BackupOnce(contentId);
         File.Copy(remembered, PathFor(contentId), overwrite: true);
@@ -138,7 +145,7 @@ public static class LicenseStore
         foreach (var file in new[] { Path.Combine(licenseDir, contentId + "_cached.dlf"), primary })
         {
             if (ReadFile(file) is not { MachineHash: { } hash } license || StoredPath(storeDir, contentId, hash) is not { } target) continue;
-            if (!license.HasGameToken && ReadFile(target) is { HasGameToken: true }) continue;
+            if (ReadFile(target) is { } stored && ((!license.HasGameToken && stored.HasGameToken) || (license.HasGameToken == stored.HasGameToken && license.IsOlderThan(stored)))) continue;
             var blob = File.ReadAllBytes(file);
             if (File.Exists(target) && File.ReadAllBytes(target).AsSpan().SequenceEqual(blob)) continue;
             Directory.CreateDirectory(storeDir);
@@ -152,7 +159,8 @@ public static class LicenseStore
     internal static bool RestoreIssued(string contentId, string machineHash, string licenseDir, string storeDir)
     {
         var primary = Path.Combine(licenseDir, contentId + ".dlf");
-        if (!File.Exists(primary) || StoredPath(storeDir, contentId, machineHash) is not { } stored || ReadFile(stored)?.MachineHash != machineHash) return false;
+        if (!File.Exists(primary) || StoredPath(storeDir, contentId, machineHash) is not { } stored 
+            || ReadFile(stored) is not { } license || license.MachineHash != machineHash || license.IsExpired(DateTimeOffset.UtcNow)) return false;
         var blob = File.ReadAllBytes(stored);
         Snow.Core.IO.AtomicFile.WriteAllBytes(primary, blob);
         Snow.Core.IO.AtomicFile.WriteAllBytes(Path.Combine(licenseDir, contentId + "_cached.dlf"), blob);

@@ -71,6 +71,39 @@ public sealed class IssuedLicenseTests : IDisposable
         Assert.Equal(withToken, File.ReadAllBytes(Primary));
     }
 
+    [Theory]
+    [InlineData("2020-01-01T00:00:00Z", false)]
+    [InlineData("2999-01-01T00:00:00Z", true)]
+    [InlineData("", true)]
+    [InlineData("nonsense", true)]
+    public void An_expired_license_is_not_put_back(string end, bool restored)
+    {
+        File.WriteAllBytes(Primary, License("aa11", $"<EndTime>{end}</EndTime>"));
+        Keep();
+        Assert.Equal(restored, Restore("aa11"));
+    }
+
+    [Fact]
+    public void An_older_license_does_not_replace_a_newer_stored_one()
+    {
+        var newer = License("aa11", "<GrantTime>2027-02-02T01:40:37Z</GrantTime>");
+        File.WriteAllBytes(Primary, newer);
+        Keep();
+        File.WriteAllBytes(Primary, License("aa11", "<GrantTime>2026-12-27T01:40:37Z</GrantTime>"));
+        Keep();
+        Assert.True(Restore("aa11"));
+        Assert.Equal(newer, File.ReadAllBytes(Primary));
+    }
+
+    [Fact]
+    public void A_license_ends_exactly_at_its_end_time()
+    {
+        var license = LicenseStore.Parse("<License><EndTime>2027-02-02T01:40:37Z</EndTime></License>");
+        var end = new DateTimeOffset(2027, 2, 2, 1, 40, 37, TimeSpan.Zero);
+        Assert.False(license.IsExpired(end.AddSeconds(-1)));
+        Assert.True(license.IsExpired(end));
+    }
+
     [Fact]
     public void A_hash_that_is_not_hexadecimal_is_never_used_as_a_file_name()
     {

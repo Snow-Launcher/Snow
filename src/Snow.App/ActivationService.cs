@@ -30,7 +30,7 @@ public sealed class ActivationService
         if (LicenseStore.KeepIssued(profile.ContentId) is { } storeProblem) reporter.Warn(storeProblem);
         var trustComputed = LicenseClient.DetectVersion(installDir) <= LastComputedOoaVersion;
         if (!trustComputed && LicenseStore.Read(profile.ContentId)?.MachineHash is null) return;
-        if (LicenseChecks.Key(profile.ContentId) is { } key && LicenseStore.Read(profile.ContentId)?.MachineHash is { } hash && LicenseChecks.Passed(key, hash)) return;
+        if (LicenseChecks.Key(profile.ContentId) is { } key && LicenseStore.Read(profile.ContentId) is { MachineHash: { } hash } known && !NeedsRenewal(known) && LicenseChecks.Passed(key, hash)) return;
         ActivationOutcome outcome;
         try { outcome = await ActivateAsync(profile.ContentId, installDir, force: false, quiet: true, reporter, cancellationToken, trustComputed).ConfigureAwait(false); }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !cancellationToken.IsCancellationRequested) { outcome = ActivationOutcome.Failed; }
@@ -41,7 +41,7 @@ public sealed class ActivationService
             return;
         }
         if (outcome == ActivationOutcome.Failed)
-            reporter.Warn($"{profile.DisplayName}'s license doesn't match this {(Wine.IsNeeded ? "Wine prefix" : "PC")} and Snow couldn't renew it, " +
+            reporter.Warn($"{profile.DisplayName}'s license has expired or doesn't match this {(Wine.IsNeeded ? "Wine prefix" : "PC")}, and Snow couldn't renew it, " +
                           $"so the game may say it can't activate. Renewing needs an internet connection once: snow activate {profile.Id}");
     }
 
@@ -59,6 +59,7 @@ public sealed class ActivationService
         HardwareInfo Hardware() => hardware ??= HardwareInfo.Gather();
 
         var existing = LicenseStore.Read(contentId);
+        var expired = existing is not null && NeedsRenewal(existing);
         var wrongSnowLicense = existing?.IsWrongSnowLicense(ooaVersion, () => Hardware().Hash(ooaVersion)) == true;
         var useExisting = !trustComputed && !wrongSnowLicense && ooaVersion >= 2 && existing?.MachineHash is not null;
         var machineHash = useExisting ? existing!.MachineHash! : Hardware().Hash(ooaVersion);
@@ -71,7 +72,7 @@ public sealed class ActivationService
                 if (!quiet) reporter.Info($"License for {contentId} is already valid for this machine (activated by the game); keeping it.");
                 return ActivationOutcome.AlreadyValid;
             }
-            if (existing?.MachineHash is { } valid && valid == machineHash)
+            if (!expired && existing?.MachineHash is { } valid && valid == machineHash)
             {
                 if (!quiet) reporter.Info($"License for {contentId} is already valid for this machine; keeping it. (Re-request with --force.)");
                 return ActivationOutcome.AlreadyValid;
@@ -82,11 +83,13 @@ public sealed class ActivationService
                 return ActivationOutcome.AlreadyValid;
             }
         }
-        if (!force && !useExisting && LicenseStore.RestoreIssued(contentId, machineHash))
+        if (!force && (!useExisting || expired) && LicenseStore.RestoreIssued(contentId, machineHash))
         {
             reporter.Info($"Installed the license EA issued earlier for this machine: {LicenseStore.PathFor(contentId)}");
             return ActivationOutcome.AlreadyValid;
         }
+        if (expired && existing?.MachineHash == machineHash)
+            reporter.Info("This game's license has expired; renewing it ...");
         if (!useExisting && existing?.MachineHash is { } old && old != machineHash)
             reporter.Info(wrongSnowLicense
                 ? "Snow requested this game's license for a wrong or old description of this PC; renewing it ..."
@@ -119,6 +122,8 @@ public sealed class ActivationService
             return ActivationOutcome.Failed;
         }
     }
+
+    private static bool NeedsRenewal(OoaLicense license) => !license.HasGameToken && license.IsExpired(DateTimeOffset.UtcNow);
 
     internal static void WarnUnknownHardware(HardwareInfo hardware, uint ooaVersion, IReporter reporter)
     {
