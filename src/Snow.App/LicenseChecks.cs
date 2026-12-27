@@ -17,8 +17,10 @@ public static class LicenseChecks
         var license = LicenseStore.PathFor(contentId);
         if (!File.Exists(license)) return null;
         var where = Wine.IsNeeded ? PrefixIdentity(Wine.Prefix) : Environment.MachineName;
-        return where is null ? null : $"{contentId}|{where}|{File.GetLastWriteTimeUtc(license).Ticks.ToString(CultureInfo.InvariantCulture)}";
+        return where is null ? null : $"{contentId}|{where}|{File.GetLastWriteTimeUtc(license).Ticks.ToString(CultureInfo.InvariantCulture)}{BlockedCards()}";
     }
+
+    private static string BlockedCards() => GraphicsAccess.BlockedCards() is { Length: > 0 } blocked ? $"|{blocked}" : "";
 
     public static string? PrefixIdentity(string prefix)
     {

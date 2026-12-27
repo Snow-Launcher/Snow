@@ -120,6 +120,48 @@ public static class LicenseStore
         return true;
     }
 
+    private static string StoreDir => Path.GetDirectoryName(RememberedPath("license"))!;
+
+    public static string? KeepIssued(string contentId)
+    {
+        try { KeepIssued(contentId, LicenseDir, StoreDir); return null; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return $"Could not store the license for {contentId} in {StoreDir} ({ex.Message}); it may have to be requested again later.";
+        }
+    }
+
+    internal static void KeepIssued(string contentId, string licenseDir, string storeDir)
+    {
+        var primary = Path.Combine(licenseDir, contentId + ".dlf");
+        if (!File.Exists(primary)) return;
+        foreach (var file in new[] { Path.Combine(licenseDir, contentId + "_cached.dlf"), primary })
+        {
+            if (ReadFile(file) is not { MachineHash: { } hash } license || StoredPath(storeDir, contentId, hash) is not { } target) continue;
+            if (!license.HasGameToken && ReadFile(target) is { HasGameToken: true }) continue;
+            var blob = File.ReadAllBytes(file);
+            if (File.Exists(target) && File.ReadAllBytes(target).AsSpan().SequenceEqual(blob)) continue;
+            Directory.CreateDirectory(storeDir);
+            Snow.Core.IO.AtomicFile.WriteAllBytes(target, blob);
+            if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(target, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+        }
+    }
+
+    public static bool RestoreIssued(string contentId, string machineHash) => RestoreIssued(contentId, machineHash, LicenseDir, StoreDir);
+
+    internal static bool RestoreIssued(string contentId, string machineHash, string licenseDir, string storeDir)
+    {
+        var primary = Path.Combine(licenseDir, contentId + ".dlf");
+        if (!File.Exists(primary) || StoredPath(storeDir, contentId, machineHash) is not { } stored || ReadFile(stored)?.MachineHash != machineHash) return false;
+        var blob = File.ReadAllBytes(stored);
+        Snow.Core.IO.AtomicFile.WriteAllBytes(primary, blob);
+        Snow.Core.IO.AtomicFile.WriteAllBytes(Path.Combine(licenseDir, contentId + "_cached.dlf"), blob);
+        return true;
+    }
+
+    private static string? StoredPath(string storeDir, string contentId, string machineHash) =>
+        machineHash.Length > 0 && machineHash.All(char.IsAsciiHexDigit) ? Path.Combine(storeDir, $"{contentId}.{machineHash.ToLowerInvariant()}.dlf") : null;
+
     public static bool HasBackup(string contentId) => File.Exists(PathFor(contentId) + ".bak");
 
     public static bool Restore(string contentId)

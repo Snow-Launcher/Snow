@@ -27,6 +27,7 @@ public sealed class ActivationService
     public async Task EnsureLicenseAsync(GameProfile profile, string installDir, IReporter reporter, CancellationToken cancellationToken = default)
     {
         if (LicenseClient.DetectState(installDir) == OoaState.Disabled) return;
+        if (LicenseStore.KeepIssued(profile.ContentId) is { } storeProblem) reporter.Warn(storeProblem);
         var trustComputed = LicenseClient.DetectVersion(installDir) <= LastComputedOoaVersion;
         if (!trustComputed && LicenseStore.Read(profile.ContentId)?.MachineHash is null) return;
         if (LicenseChecks.Key(profile.ContentId) is { } key && LicenseStore.Read(profile.ContentId)?.MachineHash is { } hash && LicenseChecks.Passed(key, hash)) return;
@@ -81,6 +82,11 @@ public sealed class ActivationService
                 return ActivationOutcome.AlreadyValid;
             }
         }
+        if (!force && !useExisting && LicenseStore.RestoreIssued(contentId, machineHash))
+        {
+            reporter.Info($"Installed the license EA issued earlier for this machine: {LicenseStore.PathFor(contentId)}");
+            return ActivationOutcome.AlreadyValid;
+        }
         if (!useExisting && existing?.MachineHash is { } old && old != machineHash)
             reporter.Info(wrongSnowLicense
                 ? "Snow requested this game's license for a wrong or old description of this PC; renewing it ..."
@@ -101,7 +107,9 @@ public sealed class ActivationService
             var signatureBytes = state == OoaState.SignatureDecoded
                 ? Convert.FromBase64String(signature)
                 : System.Text.Encoding.ASCII.GetBytes(signature);
+            if (LicenseStore.KeepIssued(contentId) is { } oldProblem) reporter.Warn(oldProblem);
             LicenseStore.Write(contentId, signatureBytes, body);
+            if (LicenseStore.KeepIssued(contentId) is { } newProblem) reporter.Warn(newProblem);
             reporter.Info($"License written: {LicenseStore.PathFor(contentId)}");
             return ActivationOutcome.Activated;
         }

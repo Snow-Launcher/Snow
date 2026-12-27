@@ -22,6 +22,16 @@ delete a license without a GameToken when they need it, falling back to their lo
 - When a game asks over LSX (`RequestLicense`), the license is fetched live from EA's OOA service with the content id
   the game announced, the machine hash for its OOA version (detected from the install) and the game's ticket. On
   failure the game gets an empty license and the reporter says why; Snow never makes up a token.
+- A PC can have more than one hash. Under Linux a session loses access to `/dev/dri/renderD*` while a lock screen with its
+  own session (lightdm's) is in front; Wine then lists only Mesa's software renderer, and v3 games hash that. On
+  2026-12-27 nine games were re-keyed this way, and EA then refused NFS Payback because "too many computers" had used
+  it. So Snow stores every license it sees as `%LocalAppData%/Snow/licenses/{contentId}.{hash}.dlf` (0600) and installs
+  the one for the current hash instead of requesting it again. Only without one does it ask EA, blocked card or not. Verified 2026-12-27
+  with Battlefield 1 (v3), also behind the real lock screen: the game accepts the swapped license and leaves it alone.
+- If the game's `.dlf` is missing, nothing is stored or put back: a game deletes a license it rejects. The
+  exception stays the license with a GameToken (ADR 0033).
+- `LicenseChecks` skips the hash when a license passed before; its key names the blocked cards, so locking or unlocking
+  the screen checks again.
 - Uninstalling a game keeps its license, so a reinstall needs no activation.
 
 ## Consequences
@@ -30,6 +40,7 @@ versions only matters when no earlier license exists.
 
 ## Where
 - `src/Snow.App/ActivationService.cs` (`ActivationService.ActivateAsync`, `EnsureLicenseAsync`)
-- `src/Snow.Activation/LicenseStore.cs` (`OoaLicense.IsWrongSnowLicense`)
+- `src/Snow.Activation/LicenseStore.cs` (`OoaLicense.IsWrongSnowLicense`, `KeepIssued`, `RestoreIssued`)
+- `src/Snow.Activation/GraphicsAccess.cs` (`BlockedCards`), `src/Snow.App/LicenseChecks.cs` (`Key`)
 - `src/Snow.App/LsxAccountFactory.cs` (`LsxAccountFactory.LicenseFetcher`)
 - `src/Snow.App/GameUninstall.cs` (`GameUninstall`)

@@ -4,6 +4,7 @@
 
 - **Fixed: EA Sports PGA Tour, Madden NFL 25 and Madden NFL 26 couldn't connect to Snow.** These games send their version twice when they connect, once empty, and Snow turned them away, so they closed after a few seconds.
 - **Fixed on Linux: Plants vs. Zombies Garden Warfare asked you to sign in to EA instead of starting.** Snow requested its license for a slightly wrong description of your PC, so the game threw it away. Other newer games got the same wrong license, but could replace it themselves. Snow now also finds and renews the wrong licenses it requested earlier.
+- **Fewer activations.** Snow now keeps every license EA issued for a game and uses the one that fits your PC, instead of requesting a new one each time something changes back. On Linux this matters most for the lock screen: some block the graphics card while it's up, so EA sees a different PC, and EA limits how many PCs can use a game.
 - **Snow now says why EA refused a license.** Before, you only saw a number such as HTTP 403; now EA's own answer follows, without any sign-in data.
 
 ## 0.3.1
