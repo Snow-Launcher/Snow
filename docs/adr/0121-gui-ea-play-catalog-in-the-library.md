@@ -32,6 +32,8 @@ or 170 (EA Play Pro) offers and takes one SAL search plus one query per 50 games
   there leaves the game added but not installed.
 - `EaPlayCatalogCache` keeps each tier's catalog in `catalog/ea-play/<tier>.json` for a day and in memory for the
   session; when EA can't be reached it uses an older copy. Clear cache removes it. The CLI still asks EA every time.
+- `VaultGame.PackageOf` is required in the saved copy, so a copy from before 0.3.2, which can't say that Battlefield 6
+  Standard Edition is just a package, is fetched again instead of being used for up to a day.
 
 ## Consequences
 - Turning the setting on reloads the library; turning it off drops the tiles without asking EA.

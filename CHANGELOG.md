@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.3
+
+- **Fixed: Battlefield 6 could still show up twice in the library** for up to a day after updating to 0.3.2, because Snow kept using the EA Play list it had saved before.
+
 ## 0.3.2
 
 - **Fixed: EA Sports PGA Tour, Madden NFL 25 and Madden NFL 26 couldn't connect to Snow.** These games send their version twice when they connect, once empty, and Snow turned them away, so they closed after a few seconds.

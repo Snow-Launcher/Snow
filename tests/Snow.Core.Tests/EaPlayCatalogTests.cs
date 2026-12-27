@@ -83,6 +83,16 @@ public class EaPlayCatalogTests
     }
 
     [Fact]
+    public void A_catalog_saved_before_packages_were_marked_is_not_used()
+    {
+        const string Old = """[{"Name":"Battlefield™ 6 Standard Edition","OfferId":"Origin.OFR.50.0005923","Slug":"santiago","PackArt":null,"KeyArt":null,"InLibrary":false}]""";
+        VaultGame[] games = [new("A Way Out", "A", "a-way-out", null, null), new("Battlefield™ 6 Standard Edition", "B", "santiago", null, null, false, "Battlefield™ 6")];
+
+        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<List<VaultGame>>(Old));
+        Assert.Equal(games, JsonSerializer.Deserialize<List<VaultGame>>(JsonSerializer.Serialize(games)));
+    }
+
+    [Fact]
     public void A_package_without_its_own_download_is_in_the_library_when_its_game_is()
     {
         using var doc = JsonDocument.Parse("""

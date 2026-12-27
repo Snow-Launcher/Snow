@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using static Snow.Content.JsonFields;
 
 namespace Snow.Content.Library;
@@ -9,7 +10,8 @@ public enum EaPlayTier
     Pro,
 }
 
-public sealed record VaultGame(string Name, string OfferId, string Slug, string? PackArt, string? KeyArt, bool InLibrary = false, string? PackageOf = null)
+public sealed record VaultGame(string Name, string OfferId, string Slug, string? PackArt, string? KeyArt, bool InLibrary = false,
+    [property: JsonRequired] string? PackageOf = null)
 {
     public bool IsPackageOf(IEnumerable<string> gameNames) =>
         PackageOf is not null && OtherStoreGames.Slugify(PackageOf) is { Length: > 0 } game && gameNames.Any(n => OtherStoreGames.Slugify(n) == game);
