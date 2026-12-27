@@ -19,7 +19,7 @@ public sealed class ServerRowViewModel(ServerRef server, bool favorite, Command 
 
     public string Detail => _live is { } s ? string.Join(" · ", new[] { s.ModeLabel, s.MapLabel ?? s.Map }.Where(x => !string.IsNullOrEmpty(x)))
         : _checked ? "Not listed right now: empty or offline" : "Checking ...";
-    public string Players => _live is { } s ? $"{s.Players}" : "";
+    public string Players => _live is { } s ? $"{s.People}" : "";
     public string MaxPlayers => _live is { } s ? $"/{s.MaxPlayers}" : "";
     public bool IsFull => _live is { } s && s.Players >= s.MaxPlayers;
     public bool HasPassword => _live?.Password == true;

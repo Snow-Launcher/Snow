@@ -13,6 +13,7 @@ public sealed record ServerListFilter
     public int MinFree { get; init; }
     public bool HideEmpty { get; init; }
     public bool HideFull { get; init; }
+    public bool CountBots { get; init; }
     public IReadOnlyList<ServerSize> Sizes { get; init; } = [];
     public IReadOnlyList<string> Regions { get; init; } = [];
     public int? MaxPing { get; init; }
@@ -27,7 +28,7 @@ public sealed record ServerListFilter
 
     public int Count => new[]
     {
-        Modes.Count > 0, HiddenMaps.Count > 0, OwnedMapsOnly, MinPlayers > 0, MinFree > 0, HideEmpty, HideFull, Sizes.Count > 0,
+        Modes.Count > 0, HiddenMaps.Count > 0, OwnedMapsOnly, MinPlayers > 0, MinFree > 0, HideEmpty, HideFull, CountBots, Sizes.Count > 0,
         Regions.Count > 0, MaxPing is not null, Ranked is not null, Password is not null, PunkBuster is not null, FairFight is not null,
         TickRates.Count > 0, Presets.Count > 0, FriendsOnly,
     }.Count(on => on);
@@ -35,7 +36,7 @@ public sealed record ServerListFilter
     public bool Equals(ServerListFilter? other) =>
         other is not null &&
         Modes.SequenceEqual(other.Modes) && HiddenMaps.SequenceEqual(other.HiddenMaps) && OwnedMapsOnly == other.OwnedMapsOnly &&
-        MinPlayers == other.MinPlayers && MinFree == other.MinFree && HideEmpty == other.HideEmpty && HideFull == other.HideFull &&
+        MinPlayers == other.MinPlayers && MinFree == other.MinFree && HideEmpty == other.HideEmpty && HideFull == other.HideFull && CountBots == other.CountBots &&
         Sizes.SequenceEqual(other.Sizes) && Regions.SequenceEqual(other.Regions) && MaxPing == other.MaxPing && Ranked == other.Ranked &&
         Password == other.Password && PunkBuster == other.PunkBuster && FairFight == other.FairFight &&
         TickRates.SequenceEqual(other.TickRates) && Presets.SequenceEqual(other.Presets) && FriendsOnly == other.FriendsOnly && Sort == other.Sort;
@@ -43,9 +44,9 @@ public sealed record ServerListFilter
     public override int GetHashCode() => HashCode.Combine(Count, MinPlayers, MinFree, MaxPing, Ranked, Password, PunkBuster, FairFight);
 
     public static bool Matches(GameServer s, ServerListFilter f, IReadOnlySet<int>? ownedPacks) =>
-        (!f.HideEmpty || s.Players > 0) &&
+        (!f.HideEmpty || Counted(s, f) > 0) &&
         (!f.HideFull || s.Players < s.MaxPlayers) &&
-        s.Players >= f.MinPlayers &&
+        Counted(s, f) >= f.MinPlayers &&
         s.Free >= f.MinFree &&
         (f.Sizes.Count == 0 || f.Sizes.Contains(SizeOf(s.MaxPlayers))) &&
         (f.Modes.Count == 0 || (s.ModeLabel is { } mode && f.Modes.Contains(mode, StringComparer.OrdinalIgnoreCase))) &&
@@ -60,6 +61,8 @@ public sealed record ServerListFilter
         (f.TickRates.Count == 0 || (s.TickRate is { } tickRate && f.TickRates.Contains(tickRate))) &&
         (f.Presets.Count == 0 || (s.Preset is { } preset && f.Presets.Contains(preset, StringComparer.OrdinalIgnoreCase))) &&
         (!f.FriendsOnly || s.Friends.Count > 0);
+
+    private static int Counted(GameServer s, ServerListFilter f) => f.CountBots ? s.Players : s.People;
 
     public static ServerSize SizeOf(int maxPlayers) => maxPlayers switch
     {

@@ -503,6 +503,14 @@
                         <TextBlock Classes="name" Text="Hide full servers" VerticalAlignment="Center" />
                         <ToggleSwitch Grid.Column="1" IsChecked="{Binding HideFull}" />
                       </Grid>
+                      <Border Classes="sep" IsVisible="{Binding HasBots}" />
+                      <Grid Classes="row" ColumnDefinitions="*,Auto" IsVisible="{Binding HasBots}">
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                          <TextBlock Classes="name" Text="Don't count bots" />
+                          <TextBlock Classes="hint" Text="Player counts only include real people. Bots still show on the server's page." Margin="0,2,0,0" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" IsChecked="{Binding IgnoresBots}" />
+                      </Grid>
                       <Border Classes="sep" />
                       <StackPanel Classes="frow">
                         <TextBlock Classes="name" Text="Players on the server" Margin="0,0,0,10" />

@@ -52,6 +52,43 @@ public class ServerListFilterTests
         Assert.True(Passes(Server("off", map: "XP2_Skybar"), new ServerListFilter(), owned));
     }
 
+    private static GameServer WithPings(string game, params int[] pings) => Server("bots", players: pings.Length) with
+    {
+        Game = game,
+        PlayerList = pings.Select((ping, i) => new BflistPlayer($"P{i}", 1 + i % 2, 0, null, 0, 0, 0, ping)).ToList(),
+    };
+
+    [Fact]
+    public void BotsAreNotCountedUnlessAskedFor()
+    {
+        var filter = new ServerListFilter();
+        var mixed = WithPings("vu", 65535, 65535, 40, 0);
+        Assert.Equal((2, 2), (mixed.Bots, mixed.People));
+        Assert.Equal((2, 2), (mixed.WithoutBots().Players, mixed.WithoutBots().PlayerList.Count));
+        Assert.True(Passes(mixed, filter));
+        Assert.False(Passes(mixed, filter with { MinPlayers = 3 }));
+        Assert.True(Passes(mixed, new ServerListFilter { CountBots = true, MinPlayers = 3 }));
+        Assert.True(Passes(WithPings("vu", 65535, 65535), filter));
+        Assert.False(Passes(WithPings("vu", 65535, 65535), filter with { HideEmpty = true }));
+        Assert.True(Passes(WithPings("vu", 65535, 65535), new ServerListFilter { CountBots = true, HideEmpty = true }));
+        Assert.Equal(1, new ServerListFilter { CountBots = true }.Count);
+        Assert.NotEqual(new ServerListFilter { CountBots = true }, filter);
+        Assert.Equal(("2 bots", null), (mixed.BotsText, WithPings("vu", 40).BotsText));
+    }
+
+    [Fact]
+    public void PlayersStillConnectingToOtherGamesAreNotBots()
+    {
+        var bf4 = WithPings("bf4", 65535, 65535);
+        Assert.Equal(0, bf4.Bots);
+        Assert.True(Passes(bf4, new ServerListFilter { HideEmpty = true }));
+        Assert.False(ServerPlayer.FromBflist("bf4", bf4.PlayerList[0]).Bot);
+        var bot = ServerPlayer.FromBflist("vu", bf4.PlayerList[0]);
+        Assert.True(bot.Bot);
+        Assert.Null(bot.Ping);
+        Assert.False(ServerPlayer.FromBflist("vu", bf4.PlayerList[0] with { Team = 0 }).Bot);
+    }
+
     [Fact]
     public void PlayerCountsAndSizes()
     {

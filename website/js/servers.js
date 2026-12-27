@@ -6,7 +6,7 @@
   const TEAM_COLORS = ['var(--accent)', 'var(--warn)', '#3FB6A8', '#A78BFA'];
   const narrow = matchMedia('(max-width: 760px)');
 
-  const DEFAULTS = { players: true, free: false, open: false, favs: false, region: '', size: '' };
+  const DEFAULTS = { players: true, free: false, open: false, favs: false, countBots: false, region: '', size: '' };
   const SIZES = {
     16: { label: 'Up to 16', fits: n => n <= 16 },
     32: { label: '17 to 32', fits: n => n > 16 && n <= 32 },
@@ -51,10 +51,16 @@
 
   const CHIPS = { 'f-players': 'players', 'f-free': 'free', 'f-open': 'open', 'f-favs': 'favs' };
 
+  const knowsBots = () => state.game === 'vu' && state.servers.some(s => s.bots != null);
+  const ignoresBots = () => !state.filters.countBots && knowsBots();
+  const counted = s => ignoresBots() ? Math.max(0, s.players - (s.bots || 0)) : s.players;
+
+  const botsText = s => s.bots ? `${s.bots} ${s.bots === 1 ? 'bot' : 'bots'}` : '';
+
   const SORTS = {
-    players: (a, b) => b.players - a.players || a.name.localeCompare(b.name),
+    players: (a, b) => counted(b) - counted(a) || a.name.localeCompare(b.name),
     name: (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }),
-    map: (a, b) => a.mapLabel.localeCompare(b.mapLabel, undefined, { sensitivity: 'base' }) || b.players - a.players,
+    map: (a, b) => a.mapLabel.localeCompare(b.mapLabel, undefined, { sensitivity: 'base' }) || counted(b) - counted(a),
   };
 
   const icon = {
@@ -105,7 +111,7 @@
     const f = state.filters;
     const { mode, map } = picks();
     return state.servers.filter(s =>
-      (!f.players || s.players > 0) &&
+      (!f.players || counted(s) > 0) &&
       (!f.free || s.players < s.maxPlayers) &&
       (!f.open || !s.password) &&
       (!f.favs || isFav(s)) &&
@@ -138,10 +144,12 @@
     fillSelect('f-region', 'All regions', known(state.servers.map(s => S.regionName(s.region)), f.region), f.region);
     fillSelect('f-size', 'Any size', ['16', '32', '64', 'more'].map(k => [k, SIZES[k].label]), f.size);
     for (const [id, key] of Object.entries(CHIPS)) $(id).setAttribute('aria-pressed', String(!!f[key]));
+    $('f-bots').hidden = !knowsBots();
+    $('f-bots').setAttribute('aria-pressed', String(!f.countBots));
     const count = [mode, map, f.region, f.size].filter(Boolean).length;
     $('f-count').textContent = count || '';
     $('f-count').hidden = !count;
-    $('f-reset').hidden = !count && !$('q').value.trim() && Object.keys(DEFAULTS).every(k => f[k] === DEFAULTS[k]);
+    $('f-reset').hidden = !count && !$('q').value.trim() && Object.keys(DEFAULTS).every(k => f[k] === DEFAULTS[k] || (k === 'countBots' && !knowsBots()));
   }
 
   function changeFilters(change) {
@@ -171,11 +179,11 @@
     }
     $('rows').innerHTML = list.map(s => {
       const full = s.players >= s.maxPlayers;
-      const fill = s.maxPlayers ? Math.min(100, Math.round(100 * s.players / s.maxPlayers)) : 0;
+      const fill = s.maxPlayers ? Math.min(100, Math.round(100 * counted(s) / s.maxPlayers)) : 0;
       return `<li><button type="button" data-guid="${esc(s.guid)}" aria-current="${s.guid === state.selected}">
         <span class="info"><strong>${s.password ? icon.lock : ''}<span>${esc(s.name)}</span></strong>
-        <span class="sub">${esc(s.mapLabel)} · ${esc(s.mode)}</span></span>
-        <span class="pop${full ? ' full' : ''}"><b>${s.players}/${s.maxPlayers}${s.queue ? ` +${s.queue}` : ''}</b><i aria-hidden="true"><u style="width:${fill}%"></u></i></span>
+        <span class="sub">${esc(s.mapLabel)} · ${esc(s.mode)}${s.bots ? ` · ${botsText(s)}` : ''}</span></span>
+        <span class="pop${full ? ' full' : ''}"><b>${counted(s)}/${s.maxPlayers}${s.queue ? ` +${s.queue}` : ''}</b><i aria-hidden="true"><u style="width:${fill}%"></u></i></span>
       </button><button type="button" class="fav" data-fav="${esc(s.guid)}" aria-pressed="${isFav(s)}" aria-label="Favourite ${esc(s.name)}" title="Favourite">${icon.star}</button></li>`;
     }).join('');
     return list;
@@ -194,7 +202,7 @@
       <td>${p.score.toLocaleString('en-US')}</td>
       <td class="kd">${p.kills}</td>
       <td class="kd">${p.deaths}</td>
-      <td class="${p.ping > 100 ? 'slow' : ''}">${p.ping ?? NONE}</td>
+      <td class="${p.ping > 100 ? 'slow' : ''}">${p.bot ? '<span class="none">Bot</span>' : p.ping ?? NONE}</td>
     </tr>`).join('');
   }
 
@@ -207,17 +215,18 @@
     }
     const total = detail.teams.reduce((n, t) => n + t.players.length + (t.commander ? 1 : 0), 0);
     if (!total && !detail.spectators.length && !detail.joining.length) {
-      return `<div class="note-box"><strong>Nobody is playing right now.</strong> ${server.players ? 'The player list will show once the server reports it.' : 'Be the first one in.'}</div>`;
+      return `<div class="note-box"><strong>Nobody is playing right now.</strong> ${counted(server) ? 'The player list will show once the server reports it.' : 'Be the first one in.'}</div>`;
     }
     const most = Math.max(1, ...detail.teams.map(t => t.tickets || 0));
     const tickets = /conquest|rush|carrier|assault|bflag/i.test(server.mode) ? 'tickets' : 'points';
     const teams = detail.teams.map((t, i) => {
       const color = TEAM_COLORS[i % TEAM_COLORS.length];
-      const count = t.players.length + (t.commander ? 1 : 0);
+      const bots = t.players.filter(p => p.bot).length;
+      const count = t.players.length + (t.commander ? 1 : 0) - bots;
       return `<section class="team" aria-label="${esc(t.name)}">
         <header>
           <h2 style="color:${color}">${esc(t.name)}</h2>
-          <span class="muted">${count} ${count === 1 ? 'player' : 'players'}</span>
+          <span class="muted">${count} ${count === 1 ? 'player' : 'players'}${bots ? ` · ${botsText({ bots })}` : ''}</span>
           ${t.tickets != null ? `<span class="tickets">${t.tickets.toLocaleString('en-US')}</span><span class="muted">${tickets}</span>` : ''}
         </header>
         ${t.tickets != null ? `<div class="bar" aria-hidden="true"><i style="width:${Math.round(100 * t.tickets / most)}%;background:${color}"></i></div>` : ''}
@@ -250,7 +259,7 @@
     const g = S.GAMES[server.game];
     const battlelog = S.battlelogLink(server.game, server.guid);
     const canSpectate = server.game === 'bf4' || server.game === 'bfh';
-    const meta = [server.mode, server.mapLabel, `${server.players}/${server.maxPlayers} players${server.queue ? `, ${server.queue} waiting` : ''}`, S.regionLabel(server), server.password ? 'Password' : '']
+    const meta = [server.mode, server.mapLabel, `${counted(server)}/${server.maxPlayers} players${server.queue ? `, ${server.queue} waiting` : ''}`, botsText(server), S.regionLabel(server), server.password ? 'Password' : '']
       .filter(Boolean).map(m => `<span>${esc(m)}</span>`).join('');
     pane.innerHTML = `
       <section class="banner" aria-labelledby="server-name">
@@ -415,6 +424,10 @@
     b.addEventListener('click', () => setGame(b.dataset.game));
   }
   for (const [id, key] of Object.entries(CHIPS)) $(id).addEventListener('click', () => changeFilters(f => { f[key] = !f[key]; }));
+  $('f-bots').addEventListener('click', () => {
+    changeFilters(f => { f.countBots = !f.countBots; });
+    if ($('board')) renderDetail();
+  });
   for (const key of ['region', 'size']) $(`f-${key}`).addEventListener('change', event => changeFilters(f => { f[key] = event.target.value; }));
   for (const key of ['mode', 'map']) $(`f-${key}`).addEventListener('change', event => changeFilters(() => { picks()[key] = event.target.value; }));
   $('f-more').addEventListener('click', () => {
@@ -422,7 +435,7 @@
     $('filters').hidden = !open;
     $('f-more').setAttribute('aria-expanded', String(open));
   });
-  $('f-reset').addEventListener('click', () => clearFilters());
+  $('f-reset').addEventListener('click', () => { clearFilters(); if ($('board')) renderDetail(); });
   $('f-sort').value = SORTS[state.filters.sort] ? state.filters.sort : 'players';
   $('f-sort').addEventListener('change', event => { state.filters.sort = event.target.value; remember(); renderList(); });
   $('q').addEventListener('input', () => { renderFilters(); renderList(); });

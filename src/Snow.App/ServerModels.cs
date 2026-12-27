@@ -58,6 +58,18 @@ public sealed record GameServer(
         Sources = Sources | ServerSource.Blaze,
     };
 
+    public int Bots => PlayerList.Count(p => IsBot(Game, p));
+
+    public int People => Math.Max(0, Players - Bots);
+
+    public string? BotsText => Bots switch { 0 => null, 1 => "1 bot", var n => $"{n} bots" };
+
+    public GameServer WithoutBots() => Bots == 0 ? this : this with { Players = People, PlayerList = PlayerList.Where(p => !IsBot(Game, p)).ToList() };
+
+    public static bool IsBot(string game, BflistPlayer player) => game == "vu" && player.Ping == NoPing && player.Team > 0;
+
+    private const int NoPing = 65535;
+
     public string DisplayName => ServerBrowser.Tidy(Name);
     public int Free => Math.Max(0, MaxPlayers - Players);
     public string Address => $"{Ip}:{Port}";
@@ -89,6 +101,12 @@ public enum PlayerState { Playing, Joining, Reserved, Queued, Spectating, Comman
 public sealed record ServerPlayer(string Name, int Team, string? Squad, int Score, int Kills, int Deaths, int? Ping, int Rank = 0, int Type = 0)
 {
     public PlayerState State { get; init; } = StateOf(Team, Type);
+
+    public bool Bot { get; init; }
+
+    public static ServerPlayer FromBflist(string game, BflistPlayer p) =>
+        new(p.Name, p.Team, p.SquadLabel, p.Score, p.Kills, p.Deaths, p.Ping is > 0 and < 9999 ? p.Ping : null, p.Rank, p.Type)
+        { Bot = GameServer.IsBot(game, p) };
 
     public static PlayerState StateOf(int team, int type) => type switch
     {

@@ -341,8 +341,7 @@ public sealed partial class ServerBrowser : IDisposable
                 {
                     server = server with { Players = live.NumPlayers, MaxPlayers = live.MaxPlayers, Map = live.Map ?? server.Map, MapLabel = live.MapLabel ?? server.MapLabel, Mode = live.GameType ?? server.Mode,
                         Tickets = WholeTickets(live.Teams) };
-                    players.AddRange(live.Players.Select(p => new ServerPlayer(p.Name, p.Team, p.SquadLabel, p.Score, p.Kills, p.Deaths,
-                        p.Ping is > 0 and < 9999 ? p.Ping : null, p.Rank, p.Type)));
+                    players.AddRange(live.Players.Select(p => ServerPlayer.FromBflist(server.Game, p)));
                 }
             }
             catch (Exception ex) when (ex is HttpRequestException or JsonException || (ex is TaskCanceledException && !cancellationToken.IsCancellationRequested)) { }

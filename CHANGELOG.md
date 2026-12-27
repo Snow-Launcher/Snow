@@ -7,6 +7,7 @@
 - **Fewer activations.** Snow now keeps every license EA issued for a game and uses the one that fits your PC, instead of requesting a new one each time something changes back. Some licenses expire after about five weeks; Snow renews those. On Linux this matters most for the lock screen: some block the graphics card while it's up, so EA sees a different PC, and EA limits how many PCs can use a game.
 - **Snow now says why EA refused a license.** Before, you only saw a number such as HTTP 403; now EA's own answer follows, without any sign-in data.
 - **Fixed: Battlefield 6 showed up twice in the library** if you have it through EA Play and Snow also lists the EA Play games you haven't added yet.
+- **Bots no longer count as players on Venice Unleashed servers,** in the app and on the website. Player counts and the sort order only include real people, and each server shows how many bots it has. Its scoreboard still lists the bots, marked as such and below the people. Turn off "Don't count bots" in the filters to count them again.
 
 ## 0.3.1
 

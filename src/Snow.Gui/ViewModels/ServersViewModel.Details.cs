@@ -94,14 +94,14 @@ public sealed partial class ServersViewModel
             if (Details is not { } d || Selected is not { } sel) return Array.Empty<TeamView>();
             var friends = sel.Server.Friends.ToHashSet(StringComparer.OrdinalIgnoreCase);
             return d.Players.Where(p => p.Team > 0).GroupBy(p => p.Team).OrderBy(g => g.Key)
-                .Select(g => new TeamView($"Team {g.Key}", g.OrderByDescending(p => p.Score).ThenByDescending(p => p.Rank)
+                .Select(g => new TeamView($"Team {g.Key}", g.OrderBy(p => p.Bot).ThenByDescending(p => p.Score).ThenByDescending(p => p.Rank)
                     .Select((p, i) => Row(sel.Server, p, i + 1, friends)).ToList(), d.Server.TicketsOf(g.Key))).ToList();
         }
     }
 
     public bool HasPlayers => Teams.Count > 0;
 
-    public bool TeamsHavePing => Details?.Players.Any(p => p.Team > 0 && p.Ping is not null) == true;
+    public bool TeamsHavePing => Details?.Players.Any(p => p.Team > 0 && (p.Bot || p.Ping is not null)) == true;
 
     public string? PlayersProblem => Details?.PlayersProblem;
     public bool HasPlayersProblem => PlayersProblem is not null && !IsLoadingDetails;
@@ -123,6 +123,7 @@ public sealed partial class ServersViewModel
             if (rules?.FairFight ?? s.FairFight == true) tags.Add("FairFight");
             if (s.Commanders is { } cmd) tags.Add($"Commanders {cmd.Current}/{cmd.Max}");
             if (s.Reserved is { } reserved) tags.Add(reserved == 1 ? "1 slot reserved" : $"{reserved} slots reserved");
+            if (s.BotsText is { } bots) tags.Add(bots);
             if (s.Players >= s.MaxPlayers)
                 tags.Insert(0, s.QueueSlots is { } size ? $"Full · {s.Queue}/{size} in queue" : s.Queue > 0 ? $"Full · {s.Queue} in queue" : "Full");
             return tags;
@@ -256,11 +257,12 @@ public sealed partial class ServersViewModel
     private PlayerRow Row(GameServer server, ServerPlayer player, int place, HashSet<string> friends) => RowOf(server, WithRoster(server, player), place, friends);
 
     private PlayerRow RowOf(GameServer server, ServerPlayer p, int place, HashSet<string> friends) =>
-        new(place, p.Name, p.Squad ?? "", p.Score, p.Kills, p.Deaths, p.Ping is { } ping ? $"{ping}" : "–", friends.Contains(p.Name),
+        new(place, p.Name, p.Squad ?? "", p.Score, p.Kills, p.Deaths, p.Bot ? "Bot" : p.Ping is { } ping ? $"{ping}" : "–", friends.Contains(p.Name),
             new Command(() => OpenUrl(ServerBrowser.ProfileUrl(server.Game, p.Name))),
             new Command(() => UiTask.Run(JoinPlayerAsync(server, p.Name, p.PersonaId))),
             ServerBrowser.ProfileUrl(server.Game, p.Name) is not null)
         {
+            IsBot = p.Bot,
             IsSearched = IsSearchedPlayer(p.Name),
             AddFriend = new Command(() => UiTask.Run(_requests.AddFriendAsync(p.AccountName ?? p.Name))),
             Message = new Command(() => UiTask.Run(_requests.OpenChatAsync(p.AccountName ?? p.Name, AvatarOf(server, p)))),

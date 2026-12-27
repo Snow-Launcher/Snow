@@ -162,6 +162,7 @@ public sealed class ServerFilterViewModel : ObservableObject, IDisposable
     public bool HasMaps => MapGroups.Count > 0;
     public bool HasRegions => RegionChips.Count > 0;
     public bool HasPing => _game is null || !ServerBrowser.IsGatewayGame(_game);
+    public bool HasBots => _game == "vu";
     public bool HasRegionsAndPing => HasRegions && HasPing;
     public bool HasLocation => HasRegions || HasPing;
     public bool HasTickRates => TickRateChips.Count > 0;
@@ -169,6 +170,7 @@ public sealed class ServerFilterViewModel : ObservableObject, IDisposable
 
     public bool HideEmpty { get => _filter.HideEmpty; set => Change(f => f with { HideEmpty = value }); }
     public bool HideFull { get => _filter.HideFull; set => Change(f => f with { HideFull = value }); }
+    public bool IgnoresBots { get => !_filter.CountBots; set => Change(f => f with { CountBots = !value }); }
     public bool FriendsOnly { get => _filter.FriendsOnly; set => Change(f => f with { FriendsOnly = value }); }
 
     public bool OwnedMapsOnly
@@ -210,7 +212,7 @@ public sealed class ServerFilterViewModel : ObservableObject, IDisposable
         TickRateChips.Clear();
         PresetChips.Clear();
         SortChips.Clear();
-        foreach (var n in new[] { nameof(HasPing), nameof(HasRegionsAndPing), nameof(HasLocation) }) OnPropertyChanged(n);
+        foreach (var n in new[] { nameof(HasPing), nameof(HasBots), nameof(HasRegionsAndPing), nameof(HasLocation) }) OnPropertyChanged(n);
         var sorts = new List<(int, string)> { ((int)ServerSort.Players, "Players"), ((int)ServerSort.Name, "Name"), ((int)ServerSort.Map, "Map") };
         if (!ServerBrowser.IsGatewayGame(game)) sorts.Add(((int)ServerSort.Ping, "Ping"));
         foreach (var chip in Singles(sorts, v => f => f with { Sort = (ServerSort)v })) SortChips.Add(chip);
@@ -288,7 +290,7 @@ public sealed class ServerFilterViewModel : ObservableObject, IDisposable
 
     private void Sync()
     {
-        foreach (var n in new[] { nameof(HideEmpty), nameof(HideFull), nameof(FriendsOnly), nameof(OwnedMapsOnly), nameof(Count), nameof(HasFilters), nameof(ButtonText) })
+        foreach (var n in new[] { nameof(HideEmpty), nameof(HideFull), nameof(IgnoresBots), nameof(FriendsOnly), nameof(OwnedMapsOnly), nameof(Count), nameof(HasFilters), nameof(ButtonText) })
             OnPropertyChanged(n);
         Ranked.Show(_filter.Ranked);
         Password.Show(_filter.Password);

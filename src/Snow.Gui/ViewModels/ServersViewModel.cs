@@ -372,7 +372,8 @@ public sealed partial class ServersViewModel : ObservableObject, IDisposable
     {
         var text = Search.Trim();
         Servers.Clear();
-        foreach (var s in ServerBrowser.Sort(_all, i => i.Server, Filters.Filter.Sort))
+        foreach (var s in _all) s.IgnoresBots = Filters.IgnoresBots;
+        foreach (var s in ServerBrowser.Sort(_all, i => i.Shown, Filters.Filter.Sort))
         {
             s.MatchedPlayer = null;
             var inChip = Chip switch
@@ -385,7 +386,7 @@ public sealed partial class ServersViewModel : ObservableObject, IDisposable
             if (!inChip || !Filters.Matches(s.Server)) continue;
             if (text.Length > 0 && SearchPlayers)
             {
-                if (s.Server.PlayerList.FirstOrDefault(p => p.Name.Contains(text, StringComparison.OrdinalIgnoreCase)) is not { } player) continue;
+                if (s.Shown.PlayerList.FirstOrDefault(p => p.Name.Contains(text, StringComparison.OrdinalIgnoreCase)) is not { } player) continue;
                 s.MatchedPlayer = player.Name;
             }
             else if (text.Length > 0 && !s.Name.Contains(text, StringComparison.OrdinalIgnoreCase) && !s.Detail.Contains(text, StringComparison.OrdinalIgnoreCase)) continue;

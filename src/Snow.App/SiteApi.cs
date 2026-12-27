@@ -40,7 +40,7 @@ public sealed class SiteApi(SnowSession session, ServerBrowser browser, ISetting
                         game,
                         servers = list.Servers.Select(s => new
                         {
-                            guid = s.Id, name = s.DisplayName, players = s.Players, maxPlayers = s.MaxPlayers, queue = s.Queue,
+                            guid = s.Id, name = s.DisplayName, players = s.Players, maxPlayers = s.MaxPlayers, bots = s.Bots, queue = s.Queue,
                             map = s.Map, mapLabel = s.MapLabel, mode = s.Mode, modeLabel = s.ModeLabel, password = s.Password,
                             region = s.Region, country = s.Country,
                             sources = s.Sources.ToString().ToLowerInvariant(),
@@ -60,7 +60,7 @@ public sealed class SiteApi(SnowSession session, ServerBrowser browser, ISetting
                         players = details.Players.Select(p => new
                         {
                             name = p.Name, team = p.Team, squad = p.Squad, score = p.Score, kills = p.Kills, deaths = p.Deaths,
-                            ping = p.Ping, rank = p.Rank,
+                            ping = p.Ping, rank = p.Rank, bot = p.Bot,
                             role = p.State switch
                             {
                                 PlayerState.Spectating => "spectator", PlayerState.Commander => "commander", PlayerState.Joining => "joining",

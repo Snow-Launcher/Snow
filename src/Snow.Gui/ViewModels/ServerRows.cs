@@ -28,9 +28,23 @@ public sealed class ServerItemViewModel(GameServer server, bool favorite, bool r
     private bool _selected;
 
     public GameServer Server { get; private set; } = server;
+    public GameServer Shown { get; private set; } = server;
+
+    public bool IgnoresBots
+    {
+        get => _ignoresBots;
+        set
+        {
+            if (!Set(ref _ignoresBots, value)) return;
+            Shown = value ? Server.WithoutBots() : Server;
+            OnPropertyChanged(nameof(Players));
+        }
+    }
+    private bool _ignoresBots;
+
     public string Name => Server.DisplayName;
-    public string Detail => string.Join(" · ", new[] { Server.ModeLabel, Server.MapLabel ?? Server.Map }.Where(x => !string.IsNullOrEmpty(x)));
-    public string Players => $"{Server.Players}";
+    public string Detail => string.Join(" · ", new[] { Server.ModeLabel, Server.MapLabel ?? Server.Map, Server.BotsText }.Where(x => !string.IsNullOrEmpty(x)));
+    public string Players => $"{Shown.Players}";
     public string MaxPlayers => $"/{Server.MaxPlayers}";
     public bool IsFull => Server.Players >= Server.MaxPlayers;
     public string Queue => Server.Queue > 0 ? $"+{Server.Queue}" : "";
@@ -55,6 +69,7 @@ public sealed class ServerItemViewModel(GameServer server, bool favorite, bool r
     public void Update(GameServer server)
     {
         Server = server;
+        Shown = IgnoresBots ? server.WithoutBots() : server;
         OnPropertyChanged(string.Empty);
     }
 }
@@ -90,6 +105,7 @@ public sealed record PlayerRow(int Place, string Name, string Squad, int Score, 
     public bool IsYourAccount { get; init; }
     public bool IsMine => IsYou || IsYourAccount;
 
+    public bool IsBot { get; init; }
     public bool IsSearched { get; init; }
     public bool Joinable { get; init; } = true;
     public bool LeftEarly { get; init; }
@@ -155,7 +171,15 @@ public sealed record TeamView(string Name, IReadOnlyList<PlayerRow> Players, int
 
     public bool Won { get; init; }
 
-    public string Count => Players.Count == 1 ? "1 player" : $"{Players.Count} players";
+    public string Count
+    {
+        get
+        {
+            var bots = Players.Count(p => p.IsBot);
+            var people = Players.Count - bots;
+            return (people == 1 ? "1 player" : $"{people} players") + (bots switch { 0 => "", 1 => " · 1 bot", _ => $" · {bots} bots" });
+        }
+    }
 
     public string TicketsText => Tickets is { } t ? (t == 1 ? "1 ticket" : $"{t} tickets") : "";
     public bool HasTickets => Tickets is not null;

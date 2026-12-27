@@ -108,7 +108,7 @@
         name: teamName(game, i, count),
         tickets: tickets[i - 1] == null ? null : num(tickets[i - 1]),
         commander: mine.find(p => p.role === 'commander') || null,
-        players: mine.filter(p => p.role !== 'commander').sort((a, b) => b.score - a.score),
+        players: mine.filter(p => p.role !== 'commander').sort((a, b) => (!!a.bot - !!b.bot) || b.score - a.score),
       });
     }
     return {
@@ -126,15 +126,17 @@
     return p.team === 0 ? 'joining' : 'player';
   }
 
+  const isBot = (game, p) => game === 'vu' && p.ping === 65535 && p.team > 0;
+
   function fromBflist(game, s) {
     const players = (s.players || []).map(p => ({
       name: String(p.name || ''), team: num(p.team), squad: p.squadLabel && p.squadLabel !== 'No squad' ? p.squadLabel : null, score: num(p.score),
       kills: num(p.kills), deaths: num(p.deaths), ping: p.ping >= 0 && p.ping < 65535 ? num(p.ping) : null,
-      rank: p.rank == null ? null : num(p.rank), role: bflistRole(p),
+      rank: p.rank == null ? null : num(p.rank), role: bflistRole(p), bot: isBot(game, p),
     }));
     return {
       game, source: 'bflist', guid: String(s.guid || '').toLowerCase(), name: String(s.name || '').trim() || 'Unnamed server',
-      players: num(s.numPlayers), maxPlayers: num(s.maxPlayers), queue: null, map: s.map || null,
+      players: num(s.numPlayers), bots: players.filter(p => p.bot).length, maxPlayers: num(s.maxPlayers), queue: null, map: s.map || null,
       mapLabel: s.mapLabel || words(s.map), mode: modeLabel(s.gameType), region: s.region || null,
       country: s.country || null, password: !!s.password, image: mapImage(game, s.map),
       detail: buildDetail(game, (s.teams || []).map(t => t && t.tickets), players),
@@ -144,7 +146,7 @@
   function fromSnow(game, s) {
     return {
       game, source: 'snow', guid: String(s.guid || '').toLowerCase(), name: String(s.name || '').trim() || 'Unnamed server',
-      players: num(s.players), maxPlayers: num(s.maxPlayers), queue: s.queue ? num(s.queue) : null, map: s.map || null,
+      players: num(s.players), bots: s.bots == null ? null : num(s.bots), maxPlayers: num(s.maxPlayers), queue: s.queue ? num(s.queue) : null, map: s.map || null,
       mapLabel: s.mapLabel || words(s.map), mode: modeLabel(s.modeLabel || s.mode), region: s.region || null,
       country: s.country || null, password: !!s.password, image: mapImage(game, s.map), detail: null,
     };
@@ -153,7 +155,7 @@
   function snowDetail(game, d) {
     const players = (d.players || []).map(p => ({
       name: String(p.name || ''), team: num(p.team), squad: p.squad && p.squad !== 'No squad' ? p.squad : null, score: num(p.score), kills: num(p.kills),
-      deaths: num(p.deaths), ping: p.ping == null ? null : num(p.ping), rank: p.rank ? num(p.rank) : null,
+      deaths: num(p.deaths), ping: p.ping == null ? null : num(p.ping), rank: p.rank ? num(p.rank) : null, bot: !!p.bot,
       role: ['spectator', 'commander', 'joining'].includes(p.role) ? p.role : 'player',
     }));
     return buildDetail(game, [], players, {
@@ -166,7 +168,7 @@
     const guid = String(s.serverId || s.battlelogId || s.gameId || '').toLowerCase();
     return {
       game, source: 'gametools', guid, name: String(s.prefix || s.server || '').trim() || 'Unnamed server',
-      players: num(s.playerAmount), maxPlayers: num(s.maxPlayers), queue: num(s.inQue ?? s.inQueue) || null,
+      players: num(s.playerAmount), bots: null, maxPlayers: num(s.maxPlayers), queue: num(s.inQue ?? s.inQueue) || null,
       map: null, mapLabel: s.currentMap || s.map || '', mode: modeLabel(s.mode), region: s.region || null,
       country: s.country || null, password: null, image: s.url || null, detail: null,
     };

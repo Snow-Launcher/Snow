@@ -59,7 +59,7 @@ public sealed class ServerListCache(ServerBrowser browser, GuiReporter reporter)
     }
 
     public static string Describe(GameServer server) =>
-        string.Join(" · ", new[] { server.ModeLabel, server.MapLabel ?? server.Map, $"{server.Players}/{server.MaxPlayers}" }.Where(x => !string.IsNullOrWhiteSpace(x)));
+        string.Join(" · ", new[] { server.ModeLabel, server.MapLabel ?? server.Map, $"{server.People}/{server.MaxPlayers}" }.Where(x => !string.IsNullOrWhiteSpace(x)));
 
     private readonly Dictionary<string, ServerListResult> _lastGood = new(StringComparer.OrdinalIgnoreCase);
 
@@ -174,6 +174,5 @@ public sealed class ServerListCache(ServerBrowser browser, GuiReporter reporter)
 
     public static ServerDetails Details(GameServer server) =>
         new(server, null, null, Array.Empty<(string, string?)>(),
-            server.PlayerList.Select(p => new ServerPlayer(p.Name, p.Team, p.SquadLabel, p.Score, p.Kills, p.Deaths,
-                p.Ping is > 0 and < 9999 ? p.Ping : null, p.Rank, p.Type)).ToList());
+            server.PlayerList.Select(p => ServerPlayer.FromBflist(server.Game, p)).ToList());
 }
