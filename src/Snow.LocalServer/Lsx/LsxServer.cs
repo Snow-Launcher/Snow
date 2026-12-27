@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
 namespace Snow.LocalServer.Lsx;
@@ -8,6 +9,8 @@ namespace Snow.LocalServer.Lsx;
 public sealed class LsxServer : IDisposable
 {
     public const int DefaultPort = 3216;
+
+    private static readonly Regex EmptyDuplicateAttribute = new(@"\s([\w:.-]+)=""""(?=\s+\1="")", RegexOptions.CultureInvariant);
 
     private readonly LsxAccount _account;
     private readonly bool _verbose;
@@ -415,7 +418,7 @@ public sealed class LsxServer : IDisposable
         if (text.IsEmpty) return null;
         try
         {
-            var root = XDocument.Parse(text.ToString()).Root;
+            var root = ParseToleratingEmptyDuplicates(text.ToString()).Root;
             if (root?.Name.LocalName == "LSX") return root;
             error = $"root element is <{root?.Name.LocalName}>, not <LSX>";
             return null;
@@ -424,6 +427,18 @@ public sealed class LsxServer : IDisposable
         {
             error = ex.Message;
             return null;
+        }
+    }
+
+    private static XDocument ParseToleratingEmptyDuplicates(string xml)
+    {
+        try
+        {
+            return XDocument.Parse(xml);
+        }
+        catch (System.Xml.XmlException) when (EmptyDuplicateAttribute.IsMatch(xml))
+        {
+            return XDocument.Parse(EmptyDuplicateAttribute.Replace(xml, ""));
         }
     }
 

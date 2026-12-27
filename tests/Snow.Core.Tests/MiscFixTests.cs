@@ -104,6 +104,34 @@ public class MiscFixTests
     }
 
     [Fact]
+    public void LsxFrame_WithEmptyAndRealVersionAttribute_KeepsTheRealOne()
+    {
+        var lsx = LsxServer.ParseFrame(
+            "<LSX><Request recipient=\"EALS\" id=\"1\"><ChallengeResponse response=\"ab\" key=\"cd\" securityKey=\"\" version=\"\" version=\"3\"><ContentId>198470</ContentId><Title/></ChallengeResponse></Request></LSX>",
+            out var error);
+        Assert.Null(error);
+        var hello = lsx!.Element("Request")!.Element("ChallengeResponse")!;
+        Assert.Equal("3", (string?)hello.Attribute("version"));
+        Assert.Equal("", (string?)hello.Attribute("securityKey"));
+        Assert.Equal("198470", (string?)hello.Element("ContentId"));
+    }
+
+    [Fact]
+    public void LsxFrame_ThatParses_IsNotRewritten()
+    {
+        var lsx = LsxServer.ParseFrame("<LSX><Request><SetPresence><![CDATA[a version=\"\" version=\"3\"]]></SetPresence></Request></LSX>", out var error);
+        Assert.Null(error);
+        Assert.Equal("a version=\"\" version=\"3\"", (string?)lsx!.Element("Request")!.Element("SetPresence"));
+    }
+
+    [Fact]
+    public void LsxFrame_WithTwoDifferentVersions_IsRejected()
+    {
+        Assert.Null(LsxServer.ParseFrame("<LSX><Response><ChallengeResponse version=\"2\" version=\"3\" /></Response></LSX>", out var error));
+        Assert.NotNull(error);
+    }
+
+    [Fact]
     public void LsxFrame_TrimsByteOrderMarkAndNulTerminator()
     {
         var lsx = LsxServer.ParseFrame("﻿<LSX><Request id=\"2\"><GetSetting SettingId=\"ENVIRONMENT\" /></Request></LSX>\0", out var error);

@@ -19,14 +19,18 @@ Facts about the protocol, checked against BF3, BF4, Hardline and BFV:
 - The per-session key comes from the MSVC `rand()` LCG (`seed = seed * 214013 + 2531011`,
   `rand = (seed >> 16) & 0xFFFF`): seed 7, then reseed with `rand() + seed`, then
   16 bytes of `rand()`.
+- PGA Tour, Madden NFL 25 and Madden NFL 26 send that attribute twice, first empty and then with the value
+  (`version="" version="3"`), which is not well-formed XML.
 - The game announces its title on connect: a `ContentId` child of `ChallengeResponse`.
 
 ## Decision
 - Requests are parsed as XML and dispatched on the request element's name, not by string splitting.
 - A frame is the bytes up to the NUL terminator, decoded as UTF-8; only a BOM, NULs and whitespace around
   it are trimmed before `XDocument.Parse`, and the root must be `<LSX>`. An unparsable frame is logged.
-  The text is never rewritten: an empty attribute is valid XML, and an empty `version` on the
+  A frame that parses is never rewritten: an empty attribute is valid XML, and an empty `version` on the
   `ChallengeResponse` is treated like a missing one.
+- Only a frame that does not parse is tried a second time, without empty attributes that are directly followed
+  by one of the same name. Two attributes with different values stay an error, so nothing is guessed.
 - Encrypted frames are UTF-8 both ways: the decrypted bytes are read as UTF-8, like the ones Snow encrypts, so a
   game's non-ASCII text (a German presence such as "Hauptmenü") arrives intact. The handshake key stays ASCII.
 - A request whose handler throws is logged and left unanswered; the connection and the requests after it go on. A
@@ -45,6 +49,6 @@ Facts about the protocol, checked against BF3, BF4, Hardline and BFV:
 - Byte-at-a-time reads are slow but match what the SDK expects; frames are small.
 
 ## Where
-- `src/Snow.LocalServer/Lsx/LsxServer.cs` (`LsxServer`, `Start`, `HandleClientAsync`, `ReadAsync`)
+- `src/Snow.LocalServer/Lsx/LsxServer.cs` (`LsxServer`, `Start`, `HandleClientAsync`, `ReadAsync`, `ParseFrame`)
 - `src/Snow.LocalServer/Lsx/LsxCipher.cs` (`LsxCipher`, `MakeKey`, `ParseHex`, `LegacyRand`)
 - `src/Snow.Core/Battlelog/GameLauncher.cs` (sets `EALsxPort`)
