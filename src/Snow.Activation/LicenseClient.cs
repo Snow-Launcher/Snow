@@ -11,7 +11,7 @@ public enum OoaState
     SignatureDecoded,
 }
 
-public static class LicenseClient
+public static partial class LicenseClient
 {
     private const string Endpoint = "https://proxy.novafusion.ea.com/licenses";
 
@@ -103,7 +103,7 @@ public static class LicenseClient
         var body = await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
         {
-            throw new InvalidOperationException($"License server returned HTTP {(int)response.StatusCode}.");
+            throw new InvalidOperationException(DescribeRefusal((int)response.StatusCode, body, accessToken));
         }
 
         var signature = response.Headers.TryGetValues("x-signature", out var values)
@@ -137,7 +137,7 @@ public static class LicenseClient
         var body = await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
         {
-            throw new InvalidOperationException($"License server returned HTTP {(int)response.StatusCode}.");
+            throw new InvalidOperationException(DescribeRefusal((int)response.StatusCode, body, accessToken, requestToken));
         }
 
         var xml = System.Text.Encoding.UTF8.GetString(OoaCrypto.Decrypt(body));
@@ -152,6 +152,27 @@ public static class LicenseClient
             return string.Empty;
         }
     }
+
+    internal static string DescribeRefusal(int status, byte[] body, params string[] secrets)
+    {
+        var text = System.Text.Encoding.UTF8.GetString(body);
+        if (text.Any(c => c == '\uFFFD' || (char.IsControl(c) && !char.IsWhiteSpace(c)))) text = "";
+        foreach (var secret in secrets.Where(s => s.Length > 0))
+            text = text.Replace(secret, Redacted, StringComparison.Ordinal).Replace(Uri.EscapeDataString(secret), Redacted, StringComparison.OrdinalIgnoreCase);
+        text = LongToken().Replace(text, Redacted);
+        text = Whitespace().Replace(text, " ").Trim();
+        if (text.Length > LongestReason) text = text[..LongestReason] + "...";
+        return text.Length == 0 ? $"License server returned HTTP {status}." : $"License server returned HTTP {status}: {text}";
+    }
+
+    private const string Redacted = "[redacted]";
+    private const int LongestReason = 300;
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"[A-Za-z0-9+/_\-.=%]{40,}")]
+    private static partial System.Text.RegularExpressions.Regex LongToken();
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"\s+")]
+    private static partial System.Text.RegularExpressions.Regex Whitespace();
 
     private static string RandomNonce()
     {

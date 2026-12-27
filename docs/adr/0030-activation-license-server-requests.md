@@ -18,6 +18,10 @@ Games that do activation over LSX (`RequestLicense`, e.g. Denuvo titles) need a 
 - `LicenseClient.RequestGameTokenAsync` decrypts the body and returns its `<GameToken>` (empty if none).
 - No per-game license blob is frozen into Snow: every license is fetched for the current machine and user.
 - The access token travels in the query string, as EA requires, so request URLs must never be logged.
+- When the server refuses, the error names the HTTP status and the server's answer (`DescribeRefusal`), because the
+  status alone doesn't say why (NFS Unbound got a bare 403, 2026-12-27). The access token, the game's ticket and any run
+  of 40 or more token characters are cut out first, unreadable answers are left out, and the text ends after 300
+  characters.
 
 - Before a game starts (plain start, server join, campaign), Snow checks its license if the game uses OOA v0 to v3:
   it computes this machine's hash and compares it with the license's. For v0 (BF3) the hash includes the OS install date
