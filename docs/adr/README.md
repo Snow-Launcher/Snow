@@ -53,6 +53,7 @@ Why Snow's code is the way it is. Each record holds one decision: its context, w
 - [0032: The OOA machine hash is reproduced exactly, per OOA version, from the game's own view of the machine](0032-activation-ooa-machine-hash.md)
 - [0033: Licenses with a GameToken are remembered outside the Wine prefix and reused](0033-activation-remember-gametoken-licenses.md)
 - [0034: Offline activation is its own project, separate from downloading and installing](0034-activation-separate-project.md)
+- [0157: Snow keeps Wine's install date steady and warns when no monitor is active](0157-activation-steady-pc-under-wine.md)
 
 ## Content
 

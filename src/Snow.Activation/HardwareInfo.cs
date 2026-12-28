@@ -110,6 +110,7 @@ public sealed class HardwareInfo
 
     private static HardwareInfo GatherFromWine()
     {
+        Snow.Core.Platform.WineInstallDate.Keep();
         var fallbacks = new List<HardwareFallback>();
         (HardwareField Field, string Property, string Default)[] boardFields =
             [(HardwareField.BoardManufacturer, "Manufacturer", UnknownVendor), (HardwareField.BoardSerial, "SerialNumber", UnknownValue)];
@@ -219,7 +220,7 @@ public sealed class HardwareInfo
 
         var sb = new StringBuilder(string.Join(";", parts));
         sb.Append(';');
-        if (inputs.Version >= 2) { sb.Append(inputs.Version >= 3 ? CpuBrand.TrimEnd('\0') : CpuBrand); sb.Append(';'); }
+        if (inputs.Version >= 2) { sb.Append(CpuBrand.TrimEnd('\0')); sb.Append(';'); }
         return sb.ToString();
     }
 

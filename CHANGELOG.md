@@ -9,6 +9,9 @@
 - **Fixed: Snow refused to uninstall or move a game whose folder is directly on a drive,** such as `F:\STAR WARS Battlefront II`, saying it didn't look like the game's own folder.
 - **Fixed: a game's page could keep showing it as installed after you uninstalled it,** until you went back to the library and opened it again. This happened when you opened the page while Snow was still loading your library.
 - **Fixed: uninstalling a Steam game never finished in Snow.** Steam removed the game, but Snow waited for Steam itself to close, so the page didn't change and no message came. Snow now notices when Steam is done. It also no longer starts Steam as administrator for this.
+- **Fixed: Dragon Age: Inquisition didn't accept the license Snow requested.** Snow described your PC slightly wrong for games with the same activation version, so the game requested another license from EA itself. Now one is enough.
+- **Fixed on Linux: older games such as Battlefield 3 needed a new license after something was added or removed directly in the Wine prefix's C: drive.** Wine then reports a new Windows install date, which is part of how EA recognizes your PC. Snow now keeps that date the same.
+- **Snow on Linux warns you when no monitor is active,** for example because the laptop's lid is closed, before it starts a game that would then request another license from EA. This affects Battlefield 4, Hardline and other games of that time.
 
 ## 0.3.2
 
