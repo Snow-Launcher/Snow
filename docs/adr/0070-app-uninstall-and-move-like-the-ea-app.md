@@ -14,7 +14,8 @@ its folder in plain paths and quoted command lines. A folder name can be a prefi
   removes whatever is left: the folder, the uninstaller's own `EAInstaller\<game>` folder, the registry keys that name
   it, and Snow's notes. The OOA license is kept.
 - Only a folder that has the game's executable or EA's installer data, and is not a drive root, home or Program Files,
-  is deleted.
+  is deleted or moved. On Windows a game may sit directly on a drive (`F:\STAR WARS Battlefront II`), unless that folder
+  also holds other games' folders.
 - The game's Uninstall entry is the one whose `InstallLocation` is the game folder, or the one the manifest names in
   `<uninstall><path>[HKEY_LOCAL_MACHINE\...\Uninstall\{GUID}\UninstallString]` (every DiP manifest has it; of the older ones Hardline,
   Dragon Age, Dragon Age II and Crysis 2 do).

@@ -68,6 +68,34 @@ public class GameFilesTests
         finally { Directory.Delete(root, recursive: true); }
     }
 
+    [Theory]
+    [InlineData(@"Q:\STAR WARS Battlefront II", false)]
+    [InlineData(@"Q:\Games\Battlefield 4", false)]
+    [InlineData(@"Q:\", true)]
+    [InlineData(@"C:\Program Files", true)]
+    [InlineData(@"C:\Program Files\EA Games", true)]
+    [InlineData(@"C:\Users", true)]
+    public void AGameMaySitDirectlyOnADriveButNotInASharedFolder(string dir, bool shared)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        Assert.Equal(shared, GameUninstall.IsSharedFolder(dir));
+    }
+
+    [Fact]
+    public void AFolderWithAnotherGameInsideHoldsOtherGames()
+    {
+        var (root, install) = NewGame();
+        try
+        {
+            Assert.False(GameUninstall.HoldsOtherGames(install.InstallDir));
+            var other = Path.Combine(install.InstallDir, "Battlefield 4", "__Installer");
+            Directory.CreateDirectory(other);
+            File.WriteAllText(Path.Combine(other, "installerdata.xml"), "");
+            Assert.True(GameUninstall.HoldsOtherGames(install.InstallDir));
+        }
+        finally { Directory.Delete(root, recursive: true); }
+    }
+
     [Fact]
     public async Task AGameIsNotMovedIntoItsOwnFolder()
     {

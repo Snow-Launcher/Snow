@@ -6,6 +6,7 @@
 - **Fixed: Battlefield 6 could still show up twice in the library** for up to a day after updating to 0.3.2, because Snow kept using the EA Play list it had saved before.
 - **EA Play trials are marked as such.** Games like College Football 27 and Madden NFL 27 that you only have as an EA Play trial looked like games you bought. They now say "EA Play trial" and show up under the EA Play filter.
 - **Fixed: "Loading the description and rules from Battlelog ..." stayed on Venice Unleashed servers** if you opened one while another game's server was still loading. Venice Unleashed servers have no page on Battlelog.
+- **Fixed: Snow refused to uninstall or move a game whose folder is directly on a drive,** such as `F:\STAR WARS Battlefront II`, saying it didn't look like the game's own folder.
 
 ## 0.3.2
 

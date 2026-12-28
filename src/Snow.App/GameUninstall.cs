@@ -14,6 +14,10 @@ public sealed class GameUninstall(IWineEnvironment wine, IMachineRegistry regist
 {
     private const string UninstallKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall";
     private const string GameUxKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\GameUX\Games";
+    private static readonly HashSet<string> SharedFolderNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Program Files", "Program Files (x86)", "EA Games", "ProgramData", "Users", "Windows",
+    };
     private static readonly TimeSpan UninstallerStall = TimeSpan.FromMinutes(3);
     private static readonly TimeSpan UninstallerOverall = TimeSpan.FromMinutes(60);
     private static readonly TimeSpan UninstallerPoll = TimeSpan.FromSeconds(10);
@@ -198,15 +202,22 @@ public sealed class GameUninstall(IWineEnvironment wine, IMachineRegistry regist
     internal static bool LooksLikeGameFolder(GameInstall install)
     {
         var dir = Path.TrimEndingDirectorySeparator(Path.GetFullPath(install.InstallDir));
-        var parts = dir.Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries);
-        var name = Path.GetFileName(dir);
-        var tooHigh = parts.Length < 3 || name.Equals("Program Files", StringComparison.OrdinalIgnoreCase) ||
-                      name.Equals("Program Files (x86)", StringComparison.OrdinalIgnoreCase) || name.Equals("EA Games", StringComparison.OrdinalIgnoreCase) ||
-                      dir == Path.TrimEndingDirectorySeparator(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
         var isGame = File.Exists(install.ExecutablePath) && install.ExecutablePath.StartsWith(dir, StringComparison.Ordinal) ||
                      File.Exists(Path.Combine(dir, "__Installer", "installerdata.xml"));
-        return !tooHigh && isGame;
+        return isGame && !IsSharedFolder(dir);
     }
+
+    internal static bool IsSharedFolder(string dir)
+    {
+        var depth = dir.Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries).Length;
+        var topLevel = OperatingSystem.IsWindows() ? 2 : 3;
+        return depth < topLevel || SharedFolderNames.Contains(Path.GetFileName(dir)) ||
+               dir == Path.TrimEndingDirectorySeparator(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)) ||
+               depth == topLevel && HoldsOtherGames(dir);
+    }
+
+    internal static bool HoldsOtherGames(string dir) =>
+        Directory.Exists(dir) && Directory.EnumerateDirectories(dir).Any(d => File.Exists(Path.Combine(d, "__Installer", "installerdata.xml")));
 
     internal static (string Exe, string Arguments)? SplitCommand(string command)
     {
