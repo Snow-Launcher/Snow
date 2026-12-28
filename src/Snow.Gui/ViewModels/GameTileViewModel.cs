@@ -53,6 +53,10 @@ public sealed class GameTileViewModel : ObservableObject
 
     public bool IsInstalled => Install is not null;
 
+    public bool HasSameInstall(GameTileViewModel other) =>
+        Install?.InstallDir == other.Install?.InstallDir && Install?.UpdateUnfinished == other.Install?.UpdateUnfinished
+        && Install?.NeedsSetup == other.Install?.NeedsSetup;
+
     public bool IsDimmed => !IsInstalled;
 
     public bool IsEaPlay { get; init; }

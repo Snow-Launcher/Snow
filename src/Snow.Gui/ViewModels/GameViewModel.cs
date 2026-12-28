@@ -9,7 +9,7 @@ namespace Snow.Gui.ViewModels;
 
 public sealed partial class GameViewModel : ObservableObject
 {
-    private readonly GameTileViewModel _tile;
+    private GameTileViewModel _tile;
     private readonly AppHost _host;
     private readonly AppUi _ui;
     private readonly GuiReporter _reporter;
@@ -93,6 +93,17 @@ public sealed partial class GameViewModel : ObservableObject
     public bool ShowInstallIcon => NotInstalled && !IsCatalog;
 
     public bool Shows(GameTileViewModel tile) => ReferenceEquals(_tile, tile);
+
+    public GameTileViewModel Tile => _tile;
+
+    public void Follow(GameTileViewModel tile)
+    {
+        _tile.PropertyChanged -= OnTileChanged;
+        _tile = tile;
+        _tile.PropertyChanged += OnTileChanged;
+        foreach (var n in new[] { nameof(HasUpdate), nameof(HasEaPlayLabel), nameof(EaPlayLabel), nameof(EaPlayEnded), nameof(StatusIsWarning) }) OnPropertyChanged(n);
+        Refresh();
+    }
 
     private void OnTileChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {

@@ -59,6 +59,7 @@ public sealed partial class MainViewModel : ObservableObject
         library.OpenRequested += OpenGame;
         library.Replaced += (old, now) => { if (_game?.Shows(old) == true) OpenGame(now); };
         library.Loaded += UpdateServers;
+        library.Loaded += FollowGame;
         library.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(LibraryViewModel.HasError)) UpdateServers(); };
         library.Loaded += () => UiTask.Run(OfferPingFixAsync());
         library.Loaded += () => UiTask.Run(OfferEaStubAsync());
@@ -98,11 +99,23 @@ public sealed partial class MainViewModel : ObservableObject
     public void OpenGame(GameTileViewModel tile)
     {
         _game?.Detach();
-        _game = _gamePages.Create(tile, CloseGame);
-        _game.InstallChanged += Library.Relocate;
-        UiTask.Run(_game.LoadAsync());
+        var page = _gamePages.Create(tile, CloseGame);
+        _game = page;
+        page.InstallChanged += id =>
+        {
+            Library.Relocate(id);
+            if (_game == page && Library.Current(page.Tile) is { } now) OpenGame(now);
+        };
+        UiTask.Run(page.LoadAsync());
         CurrentPage = Page.Library;
         OnPropertyChanged(nameof(Content));
+    }
+
+    private void FollowGame()
+    {
+        if (_game is not { } page || Library.Current(page.Tile) is not { } now || page.Shows(now)) return;
+        if (page.IsBusy || now.HasSameInstall(page.Tile)) page.Follow(now);
+        else OpenGame(now);
     }
 
     private void CloseGame()

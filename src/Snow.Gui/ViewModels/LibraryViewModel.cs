@@ -61,8 +61,7 @@ public sealed class LibraryViewModel : ObservableObject
             var old = _all[i];
             if (old.IsCatalog || old.Profile is not { } p || !string.Equals(p.Id, gameId, StringComparison.OrdinalIgnoreCase)) continue;
             var now = Rebuilt(old, p);
-            if (now.Install?.InstallDir == old.Install?.InstallDir && now.Install?.UpdateUnfinished == old.Install?.UpdateUnfinished
-                && now.Install?.NeedsSetup == old.Install?.NeedsSetup) continue;
+            if (now.HasSameInstall(old)) continue;
             now.Cover = old.Cover;
             now.HasUpdate = old.HasUpdate && now.Install is not null;
             _all[i] = now;
@@ -106,6 +105,9 @@ public sealed class LibraryViewModel : ObservableObject
     };
 
     public GameTileViewModel? TileFor(string profileId) => _all.FirstOrDefault(t => string.Equals(t.Profile?.Id, profileId, StringComparison.OrdinalIgnoreCase));
+
+    public GameTileViewModel? Current(GameTileViewModel tile) =>
+        _all.FirstOrDefault(t => t.IsCatalog == tile.IsCatalog && string.Equals(t.Slug, tile.Slug, StringComparison.OrdinalIgnoreCase));
 
     public IReadOnlyCollection<string> OwnedSlugs => _all.Where(t => !t.IsCatalog).Select(t => t.Slug).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
