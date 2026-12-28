@@ -19,6 +19,10 @@ its folder in plain paths and quoted command lines. A folder name can be a prefi
 - The game's Uninstall entry is the one whose `InstallLocation` is the game folder, or the one the manifest names in
   `<uninstall><path>[HKEY_LOCAL_MACHINE\...\Uninstall\{GUID}\UninstallString]` (every DiP manifest has it; of the older ones Hardline,
   Dragon Age, Dragon Age II and Crysis 2 do).
+- A game whose Uninstall entry is `steam.exe steam://uninstall/<app>` is handed to Steam, not elevated. `steam.exe` keeps
+  running when it is the first Steam process, so its exit says nothing: the game is gone when Steam deletes
+  `appmanifest_<app>.acf`. If Steam doesn't start removing it within 3 minutes (the user may have cancelled), Snow deletes
+  nothing, or Steam would still list the game as installed. Steam cleans up the registry itself.
 - Removing a DLC deletes only its own folder inside the game's.
 - Moving a game reads the registry entries first, moves the files (copy then delete across drives, after a space check),
   then replaces the old folder in every value where it appears as the folder itself or a path inside it.

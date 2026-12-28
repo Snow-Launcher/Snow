@@ -8,6 +8,7 @@
 - **Fixed: "Loading the description and rules from Battlelog ..." stayed on Venice Unleashed servers** if you opened one while another game's server was still loading. Venice Unleashed servers have no page on Battlelog.
 - **Fixed: Snow refused to uninstall or move a game whose folder is directly on a drive,** such as `F:\STAR WARS Battlefront II`, saying it didn't look like the game's own folder.
 - **Fixed: a game's page could keep showing it as installed after you uninstalled it,** until you went back to the library and opened it again. This happened when you opened the page while Snow was still loading your library.
+- **Fixed: uninstalling a Steam game never finished in Snow.** Steam removed the game, but Snow waited for Steam itself to close, so the page didn't change and no message came. Snow now notices when Steam is done. It also no longer starts Steam as administrator for this.
 
 ## 0.3.2
 

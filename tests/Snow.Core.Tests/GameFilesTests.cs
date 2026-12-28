@@ -96,6 +96,64 @@ public class GameFilesTests
         finally { Directory.Delete(root, recursive: true); }
     }
 
+    private static (string Root, GameInstall Install, string Manifest, FakeRegistry Registry) NewSteamGame()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "snow-tests", Guid.NewGuid().ToString("N"));
+        var dir = Path.Combine(root, "steamapps", "common", "Battlefield 3");
+        Directory.CreateDirectory(dir);
+        File.WriteAllText(Path.Combine(dir, "bf3.exe"), "exe");
+        File.WriteAllText(Path.Combine(dir, "leftover.txt"), "");
+        var manifest = Path.Combine(root, "steamapps", "appmanifest_1238820.acf");
+        File.WriteAllText(manifest, "");
+        var registry = new FakeRegistry()
+            .With(UninstallKey + @"\{EA}", "InstallLocation", dir)
+            .With(UninstallKey + @"\{EA}", "UninstallString", "\"C:\\EAInstaller\\Cleanup.exe\" uninstall_game")
+            .With(UninstallKey + @"\Steam App 1238820", "InstallLocation", dir)
+            .With(UninstallKey + @"\Steam App 1238820", "UninstallString", "\"C:\\Steam\\steam.exe\" steam://uninstall/1238820");
+        return (root, new GameInstall(Bf3, dir, Path.Combine(dir, "bf3.exe")), manifest, registry);
+    }
+
+    [Fact]
+    public async Task SteamUninstallsItsOwnGames()
+    {
+        var (root, install, manifest, registry) = NewSteamGame();
+        try
+        {
+            var asked = new List<string>();
+            var uninstall = new GameUninstall(new FakeWine(), registry, TempSettings.Create())
+            {
+                SteamPoll = TimeSpan.FromMilliseconds(10),
+                StartSteam = (exe, arguments) => { asked.Add(exe + " " + arguments); File.Delete(install.ExecutablePath); File.Delete(manifest); },
+            };
+
+            Assert.True(await uninstall.RunAsync(uninstall.Plan(install), new NullReporter()));
+
+            Assert.Equal([@"C:\Steam\steam.exe steam://uninstall/1238820"], asked);
+            Assert.False(Directory.Exists(install.InstallDir));
+            Assert.Empty(registry.Deleted);
+        }
+        finally { Directory.Delete(root, recursive: true); }
+    }
+
+    [Fact]
+    public async Task AGameSteamKeepsIsLeftAlone()
+    {
+        var (root, install, manifest, registry) = NewSteamGame();
+        try
+        {
+            var uninstall = new GameUninstall(new FakeWine(), registry, TempSettings.Create())
+            {
+                SteamPoll = TimeSpan.FromMilliseconds(10), SteamAnswer = TimeSpan.FromMilliseconds(50), StartSteam = (_, _) => { },
+            };
+
+            Assert.False(await uninstall.RunAsync(uninstall.Plan(install), new NullReporter()));
+
+            Assert.True(File.Exists(install.ExecutablePath));
+            Assert.True(File.Exists(manifest));
+        }
+        finally { Directory.Delete(root, recursive: true); }
+    }
+
     [Fact]
     public async Task AGameIsNotMovedIntoItsOwnFolder()
     {

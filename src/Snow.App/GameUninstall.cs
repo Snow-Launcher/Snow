@@ -1,13 +1,19 @@
 using System.Diagnostics;
+using System.Text.RegularExpressions;
 using Snow.Core.Game;
 using Snow.Core.Platform;
 
 namespace Snow.App;
 
-public sealed record UninstallPlan(GameInstall Install, long Bytes, string? Uninstaller, IReadOnlyList<string> RegistryKeys)
+public sealed partial record UninstallPlan(GameInstall Install, long Bytes, string? Uninstaller, IReadOnlyList<string> RegistryKeys)
 {
     public GameProfile Profile => Install.Profile;
     public string Dir => Install.InstallDir;
+
+    public string? SteamAppId => Uninstaller is { } command && SteamUninstall().Match(command) is { Success: true } match ? match.Groups[1].Value : null;
+
+    [GeneratedRegex(@"steam://uninstall/(\d+)", RegexOptions.IgnoreCase)]
+    private static partial Regex SteamUninstall();
 }
 
 public sealed class GameUninstall(IWineEnvironment wine, IMachineRegistry registry, ISettingsStore settingsStore)
@@ -21,6 +27,13 @@ public sealed class GameUninstall(IWineEnvironment wine, IMachineRegistry regist
     private static readonly TimeSpan UninstallerStall = TimeSpan.FromMinutes(3);
     private static readonly TimeSpan UninstallerOverall = TimeSpan.FromMinutes(60);
     private static readonly TimeSpan UninstallerPoll = TimeSpan.FromSeconds(10);
+
+    internal TimeSpan SteamPoll { get; init; } = TimeSpan.FromSeconds(1);
+    internal TimeSpan SteamAnswer { get; init; } = TimeSpan.FromMinutes(3);
+    internal Action<string, string> StartSteam { get; init; } = (exe, arguments) =>
+    {
+        using var process = Process.Start(new ProcessStartInfo(exe, arguments) { UseShellExecute = true });
+    };
 
     public static long DlcSize(DlcStatus dlc)
     {
@@ -67,7 +80,8 @@ public sealed class GameUninstall(IWineEnvironment wine, IMachineRegistry regist
                 || manifestEntry is not null && key.EndsWith("\\" + manifestEntry, StringComparison.OrdinalIgnoreCase))
             {
                 keys.Add(key);
-                uninstaller ??= values.GetValueOrDefault("UninstallString");
+                var command = values.GetValueOrDefault("UninstallString");
+                if (uninstaller is null || command?.Contains("steam://uninstall/", StringComparison.OrdinalIgnoreCase) == true) uninstaller = command;
             }
         foreach (var (key, values) in registry.SubKeys(GameUxKey))
             if (values.TryGetValue("ConfigApplicationPath", out var app) && SamePath(app, gamePath))
@@ -91,7 +105,11 @@ public sealed class GameUninstall(IWineEnvironment wine, IMachineRegistry regist
         if (Snow.Core.Battlelog.GameLauncher.IsAnyRunningUnder(plan.Dir)) { reporter.Warn($"{plan.Profile.DisplayName} is running; close it first."); return false; }
         if (!LooksLikeGameFolder(plan.Install)) { reporter.Warn($"{plan.Dir} doesn't look like the game's own folder; not touching it."); return false; }
 
-        if (plan.Uninstaller is { } command && SplitCommand(command) is var (exe, arguments) && wine.FromGamePath(exe) is { } hostExe && File.Exists(hostExe))
+        if (plan.SteamAppId is { } steamAppId)
+        {
+            if (!await LetSteamUninstallAsync(plan, steamAppId, reporter, cancellationToken).ConfigureAwait(false)) return false;
+        }
+        else if (plan.Uninstaller is { } command && SplitCommand(command) is var (exe, arguments) && wine.FromGamePath(exe) is { } hostExe && File.Exists(hostExe))
         {
             reporter.Info($"Running {plan.Profile.DisplayName}'s uninstaller ...");
             if (!arguments.Contains("-quiet", StringComparison.OrdinalIgnoreCase)) arguments = (arguments + " -quiet").Trim();
@@ -111,7 +129,7 @@ public sealed class GameUninstall(IWineEnvironment wine, IMachineRegistry regist
                 ok = false;
             }
         }
-        if (plan.Uninstaller is { } u && SplitCommand(u) is var (uExe, _) && wine.FromGamePath(uExe) is { } uHost &&
+        if (plan.SteamAppId is null && plan.Uninstaller is { } u && SplitCommand(u) is var (uExe, _) && wine.FromGamePath(uExe) is { } uHost &&
             Path.GetDirectoryName(uHost) is { } uDir && Directory.Exists(uDir) &&
             Path.GetFileName(Path.GetDirectoryName(uDir)) is "EAInstaller")
         {
@@ -119,7 +137,7 @@ public sealed class GameUninstall(IWineEnvironment wine, IMachineRegistry regist
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
 
-        foreach (var key in plan.RegistryKeys)
+        foreach (var key in plan.SteamAppId is null ? plan.RegistryKeys : [])
             if (!registry.DeleteKey(key)) { reporter.Warn($"  Couldn't remove the registry key {key}."); ok = false; }
 
         if (settingsStore.Load().GameLanguages.ContainsKey(plan.Profile.Id))
@@ -133,6 +151,37 @@ public sealed class GameUninstall(IWineEnvironment wine, IMachineRegistry regist
 
         reporter.Info(ok ? $"{plan.Profile.DisplayName} is uninstalled." : $"{plan.Profile.DisplayName} is uninstalled, with leftovers (see above).");
         return ok;
+    }
+
+    private async Task<bool> LetSteamUninstallAsync(UninstallPlan plan, string appId, IReporter reporter, CancellationToken cancellationToken)
+    {
+        var name = plan.Profile.DisplayName;
+        var steamApps = Path.GetDirectoryName(Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(Path.GetFullPath(plan.Dir))));
+        var manifest = Path.Combine(steamApps ?? "", $"appmanifest_{appId}.acf");
+        if (!File.Exists(manifest)) return true;
+
+        reporter.Info($"Steam uninstalls {name}. Confirm it in Steam's window.");
+        try
+        {
+            var (exe, arguments) = SplitCommand(plan.Uninstaller!)!.Value;
+            StartSteam(exe, arguments);
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            reporter.Warn($"Steam couldn't be started ({ex.Message}). Uninstall {name} in Steam.");
+            return false;
+        }
+        for (var waited = Stopwatch.StartNew(); File.Exists(manifest);)
+        {
+            var started = !File.Exists(plan.Install.ExecutablePath);
+            if (waited.Elapsed > (started ? UninstallerOverall : SteamAnswer))
+            {
+                reporter.Warn($"Steam hasn't uninstalled {name}, so it's still there. Try again and confirm it in Steam's window.");
+                return false;
+            }
+            await Task.Delay(SteamPoll, cancellationToken).ConfigureAwait(false);
+        }
+        return true;
     }
 
     private sealed record UninstallerOutcome(int? ExitCode, string? Problem);
